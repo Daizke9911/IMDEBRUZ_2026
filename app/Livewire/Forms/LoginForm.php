@@ -43,9 +43,11 @@ class LoginForm extends Form
             ]);
         }
 
-    Auth::login($persona->user, $this->remember);
+        Auth::login($persona->user, $this->remember);
 
-    RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->throttleKey());
+
+        session()->flash('mostrar_bienvenida', true);
     }
 
     /**
