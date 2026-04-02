@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Entrenador extends Model
+{
+    protected $fillable = [
+        'persona_id',
+        'disciplina_id',
+        'experiencia_anios',
+        'fecha_ingreso',
+        'certificaciones',
+    ];
+
+    protected $casts = [
+        'experiencia_anios' => 'integer',
+        'fecha_ingreso' => 'date',
+    ];
+
+    public function persona()
+    {
+        return $this->belongsTo(Persona::class);
+    }
+
+    public function disciplina()
+    {
+        return $this->belongsTo(Disciplina::class);
+    }
+}

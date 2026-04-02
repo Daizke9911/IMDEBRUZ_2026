@@ -3,6 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Seeders\DisciplinaSeeder;
+use Database\Seeders\PrefijoSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UsuarioSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -17,9 +21,9 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(PrefijoSeeder::class);
+        $this->call(RoleSeeder::class);
+        $this->call(DisciplinaSeeder::class);
+        $this->call(UsuarioSeeder::class);
     }
 }

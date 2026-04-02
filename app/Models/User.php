@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role'
     ];
 
     /**
@@ -45,5 +46,20 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function getEmailForVerification()
+    {
+        return $this->persona->correo; 
+    }
+
+    public function persona()
+    {
+        return $this->belongsTo(Persona::class);
+    }
+
+    public function preguntasSeguridad()
+    {
+        return $this->hasMany(PreguntasSeguridad::class);
     }
 }
