@@ -14,6 +14,22 @@ class PreguntasSeguridad extends Model
         'respuesta',
     ];
 
+    protected $hidden = [
+        'respuesta',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'respuesta' => 'hashed',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

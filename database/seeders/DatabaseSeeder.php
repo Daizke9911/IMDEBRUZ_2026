@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Database\Seeders\DisciplinaSeeder;
 use Database\Seeders\PrefijoSeeder;
+use Database\Seeders\PreguntasSeguridadSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UsuarioSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -25,5 +26,6 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
         $this->call(DisciplinaSeeder::class);
         $this->call(UsuarioSeeder::class);
+        $this->call(PreguntasSeguridadSeeder::class);
     }
 }

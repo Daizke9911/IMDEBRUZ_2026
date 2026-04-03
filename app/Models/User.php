@@ -21,10 +21,10 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
+        'persona_id',
         'password',
-        'role'
+        'role_id',
+        'primera_sesion'
     ];
 
     /**
@@ -46,7 +46,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password' => 'hashed'
         ];
     }
 
@@ -55,9 +55,19 @@ class User extends Authenticatable
         return $this->persona->correo; 
     }
 
+    public function getEmailForPasswordReset()
+    {
+        return $this->persona->correo;
+    }
+
     public function persona()
     {
         return $this->belongsTo(Persona::class);
+    }
+
+    public function rol()
+    {
+        return $this->belongsTo(Role::class, 'role_id');
     }
 
     public function preguntasSeguridad()

@@ -43,7 +43,19 @@ class LoginForm extends Form
             ]);
         }
 
+        $nombreRol = strtolower($persona->user->rol->nombre_rol); 
+
+        if ($nombreRol !== 'admin') {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'form.cedula' => 'Acceso denegado. Los entrenadores y atletas deben ingresar al sistema a través de la Aplicación Móvil.',
+            ]);
+        }
+
         Auth::login($persona->user, $this->remember);
+
+        Auth::logoutOtherDevices($this->password);
 
         RateLimiter::clear($this->throttleKey());
 

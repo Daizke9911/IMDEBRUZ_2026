@@ -17,13 +17,14 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->foreignId('role_id')->constrained('roles')->restrictOnDelete()->cascadeOnUpdate();
+            $table->string('primera_sesion')->nullable();
             $table->rememberToken();
             $table->timestamps();
 
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->foreignId('user_id')->primary()->constrained('users')->cascadeOnDelete();
+            $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });

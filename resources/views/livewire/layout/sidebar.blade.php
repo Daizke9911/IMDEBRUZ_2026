@@ -41,10 +41,10 @@ new class extends Component
 
             <div x-data="{ openUsuarios: false }" class="space-y-1">
                 <button @click="openUsuarios = ! openUsuarios"
-                    class="flex items-center justify-between px-4 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('movimientos*') || request()->routeIs('movimientos.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
+                    class="flex items-center justify-between px-4 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('personas.*') || request()->routeIs('personas.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
                     
                     <div class="flex items-center">
-                        <i class='bx bx-user text-xl mr-3 group-hover:text-blue-600 {{ request()->is('movimientos*') || request()->routeIs('movimientos.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                        <i class='bx bx-user text-xl mr-3 group-hover:text-blue-600 {{ request()->is('personas.*') || request()->routeIs('personas.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                         <span class="font-medium">Personas</span>
                     </div>
 
@@ -61,20 +61,20 @@ new class extends Component
                     class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
                     style="display: none;">
                     
-                    <a {{-- href="{{ route('movimientos.entrada') }}" --}}
-                        class="flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.entrada') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-log-in text-lg mr-2 {{ request()->routeIs('movimientos.entrada') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('personas.usuarios.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-log-in text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Usuarios
                     </a>
                     
                     <a {{-- href="{{ route('movimientos.salida') }}" --}}
-                        class="flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.salida') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.salida') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
                         <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('movimientos.salida') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Entrenadores
                     </a>
 
                     <a {{-- href="{{ route('movimientos.salida') }}" --}}
-                        class="flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.salida') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.salida') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
                         <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('movimientos.salida') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Atletas
                     </a>

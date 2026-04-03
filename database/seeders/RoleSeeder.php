@@ -15,10 +15,14 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::insert([
+        $roles = [
             ['nombre_rol' => 'admin'],
             ['nombre_rol' => 'entrenador'],
             ['nombre_rol' => 'atleta'],
-        ]);
+        ];
+
+        foreach ($roles as $role) {
+            Role::firstOrCreate(['nombre_rol' => $role['nombre_rol']]);
+        }
     }
 }

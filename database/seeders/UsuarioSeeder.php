@@ -63,9 +63,9 @@ class UsuarioSeeder extends Seeder
         ]);
 
         $users = [
-            ['persona_id' => '1', 'password' => '1234567', 'role_id' => '1'],
-            ['persona_id' => '2', 'password' => 'password123', 'role_id' => '2'],
-            ['persona_id' => '3', 'password' => 'password123', 'role_id' => '3'],
+            ['persona_id' => '1', 'password' => '1234567', 'role_id' => '1', 'primera_sesion' => true],
+            ['persona_id' => '2', 'password' => 'password123', 'role_id' => '1', 'primera_sesion' => true],
+            ['persona_id' => '3', 'password' => 'password123', 'role_id' => '3', 'primera_sesion' => false],
         ];
 
         foreach ($personas->values() as $index => $personaData) {
