@@ -24,7 +24,8 @@ class User extends Authenticatable
         'persona_id',
         'password',
         'role_id',
-        'primera_sesion'
+        'primera_sesion',
+        'cambiar_contrasena',
     ];
 
     /**
@@ -46,7 +47,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed'
+            'password' => 'hashed',
+            'primera_sesion' => 'boolean',
+            'cambiar_contrasena' => 'boolean',
         ];
     }
 

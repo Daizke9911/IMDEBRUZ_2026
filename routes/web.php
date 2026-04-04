@@ -14,10 +14,16 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
-Route::get('/cambiar-clave-obligatorio', \App\Livewire\Auth\ForzarCambioClave::class)
+Route::get('/cambiar-clave-obligatorio', [\App\Http\Controllers\Auth\ForzarCambioClaveController::class, 'show'])
     ->middleware(['auth'])
     ->name('password.forzar');
-
+Route::post('/cambiar-clave-obligatorio-store',[\App\Http\Controllers\Auth\ForzarCambioClaveController::class, 'update'])
+    ->middleware(['auth'])
+    ->name('password.forzar.store');
+Route::post('/cambiar-clave-obligatorio-logout',[\App\Http\Controllers\Auth\ForzarCambioClaveController::class, 'logout'])
+    ->middleware(['auth'])
+    ->name('password.forzar.logout');
+    
 Route::get('personas/usuarios',\App\Livewire\Personas\Usuario\Index::class)
     ->middleware(['auth'])
     ->name('personas.usuarios.index');
@@ -27,6 +33,4 @@ Route::get('personas/usuarios/create',\App\Livewire\Personas\Usuario\Create::cla
     ->name('personas.usuarios.create');
 
 require __DIR__.'/auth.php';
-
-use App\Livewire\Auth\ForzarCambioClave;
 

@@ -11,12 +11,12 @@ class ForzarCambioClave
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->primera_sesion) {
+        if (Auth::check() && !Auth::user()->cambiar_contrasena) {
             
             $rutasPermitidas = [
                 'password.forzar',
                 'password.forzar.store',
-                'logout'
+                'password.forzar.logout'
             ];
 
             if (!in_array($request->route()->getName(), $rutasPermitidas)) {

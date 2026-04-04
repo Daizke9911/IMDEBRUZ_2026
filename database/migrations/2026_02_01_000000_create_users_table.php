@@ -17,7 +17,8 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->foreignId('role_id')->constrained('roles')->restrictOnDelete()->cascadeOnUpdate();
-            $table->string('primera_sesion')->nullable();
+            $table->boolean('primera_sesion')->default(false);
+            $table->boolean('cambiar_contrasena')->default(false);
             $table->rememberToken();
             $table->timestamps();
 
