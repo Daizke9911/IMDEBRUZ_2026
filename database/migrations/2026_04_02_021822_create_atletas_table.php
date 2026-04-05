@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('persona_id')->constrained('personas')->cascadeOnDelete();
             $table->foreignId('disciplina_id')->constrained('disciplinas')->restrictOnDelete();
             $table->date('fecha_ingreso');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

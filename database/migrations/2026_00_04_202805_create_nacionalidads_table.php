@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('nacionalidads', function (Blueprint $table) {
             $table->id();
             $table->string('nombre_nacionalidad')->unique();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

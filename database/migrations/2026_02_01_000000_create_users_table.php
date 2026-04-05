@@ -20,6 +20,7 @@ return new class extends Migration
             $table->boolean('primera_sesion')->default(false);
             $table->boolean('cambiar_contrasena')->default(false);
             $table->rememberToken();
+            $table->softDeletes();
             $table->timestamps();
 
         });

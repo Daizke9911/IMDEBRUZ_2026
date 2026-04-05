@@ -18,6 +18,7 @@ return new class extends Migration
             $table->bigInteger('experiencia_anios');
             $table->date('fecha_ingreso');
             $table->string('certificaciones')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

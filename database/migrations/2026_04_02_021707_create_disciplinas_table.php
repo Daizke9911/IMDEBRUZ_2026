@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre_disciplina')->unique();
             $table->text('descripcion')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

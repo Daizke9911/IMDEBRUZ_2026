@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre_operadora');
             $table->bigInteger('codigo_operadora')->unsigned();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
