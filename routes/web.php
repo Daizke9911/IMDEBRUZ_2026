@@ -27,10 +27,12 @@ Route::post('/cambiar-clave-obligatorio-logout',[\App\Http\Controllers\Auth\Forz
 Route::get('personas/usuarios',\App\Livewire\Personas\Usuario\Index::class)
     ->middleware(['auth'])
     ->name('personas.usuarios.index');
-
 Route::get('personas/usuarios/create',\App\Livewire\Personas\Usuario\Create::class)
     ->middleware(['auth'])
     ->name('personas.usuarios.create');
+Route::get('personas/usuarios/{id}', \App\Livewire\Personas\Usuario\Show::class)
+    ->middleware(['auth'])
+    ->name('personas.usuarios.show');
 
 require __DIR__.'/auth.php';
 

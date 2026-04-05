@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        $this->call(GeneroSeeder::class);
+        $this->call(NacionalidadSeeder::class);
         $this->call(PrefijoSeeder::class);
         $this->call(RoleSeeder::class);
         $this->call(DisciplinaSeeder::class);

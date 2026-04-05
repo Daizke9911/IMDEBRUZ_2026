@@ -28,7 +28,21 @@
                         <tr class="hover:bg-slate-50 transition-colors">
                             
                             <td class="p-4 text-gray-700 font-medium">
-                                {{ $admin->persona->nacionalidad }}-{{ $admin->persona->cedula }}
+                                <div class="flex items-center space-x-2">
+                                    <span>{{ $admin->persona->nacionalidad->id === 1 ? 'V' : 'E' }}-{{ $admin->persona->cedula }}</span>
+                                    
+                                    @if($admin->cambiar_contrasena)
+                                        <div class="relative group flex items-center">
+                                            <i class='bx bx-info-circle text-amber-500 text-lg cursor-help'></i>
+                                            
+                                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                                Este usuario aún no ha realizado su primer inicio de sesión ni ha cambiado su contraseña.
+                                                
+                                                <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
                             </td>
                             
                             <td class="p-4 text-gray-900">
@@ -48,10 +62,13 @@
                             
                             <td class="p-4">
                                 <div class="flex items-center justify-center space-x-3">
-                                    <button class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Administrador">
+                                    <a href="{{ route('personas.usuarios.show', $admin->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
+                                        <i class='bx bx-show text-xl'></i>
+                                    </a>
+                                    <button wire:click="$dispatch('editar-administrador', { id: {{ $admin->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Administrador">
                                         <i class='bx bx-edit text-xl'></i>
                                     </button>
-                                    <button class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
+                                    <button wire:click="confirmarEliminacion({{ $admin->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
                                         <i class='bx bx-trash text-xl'></i>
                                     </button>
                                 </div>
@@ -78,4 +95,54 @@
             </div>
         @endif
     </div>
+
+    <livewire:personas.usuario.edit />
+
+    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+        
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div x-show="open" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-gray-100">
+                    
+                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class='bx bx-error text-2xl text-red-600'></i>
+                            </div>
+                            
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar Administrador {{ $nombreAdminAEliminar }}</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-500">
+                                        ¿Estás completamente seguro de que deseas eliminar a este administrador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema. <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                        <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="eliminar">Sí, eliminar</span>
+                            <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                        </button>
+                        <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </div>

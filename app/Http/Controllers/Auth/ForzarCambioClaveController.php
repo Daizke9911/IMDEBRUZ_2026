@@ -18,8 +18,17 @@ class ForzarCambioClaveController extends Controller
 
     public function update(Request $request)
     {
+        $user = Auth::user();
+
         $request->validate([
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => [
+                'required', 
+                'confirmed',
+                Password::defaults(),
+                'not_in:' . $user->persona->cedula
+            ],
+        ], [
+            'password.not_in' => 'Por razones de seguridad, no puedes utilizar tu número de cédula como contraseña.',
         ]);
 
         $user = Auth::user();

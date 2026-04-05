@@ -14,7 +14,7 @@ use Livewire\Form;
 
 class LoginForm extends Form
 {
-    #[Validate('required|integer|digits:7')]
+    #[Validate('required|integer|digits_between:6,11')]
     public string $cedula = '';
 
     #[Validate('required|string')]

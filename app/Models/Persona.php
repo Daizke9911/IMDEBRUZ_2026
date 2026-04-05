@@ -10,13 +10,14 @@ class Persona extends Model
         'nombre',
         'apellido',
         'cedula',
-        'nacionalidad',
+        'nacionalidad_id',
         'correo',
         'fecha_nacimiento',
-        'genero',
+        'genero_id',
         'prefijo_id',
         'telefono',
         'direccion',
+        'foto_perfil'
     ];
 
     protected function casts(): array
@@ -34,5 +35,15 @@ class Persona extends Model
     public function prefijo()
     {
         return $this->belongsTo(Prefijo::class);
+    }
+
+    public function genero()
+    {
+        return $this->belongsTo(Genero::class);
+    }
+
+    public function nacionalidad()
+    {
+        return $this->belongsTo(Nacionalidad::class);
     }
 }

@@ -31,7 +31,7 @@ new class extends Component
         <div class="p-4 flex-1 bg-sky-50 border-l-8 border-blue-600 space-y-1 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-0px),calc(100%-0px)_100%,80px_100%,0_calc(100%-20px),0_40px)]">
             <a href="{{ route('dashboard') }}"
                 class="flex items-center px-4 py-3 rounded-lg group hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->is('dashboard') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
-                <i class='bx bx-grid-alt text-xl mr-3 group-hover:text-blue-600 {{ request()->is('dashboard') ? 'text-blue-600' : 'text-gray-50' }}'></i>
+                <i class='bx bx-grid-alt text-xl mr-3 group-hover:text-blue-600 {{ request()->is('dashboard') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                 <span class="font-medium">Dashboard</span>
             </a>
 

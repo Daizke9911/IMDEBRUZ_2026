@@ -2,64 +2,106 @@
 
 namespace App\Livewire\Personas\Usuario;
 
+use App\Models\Genero;
+use App\Models\Nacionalidad;
 use App\Models\Persona;
+use App\Models\Prefijo;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Livewire\WithFileUploads;
 use Livewire\Component;
 
 class Create extends Component
 {
-// Datos de la Persona
-    public $nacionalidad = 'V';
+    use WithFileUploads;
+
+    public $nacionalidad_id;
     public $cedula;
     public $nombre;
     public $apellido;
     public $correo;
+    public $fecha_nacimiento;
+    public $genero_id;
+    public $prefijo_id;
+    public $telefono;
+    public $direccion;
+    public $foto_perfil;
+
+    public $nacionalidad_collection;
+    public $genero_collection;
+    public $prefijo_collection;
     
-    // Puedes agregar aquí el resto de campos (telefono, genero, etc.) según tu modelo
+    public function mount()
+    {
+        $this->collections();
+    }
+
+    protected function collections()
+    {
+        $this->nacionalidad_collection = Nacionalidad::all();
+        $this->genero_collection = Genero::all();
+        $this->prefijo_collection = Prefijo::all();
+    }
 
     public function rules()
     {
         return [
-            'nacionalidad' => 'required|in:V,E',
-            'cedula' => 'required|numeric|unique:personas,cedula',
+            'nacionalidad_id' => 'required|exists:nacionalidads,id',
+            'cedula' => 'required|numeric|unique:personas,cedula|digits_between:6,11',
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
             'correo' => 'required|email|unique:personas,correo',
+            'fecha_nacimiento' => 'required|date|before:today',
+            'genero_id' => 'required|exists:generos,id',
+            'prefijo_id' => 'nullable|exists:prefijos,id',
+            'telefono' => 'nullable|string|max:20',
+            'direccion' => 'nullable|string|max:255',
+            'foto_perfil' => 'nullable|image|max:2048'
         ];
     }
 
     public function guardar()
     {
+        $this->store();
+    }
+
+    protected function store()
+    {
         $this->validate();
 
-        // 1. Creamos a la Persona
+        $rutaFoto = null;
+        if ($this->foto_perfil) {
+            // Se guarda en storage/app/public/fotos_perfil y devuelve la ruta
+            $rutaFoto = $this->foto_perfil->store('fotos_perfil', 'public');
+        }
+
         $persona = Persona::create([
-            'nacionalidad' => $this->nacionalidad,
+            'nacionalidad_id' => $this->nacionalidad_id,
             'cedula' => $this->cedula,
             'nombre' => $this->nombre,
             'apellido' => $this->apellido,
             'correo' => $this->correo,
-            // ... resto de tus campos
+            'fecha_nacimiento' => $this->fecha_nacimiento,
+            'genero_id' => $this->genero_id,
+            'prefijo_id' => $this->prefijo_id,
+            'telefono' => $this->telefono,
+            'direccion' => $this->direccion,
+            'foto_perfil' => $rutaFoto
         ]);
 
-        // 2. Buscamos el ID del rol Administrador
-        $rolAdmin = Role::where('nombre_rol', 'administrador')->first();
+        $rolAdmin = Role::where('nombre_rol', 'admin')->first();
 
-        // 3. Creamos el Usuario vinculado a la persona
         User::create([
             'persona_id' => $persona->id,
             'role_id' => $rolAdmin->id,
-            // ¡Aquí está la magia! Hasheamos la misma cédula que ingresaron arriba
             'password' => Hash::make($this->cedula),
-            // Asumiendo que agregaste el booleano a tu migración de usuarios:
-            'primera_sesion' => true, 
+            'primera_sesion' => false,
+            'cambiar_contrasena' => false
         ]);
 
-        // Redirigimos de vuelta a la tabla con un mensaje de éxito
         session()->flash('status', 'Administrador registrado con éxito. Su contraseña temporal es su número de cédula.');
-        $this->redirectRoute('personas.usuario.index', navigate: true);
+        $this->redirectRoute('personas.usuarios.index', navigate: true);
     }
 
     public function render()
