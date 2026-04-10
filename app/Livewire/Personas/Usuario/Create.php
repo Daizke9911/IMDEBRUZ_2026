@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use Livewire\Component;
+use Illuminate\Validation\Rule;
 
 class Create extends Component
 {
@@ -48,10 +49,19 @@ class Create extends Component
     {
         return [
             'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => 'required|numeric|unique:personas,cedula|digits_between:6,11',
+            'cedula' => [
+                'required',
+                'numeric',
+                'digits_between:6,11',
+                Rule::unique('personas', 'cedula')->withoutTrashed()
+            ],
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
-            'correo' => 'required|email|unique:personas,correo',
+            'correo' => [
+                'required',
+                'email',
+                Rule::unique('personas', 'correo')->withoutTrashed()
+            ],
             'fecha_nacimiento' => 'required|date|before:today',
             'genero_id' => 'required|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',

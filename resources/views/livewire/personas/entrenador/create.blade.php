@@ -123,7 +123,7 @@
 
             <div class="flex justify-end pt-4 border-t border-gray-100">
                 <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="guardar">Registrar Administrador</span>
+                    <span wire:loading.remove wire:target="guardar">Registrar Entrenador</span>
                     <span wire:loading wire:target="guardar">
                         <i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...
                     </span>
