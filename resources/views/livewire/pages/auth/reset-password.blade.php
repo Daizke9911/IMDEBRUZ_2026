@@ -69,7 +69,7 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
+<div class="w-full sm:max-w-md m-auto px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
     <div class="mb-6 text-sm text-gray-600 text-center">
         {{ __('Ingresa tu nueva contraseña. Asegúrate de que sea segura.') }}
     </div>

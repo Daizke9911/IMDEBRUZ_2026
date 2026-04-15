@@ -24,66 +24,92 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="min-h-screen flex flex-col lg:flex-row">
+<div class="flex min-h-screen w-full overflow-hidden bg-white">
     <!-- Session Status -->
     {{-- <x-auth-session-status class="mb-4" :status="session('status')" /> --}}
 
-<div class="min-h-screen lg:w-[40%] bg-gradient-to-b from-blue-600 to-blue-300 text-white flex flex-col items-center p-8 shadow-lg">
+    <div class="flex flex-col w-full lg:w-[40%] bg-blue-400 lg:p-8 shadow-lg transition-all duration-700 ease-in-out">
+        
+        <div class="bg-blue-600 p-8 shadow-lg w-full flex flex-col items-center lg:items-start justify-center
+        lg:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-50%),calc(100%-47px)_100%,20px_100%,0_calc(100%-0px),0_20px)] 
+        [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-100%),calc(100%-50px)_100%,50px_100%,0_calc(100%-100%),0_20px)]
+        ">
+            <div class=" flex items-center justify-center">
+                <img src="{{ asset('img/logo_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="w-24 h-24 mb-4">
+                <h2 class="ml-4 text-3xl font-bold mb-4 text-center text-gray-200">Iniciar Sesión</h2>
+            </div>
+            <p class="text-gray-300 text-center">Bienvenido de Vuelta</p>
+        </div>
+
+        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-47px)] max-lg:mx-auto px-6 py-8 h-full bg-white shadow-2xl text-gray-800">
+            <form wire:submit="login" class="my-auto">
+                <div class="relative mt-4">
+                    <input wire:model="form.cedula" type="text" id="cedula" name="cedula" 
+                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
+                        placeholder=" " required autofocus autocomplete="username" />
+                    
+                    <label for="cedula" 
+                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-sm text-gray-500 duration-300 
+                        peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 
+                        peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
+                        Cédula de Identidad
+                    </label>
+                    
+                    <x-input-error :messages="$errors->get('form.cedula')" class="mt-2" />
+                </div>
+
+                <div class="relative mt-5">
+                    <input wire:model="form.password" type="password" id="password" name="password" 
+                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
+                        placeholder=" " required autocomplete="current-password" />
+                    
+                    <label for="password" 
+                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-sm text-gray-500 duration-300 
+                        peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 
+                        peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
+                        Contraseña
+                    </label>
+
+                    <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+                </div>
+
+                <div class="block mt-5">
+                    <label for="remember" class="inline-flex items-center cursor-pointer">
+                        <input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500" name="remember">
+                        <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between mt-6">
+                    @if (Route::has('password.request'))
+                        <a class="underline text-sm text-gray-500 hover:text-blue-600 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors" href="{{ route('password.request') }}" wire:navigate>
+                            {{ __('Forgot your password?') }}
+                        </a>
+                    @endif
+
+                    <x-primary-button class="ms-3 bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors">
+                        {{ __('Log in') }}
+                    </x-primary-button>
+                </div>
+            </form>
+        </div>
+
+        <div class="text-sm text-white text-start bg-blue-600 w-full p-8
+        lg:[clip-path:polygon(0px_0,calc(100%-47px)_0,100%_50%,100%_calc(100%-0px),calc(100%-0px)_100%,20px_100%,0_calc(100%-0px),0_20px)] 
+        ">
+            <p>Derechos reservados</p>
+        </div>
+
+    </div>
     
-    <div class="bg-black bg-opacity-50 p-8 rounded-lg shadow-lg w-full max-w-md mt-4">
-        <h2 class="text-3xl font-bold mb-4 text-center">Bienvenido de nuevo</h2>
-        <p class="text-center text-sm text-gray-200">Inicia sesión para acceder a tu cuenta y gestionar tus proyectos.</p>
-    </div>
-
-    <div class="w-full sm:max-w-md px-6 py-8 bg-white shadow-xl overflow-hidden rounded-lg my-auto text-gray-800">
-        <form wire:submit="login">
-            <div>
-                <x-input-label for="cedula" value="Cédula de Identidad" class="text-gray-700" />
-                
-                <x-text-input wire:model="form.cedula" id="cedula" class="block mt-1 w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500" type="text" name="cedula" required autofocus autocomplete="username" />
-                
-                <x-input-error :messages="$errors->get('form.cedula')" class="mt-2" />
-            </div>
-
-            <div class="mt-5">
-                <x-input-label for="password" :value="__('Password')" class="text-gray-700" />
-
-                <x-text-input wire:model="form.password" id="password" class="block mt-1 w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-                                type="password"
-                                name="password"
-                                required autocomplete="current-password" />
-
-                <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
-            </div>
-
-            <div class="block mt-5">
-                <label for="remember" class="inline-flex items-center cursor-pointer">
-                    <input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500" name="remember">
-                    <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-                </label>
-            </div>
-
-            <div class="flex items-center justify-between mt-6">
-                @if (Route::has('password.request'))
-                    <a class="underline text-sm text-gray-500 hover:text-blue-600 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors" href="{{ route('password.request') }}" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </a>
-                @endif
-
-                <x-primary-button class="ms-3 bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors">
-                    {{ __('Log in') }}
-                </x-primary-button>
-            </div>
-        </form>
-    </div>
-
-    <div class="mb-4 text-sm text-white text-center">
-        ¿No tienes una cuenta? <a href="{{ route('register') }}" class="text-blue-900 font-extrabold hover:text-black transition-colors hover:underline" wire:navigate>Regístrate aquí</a>
-    </div>
-
-</div>
-    <div class="hidden lg:block lg:w-[60%] bg-cover bg-center p-16 shadow-inner-lg shadow-black">
-        <img src="{{ asset('img/foto-login-1.jpeg') }}" alt="Imagen de fondo" class="w-full h-full object-cover rounded-3xl">
+    <div class="hidden lg:flex flex-1 bg-gradient-to-b from-sky-600 to-blue-200 items-center justify-center transition-all duration-1000 ease-in-out transform
+                lg:w-[60%] lg:visible lg:opacity-100
+                lg:translate-x-0
+                lg:max-w-none">
+        
+        <div class="w-full h-full">
+            <x-imagenes-login />
+        </div>
     </div>
         
 

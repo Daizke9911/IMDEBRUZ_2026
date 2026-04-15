@@ -76,7 +76,7 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+<div class="w-full sm:max-w-md m-auto px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
     <div class="mb-6 text-sm text-gray-600 text-center">
         {{ __('¿Olvidaste tu contraseña? Elige tu método de recuperación preferido y sigue los pasos.') }}
     </div>

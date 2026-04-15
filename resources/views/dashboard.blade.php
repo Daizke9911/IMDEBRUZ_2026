@@ -7,7 +7,7 @@
              x-transition:leave="transition ease-in duration-700"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-teal-600 text-white">
+             class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-r from-blue-400 to-blue-300 text-white">
             
             <div class="flex flex-col items-center animate-pulse">
                 <img src="{{ asset('img/icon_logo_imdebruz.png') }}" alt="Logo Institucional" width="100" height="100" class="bg-white rounded-full">
