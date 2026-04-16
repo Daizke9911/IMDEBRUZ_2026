@@ -24,32 +24,33 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="flex min-h-screen w-full overflow-hidden bg-white">
+<div class="flex min-h-screen w-full overflow-hidden bg-gradient-to-r from-blue-400 to-blue-200">
     <!-- Session Status -->
     {{-- <x-auth-session-status class="mb-4" :status="session('status')" /> --}}
 
-    <div class="flex flex-col w-full lg:w-[40%] bg-blue-400 lg:p-8 shadow-lg transition-all duration-700 ease-in-out">
+    <div class="flex flex-col w-full lg:w-[40%] transition-all duration-700 ease-in-out">
         
-        <div class="bg-blue-600 p-8 shadow-lg w-full flex flex-col items-center lg:items-start justify-center
+        <div class="bg-blue-600 p-8 shadow-inner shadow-blue-700 max-lg:rounded-b-full border-t-1 border-r-1 border-blue-700 w-full flex flex-col items-center lg:items-start justify-center
         lg:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-50%),calc(100%-47px)_100%,20px_100%,0_calc(100%-0px),0_20px)] 
-        [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-100%),calc(100%-50px)_100%,50px_100%,0_calc(100%-100%),0_20px)]
         ">
-            <div class=" flex items-center justify-center">
-                <img src="{{ asset('img/logo_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="w-24 h-24 mb-4">
-                <h2 class="ml-4 text-3xl font-bold mb-4 text-center text-gray-200">Iniciar Sesión</h2>
-            </div>
-            <p class="text-gray-300 text-center">Bienvenido de Vuelta</p>
+            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="lg:w-[90%] h-24 mb-4">
+                
         </div>
 
-        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-47px)] max-lg:mx-auto px-6 py-8 h-full bg-white shadow-2xl text-gray-800">
-            <form wire:submit="login" class="my-auto">
+        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-47px)] max-lg:mx-auto max-lg:my-10 px-6 flex flex-col justify-center h-full bg-white text-gray-800 shadow-2xl shadow-black/50 max-lg:border-2 lg:border-r-8 lg:border-y-8 border-gray-200">
+            <div class="flex flex-col items-center lg:items-start mb-6">
+                <h2 class="text-4xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
+                <p class="text-gray-900 text-center">Bienvenido de Vuelta</p>
+            </div>
+            
+            <form wire:submit="login">
                 <div class="relative mt-4">
                     <input wire:model="form.cedula" type="text" id="cedula" name="cedula" 
-                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
+                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-md text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
                         placeholder=" " required autofocus autocomplete="username" />
                     
                     <label for="cedula" 
-                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-sm text-gray-500 duration-300 
+                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-md text-gray-500 duration-300 
                         peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 
                         peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
                         Cédula de Identidad
@@ -94,7 +95,7 @@ new #[Layout('layouts.guest')] class extends Component
             </form>
         </div>
 
-        <div class="text-sm text-white text-start bg-blue-600 w-full p-8
+        <div class="text-sm text-white text-center lg:text-start bg-blue-600 w-full p-8 shadow-inner shadow-blue-700 border-t-1 border-r-1 border-blue-700 max-lg:rounded-t-full
         lg:[clip-path:polygon(0px_0,calc(100%-47px)_0,100%_50%,100%_calc(100%-0px),calc(100%-0px)_100%,20px_100%,0_calc(100%-0px),0_20px)] 
         ">
             <p>Derechos reservados</p>
@@ -102,7 +103,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     </div>
     
-    <div class="hidden lg:flex flex-1 bg-gradient-to-b from-sky-600 to-blue-200 items-center justify-center transition-all duration-1000 ease-in-out transform
+    <div class="hidden lg:flex flex-1 items-center justify-center transition-all duration-1000 ease-in-out transform
                 lg:w-[60%] lg:visible lg:opacity-100
                 lg:translate-x-0
                 lg:max-w-none">

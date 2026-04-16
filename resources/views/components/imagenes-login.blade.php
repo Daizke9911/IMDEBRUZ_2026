@@ -1,12 +1,14 @@
-<div class="w-full h-screen flex items-center justify-center">
-    <div class="flex flex-col w-full h-full bg-gradient-to-r from-blue-400 to-blue-300 py-8 pr-8">
-        <div class="bg-blue-600 p-11">
-        </div>
-        <div class="my-auto flex justify-end">
-            <img src="{{ asset('img/foto-login-1.jpg') }}" width="80%" alt="Imagen de fondo" class="object-cover rounded-3xl">
+<div class="w-full h-full flex items-center">
+    <div class="fixed shadow-xl shadow-black h-[80%] w-px bg-gradient-to-b from-transparent via-white to-transparent opacity-40"></div>
+    
+    <div class="flex flex-col w-full h-full">
+        <div class="w-full bg-gray-200 h-2 flex justify-end"></div>
+        <div class="my-auto flex justify-end mx-10">
+            <img src="{{ asset('img/foto-login-1.jpg') }}" width="650px" alt="Imagen de fondo" class="object-cover shadow-2xl shadow-black/50 rounded-3xl">
         </div>
         
-        <div class="bg-blue-600 p-11 lg:[clip-path:polygon(47px_0,calc(100%-0px)_0,100%_50%,100%_calc(100%-0px),calc(100%-0px)_100%,20px_100%,0_calc(100%-0px),0_50%)]">
+        <div class="w-90 h-2 flex justify-end bg-gray-200">
+            <div class="fixed bottom-0 bg-blue-600 w-48 h-10 rounded-tl-3xl shadow-inner shadow-blue-700 border-t-1 border-r-1 border-blue-700"></div>
         </div>
     </div>
 </div>
