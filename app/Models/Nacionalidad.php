@@ -11,6 +11,7 @@ class Nacionalidad extends Model
 
     protected $fillable = [
         'nombre_nacionalidad',
+        'descripcion'
     ];
 
     public function personas()

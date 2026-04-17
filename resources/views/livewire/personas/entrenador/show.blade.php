@@ -28,7 +28,7 @@
                 <h1 class="text-3xl font-bold text-gray-900">{{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}</h1>
                 <div class="mt-2 flex items-center justify-center md:justify-start space-x-3">
                     <span class="px-3 py-1 bg-sky-100 text-sky-800 text-xs font-semibold rounded-full uppercase tracking-wider">
-                        {{ $entrenador->rol->nombre_rol }}
+                        {{ $entrenador->rol->descripcion }}
                     </span>
                     <span class="text-sm text-gray-500 flex items-center">
                         <i class='bx bx-id-card mr-1'></i> {{ $entrenador->persona->nacionalidad_id === 1 ? 'V' : 'E' }}-{{ $entrenador->persona->cedula }}

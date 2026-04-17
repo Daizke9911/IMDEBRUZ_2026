@@ -63,7 +63,7 @@ class Index extends Component
     {
         $entrenadores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'persona.entrenador', 'rol'])
             ->whereHas('rol', function ($query) {
-                $query->where('nombre_rol', 'entrenador');
+                $query->where('sigla_rol', 'ent');
             })
             ->paginate(10);
         

@@ -16,13 +16,13 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['nombre_rol' => 'admin'],
-            ['nombre_rol' => 'entrenador'],
-            ['nombre_rol' => 'atleta'],
+            ['sigla_rol' => 'admin', 'descripcion' => 'Administrador'],
+            ['sigla_rol' => 'ent', 'descripcion' => 'Entrenador'],
+            ['sigla_rol' => 'atl', 'descripcion' => 'Atleta'],
         ];
 
         foreach ($roles as $role) {
-            Role::firstOrCreate(['nombre_rol' => $role['nombre_rol']]);
+            Role::firstOrCreate(['sigla_rol' => $role['sigla_rol']], ['descripcion' => $role['descripcion']]);
         }
     }
 }

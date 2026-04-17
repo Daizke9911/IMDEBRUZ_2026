@@ -14,8 +14,8 @@ class NacionalidadSeeder extends Seeder
     public function run(): void
     {
         DB::table('nacionalidads')->insert([
-            ['nombre_nacionalidad' => 'venezolano'],
-            ['nombre_nacionalidad' => 'extranjero'],
+            ['nombre_nacionalidad' => 'v', 'descripcion' => 'Venezolano'],
+            ['nombre_nacionalidad' => 'e', 'descripcion' => 'Extranjero'],
         ]);
     }
 }

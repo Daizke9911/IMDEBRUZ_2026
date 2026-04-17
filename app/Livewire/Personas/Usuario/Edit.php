@@ -90,7 +90,11 @@ class Edit extends Component
             'foto_perfil_nueva' => 'nullable|image|max:2048',
         ]);
 
-        $persona = Persona::findOrFail($this->personaId);
+        $persona = Persona::with('user.rol')->findOrFail($this->personaId);
+
+        if (! $persona->user || ! $persona->user->rol || strtolower($persona->user->rol->sigla_rol) !== 'admin') {
+            abort(403, 'La persona seleccionada no es un administrador.');
+        }
 
         if ($this->foto_perfil_nueva) {
             $rutaFoto = $this->foto_perfil_nueva->store('foto_perfil_nueva', 'public');

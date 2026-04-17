@@ -101,7 +101,7 @@ class Create extends Component
             'foto_perfil' => $rutaFoto
         ]);
 
-        $rolEntrenador = Role::where('nombre_rol', 'entrenador')->first();
+        $rolEntrenador = Role::where('sigla_rol', 'ent')->first();
 
         User::create([
             'persona_id' => $persona->id,

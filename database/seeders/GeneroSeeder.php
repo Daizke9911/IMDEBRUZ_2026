@@ -14,9 +14,9 @@ class GeneroSeeder extends Seeder
     public function run(): void
     {
         DB::table('generos')->insert([
-            ['nombre_genero' => 'masculino'],
-            ['nombre_genero' => 'femenino'],
-            ['nombre_genero' => 'otro'],
+            ['nombre_genero' => 'm', 'descripcion' => 'Masculino'],
+            ['nombre_genero' => 'f', 'descripcion' => 'Femenino'],
+            ['nombre_genero' => 'o', 'descripcion' => 'Otro'],
         ]);
     }
 }

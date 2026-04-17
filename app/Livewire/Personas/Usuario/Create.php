@@ -100,7 +100,7 @@ class Create extends Component
             'foto_perfil' => $rutaFoto
         ]);
 
-        $rolAdmin = Role::where('nombre_rol', 'admin')->first();
+        $rolAdmin = Role::where('sigla_rol', 'admin')->first();
 
         User::create([
             'persona_id' => $persona->id,

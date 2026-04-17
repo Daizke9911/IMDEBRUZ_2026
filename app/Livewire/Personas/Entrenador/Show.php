@@ -13,7 +13,7 @@ class Show extends Component
     {
         $this->entrenador = User::with(['persona.prefijo', 'persona.entrenador', 'rol'])
             ->whereHas('rol', function ($query) {
-                $query->where('nombre_rol', 'entrenador');
+                $query->where('sigla_rol', 'ent');
             })
             ->findOrFail($id);
     }

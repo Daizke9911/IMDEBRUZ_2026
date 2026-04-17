@@ -9,7 +9,7 @@ class Role extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['nombre_rol'];
+    protected $fillable = ['sigla_rol', 'descripcion'];
 
     public function users()
     {

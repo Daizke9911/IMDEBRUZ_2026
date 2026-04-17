@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_rol')->unique();
+            $table->string('sigla_rol')->unique();
+            $table->text('descripcion')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

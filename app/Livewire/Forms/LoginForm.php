@@ -43,7 +43,7 @@ class LoginForm extends Form
             ]);
         }
 
-        $nombreRol = strtolower($persona->user->rol->nombre_rol); 
+        $nombreRol = strtolower($persona->user->rol->sigla_rol); 
 
         if ($nombreRol !== 'admin') {
             RateLimiter::hit($this->throttleKey());

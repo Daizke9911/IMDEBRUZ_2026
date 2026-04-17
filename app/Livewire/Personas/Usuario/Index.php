@@ -59,7 +59,7 @@ class Index extends Component
     {
         $administradores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'rol'])
             ->whereHas('rol', function ($query) {
-                $query->where('nombre_rol', 'admin');
+                $query->where('sigla_rol', 'admin');
             })
             ->paginate(10);
 

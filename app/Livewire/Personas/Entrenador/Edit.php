@@ -92,6 +92,10 @@ class Edit extends Component
 
         $persona = Persona::findOrFail($this->personaId);
 
+        if (! $persona->entrenador()->exists()) {
+            abort(403, 'La persona seleccionada no es un entrenador.');
+        }
+
         if ($this->foto_perfil_nueva) {
             $rutaFoto = $this->foto_perfil_nueva->store('foto_perfil_nueva', 'public');
             $persona->foto_perfil = $rutaFoto;

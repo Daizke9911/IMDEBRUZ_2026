@@ -11,6 +11,7 @@ class Genero extends Model
 
     protected $fillable = [
         'nombre_genero',
+        'descripcion'
     ];
 
     public function personas()
