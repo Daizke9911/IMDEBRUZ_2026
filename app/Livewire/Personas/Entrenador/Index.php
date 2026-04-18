@@ -17,6 +17,12 @@ class Index extends Component
     public $modalEliminar = false;
     public $entrenadorAEliminar = null;
     public $nombreEntrenadorAEliminar = null;
+    public $search = '';
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
 
     #[On('entrenador-actualizado')]
     public function recargarTabla()
@@ -64,6 +70,14 @@ class Index extends Component
         $entrenadores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'persona.entrenador', 'rol'])
             ->whereHas('rol', function ($query) {
                 $query->where('sigla_rol', 'ent');
+            })
+            ->when($this->search, function ($query) {
+                $query->whereHas('persona', function ($personaQuery) {
+                    $personaQuery->where('nombre', 'like', '%' . $this->search . '%')
+                        ->orWhere('apellido', 'like', '%' . $this->search . '%')
+                        ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                        ->orWhere('correo', 'like', '%' . $this->search . '%');
+                });
             })
             ->paginate(10);
         

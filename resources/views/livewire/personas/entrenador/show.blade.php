@@ -83,7 +83,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Género</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-user-pin text-gray-400 mr-2 text-lg'></i>
-                        {{ $entrenador->persona->genero->nombre_genero ?? 'No registrado' }}
+                        {{ $entrenador->persona->genero->descripcion ?? 'No registrado' }}
                     </div>
                 </div>
 
@@ -99,7 +99,6 @@
         </div>
     </div>
 
-
-    <livewire:personas.usuario.edit />
+    <livewire:personas.entrenador.edit />
 
 </div>

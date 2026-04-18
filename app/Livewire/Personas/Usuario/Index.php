@@ -16,11 +16,17 @@ class Index extends Component
     public $modalEliminar = false;
     public $adminAEliminar = null;
     public $nombreAdminAEliminar = null;
+    public $search = '';
 
     #[On('administrador-actualizado')]
     public function recargarTabla()
     {
         // :)
+    }
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
     }
 
     public function confirmarEliminacion($id)
@@ -60,6 +66,14 @@ class Index extends Component
         $administradores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'rol'])
             ->whereHas('rol', function ($query) {
                 $query->where('sigla_rol', 'admin');
+            })
+            ->when($this->search, function ($query) {
+                $query->whereHas('persona', function ($subQuery) {
+                    $subQuery->where('nombre', 'like', '%' . $this->search . '%')
+                        ->orWhere('apellido', 'like', '%' . $this->search . '%')
+                        ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                        ->orWhere('correo', 'like', '%' . $this->search . '%');
+                });
             })
             ->paginate(10);
 

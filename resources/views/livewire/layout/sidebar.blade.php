@@ -73,9 +73,9 @@ new class extends Component
                         Entrenadores
                     </a>
 
-                    <a {{-- href="{{ route('movimientos.salida') }}" --}}
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('movimientos.salida') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('movimientos.salida') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('personas.atletas.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Atletas
                     </a>
                 </div>

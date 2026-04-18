@@ -44,5 +44,15 @@ Route::get('personas/entrenadores/{id}', \App\Livewire\Personas\Entrenador\Show:
     ->middleware(['auth'])
     ->name('personas.entrenadores.show');
 
+Route::get('personas/atletas',\App\Livewire\Personas\Atleta\Index::class)
+    ->middleware(['auth'])
+    ->name('personas.atletas.index');
+Route::get('personas/atletas/create',\App\Livewire\Personas\Atleta\Create::class)
+    ->middleware(['auth'])
+    ->name('personas.atletas.create');
+Route::get('personas/atletas/{id}', \App\Livewire\Personas\Atleta\Show::class)
+    ->middleware(['auth'])
+    ->name('personas.atletas.show');
+
 require __DIR__.'/auth.php';
 

@@ -67,7 +67,7 @@
                         <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                             <option value="">Nacionalidad</option>
                             @foreach($nacionalidad_collection as $nacionalidad)
-                                <option value="{{ $nacionalidad->id }}">{{ $nacionalidad->id === 1 ? 'V' : 'E' }}</option>
+                                <option value="{{ $nacionalidad->id }}">{{ strtoupper($nacionalidad->nombre_nacionalidad) }}</option>
                             @endforeach
                         </select>
                         <x-text-input wire:model="cedula" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />
@@ -93,7 +93,7 @@
                     <select wire:model="genero_id" id="genero" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                         <option value="">Seleccione un género</option>
                         @foreach($genero_collection as $genero)
-                            <option value="{{ $genero->id }}">{{ $genero->nombre_genero }}</option>
+                            <option value="{{ $genero->id }}">{{ $genero->descripcion }}</option>
                         @endforeach
                     </select>
                     <x-input-error :messages="$errors->get('genero_id')" class="mt-2" />

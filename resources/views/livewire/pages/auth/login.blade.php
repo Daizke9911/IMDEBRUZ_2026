@@ -25,8 +25,6 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div class="flex min-h-screen w-full overflow-hidden bg-gradient-to-r from-blue-400 to-blue-200">
-    <!-- Session Status -->
-    {{-- <x-auth-session-status class="mb-4" :status="session('status')" /> --}}
 
     <div class="flex flex-col w-full lg:w-[50%] transition-all duration-700 ease-in-out">
         
@@ -37,7 +35,7 @@ new #[Layout('layouts.guest')] class extends Component
                 
         </div>
 
-        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-150px)] my-10 lg:my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-2xl shadow-black/50 max-lg:border-2 rounded-xl">
+        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-150px)] my-10 lg:my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
             <div class="flex flex-col items-center mx-auto mb-6 ">
                 <h2 class="text-4xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
                 <p class="text-gray-700 text-center">Bienvenido de Vuelta</p>
@@ -81,16 +79,16 @@ new #[Layout('layouts.guest')] class extends Component
                     </label>
                 </div>
 
-                <div class="flex items-center justify-between mt-6">
+                <div class="flex flex-col items-center mt-6">
+                    <x-primary-button class="w-full text-white justify-center bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors">
+                        {{ __('Log in') }}
+                    </x-primary-button>
+
                     @if (Route::has('password.request'))
-                        <a class="underline text-sm text-gray-500 hover:text-blue-600 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors" href="{{ route('password.request') }}" wire:navigate>
+                        <a class="mt-3 py-3 w-full text-sm text-center text-gray-500 hover:text-blue-600 rounded-md hover:bg-gray-200 active:bg-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors" href="{{ route('password.request') }}" wire:navigate>
                             {{ __('Forgot your password?') }}
                         </a>
                     @endif
-
-                    <x-primary-button class="ms-3 bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors">
-                        {{ __('Log in') }}
-                    </x-primary-button>
                 </div>
             </form>
         </div>

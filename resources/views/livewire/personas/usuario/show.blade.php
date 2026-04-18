@@ -28,7 +28,7 @@
                 <h1 class="text-3xl font-bold text-gray-900">{{ $admin->persona->nombre }} {{ $admin->persona->apellido }}</h1>
                 <div class="mt-2 flex items-center justify-center md:justify-start space-x-3">
                     <span class="px-3 py-1 bg-teal-100 text-teal-800 text-xs font-semibold rounded-full uppercase tracking-wider">
-                        {{ $admin->rol->nombre_rol }}
+                        {{ $admin->rol->descripcion }}
                     </span>
                     <span class="text-sm text-gray-500 flex items-center">
                         <i class='bx bx-id-card mr-1'></i> {{ $admin->persona->nacionalidad_id === 1 ? 'V' : 'E' }}-{{ $admin->persona->cedula }}
@@ -83,7 +83,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Género</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-user-pin text-gray-400 mr-2 text-lg'></i>
-                        {{ $admin->persona->genero->nombre_genero ?? 'No registrado' }}
+                        {{ $admin->persona->genero->descripcion ?? 'No registrado' }}
                     </div>
                 </div>
 

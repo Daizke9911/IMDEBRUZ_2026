@@ -2,16 +2,38 @@
     <div class="flex justify-between items-center mb-6">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Entrenadores del Sistema</h2>
-            <p class="text-sm text-gray-500 mt-1">Gestión del personal directivo de IMDEBRUZ</p>
+            <p class="text-sm text-gray-500 mt-1">Gestión de los entrenadores de IMDEBRUZ</p>
         </div>
         
-        <a href="{{ route('personas.entrenadores.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm">
-            <i class='bx bx-plus text-xl mr-2'></i>
-            Nuevo Entrenador
-        </a>
+        <div class="flex items-center space-x-3">
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-1">
+                        <label for="search" class="sr-only">Buscar entrenadores</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class='bx bx-search text-gray-400'></i>
+                            </div>
+                            <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, apellido, cédula o correo...">
+                        </div>
+                    </div>
+                    @if($search)
+                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                            <i class='bx bx-x mr-2'></i>
+                            Limpiar
+                        </button>
+                    @endif
+                </div>
+            </div>
+            <a href="{{ route('personas.entrenadores.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm">
+                <i class='bx bx-plus text-xl mr-2'></i>
+                Nuevo Entrenador
+            </a>
+        </div>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
