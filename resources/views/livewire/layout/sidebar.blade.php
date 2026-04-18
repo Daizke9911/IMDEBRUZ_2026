@@ -39,6 +39,7 @@ new class extends Component
                 <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
             </div>
 
+            {{-- Menú desplegable para Personas --}}
             <div x-data="{ openUsuarios: false }" class="space-y-1">
                 <button @click="openUsuarios = ! openUsuarios"
                     class="flex items-center justify-between px-4 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('personas.*') || request()->routeIs('personas.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
@@ -63,20 +64,106 @@ new class extends Component
                     
                     <a href="{{ route('personas.usuarios.index') }}"
                         class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-log-in text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Usuarios
                     </a>
                     
                     <a href="{{ route('personas.entrenadores.index') }}"
                         class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.entrenadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-stopwatch text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Entrenadores
                     </a>
 
                     <a href="{{ route('personas.atletas.index') }}"
                         class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-log-out text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-run text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Atletas
+                    </a>
+                </div>
+            </div>
+
+            {{-- Menu para eventos deportivos --}}
+            <div x-data="{ openUsuarios: false }" class="space-y-1">
+                <button @click="openUsuarios = ! openUsuarios"
+                    class="flex items-center justify-between px-4 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('eventos.*') || request()->routeIs('eventos.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
+                    
+                    <div class="flex items-center">
+                        <i class='bx bx-calendar-event text-xl mr-3 group-hover:text-blue-600 {{ request()->is('eventos.*') || request()->routeIs('eventos.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                        <span class="font-medium">Eventos</span>
+                    </div>
+
+                    <i class='bx bx-chevron-down text-xl transition-transform duration-200' :class="openUsuarios ? 'rotate-180' : ''"></i>
+                </button>
+
+                <div x-show="openUsuarios" 
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 -translate-y-2"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 -translate-y-2"
+                    class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
+                    style="display: none;">
+                    
+                    <a href="{{ route('personas.usuarios.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-football text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Casuales
+                    </a>
+                    
+                    <a href="{{ route('personas.entrenadores.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.entrenadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-crown text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Ligas
+                    </a>
+                </div>
+            </div>
+
+            {{-- Menu para actividades administrativas --}}
+            <div x-data="{ openUsuarios: false }" class="space-y-1">
+                <button @click="openUsuarios = ! openUsuarios"
+                    class="flex items-center justify-between px-4 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('actividades.*') || request()->routeIs('actividades.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
+                    
+                    <div class="flex items-center">
+                        <i class='bx bx-task text-xl mr-3 group-hover:text-blue-600 {{ request()->is('actividades.*') || request()->routeIs('actividades.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                        <span class="font-medium">Actividades</span>
+                    </div>
+
+                    <i class='bx bx-chevron-down text-xl transition-transform duration-200' :class="openUsuarios ? 'rotate-180' : ''"></i>
+                </button>
+
+                <div x-show="openUsuarios" 
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 -translate-y-2"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100 translate-y-0"
+                    x-transition:leave-end="opacity-0 -translate-y-2"
+                    class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
+                    style="display: none;">
+                    
+                    <a href="{{ route('personas.usuarios.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-group text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Escuelas / Clubes
+                    </a>
+
+                    <a href="{{ route('personas.usuarios.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-list-check text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Superviciones
+                    </a>
+
+                    <a href="{{ route('personas.usuarios.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-grid-alt text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Disciplinas
+                    </a>
+
+                    <a href="{{ route('personas.atletas.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-building-house text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Instalaciones
                     </a>
                 </div>
             </div>

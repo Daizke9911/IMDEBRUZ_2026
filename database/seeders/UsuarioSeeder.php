@@ -107,37 +107,43 @@ class UsuarioSeeder extends Seeder
                 'password' => '1234567',
                 'role_id' => '1',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false
+                'cambiar_contrasena' => false,
+                'perfil_completo' => true
             ],
             [
                 'password' => 'password123',
-                'role_id' => '1',
+                'role_id' => '2',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => true
+                'cambiar_contrasena' => false,
+                'perfil_completo' => true
             ],
             [
                 'password' => 'password123',
-                'role_id' => '3',
-                'primera_sesion' => false,
-                'cambiar_contrasena' => true
-            ],
-            [
-                'password' => '1234567',
-                'role_id' => '3',
-                'primera_sesion' => false,
-                'cambiar_contrasena' => false
+                'role_id' => '2',
+                'primera_sesion' => true,
+                'cambiar_contrasena' => true,
+                'perfil_completo' => true
             ],
             [
                 'password' => '1234567',
                 'role_id' => '2',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false
+                'cambiar_contrasena' => false,
+                'perfil_completo' => false
+            ],
+            [
+                'password' => '1234567',
+                'role_id' => '2',
+                'primera_sesion' => true,
+                'cambiar_contrasena' => true,
+                'perfil_completo' => true
             ],
             [
                 'password' => '1234567',
                 'role_id' => '1',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false
+                'cambiar_contrasena' => false,
+                'perfil_completo' => true
             ],
         ];
 
@@ -155,6 +161,7 @@ class UsuarioSeeder extends Seeder
             $user->role_id = $userData['role_id'];
             $user->primera_sesion = $userData['primera_sesion'];
             $user->cambiar_contrasena = $userData['cambiar_contrasena'];
+            $user->perfil_completo = $userData['perfil_completo'];
             $user->persona()->associate($persona);
             $user->save();
 
@@ -162,9 +169,9 @@ class UsuarioSeeder extends Seeder
                 Entrenador::create([
                     'persona_id' => $persona->id,
                     'disciplina_id' => $disciplinaId,
-                    'experiencia_anios' => 5,
-                    'fecha_ingreso' => now()->subYears(3)->format('Y-m-d'),
-                    'certificaciones' => 'Certificación nacional de entrenador',
+                    'experiencia_anios' => null,
+                    'fecha_ingreso' => null,
+                    'certificaciones' => null,
                 ]);
             }
 

@@ -61,7 +61,7 @@
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-phone text-gray-400 mr-2 text-lg'></i>
                         @if($admin->persona->prefijo)
-                            {{ $admin->persona->prefijo->codigo_operadora }}-
+                            0{{ $admin->persona->prefijo->codigo_operadora }}-
                         @endif
                         {{ $admin->persona->telefono ?? 'No registrado' }}
                     </div>

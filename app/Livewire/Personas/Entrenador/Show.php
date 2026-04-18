@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Personas\Entrenador;
 
-use App\Models\User;
+use App\Models\Persona;
 use Livewire\Component;
 
 class Show extends Component
@@ -11,10 +11,12 @@ class Show extends Component
 
     public function mount($id)
     {
-        $this->entrenador = User::with(['persona.prefijo', 'persona.entrenador', 'rol'])
-            ->whereHas('rol', function ($query) {
-                $query->where('sigla_rol', 'ent');
-            })
+        $this->entrenador = Persona::with([
+                'prefijo', 'nacionalidad',
+                'entrenador.disciplina',
+                'user.rol'
+            ])
+            ->whereHas('entrenador') 
             ->findOrFail($id);
     }
     

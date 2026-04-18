@@ -4,15 +4,17 @@ namespace App\Livewire\Personas\Entrenador;
 
 use App\Models\Entrenador;
 use App\Models\Persona;
+use App\Models\Role;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class Index extends Component
 {
-        use WithPagination;
+    use WithPagination;
 
     public $modalEliminar = false;
     public $entrenadorAEliminar = null;
@@ -63,20 +65,44 @@ class Index extends Component
         session()->flash('status', 'Entrenador eliminado del sistema correctamente.');
     }
 
+    public function regenerarAcceso($personaId)
+    {
+        $persona = Persona::findOrFail($personaId);
+        $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
-    
+        $rolEntrenador = Role::where('sigla_rol', 'ent')->first();
+
+        if (!$user) {
+            User::create([
+                'persona_id' => $persona->id,
+                'role_id' => $rolEntrenador->id,
+                'password' => Hash::make($persona->cedula),
+                'primera_sesion' => false,
+                'cambiar_contrasena' => false,
+                'perfil_completo' => false
+            ]);
+        } elseif ($user->trashed()) {
+            $user->restore();
+            $user->update([
+                'created_at' => now(),
+                'password' => Hash::make($persona->cedula)
+            ]);
+        }
+
+        session()->flash('status', 'Acceso regenerado exitosamente. La contraseña temporal es la cédula del entrenador.');
+    }
+
     public function render()
     {
-        $entrenadores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'persona.entrenador', 'rol'])
-            ->whereHas('rol', function ($query) {
-                $query->where('sigla_rol', 'ent');
-            })
-            ->when($this->search, function ($query) {
-                $query->whereHas('persona', function ($personaQuery) {
-                    $personaQuery->where('nombre', 'like', '%' . $this->search . '%')
-                        ->orWhere('apellido', 'like', '%' . $this->search . '%')
-                        ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                        ->orWhere('correo', 'like', '%' . $this->search . '%');
+        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user.rol'
+            ])->has('entrenador')->when($this->search, function ($query) {
+                $query->where(function ($q) {
+                    $q->where('nombre', 'like', '%' . $this->search . '%')
+                      ->orWhere('apellido', 'like', '%' . $this->search . '%')
+                      ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                      ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) {
+                          $disciplinaQuery->where('nombre_disciplina', 'like', '%' . $this->search . '%');
+                      });
                 });
             })
             ->paginate(10);

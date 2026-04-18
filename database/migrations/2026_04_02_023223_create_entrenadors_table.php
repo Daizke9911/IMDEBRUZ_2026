@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('persona_id')->constrained('personas')->cascadeOnDelete();
             $table->foreignId('disciplina_id')->constrained('disciplinas')->restrictOnDelete();
-            $table->bigInteger('experiencia_anios');
-            $table->date('fecha_ingreso');
+            $table->bigInteger('experiencia_anios')->nullable();
+            $table->date('fecha_ingreso')->nullable();
             $table->string('certificaciones')->nullable();
             $table->softDeletes();
             $table->timestamps();

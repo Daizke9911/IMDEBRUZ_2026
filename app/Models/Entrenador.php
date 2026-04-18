@@ -31,4 +31,9 @@ class Entrenador extends Model
     {
         return $this->belongsTo(Disciplina::class);
     }
+
+    public function escuelaClub()
+    {
+        return $this->hasOne(Escuelas_Clubes::class);
+    }
 }

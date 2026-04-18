@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Entrenador;
 
+use App\Models\Disciplina;
 use App\Models\Entrenador;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -22,19 +23,14 @@ class Create extends Component
     public $cedula;
     public $nombre;
     public $apellido;
-    public $correo;
-    public $fecha_nacimiento;
-    public $genero_id;
-    public $prefijo_id;
-    public $telefono;
-    public $direccion;
-    public $foto_perfil;
+    public $disciplina_id;
 
     public $nacionalidad_collection;
     public $genero_collection;
     public $prefijo_collection;
+    public $disciplina_collection;
 
-        public function mount()
+    public function mount()
     {
         $this->collections();
     }
@@ -44,6 +40,7 @@ class Create extends Component
         $this->nacionalidad_collection = Nacionalidad::all();
         $this->genero_collection = Genero::all();
         $this->prefijo_collection = Prefijo::all();
+        $this->disciplina_collection = Disciplina::all();
     }
 
     public function rules()
@@ -58,17 +55,7 @@ class Create extends Component
             ],
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
-            'correo' => [
-                'required',
-                'email',
-                Rule::unique('personas', 'correo')->withoutTrashed()
-            ],
-            'fecha_nacimiento' => 'required|date|before:today',
-            'genero_id' => 'required|exists:generos,id',
-            'prefijo_id' => 'nullable|exists:prefijos,id',
-            'telefono' => 'nullable|string|max:20',
-            'direccion' => 'nullable|string|max:255',
-            'foto_perfil' => 'nullable|image|max:2048'
+            'disciplina_id' => 'required|exists:disciplinas,id'
         ];
     }
 
@@ -81,24 +68,11 @@ class Create extends Component
     {
         $this->validate();
 
-        $rutaFoto = null;
-        if ($this->foto_perfil) {
-            // Se guarda en storage/app/public/fotos_perfil y devuelve la ruta
-            $rutaFoto = $this->foto_perfil->store('fotos_perfil', 'public');
-        }
-
         $persona = Persona::create([
             'nacionalidad_id' => $this->nacionalidad_id,
             'cedula' => $this->cedula,
             'nombre' => $this->nombre,
             'apellido' => $this->apellido,
-            'correo' => $this->correo,
-            'fecha_nacimiento' => $this->fecha_nacimiento,
-            'genero_id' => $this->genero_id,
-            'prefijo_id' => $this->prefijo_id,
-            'telefono' => $this->telefono,
-            'direccion' => $this->direccion,
-            'foto_perfil' => $rutaFoto
         ]);
 
         $rolEntrenador = Role::where('sigla_rol', 'ent')->first();
@@ -108,12 +82,14 @@ class Create extends Component
             'role_id' => $rolEntrenador->id,
             'password' => Hash::make($this->cedula),
             'primera_sesion' => false,
-            'cambiar_contrasena' => false
+            'cambiar_contrasena' => false,
+            'perfil_completado' => false
         ]);
 
-/*         Entrenador::create([
+        Entrenador::create([
             'persona_id' => $persona->id,
-        ]); */
+            'disciplina_id' => $this->disciplina_id
+        ]);
 
         session()->flash('status', 'Entrenador registrado con éxito. Su contraseña temporal es su número de cédula.');
         $this->redirectRoute('personas.entrenadores.index', navigate: true);

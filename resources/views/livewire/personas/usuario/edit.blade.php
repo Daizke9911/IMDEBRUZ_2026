@@ -118,7 +118,7 @@
                                 <select wire:model="prefijo_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                                     <option value="">Operadora</option>
                                     @foreach($prefijo_collection as $prefijo)
-                                        <option value="{{ $prefijo->id }}">{{ $prefijo->codigo_operadora }}</option>
+                                        <option value="{{ $prefijo->id }}">0{{ $prefijo->codigo_operadora }}</option>
                                     @endforeach
                                 </select>
                                 <x-text-input wire:model="telefono" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />

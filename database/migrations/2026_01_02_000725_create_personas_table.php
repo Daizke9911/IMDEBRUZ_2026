@@ -16,11 +16,11 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('apellido');
             $table->string('cedula')->unique();
-            $table->foreignId('nacionalidad_id')->constrained('nacionalidads')->restrictOnDelete()->cascadeOnUpdate();
-            $table->string('correo')->unique();
+            $table->foreignId('nacionalidad_id')->nullable()->constrained('nacionalidads')->restrictOnDelete()->cascadeOnUpdate();
+            $table->string('correo')->unique()->nullable();
             $table->date('fecha_nacimiento')->nullable();
-            $table->foreignId('genero_id')->constrained('generos')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('prefijo_id')->constrained('prefijos')->restrictOnDelete()->cascadeOnUpdate();
+            $table->foreignId('genero_id')->nullable()->constrained('generos')->restrictOnDelete()->cascadeOnUpdate();
+            $table->foreignId('prefijo_id')->nullable()->constrained('prefijos')->restrictOnDelete()->cascadeOnUpdate();
             $table->string('telefono')->nullable();
             $table->string('direccion')->nullable();
             $table->string('foto_perfil')->nullable();

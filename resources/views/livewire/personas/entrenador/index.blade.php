@@ -40,8 +40,8 @@
                     <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                         <th class="p-4 font-semibold">Cédula</th>
                         <th class="p-4 font-semibold">Nombre y Apellido</th>
-                        <th class="p-4 font-semibold">Correo Electrónico</th>
-                        <th class="p-4 font-semibold">Teléfono</th>
+                        <th class="p-4 font-semibold">Disciplina</th>
+                        <th class="p-4 font-semibold">Estatus</th>
                         <th class="p-4 font-semibold text-center">Acciones</th>
                     </tr>
                 </thead>
@@ -51,7 +51,7 @@
                             
                             <td class="p-4 text-gray-700 font-medium">
                                 <div class="flex items-center space-x-2">
-                                    <span>{{ $entrenador->persona->nacionalidad->id === 1 ? 'V' : 'E' }}-{{ $entrenador->persona->cedula }}</span>
+                                    <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad) }}-{{ $entrenador->cedula }}</span>
                                     
                                     @if($entrenador->cambiar_contrasena)
                                         <div class="relative group flex items-center">
@@ -68,18 +68,39 @@
                             </td>
                             
                             <td class="p-4 text-gray-900">
-                                {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
+                                {{ $entrenador->nombre }} {{ $entrenador->apellido }}
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                {{ $entrenador->persona->correo }}
+                                {{ ucfirst($entrenador->entrenador->disciplina->nombre_disciplina) }}
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                @if($entrenador->persona->prefijo)
-                                    {{ $entrenador->persona->prefijo->codigo }} 
+                                @if($entrenador->user && $entrenador->user->perfil_completo && $entrenador->user->cambiar_contrasena)
+                                    <div class="relative group flex items-center bg-green-300 rounded-lg">
+                                        <p class="mx-auto text-gray-800">Usuario Activo</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Este entrenador tiene la información de perfil completa y es usuario del sistema.
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+                                @elseif($entrenador->user && (!$entrenador->user->cambiar_contrasena || !$entrenador->user->perfil_completo))
+                                    <div class="relative group flex items-center bg-yellow-300 rounded-lg">
+                                        <p class="mx-auto text-gray-800">Usuario en Espera</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Este entrenador tiene 48 horas para completar la información de perfil y registrar su cuenta de usuario.
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="relative group flex items-center bg-red-300 rounded-lg">
+                                        <p class="mx-auto text-gray-800">Sin Usuario</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Este entrenador tiene la información de perfil incompleto y no tiene cuenta de usuario.
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
                                 @endif
-                                {{ $entrenador->persona->telefono ?? 'No registrado' }}
                             </td>
                             
                             <td class="p-4">
@@ -90,9 +111,55 @@
                                     <button wire:click="$dispatch('editar-entrenador', { id: {{ $entrenador->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Entrenador">
                                         <i class='bx bx-edit text-xl'></i>
                                     </button>
-                                    <button wire:click="confirmarEliminacion({{ $entrenador->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
-                                        <i class='bx bx-trash text-xl'></i>
-                                    </button>
+                                    <div class="flex items-center space-x-2">
+    
+                                    @if(!$entrenador->user)
+                                        
+                                        <div x-data="{ open: false }" class="relative inline-block text-left">
+                                            
+                                            <button @click="open = !open" @click.outside="open = false" 
+                                                class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
+                                                <i class='bx bx-chevron-down text-lg text-slate-500' 
+                                                :class="{'rotate-180': open, 'rotate-0': !open}" 
+                                                style="transition: transform 0.2s;"></i>
+                                            </button>
+
+                                            <div x-show="open" 
+                                                style="display: none;"
+                                                x-transition:enter="transition ease-out duration-100"
+                                                x-transition:enter-start="transform opacity-0 scale-95"
+                                                x-transition:enter-end="transform opacity-100 scale-100"
+                                                x-transition:leave="transition ease-in duration-75"
+                                                x-transition:leave-start="transform opacity-100 scale-100"
+                                                x-transition:leave-end="transform opacity-0 scale-95"
+                                                class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                                
+                                                <div class="py-1">
+                                                    <button wire:click="regenerarAcceso({{ $entrenador->id }})"
+                                                        class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
+                                                        <i class='bx bx-paper-plane mr-2 text-lg'></i>
+                                                        Reenviar Solicitud
+                                                    </button>
+                                                    
+                                                    <hr class="border-slate-100 my-1">
+
+                                                    <button wire:click="eliminar({{ $entrenador->id }})"
+                                                        wire:confirm="¿Estás seguro de que deseas eliminar este entrenador?"
+                                                        class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                        <i class='bx bx-trash mr-2 text-lg'></i>
+                                                        Eliminar Registro
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    @else
+                                        
+                                        <button wire:click="confirmarEliminacion({{ $entrenador->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
+                                            <i class='bx bx-trash text-xl'></i>
+                                        </button>
+
+                                    @endif
                                 </div>
                             </td>
                         </tr>

@@ -18,4 +18,9 @@ class Disciplina extends Model
     {
         return $this->hasMany(Atleta::class);
     }
+
+    public function escuelasClubes()
+    {
+        return $this->hasMany(Escuelas_Clubes::class);
+    }
 }

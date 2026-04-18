@@ -28,6 +28,7 @@ class User extends Authenticatable
         'role_id',
         'primera_sesion',
         'cambiar_contrasena',
+        'perfil_completo',
     ];
 
     /**
@@ -52,6 +53,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'primera_sesion' => 'boolean',
             'cambiar_contrasena' => 'boolean',
+            'perfil_completo' => 'boolean'
         ];
     }
 

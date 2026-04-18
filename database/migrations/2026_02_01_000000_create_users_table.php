@@ -17,11 +17,14 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->foreignId('role_id')->constrained('roles')->restrictOnDelete()->cascadeOnUpdate();
-            $table->boolean('primera_sesion')->default(false);
-            $table->boolean('cambiar_contrasena')->default(false);
+           
+            $table->boolean('perfil_completo')->default(false); //PARA LOS ENTRENADORES Y ATLETAS
+            $table->boolean('primera_sesion')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
+            $table->boolean('cambiar_contrasena')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
+            
             $table->rememberToken();
-            $table->softDeletes();
             $table->timestamps();
+            $table->softDeletes();
 
         });
 

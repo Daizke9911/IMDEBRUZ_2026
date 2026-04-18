@@ -83,7 +83,7 @@ class Create extends Component
         $rutaFoto = null;
         if ($this->foto_perfil) {
             // Se guarda en storage/app/public/fotos_perfil y devuelve la ruta
-            $rutaFoto = $this->foto_perfil->store('fotos_perfil', 'public');
+            $rutaFoto = $this->foto_perfil->store('perfiles/administradores', 'public');
         }
 
         $persona = Persona::create([
@@ -107,7 +107,8 @@ class Create extends Component
             'role_id' => $rolAdmin->id,
             'password' => Hash::make($this->cedula),
             'primera_sesion' => false,
-            'cambiar_contrasena' => false
+            'cambiar_contrasena' => false,
+            'perfil_completado' => true
         ]);
 
         session()->flash('status', 'Administrador registrado con éxito. Su contraseña temporal es su número de cédula.');
