@@ -28,9 +28,9 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $rolUsuario = strtolower($user->rol->nombre_rol); 
+        $rolUsuario = strtolower($user->rol->sigla_rol); 
         
-        if (!in_array($rolUsuario, ['atleta', 'entrenador'])) {
+        if (!in_array($rolUsuario, ['atl', 'ent'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Acceso denegado. Esta aplicación móvil es de uso exclusivo para Atletas y Entrenadores.'
@@ -49,7 +49,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'nombre' => $user->persona->nombre,
                 'apellido' => $user->persona->apellido,
-                'rol' => $rolUsuario
+                'rol' => $user->rol->descripcion
             ]
         ], 200);
     }
