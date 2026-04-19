@@ -53,11 +53,11 @@
                                 <div class="flex items-center space-x-2">
                                     <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad) }}-{{ $entrenador->cedula }}</span>
                                     
-                                    @if($entrenador->cambiar_contrasena)
+                                    @if(!$entrenador->user->cambiar_contrasena)
                                         <div class="relative group flex items-center">
                                             <i class='bx bx-info-circle text-amber-500 text-lg cursor-help'></i>
                                             
-                                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-52 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                                 Este usuario aún no ha realizado su primer inicio de sesión ni ha cambiado su contraseña.
                                                 
                                                 <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
@@ -143,8 +143,7 @@
                                                     
                                                     <hr class="border-slate-100 my-1">
 
-                                                    <button wire:click="eliminar({{ $entrenador->id }})"
-                                                        wire:confirm="¿Estás seguro de que deseas eliminar este entrenador?"
+                                                    <button wire:click="confirmarEliminacion({{ $entrenador->id }})"
                                                         class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
                                                         <i class='bx bx-trash mr-2 text-lg'></i>
                                                         Eliminar Registro

@@ -43,9 +43,7 @@ class LoginForm extends Form
             ]);
         }
 
-        $nombreRol = strtolower($persona->user->rol->sigla_rol); 
-
-        if ($nombreRol !== 'admin') {
+        if (! $persona->administrador) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

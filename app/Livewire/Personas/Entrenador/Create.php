@@ -12,7 +12,6 @@ use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
 use App\Models\Prefijo;
-use App\Models\Role;
 use App\Models\User;
 
 class Create extends Component
@@ -75,11 +74,8 @@ class Create extends Component
             'apellido' => $this->apellido,
         ]);
 
-        $rolEntrenador = Role::where('sigla_rol', 'ent')->first();
-
         User::create([
             'persona_id' => $persona->id,
-            'role_id' => $rolEntrenador->id,
             'password' => Hash::make($this->cedula),
             'primera_sesion' => false,
             'cambiar_contrasena' => false,

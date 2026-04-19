@@ -5,10 +5,10 @@ namespace Database\Seeders;
 use App\Models\Persona;
 use App\Models\Prefijo;
 use App\Models\User;
-use App\Models\Role;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\Atleta;
+use App\Models\Administrador;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -105,51 +105,42 @@ class UsuarioSeeder extends Seeder
         $users = [
             [
                 'password' => '1234567',
-                'role_id' => '1',
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
                 'perfil_completo' => true
             ],
             [
                 'password' => 'password123',
-                'role_id' => '2',
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
                 'perfil_completo' => true
             ],
             [
                 'password' => 'password123',
-                'role_id' => '2',
                 'primera_sesion' => true,
                 'cambiar_contrasena' => true,
                 'perfil_completo' => true
             ],
             [
                 'password' => '1234567',
-                'role_id' => '2',
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
                 'perfil_completo' => false
             ],
             [
                 'password' => '1234567',
-                'role_id' => '2',
                 'primera_sesion' => true,
                 'cambiar_contrasena' => true,
                 'perfil_completo' => true
             ],
             [
                 'password' => '1234567',
-                'role_id' => '1',
-                'primera_sesion' => false,
-                'cambiar_contrasena' => false,
+                'primera_sesion' => true,
+                'cambiar_contrasena' => true,
                 'perfil_completo' => true
             ],
         ];
 
-        $adminRoleId = Role::where('sigla_rol', 'admin')->value('id');
-        $entrenadorRoleId = Role::where('sigla_rol', 'ent')->value('id');
-        $atletaRoleId = Role::where('sigla_rol', 'atl')->value('id');
         $disciplinaId = Disciplina::where('nombre_disciplina', 'futbol')->value('id') ?? Disciplina::first()->id;
 
         foreach ($personas->values() as $index => $personaData) {
@@ -158,14 +149,18 @@ class UsuarioSeeder extends Seeder
 
             $user = new User();
             $user->password = $userData['password'];
-            $user->role_id = $userData['role_id'];
             $user->primera_sesion = $userData['primera_sesion'];
             $user->cambiar_contrasena = $userData['cambiar_contrasena'];
             $user->perfil_completo = $userData['perfil_completo'];
             $user->persona()->associate($persona);
             $user->save();
 
-            if ((int) $user->role_id === $entrenadorRoleId) {
+            if (in_array($index, [0, 4, 5])) {
+                Administrador::create([
+                    'persona_id' => $persona->id,
+                    'cargo' => 'Administrador del Sistema',
+                ]);
+            } elseif (in_array($index, [1, 2])) {
                 Entrenador::create([
                     'persona_id' => $persona->id,
                     'disciplina_id' => $disciplinaId,
@@ -173,9 +168,7 @@ class UsuarioSeeder extends Seeder
                     'fecha_ingreso' => null,
                     'certificaciones' => null,
                 ]);
-            }
-
-            if ((int) $user->role_id === $atletaRoleId) {
+            } elseif ($index === 3) {
                 Atleta::create([
                     'persona_id' => $persona->id,
                     'disciplina_id' => $disciplinaId,

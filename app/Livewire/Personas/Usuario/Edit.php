@@ -52,22 +52,22 @@ class Edit extends Component
     #[On('editar-administrador')]
     public function cargarDatos($id)
     {
-        $user = User::with('persona')->findOrFail($id);
+        $persona = Persona::with('user')->findOrFail($id);
         
-        $this->userId = $user->id;
-        $this->personaId = $user->persona->id;
+        $this->personaId = $persona->id;
+        $this->userId = $persona->user->id;
         
-        $this->nacionalidad_id = $user->persona->nacionalidad_id;
-        $this->cedula = $user->persona->cedula;
-        $this->nombre = $user->persona->nombre;
-        $this->apellido = $user->persona->apellido;
-        $this->correo = $user->persona->correo;
-        $this->fecha_nacimiento = $user->persona->fecha_nacimiento->format('Y-m-d');
-        $this->genero_id = $user->persona->genero_id;
-        $this->prefijo_id = $user->persona->prefijo_id;
-        $this->telefono = $user->persona->telefono;
-        $this->direccion = $user->persona->direccion;
-        $this->foto_perfil = $user->persona->foto_perfil;
+        $this->nacionalidad_id = $persona->nacionalidad_id;
+        $this->cedula = $persona->cedula;
+        $this->nombre = $persona->nombre;
+        $this->apellido = $persona->apellido;
+        $this->correo = $persona->correo;
+        $this->fecha_nacimiento = $persona->fecha_nacimiento->format('Y-m-d');
+        $this->genero_id = $persona->genero_id;
+        $this->prefijo_id = $persona->prefijo_id;
+        $this->telefono = $persona->telefono;
+        $this->direccion = $persona->direccion;
+        $this->foto_perfil = $persona->foto_perfil;
 
         $this->collections();
 
@@ -90,14 +90,14 @@ class Edit extends Component
             'foto_perfil_nueva' => 'nullable|image|max:2048',
         ]);
 
-        $persona = Persona::with('user.rol')->findOrFail($this->personaId);
+        $persona = Persona::with('administrador')->findOrFail($this->personaId);
 
-        if (! $persona->user || ! $persona->user->rol || strtolower($persona->user->rol->sigla_rol) !== 'admin') {
+        if (! $persona->user || ! $persona->administrador) {
             abort(403, 'La persona seleccionada no es un administrador.');
         }
 
         if ($this->foto_perfil_nueva) {
-            $rutaFoto = $this->foto_perfil_nueva->store('foto_perfil_nueva', 'public');
+            $rutaFoto = $this->foto_perfil_nueva->store('perfiles/administradores', 'public');
             $persona->foto_perfil = $rutaFoto;
         }
 
@@ -112,6 +112,10 @@ class Edit extends Component
             'prefijo_id' => $this->prefijo_id,
             'telefono' => $this->telefono,
             'direccion' => $this->direccion,
+        ]);
+
+        $persona->administrador->update([
+            'cargo' => 'papa'
         ]);
 
         $this->abierto = false;

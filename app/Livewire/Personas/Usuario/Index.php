@@ -5,6 +5,7 @@ namespace App\Livewire\Personas\Usuario;
 use App\Models\Persona;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
@@ -31,9 +32,9 @@ class Index extends Component
 
     public function confirmarEliminacion($id)
     {
-        $this->adminAEliminar = $id;
-        $user = User::findOrFail($id);
-        $persona = $user->persona;
+        $persona = Persona::findOrFail($id);
+        $user = $persona->user;
+        $this->adminAEliminar = $user->id;
         $this->nombreAdminAEliminar = $persona->nombre . ' ' . $persona->apellido;
         $this->modalEliminar = true;
     }
@@ -52,7 +53,11 @@ class Index extends Component
 
         $user->delete();
         
-        Persona::findOrFail($personaId)->delete();
+        $persona = Persona::findOrFail($personaId);
+        if ($persona->administrador) {
+            $persona->administrador->delete();
+        }
+        $persona->delete();
 
         $this->modalEliminar = false;
         $this->adminAEliminar = null;
@@ -60,16 +65,38 @@ class Index extends Component
 
         session()->flash('status', 'Administrador eliminado del sistema correctamente.');
     }
+        
+    public function regenerarAcceso($personaId)
+    {
+        $persona = Persona::findOrFail($personaId);
+        $user = User::withTrashed()->where('persona_id', $personaId)->first();
+
+        if (!$user) {
+            User::create([
+                'persona_id' => $persona->id,
+                'password' => Hash::make($persona->cedula),
+                'primera_sesion' => false,
+                'cambiar_contrasena' => false,
+                'perfil_completo' => true
+            ]);
+        } elseif ($user->trashed()) {
+            $user->restore();
+            $user->update([
+                'created_at' => now(),
+                'password' => Hash::make($persona->cedula)
+            ]);
+        }
+
+        session()->flash('status', 'Acceso regenerado exitosamente. La contraseña temporal es la cédula del administrador.');
+    }
 
     public function render()
     {
-        $administradores = User::with(['persona.prefijo', 'persona.nacionalidad', 'persona.genero', 'rol'])
-            ->whereHas('rol', function ($query) {
-                $query->where('sigla_rol', 'admin');
-            })
+        $administradores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'user', 'administrador'])
+            ->has('administrador')
             ->when($this->search, function ($query) {
-                $query->whereHas('persona', function ($subQuery) {
-                    $subQuery->where('nombre', 'like', '%' . $this->search . '%')
+                $query->where(function ($q) {
+                    $q->where('nombre', 'like', '%' . $this->search . '%')
                         ->orWhere('apellido', 'like', '%' . $this->search . '%')
                         ->orWhere('cedula', 'like', '%' . $this->search . '%')
                         ->orWhere('correo', 'like', '%' . $this->search . '%');

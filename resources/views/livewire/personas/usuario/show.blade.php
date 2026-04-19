@@ -15,8 +15,8 @@
         <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
             
             <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white">
-                @if ($admin->persona->foto_perfil)
-                    <img src="{{ asset('storage/' . $admin->persona->foto_perfil) }}" alt="Foto de {{ $admin->persona->nombre }}" class="h-full w-full object-cover">
+                @if ($admin->foto_perfil)
+                    <img src="{{ asset('storage/' . $admin->foto_perfil) }}" alt="Foto de {{ $admin->nombre }}" class="h-full w-full object-cover">
                 @else
                     <div class="h-full w-full flex items-center justify-center bg-gray-100 text-gray-400">
                         <i class='bx bx-user text-6xl'></i>
@@ -25,13 +25,13 @@
             </div>
 
             <div class="text-center md:text-left flex-1 mt-2">
-                <h1 class="text-3xl font-bold text-gray-900">{{ $admin->persona->nombre }} {{ $admin->persona->apellido }}</h1>
+                <h1 class="text-3xl font-bold text-gray-900">{{ $admin->nombre }} {{ $admin->apellido }}</h1>
                 <div class="mt-2 flex items-center justify-center md:justify-start space-x-3">
                     <span class="px-3 py-1 bg-teal-100 text-teal-800 text-xs font-semibold rounded-full uppercase tracking-wider">
-                        {{ $admin->rol->descripcion }}
+                        ADMINISTRADOR
                     </span>
                     <span class="text-sm text-gray-500 flex items-center">
-                        <i class='bx bx-id-card mr-1'></i> {{ $admin->persona->nacionalidad_id === 1 ? 'V' : 'E' }}-{{ $admin->persona->cedula }}
+                        <i class='bx bx-id-card mr-1'></i> {{ $admin->nacionalidad_id === 1 ? 'V' : 'E' }}-{{ $admin->cedula }}
                     </span>
                 </div>
             </div>
@@ -52,7 +52,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Correo Electrónico</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-envelope text-gray-400 mr-2 text-lg'></i>
-                        {{ $admin->persona->correo }}
+                        {{ $admin->correo }}
                     </div>
                 </div>
 
@@ -60,10 +60,10 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Teléfono</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-phone text-gray-400 mr-2 text-lg'></i>
-                        @if($admin->persona->prefijo)
-                            0{{ $admin->persona->prefijo->codigo_operadora }}-
+                        @if($admin->prefijo)
+                            0{{ $admin->prefijo->codigo_operadora }}-
                         @endif
-                        {{ $admin->persona->telefono ?? 'No registrado' }}
+                        {{ $admin->telefono ?? 'No registrado' }}
                     </div>
                 </div>
 
@@ -71,8 +71,8 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Fecha de Nacimiento</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-calendar text-gray-400 mr-2 text-lg'></i>
-                        @if($admin->persona->fecha_nacimiento)
-                            {{ \Carbon\Carbon::parse($admin->persona->fecha_nacimiento)->format('d/m/Y') }}
+                        @if($admin->fecha_nacimiento)
+                            {{ \Carbon\Carbon::parse($admin->fecha_nacimiento)->format('d/m/Y') }}
                         @else
                             No registrada
                         @endif
@@ -83,7 +83,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Género</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-user-pin text-gray-400 mr-2 text-lg'></i>
-                        {{ $admin->persona->genero->descripcion ?? 'No registrado' }}
+                        {{ $admin->genero->descripcion ?? 'No registrado' }}
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Dirección de Domicilio</span>
                     <div class="text-gray-900 font-medium flex items-start">
                         <i class='bx bx-map text-gray-400 mr-2 text-lg mt-0.5'></i>
-                        {{ $admin->persona->direccion ?? 'No registrada' }}
+                        {{ $admin->direccion ?? 'No registrada' }}
                     </div>
                 </div>
 

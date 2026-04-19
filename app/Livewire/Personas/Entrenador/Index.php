@@ -4,7 +4,6 @@ namespace App\Livewire\Personas\Entrenador;
 
 use App\Models\Entrenador;
 use App\Models\Persona;
-use App\Models\Role;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -32,37 +31,41 @@ class Index extends Component
         // :)
     }
 
-        public function confirmarEliminacion($id)
+    public function confirmarEliminacion($id)
     {
         $this->entrenadorAEliminar = $id;
-        $user = User::findOrFail($id);
-        $persona = $user->persona;
+        
+        $persona = Persona::findOrFail($id);
+        
         $this->nombreEntrenadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
         $this->modalEliminar = true;
     }
 
     public function eliminar()
     {
-        if ($this->entrenadorAEliminar == Auth::id()) {
+        $persona = Persona::with(['user', 'entrenador'])->findOrFail($this->entrenadorAEliminar);
+
+        if ($persona->user && $persona->user->id === Auth::id()) {
             $this->modalEliminar = false;
             session()->flash('status', 'Por seguridad, no puedes eliminar tu propia cuenta mientras tienes sesión iniciada.');
             return;
         }
 
-        $user = User::findOrFail($this->entrenadorAEliminar);
-        
-        $personaId = $user->persona_id;
+        if ($persona->user) {
+            $persona->user->delete();
+        }
 
-        $user->delete();
-        
-        Persona::findOrFail($personaId)->delete();
-        /* Entrenador::findOrFail($personaId)->delete(); */
+        if ($persona->entrenador) {
+            $persona->entrenador->delete();
+        }
+
+        $persona->delete();
 
         $this->modalEliminar = false;
         $this->entrenadorAEliminar = null;
         $this->nombreEntrenadorAEliminar = null;
 
-        session()->flash('status', 'Entrenador eliminado del sistema correctamente.');
+        session()->flash('status', 'Entrenador y todos sus accesos han sido eliminados correctamente.');
     }
 
     public function regenerarAcceso($personaId)
@@ -70,12 +73,9 @@ class Index extends Component
         $persona = Persona::findOrFail($personaId);
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
-        $rolEntrenador = Role::where('sigla_rol', 'ent')->first();
-
         if (!$user) {
             User::create([
                 'persona_id' => $persona->id,
-                'role_id' => $rolEntrenador->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
@@ -94,14 +94,16 @@ class Index extends Component
 
     public function render()
     {
-        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user.rol'
+        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user'
             ])->has('entrenador')->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('nombre', 'like', '%' . $this->search . '%')
-                      ->orWhere('apellido', 'like', '%' . $this->search . '%')
+                $termino = strtolower($this->search);
+
+                $query->where(function ($q) use ($termino) {
+                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
                       ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) {
-                          $disciplinaQuery->where('nombre_disciplina', 'like', '%' . $this->search . '%');
+                      ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) use ($termino) {
+                          $disciplinaQuery->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
                       });
                 });
             })

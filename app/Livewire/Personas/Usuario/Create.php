@@ -2,11 +2,11 @@
 
 namespace App\Livewire\Personas\Usuario;
 
+use App\Models\Administrador;
 use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
 use App\Models\Prefijo;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
@@ -100,15 +100,17 @@ class Create extends Component
             'foto_perfil' => $rutaFoto
         ]);
 
-        $rolAdmin = Role::where('sigla_rol', 'admin')->first();
-
         User::create([
             'persona_id' => $persona->id,
-            'role_id' => $rolAdmin->id,
             'password' => Hash::make($this->cedula),
             'primera_sesion' => false,
             'cambiar_contrasena' => false,
             'perfil_completado' => true
+        ]);
+
+        Administrador::create([
+            'persona_id' => $persona->id,
+            'cargo' => 'papa'
         ]);
 
         session()->flash('status', 'Administrador registrado con éxito. Su contraseña temporal es su número de cédula.');

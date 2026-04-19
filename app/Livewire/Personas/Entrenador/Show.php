@@ -14,7 +14,7 @@ class Show extends Component
         $this->entrenador = Persona::with([
                 'prefijo', 'nacionalidad',
                 'entrenador.disciplina',
-                'user.rol'
+                'user'
             ])
             ->whereHas('entrenador') 
             ->findOrFail($id);

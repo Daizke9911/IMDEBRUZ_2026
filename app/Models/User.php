@@ -25,7 +25,6 @@ class User extends Authenticatable
     protected $fillable = [
         'persona_id',
         'password',
-        'role_id',
         'primera_sesion',
         'cambiar_contrasena',
         'perfil_completo',
@@ -70,11 +69,6 @@ class User extends Authenticatable
     public function persona()
     {
         return $this->belongsTo(Persona::class);
-    }
-
-    public function rol()
-    {
-        return $this->belongsTo(Role::class, 'role_id');
     }
 
     public function preguntasSeguridad()

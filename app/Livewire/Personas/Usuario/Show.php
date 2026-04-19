@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Personas\Usuario;
 
-use App\Models\User;
+use App\Models\Persona;
 use Livewire\Component;
 
 class Show extends Component
@@ -11,10 +11,7 @@ class Show extends Component
 
     public function mount($id)
     {
-        $this->admin = User::with(['persona.prefijo', 'rol'])
-            ->whereHas('rol', function ($query) {
-                $query->where('sigla_rol', 'admin');
-            })
+        $this->admin = Persona::with(['prefijo', 'user', 'administrador'])
             ->findOrFail($id);
     }
 
