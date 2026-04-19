@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Index extends Component
 {
-        use WithPagination;
+    use WithPagination;
 
     public $modalEliminar = false;
     public $atletaAEliminar = null;
@@ -30,7 +30,7 @@ class Index extends Component
         // :)
     }
 
-        public function confirmarEliminacion($id)
+    public function confirmarEliminacion($id)
     {
         $this->atletaAEliminar = $id;
         $user = User::findOrFail($id);
@@ -63,7 +63,10 @@ class Index extends Component
         session()->flash('status', 'Atleta eliminado del sistema correctamente.');
     }
 
-
+    protected function aunteticacion()
+    {
+        Auth::user()->hasRole('administrador');
+    }
     
     public function render()
     {

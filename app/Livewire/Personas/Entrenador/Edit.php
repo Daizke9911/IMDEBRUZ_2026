@@ -42,7 +42,7 @@ class Edit extends Component
     public $nacionalidad_collection;
     public $genero_collection;
     public $prefijo_collection;
-    public $disciplina_colletion;
+    public $disciplina_collection;
 
     public function mount()
     {
@@ -54,7 +54,7 @@ class Edit extends Component
         $this->nacionalidad_collection = Nacionalidad::all();
         $this->genero_collection = Genero::all();
         $this->prefijo_collection = Prefijo::all();
-        $this->disciplina_colletion = Disciplina::all();
+        $this->disciplina_collection = Disciplina::all();
     }
 
     #[On('editar-entrenador')]
@@ -122,7 +122,7 @@ class Edit extends Component
 
         $persona = Persona::with('user')->findOrFail($this->personaId);
 
-        if (! $persona->entrenador()->exists()) {
+        if (! $persona->entrenador()->exists() || ! $persona->user->hasRole('entrenador')) {
             abort(403, 'La persona seleccionada no es un entrenador.');
         }
 
@@ -147,6 +147,10 @@ class Edit extends Component
             'prefijo_id' => $this->prefijo_id,
             'telefono' => $this->telefono,
             'direccion' => $this->direccion,
+        ]);
+
+        $persona->entrenador->update([
+            'disciplina_id' => $this->disciplina_id
         ]);
 
         if ($cedulaCambiada && $persona->user && ! $persona->user->perfil_completo) {

@@ -14,7 +14,12 @@ class Disciplina extends Model
         'descripcion',
     ];
 
-    public function atletas()
+    public function entrenador()
+    {
+        return $this->hasMany(Entrenador::class);
+    }
+
+    public function atleta()
     {
         return $this->hasMany(Atleta::class);
     }

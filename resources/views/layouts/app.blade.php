@@ -32,9 +32,9 @@
                         <i class='bx bx-menu text-3xl'></i>
                     </button>
 
-                    <div class="bg-blue-600 max-md:pl-14 pb-2 pr-2 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                        <h1 class="text-xl font-semibold text-gray-50 md:text-gray-500 ml-4 md:ml-0 md:bg-white/90 md:shadow-xl h-full flex items-center pl-8 pr-20 md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-50px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                            {{ $title ?? 'Dashboard' }}
+                    <div class="bg-blue-600 max-md:pl-14 pb-2 pr-2 w-72 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+                        <h1 class="max-lg:hidden text-xl font-semibold md:text-gray-500 ml-4 md:ml-0 md:bg-white/90 md:shadow-xl h-full flex items-center pl-8 pr-20 md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-50px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+                            {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}
                         </h1>
                     </div>
                     
@@ -54,6 +54,8 @@
 
             </div>
         </div>
+
+        <x-alertas-tostadas />
 
     </body>
 </html>

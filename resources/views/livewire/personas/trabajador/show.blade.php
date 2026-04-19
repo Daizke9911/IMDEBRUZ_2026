@@ -3,9 +3,9 @@
     <div class="mb-6 flex items-center justify-between">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Perfil del Administrador</h2>
-            <p class="text-sm text-gray-500 mt-1">Detalles completos del usuario del sistema</p>
+            <p class="text-sm text-gray-500 mt-1">Detalles completos del trabajador del sistema</p>
         </div>
-        <a href="{{ route('personas.usuarios.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
+        <a href="{{ route('personas.trabajadores.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
             <i class='bx bx-arrow-back mr-2'></i> Volver a la lista
         </a>
     </div>
@@ -100,6 +100,6 @@
     </div>
 
 
-    <livewire:personas.usuario.edit />
+    <livewire:personas.trabajador.edit />
 
 </div>

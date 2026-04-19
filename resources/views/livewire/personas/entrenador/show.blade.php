@@ -29,7 +29,7 @@
                 <div class="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
                     
                     <span class="px-3 py-1 bg-sky-100 text-sky-800 text-xs font-semibold rounded-full uppercase tracking-wider">
-                        ENTRENADOR
+                        Entrenador de {{$entrenador->entrenador->disciplina->nombre_disciplina}}
                     </span>
                     
                     <span class="text-sm text-gray-500 flex items-center">

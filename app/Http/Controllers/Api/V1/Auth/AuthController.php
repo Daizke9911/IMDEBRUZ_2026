@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Persona;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -17,20 +18,21 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::whereHas('persona', function ($query) use ($request) {
-            $query->where('cedula', $request->cedula);
-        })->with(['persona', 'rol'])->first();
+        $persona = Persona::where('cedula', $request->cedula)
+            ->with('user.roles')
+            ->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {;
+        if (! $persona || ! $persona->user || ! Hash::check($request->password, $persona->user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Las credenciales proporcionadas son incorrectas.'
             ], 401);
         }
 
-        $rolUsuario = strtolower($user->rol->sigla_rol); 
-        
-        if (!in_array($rolUsuario, ['atl', 'ent'])) {
+        $user = $persona->user;
+        $rolUsuario = strtolower($user->roles->pluck('name')->first() ?? '');
+
+        if (! in_array($rolUsuario, ['atleta', 'entrenador'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Acceso denegado. Esta aplicación móvil es de uso exclusivo para Atletas y Entrenadores.'
@@ -47,9 +49,9 @@ class AuthController extends Controller
             'token' => $token,
             'user' => [
                 'id' => $user->id,
-                'nombre' => $user->persona->nombre,
-                'apellido' => $user->persona->apellido,
-                'rol' => $user->rol->descripcion
+                'nombre' => $persona->nombre,
+                'apellido' => $persona->apellido,
+                'rol' => $rolUsuario,
             ]
         ], 200);
     }

@@ -43,7 +43,7 @@ class LoginForm extends Form
             ]);
         }
 
-        if (! $persona->administrador) {
+        if (!$persona->trabajador || !$persona->user->hasRole('administrador')) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

@@ -5,7 +5,7 @@
         <div class="w-full h-2 flex justify-end">
             <div class="fixed z-50 w-72 h-3 bg-blue-700 shadow-inner rounded-b-lg rounded-x-lg border-b-2 border-x-2 border-white"></div>
             <div class="fixed top-0 bg-blue-700 p-2 w-64 mr-4 rounded-b-xl border-b-4 border-x-4 border-white shadow-lg">
-                <div class="w-full h-full flex items-center justify-center bg-white rounded-b-xl shadow-lg">
+                <div class="w-full h-full flex items-center justify-center rounded-b-xl shadow-lg mt-1">
                     <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="w-48 h-auto">
                 </div>
             </div>

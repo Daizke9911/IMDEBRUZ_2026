@@ -50,9 +50,9 @@ class Persona extends Model
         return $this->belongsTo(Nacionalidad::class);
     }
 
-    public function administrador()
+    public function trabajador()
     {
-        return $this->hasOne(Administrador::class);
+        return $this->hasOne(Trabajador::class);
     }
 
     public function entrenador()

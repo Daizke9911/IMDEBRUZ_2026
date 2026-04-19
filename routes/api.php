@@ -3,11 +3,46 @@
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\V1\TestController;
-use App\Http\Controllers\Api\V1\ProductController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+//RUTAS PUBLICAS    
+Route::prefix('v1')->group(function () {
+    
+    Route::post('/auth/login-movil', [AuthController::class, 'login']);
+    
+});
 
-Route::post('/v1/auth/login-movil', [AuthController::class, 'login']);
+//RUTAS PROTEGIDAS
+Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
+
+    //RUTA PARA LOS DATOS DE USUARIO AL INICIAR SESION
+    Route::get('/user', function (Request $request) {
+        $user = $request->user()->load('persona');
+        
+        return response()->json([
+            'usuario' => $user,
+            'roles' => $user->getRoleNames(),
+            'permisos' => $user->getAllPermissions()->pluck('name'),
+        ]);
+    });
+
+    //RUTAS PARA LOS ENTRENADORES
+    Route::middleware(['role:entrenador'])->group(function () {
+
+        //
+
+    });
+
+    //RUTAS PARA LOS ATLETAS
+    Route::middleware(['role:atleta'])->group(function () {
+
+        //
+
+    });
+
+    //RUTAS COMPARTIDAS ENTRENADOR / ATLETA
+    Route::middleware(['role:entrenador|atleta'])->group(function () {  
+
+        //
+        
+    });
+});

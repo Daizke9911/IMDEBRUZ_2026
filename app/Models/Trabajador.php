@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Administrador extends Model
+class Trabajador extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'administradors';
+    protected $table = 'trabajadores';
 
     protected $fillable = [
         'persona_id',

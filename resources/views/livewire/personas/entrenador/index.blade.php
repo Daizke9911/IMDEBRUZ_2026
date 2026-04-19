@@ -53,7 +53,7 @@
                                 <div class="flex items-center space-x-2">
                                     <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad) }}-{{ $entrenador->cedula }}</span>
                                     
-                                    @if(!$entrenador->user->cambiar_contrasena)
+                                    @if($entrenador->user && !$entrenador->user->cambiar_contrasena)
                                         <div class="relative group flex items-center">
                                             <i class='bx bx-info-circle text-amber-500 text-lg cursor-help'></i>
                                             
@@ -76,7 +76,7 @@
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                @if($entrenador->user && $entrenador->user->perfil_completo && $entrenador->user->cambiar_contrasena)
+                                @if($entrenador->user && ($entrenador->user->perfil_completo && ($entrenador->user->cambiar_contrasena && $entrenador->user->hasRole('entrenador'))))
                                     <div class="relative group flex items-center bg-green-300 rounded-lg">
                                         <p class="mx-auto text-gray-800">Usuario Activo</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
@@ -84,7 +84,7 @@
                                             <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
-                                @elseif($entrenador->user && (!$entrenador->user->cambiar_contrasena || !$entrenador->user->perfil_completo))
+                                @elseif($entrenador->user && ($entrenador->user->hasRole('entrenador') || (!$entrenador->user->perfil_completo && !$entrenador->user->cambiar_contrasena)))
                                     <div class="relative group flex items-center bg-yellow-300 rounded-lg">
                                         <p class="mx-auto text-gray-800">Usuario en Espera</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
@@ -113,7 +113,6 @@
                                     </button>
                                     <div class="flex items-center space-x-2">
     
-                                    @if(!$entrenador->user)
                                         
                                         <div x-data="{ open: false }" class="relative inline-block text-left">
                                             
@@ -135,30 +134,38 @@
                                                 class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                                 
                                                 <div class="py-1">
-                                                    <button wire:click="regenerarAcceso({{ $entrenador->id }})"
-                                                        class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
-                                                        <i class='bx bx-paper-plane mr-2 text-lg'></i>
-                                                        Reenviar Solicitud
-                                                    </button>
+
+                                                    @if(!$entrenador->user))
+                                                        <button wire:click="regenerarAcceso({{ $entrenador->id }})"
+                                                            class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
+                                                            <i class='bx bx-paper-plane mr-2 text-lg'></i>
+                                                            Reenviar Solicitud
+                                                        </button>
+                                                    @elseif($entrenador->user && !$entrenador->user->hasRole('entrenador'))
+                                                        <button wire:click="regenerarAcceso({{ $entrenador->id }})"
+                                                            class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
+                                                            <i class='bx bx-key mr-2 text-lg'></i>
+                                                            Autorizar Cuenta
+                                                        </button>
+                                                    @elseif($entrenador->user && ($entrenador->user->cambiar_contrasena && $entrenador->user->perfil_completo))
+                                                        <button wire:click="confirmarEliminacionCuenta({{ $entrenador->id }})"
+                                                            class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                                            <i class='bx bx-user-circle mr-2 text-lg'></i>
+                                                            Eliminar Cuenta
+                                                        </button>
+                                                    @endif
                                                     
                                                     <hr class="border-slate-100 my-1">
 
                                                     <button wire:click="confirmarEliminacion({{ $entrenador->id }})"
                                                         class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
                                                         <i class='bx bx-trash mr-2 text-lg'></i>
-                                                        Eliminar Registro
+                                                        Eliminar Entrenador
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
-
-                                    @else
-                                        
-                                        <button wire:click="confirmarEliminacion({{ $entrenador->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
-                                            <i class='bx bx-trash text-xl'></i>
-                                        </button>
-
-                                    @endif
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -208,10 +215,10 @@
                             </div>
                             
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar Entrenador {{ $nombreEntrenadorAEliminar }}</h3>
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar {{$cuentaOEntrenador === 1 ? 'Entrenador' : 'Cuenta'}} {{ $nombreEntrenadorAEliminar }}</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-gray-500">
-                                        ¿Estás completamente seguro de que deseas eliminar a este entrenador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema. <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
+                                        {{$mensajeEliminacion}} <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
                                     </p>
                                 </div>
                             </div>
@@ -219,10 +226,17 @@
                     </div>
                     
                     <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                        <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="eliminar">Sí, eliminar</span>
-                            <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
-                        </button>
+                        @if($cuentaOEntrenador === 1)
+                            <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="eliminar">Eliminar Entrenador</span>
+                                <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                            </button>
+                        @else
+                            <button wire:click="eliminarCuenta" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="eliminarCuenta">Eliminar Cuenta</span>
+                                <span wire:loading wire:target="eliminarCuenta"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                            </button>
+                        @endif
                         <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
                             Cancelar
                         </button>

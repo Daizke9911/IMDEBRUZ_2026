@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Personas\Usuario;
+namespace App\Livewire\Personas\Trabajador;
 
 use App\Models\Genero;
 use App\Models\Nacionalidad;
@@ -49,7 +49,7 @@ class Edit extends Component
         $this->prefijo_collection = Prefijo::all();
     }
 
-    #[On('editar-administrador')]
+    #[On('editar-trabajador')]
     public function cargarDatos($id)
     {
         $persona = Persona::with('user')->findOrFail($id);
@@ -90,14 +90,14 @@ class Edit extends Component
             'foto_perfil_nueva' => 'nullable|image|max:2048',
         ]);
 
-        $persona = Persona::with('administrador')->findOrFail($this->personaId);
+        $persona = Persona::with('trabajador')->findOrFail($this->personaId);
 
-        if (! $persona->user || ! $persona->administrador) {
-            abort(403, 'La persona seleccionada no es un administrador.');
+        if (! $persona->user || ! $persona->trabajador) {
+            abort(403, 'La persona seleccionada no es un trabajador.');
         }
 
         if ($this->foto_perfil_nueva) {
-            $rutaFoto = $this->foto_perfil_nueva->store('perfiles/administradores', 'public');
+            $rutaFoto = $this->foto_perfil_nueva->store('perfiles/trabajadores', 'public');
             $persona->foto_perfil = $rutaFoto;
         }
 
@@ -114,19 +114,19 @@ class Edit extends Component
             'direccion' => $this->direccion,
         ]);
 
-        $persona->administrador->update([
+        $persona->trabajador->update([
             'cargo' => 'papa'
         ]);
 
         $this->abierto = false;
 
-        $this->dispatch('administrador-actualizado');
+        $this->dispatch('trabajador-actualizado');
         
-        session()->flash('status', 'Administrador actualizado correctamente.');
+        session()->flash('status', 'Trabajador actualizado correctamente.');
     }
 
     public function render()
     {
-        return view('livewire.personas.usuario.edit')->layout('layouts.app');
+        return view('livewire.personas.trabajador.edit')->layout('layouts.app');
     }
 }

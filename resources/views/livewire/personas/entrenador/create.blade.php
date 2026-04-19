@@ -15,32 +15,39 @@
         <form wire:submit="guardar" class="space-y-6">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <x-input-label for="nombre" value="Nombres" />
-                    <x-text-input wire:model="nombre" id="nombre" type="text" class="block mt-1 w-full" />
-                    <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
-                </div>
-
-                <div>
-                    <x-input-label for="apellido" value="Apellidos" />
-                    <x-text-input wire:model="apellido" id="apellido" type="text" class="block mt-1 w-full" />
-                    <x-input-error :messages="$errors->get('apellido')" class="mt-2" />
-                </div>
-
                 <div class="col-span-1 md:col-span-2">
                     <x-input-label value="Documento de Identidad" />
                     <div class="flex mt-1">
-                        <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
+                        <select wire:model="nacionalidad_id" @disabled($personaExiste) class="{{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}    rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                             <option value="">Nacionalidad</option>
                             @foreach($nacionalidad_collection as $nacionalidad)
                                 <option value="{{ $nacionalidad->id }}">{{ strtoupper($nacionalidad->nombre_nacionalidad) }}</option>
                             @endforeach
                         </select>
-                        <x-text-input wire:model="cedula" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />
+                        <x-text-input wire:model.blur="cedula" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />
                     </div>
                     <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
                     <x-input-error :messages="$errors->get('nacionalidad_id')" class="mt-2" />
                 </div>
+
+                <div>
+                    <x-input-label for="nombre" value="Nombres" />
+                    <x-text-input wire:model="nombre" id="nombre" type="text" disabled={{$personaExiste}} class=" block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}" />
+                    <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label for="apellido" value="Apellidos" />
+                    <x-text-input wire:model="apellido" id="apellido" type="text" disabled={{$personaExiste}} class="block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }} " />
+                    <x-input-error :messages="$errors->get('apellido')" class="mt-2" />
+                </div>
+
+                @if($personaExiste)
+                    <div class="col-span-1 md:col-span-2 mt-2 text-sm text-sky-600 bg-sky-50 p-2 rounded flex items-center">
+                        <i class='bx bx-info-circle mr-2'></i>
+                        Persona autocompletada. Proceda a elegir la disciplina.
+                    </div>
+                @endif
 
                 <div class="">
                     <x-input-label value="Disciplinas" />

@@ -93,6 +93,19 @@
                             <x-input-error :messages="$errors->get('nacionalidad_id')" class="mt-2" />
                         </div>
 
+                        <div class="">
+                            <x-input-label value="Disciplinas" />
+                            <div class="flex mt-1">
+                                <select wire:model="disciplina_id" class="w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
+                                    <option value="">Disciplina</option>
+                                    @foreach($disciplina_collection as $disciplina)
+                                        <option value="{{ $disciplina->id }}">{{ strtoupper($disciplina->nombre_disciplina) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <x-input-error :messages="$errors->get('disciplina_id')" class="mt-2" />
+                        </div>
+
 
                         @if($perfil_completo)
                             <div class="col-span-1 md:col-span-2">

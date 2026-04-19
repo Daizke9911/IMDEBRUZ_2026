@@ -14,7 +14,7 @@
                  class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
                 
                 <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                    <h3 class="text-xl font-bold text-gray-800" id="modal-title">Editar Administrador</h3>
+                    <h3 class="text-xl font-bold text-gray-800" id="modal-title">Editar Trabajador</h3>
                     <button wire:click="$set('abierto', false)" class="text-gray-400 hover:text-red-500 transition-colors">
                         <i class='bx bx-x text-2xl'></i>
                     </button>

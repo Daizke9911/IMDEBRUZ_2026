@@ -2,10 +2,10 @@
     
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Registrar Nuevo Administrador</h2>
-            <p class="text-sm text-gray-500 mt-1">La contraseña temporal será el número de cédula del usuario.</p>
+            <h2 class="text-2xl font-bold text-slate-800">Registrar Nuevo Trabajador</h2>
+            <p class="text-sm text-gray-500 mt-1">La contraseña temporal será el número de cédula del trabajador.</p>
         </div>
-        <a href="{{ route('personas.usuarios.index') }}" class="text-gray-500 hover:text-gray-700 transition" wire:navigate>
+        <a href="{{ route('personas.trabajadores.index') }}" class="text-gray-500 hover:text-gray-700 transition" wire:navigate>
             <i class='bx bx-arrow-back mr-1'></i> Volver
         </a>
     </div>
@@ -122,7 +122,7 @@
 
             <div class="flex justify-end pt-4 border-t border-gray-100">
                 <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="guardar">Registrar Administrador</span>
+                    <span wire:loading.remove wire:target="guardar">Registrar Trabajador</span>
                     <span wire:loading wire:target="guardar">
                         <i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...
                     </span>

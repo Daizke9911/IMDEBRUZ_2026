@@ -115,6 +115,8 @@ class Create extends Component
             'persona_id' => $persona->id,
         ]); */
 
+        $persona->user->assignRole('atleta');
+
         session()->flash('status', 'Atleta registrado con éxito. Su contraseña temporal es su número de cédula.');
         $this->redirectRoute('personas.atletas.index', navigate: true);
     }

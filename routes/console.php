@@ -10,11 +10,20 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::call(function () {
-    User::where('perfil_completado', false)
-        ->where('created_at', '<', now()->subDays(2))
-        ->forceDelete();
+    $usuariosVencidos = User::where('created_at', '<', now()->subDays(2))
+        ->where(function ($query) {
+            $query->where('perfil_completado', false)
+                  ->orWhere('cambiar_contrasena', false);
+        })
+        ->get();
+
+    foreach ($usuariosVencidos as $usuario) {
         
-    User::where('cambiar_contrasena', false)
-        ->where('created_at', '<', now()->subDays(2))
-        ->delete();
+        if(!$usuario->perfil_completado){
+            $usuario->forceDelete(); 
+        }else{
+            $usuario->delete();
+        }
+    }
+
 })->daily();

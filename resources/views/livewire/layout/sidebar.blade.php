@@ -20,8 +20,10 @@ new class extends Component
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }">
     <div class="bg-sky-50">
         <div class="bg-blue-600 p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-            <div class="flex items-center justify-center h-24 bg-blue-400 shadow-xl px-4 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                <span class="text-xl font-bold text-gray-50">IMDEBRUZ LOGO</span>
+            <div class="flex items-center justify-center h-24 bg-blue-400 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+                <a href="{{ route('dashboard') }}" class="mr-6 mb-2">
+                    <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="w-48 h-auto">
+                </a>
             </div>
         </div>
     </div>
@@ -62,10 +64,10 @@ new class extends Component
                     class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
                     style="display: none;">
                     
-                    <a href="{{ route('personas.usuarios.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
-                        Usuarios
+                    <a href="{{ route('personas.trabajadores.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Trabajadores
                     </a>
                     
                     <a href="{{ route('personas.entrenadores.index') }}"
@@ -105,9 +107,9 @@ new class extends Component
                     class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
                     style="display: none;">
                     
-                    <a href="{{ route('personas.usuarios.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-football text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('personas.trabajadores.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-football text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Casuales
                     </a>
                     
@@ -142,27 +144,27 @@ new class extends Component
                     class="space-y-1 w-48 bg-white rounded-lg shadow-lg relative left-5" 
                     style="display: none;">
                     
-                    <a href="{{ route('personas.usuarios.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-group text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('personas.trabajadores.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-group text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Escuelas / Clubes
                     </a>
 
-                    <a href="{{ route('personas.usuarios.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-list-check text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('personas.trabajadores.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-list-check text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Superviciones
                     </a>
 
-                    <a href="{{ route('personas.usuarios.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.usuarios.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-grid-alt text-lg mr-2 {{ request()->routeIs('personas.usuarios.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('actividades.disciplinas.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('actividades.disciplinas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-grid-alt text-lg mr-2 {{ request()->routeIs('actividades.disciplinas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Disciplinas
                     </a>
 
-                    <a href="{{ route('personas.atletas.index') }}"
-                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-building-house text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('actividades.instalaciones.index') }}"
+                        class="cursor-pointer flex items-center px-4 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('actividades.instalaciones.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-building-house text-lg mr-2 {{ request()->routeIs('actividades.instalaciones.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Instalaciones
                     </a>
                 </div>

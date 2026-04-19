@@ -8,9 +8,10 @@ use App\Models\User;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\Atleta;
-use App\Models\Administrador;
+use App\Models\Trabajador;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
 
 class UsuarioSeeder extends Seeder
 {
@@ -141,6 +142,10 @@ class UsuarioSeeder extends Seeder
             ],
         ];
 
+        $rolAdministrador = Role::firstOrCreate(['name' => 'administrador']);
+        $rolEntrenador = Role::firstOrCreate(['name' => 'entrenador']);
+        $rolAtleta = Role::firstOrCreate(['name' => 'atleta']);
+
         $disciplinaId = Disciplina::where('nombre_disciplina', 'futbol')->value('id') ?? Disciplina::first()->id;
 
         foreach ($personas->values() as $index => $personaData) {
@@ -156,11 +161,13 @@ class UsuarioSeeder extends Seeder
             $user->save();
 
             if (in_array($index, [0, 4, 5])) {
-                Administrador::create([
+                $user->assignRole($rolAdministrador);
+                Trabajador::create([
                     'persona_id' => $persona->id,
-                    'cargo' => 'Administrador del Sistema',
+                    'cargo' => 'Secretario',
                 ]);
             } elseif (in_array($index, [1, 2])) {
+                $user->assignRole($rolEntrenador);
                 Entrenador::create([
                     'persona_id' => $persona->id,
                     'disciplina_id' => $disciplinaId,
@@ -169,6 +176,7 @@ class UsuarioSeeder extends Seeder
                     'certificaciones' => null,
                 ]);
             } elseif ($index === 3) {
+                $user->assignRole($rolAtleta);
                 Atleta::create([
                     'persona_id' => $persona->id,
                     'disciplina_id' => $disciplinaId,

@@ -1,7 +1,7 @@
 <div>
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Administradores del Sistema</h2>
+            <h2 class="text-2xl font-bold text-slate-800">Trabajadores del Sistema</h2>
             <p class="text-sm text-gray-500 mt-1">Gestión del personal directivo de IMDEBRUZ</p>
         </div>
         
@@ -25,9 +25,9 @@
                     @endif
                 </div>
             </div>
-            <a href="{{ route('personas.usuarios.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm">
+            <a href="{{ route('personas.trabajadores.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm">
                 <i class='bx bx-plus text-xl mr-2'></i>
-                Nuevo Administrador
+                Nuevo Trabajador
             </a>
         </div>
     </div>
@@ -45,19 +45,19 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @forelse($administradores as $admin)
+                    @forelse($trabajadores as $trabajador)
                         <tr class="hover:bg-slate-50 transition-colors">
                             
                             <td class="p-4 text-gray-700 font-medium">
                                 <div class="flex items-center space-x-2">
-                                    <span>{{ strtoupper($admin->nacionalidad->nombre_nacionalidad)}}-{{ $admin->cedula }}</span>
+                                    <span>{{ strtoupper($trabajador->nacionalidad->nombre_nacionalidad)}}-{{ $trabajador->cedula }}</span>
                                     
-                                    @if(!$admin->user->cambiar_contrasena)
+                                    @if(!$trabajador->user->cambiar_contrasena)
                                         <div class="relative group flex items-center">
                                             <i class='bx bx-info-circle text-amber-500 text-lg cursor-help'></i>
                                             
                                             <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-52 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                                Este usuario aún no ha realizado su primer inicio de sesión ni ha cambiado su contraseña.
+                                                Este trabajador aún no ha realizado su primer inicio de sesión ni ha cambiado su contraseña.
                                                 
                                                 <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                             </div>
@@ -67,29 +67,29 @@
                             </td>
                             
                             <td class="p-4 text-gray-900">
-                                {{ $admin->nombre }} {{ $admin->apellido }}
+                                {{ $trabajador->nombre }} {{ $trabajador->apellido }}
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                {{ $admin->correo }}
+                                {{ $trabajador->correo }}
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                @if($admin->prefijo)
-                                    {{ $admin->prefijo->codigo }} 
+                                @if($trabajador->prefijo)
+                                    {{ $trabajador->prefijo->codigo }} 
                                 @endif
-                                {{ $admin->telefono ?? 'No registrado' }}
+                                {{ $trabajador->telefono ?? 'No registrado' }}
                             </td>
                             
                             <td class="p-4">
                                 <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('personas.usuarios.show', $admin->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
+                                    <a href="{{ route('personas.trabajadores.show', $trabajador->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
                                         <i class='bx bx-show text-xl'></i>
                                     </a>
-                                    <button wire:click="$dispatch('editar-administrador', { id: {{ $admin->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Administrador">
+                                    <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Trabajador">
                                         <i class='bx bx-edit text-xl'></i>
                                     </button>
-                                    @if(!$admin->user)
+                                    @if(!$trabajador->user)
                                         
                                         <div x-data="{ open: false }" class="relative inline-block text-left">
                                             
@@ -111,7 +111,7 @@
                                                 class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                                 
                                                 <div class="py-1">
-                                                    <button wire:click="regenerarAcceso({{ $admin->id }})"
+                                                    <button wire:click="regenerarAcceso({{ $trabajador->id }})"
                                                         class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
                                                         <i class='bx bx-paper-plane mr-2 text-lg'></i>
                                                         Reenviar Solicitud
@@ -119,7 +119,7 @@
                                                     
                                                     <hr class="border-slate-100 my-1">
 
-                                                    <button wire:click="confirmarEliminacion({{ $admin->id }})"
+                                                    <button wire:click="confirmarEliminacion({{ $trabajador->id }})"
                                                         class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
                                                         <i class='bx bx-trash mr-2 text-lg'></i>
                                                         Eliminar Registro
@@ -130,7 +130,7 @@
 
                                     @else
 
-                                        <button wire:click="confirmarEliminacion({{ $admin->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Administrador">
+                                        <button wire:click="confirmarEliminacion({{ $trabajador->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Trabajador">
                                             <i class='bx bx-trash text-xl'></i>
                                         </button>
 
@@ -143,8 +143,8 @@
                             <td colspan="5" class="p-12 text-center text-gray-500">
                                 <div class="flex flex-col items-center">
                                     <i class='bx bx-group text-5xl mb-3 text-teal-200'></i>
-                                    <p class="text-lg font-medium text-gray-700">No hay administradores registrados</p>
-                                    <p class="text-sm mt-1">Haz clic en "Nuevo Administrador" para comenzar.</p>
+                                    <p class="text-lg font-medium text-gray-700">No hay trabajadores registrados</p>
+                                    <p class="text-sm mt-1">Haz clic en "Nuevo Trabajador" para comenzar.</p>
                                 </div>
                             </td>
                         </tr>
@@ -153,14 +153,14 @@
             </table>
         </div>
         
-        @if($administradores->hasPages())
+        @if($trabajadores->hasPages())
             <div class="p-4 border-t border-gray-100 bg-gray-50">
-                {{ $administradores->links() }}
+                {{ $trabajadores->links() }}
             </div>
         @endif
     </div>
 
-    <livewire:personas.usuario.edit />
+    <livewire:personas.trabajador.edit />
 
     <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         
@@ -184,10 +184,10 @@
                             </div>
                             
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar Administrador {{ $nombreAdminAEliminar }}</h3>
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar Trabajador {{ $nombreTrabajadorAEliminar }}</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-gray-500">
-                                        ¿Estás completamente seguro de que deseas eliminar a este administrador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema. <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
+                                        ¿Estás completamente seguro de que deseas eliminar a este trabajador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema. <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
                                     </p>
                                 </div>
                             </div>

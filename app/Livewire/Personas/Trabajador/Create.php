@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Livewire\Personas\Usuario;
+namespace App\Livewire\Personas\Trabajador;
 
-use App\Models\Administrador;
+use App\Models\Trabajador;
 use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
@@ -83,7 +83,7 @@ class Create extends Component
         $rutaFoto = null;
         if ($this->foto_perfil) {
             // Se guarda en storage/app/public/fotos_perfil y devuelve la ruta
-            $rutaFoto = $this->foto_perfil->store('perfiles/administradores', 'public');
+            $rutaFoto = $this->foto_perfil->store('perfiles/trabajadores', 'public');
         }
 
         $persona = Persona::create([
@@ -108,17 +108,19 @@ class Create extends Component
             'perfil_completado' => true
         ]);
 
-        Administrador::create([
+        Trabajador::create([
             'persona_id' => $persona->id,
             'cargo' => 'papa'
         ]);
 
-        session()->flash('status', 'Administrador registrado con éxito. Su contraseña temporal es su número de cédula.');
+        $persona->user->assignRole('administrador');
+
+        session()->flash('status', 'Trabajador registrado con éxito. Su contraseña temporal es su número de cédula.');
         $this->redirectRoute('personas.usuarios.index', navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.personas.usuario.create')->layout('layouts.app');
+        return view('livewire.personas.trabajador.create')->layout('layouts.app');
     }
 }
