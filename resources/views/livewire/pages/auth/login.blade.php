@@ -31,11 +31,11 @@ new #[Layout('layouts.guest')] class extends Component
         <div class="bg-blue-600 border-b-2 border-x-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full p-8 flex flex-col items-center lg:items-start justify-center
         {{-- lg:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-50%),calc(100%-47px)_100%,20px_100%,0_calc(100%-0px),0_20px)]  --}}
         ">
-            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="lg:hidden lg:w-[90%] h-24 mb-4 bg-white px-2 rounded-xl">
+            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="lg:hidden lg:w-[90%] h-24 mb-4 px-2 rounded-xl">
                 
         </div>
 
-        <div class="w-[calc(100%-100px)] lg:w-[calc(100%-150px)] my-10 lg:my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
+        <div class="w-full lg:w-[calc(100%-150px)] my-10 lg:my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
             <div class="flex flex-col items-center mx-auto mb-6 ">
                 <h2 class="text-4xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
                 <p class="text-gray-700 text-center">Bienvenido de Vuelta</p>
