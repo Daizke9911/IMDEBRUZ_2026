@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('entrenadors', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('persona_id')->constrained('personas')->cascadeOnDelete();
-            $table->foreignId('disciplina_id')->constrained('disciplinas')->restrictOnDelete();
+            $table->foreignId('persona_id')->constrained('personas')->cascadeOnUpdate()->cascadeOnDelete();
+            $table->foreignId('disciplina_id')->constrained('disciplinas')->cascadeOnUpdate()->cascadeOnDelete();
             $table->bigInteger('experiencia_anios')->nullable();
             $table->date('fecha_ingreso')->nullable();
             $table->string('certificaciones')->nullable();

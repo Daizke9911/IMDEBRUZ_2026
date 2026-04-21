@@ -107,41 +107,37 @@ class UsuarioSeeder extends Seeder
             [
                 'password' => '1234567',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false,
-                'perfil_completo' => true
+                'cambiar_contrasena' => false
             ],
             [
                 'password' => 'password123',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false,
-                'perfil_completo' => true
+                'cambiar_contrasena' => false
             ],
             [
                 'password' => 'password123',
-                'primera_sesion' => true,
-                'cambiar_contrasena' => true,
-                'perfil_completo' => true
+                'primera_sesion' => false,
+                'cambiar_contrasena' => false
             ],
             [
                 'password' => '1234567',
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false,
-                'perfil_completo' => false
+                'cambiar_contrasena' => false
             ],
             [
                 'password' => '1234567',
-                'primera_sesion' => true,
-                'cambiar_contrasena' => true,
-                'perfil_completo' => true
+                'primera_sesion' => false,
+                'cambiar_contrasena' => false
             ],
             [
                 'password' => '1234567',
-                'primera_sesion' => true,
-                'cambiar_contrasena' => true,
-                'perfil_completo' => true
+                'primera_sesion' => false,
+                'cambiar_contrasena' => false
             ],
         ];
 
+
+        $rolSuperAdministrador = Role::firstOrCreate(['name' => 'super_administrador']);
         $rolAdministrador = Role::firstOrCreate(['name' => 'administrador']);
         $rolEntrenador = Role::firstOrCreate(['name' => 'entrenador']);
         $rolAtleta = Role::firstOrCreate(['name' => 'atleta']);
@@ -156,11 +152,17 @@ class UsuarioSeeder extends Seeder
             $user->password = $userData['password'];
             $user->primera_sesion = $userData['primera_sesion'];
             $user->cambiar_contrasena = $userData['cambiar_contrasena'];
-            $user->perfil_completo = $userData['perfil_completo'];
             $user->persona()->associate($persona);
             $user->save();
 
-            if (in_array($index, [0, 4, 5])) {
+            if ($index === 0) {
+                $user->assignRole($rolSuperAdministrador);
+                Trabajador::create([
+                    'persona_id' => $persona->id,
+                    'cargo' => 'Secretario',
+                ]);
+            }
+            if (in_array($index, [4, 5])) {
                 $user->assignRole($rolAdministrador);
                 Trabajador::create([
                     'persona_id' => $persona->id,

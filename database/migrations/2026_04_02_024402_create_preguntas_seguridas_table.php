@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('preguntas_seguridads', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('pregunta');
             $table->string('respuesta');
             $table->softDeletes();

@@ -10,6 +10,7 @@ use App\Models\Prefijo;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Illuminate\Validation\Rule;
 
 class Edit extends Component
 {
@@ -33,6 +34,9 @@ class Edit extends Component
     public $foto_perfil;
     public $foto_perfil_nueva;
 
+    // Nuevo campo agregado
+    public $cargo;
+
     public $nacionalidad_collection;
     public $genero_collection;
     public $prefijo_collection;
@@ -52,10 +56,18 @@ class Edit extends Component
     #[On('editar-trabajador')]
     public function cargarDatos($id)
     {
-        $persona = Persona::with('user')->findOrFail($id);
+        // Cargamos la persona con su trabajador y su user (si lo tiene)
+        $persona = Persona::with(['user', 'trabajador'])->findOrFail($id);
         
+        // Verificación de seguridad correcta
+        if (!$persona->trabajador) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'El registro seleccionado no pertenece a un trabajador válido.');
+            return;
+        }
+
         $this->personaId = $persona->id;
-        $this->userId = $persona->user->id;
+        // Asignamos userId SOLO si tiene un usuario asociado
+        $this->userId = $persona->user ? $persona->user->id : null; 
         
         $this->nacionalidad_id = $persona->nacionalidad_id;
         $this->cedula = $persona->cedula;
@@ -68,6 +80,9 @@ class Edit extends Component
         $this->telefono = $persona->telefono;
         $this->direccion = $persona->direccion;
         $this->foto_perfil = $persona->foto_perfil;
+        
+        // Cargamos el cargo
+        $this->cargo = $persona->trabajador->cargo;
 
         $this->collections();
 
@@ -78,21 +93,31 @@ class Edit extends Component
     {
         $this->validate([
             'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => 'required|numeric|unique:personas,cedula,' . $this->personaId,
+            'cedula' => [
+                'required',
+                'numeric',
+                Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()
+            ],
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
-            'correo' => 'required|email|unique:personas,correo,' . $this->personaId,
+            'correo' => [
+                'required',
+                'email',
+                Rule::unique('personas', 'correo')->ignore($this->personaId)->withoutTrashed()
+            ],
             'fecha_nacimiento' => 'required|date|before:today',
             'genero_id' => 'required|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
             'foto_perfil_nueva' => 'nullable|image|max:2048',
+            'cargo' => 'required|string|max:255', // Regla del cargo
         ]);
 
         $persona = Persona::with('trabajador')->findOrFail($this->personaId);
 
-        if (! $persona->user || ! $persona->trabajador) {
+        // Verificamos únicamente que sea un trabajador
+        if (!$persona->trabajador) {
             abort(403, 'La persona seleccionada no es un trabajador.');
         }
 
@@ -114,15 +139,16 @@ class Edit extends Component
             'direccion' => $this->direccion,
         ]);
 
+        // Actualización dinámica del cargo (Adiós al cargo 'papa')
         $persona->trabajador->update([
-            'cargo' => 'papa'
+            'cargo' => $this->cargo
         ]);
 
         $this->abierto = false;
 
         $this->dispatch('trabajador-actualizado');
         
-        session()->flash('status', 'Trabajador actualizado correctamente.');
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Datos del trabajador actualizados correctamente.');
     }
 
     public function render()

@@ -7,7 +7,7 @@ Route::get('/', function () {
 });
 
 //RUTAS PROTEGIDAS PARA LOS ADMINISTRADORES
-Route::middleware(['auth', 'role:administrador'])->group(function () {
+Route::middleware(['auth', 'role:administrador|super_administrador'])->group(function () {
 
     //RUTA DEL DASHBOARD
     Route::view('dashboard', 'dashboard')

@@ -1,5 +1,5 @@
 <?php
-
+ 
 namespace App\Livewire\Personas\Trabajador;
 
 use App\Models\Persona;
@@ -15,8 +15,16 @@ class Index extends Component
     use WithPagination;
 
     public $modalEliminar = false;
+    public $tipoModalEliminar = null; // 'trabajador' o 'cuenta'
+    public $mensajeModalEliminar = null;
     public $trabajadorAEliminar = null;
     public $nombreTrabajadorAEliminar = null;
+
+    public $modalRegenerar = false;
+    public $trabajadorARegenerarId = null;
+    public $nombreTrabajadorARegenerar = '';
+    public $tipoModalRegenerar = 'crear'; // 'crear' o 'restaurar'
+
     public $search = '';
 
     #[On('entrenador-actualizado')]
@@ -29,25 +37,80 @@ class Index extends Component
     {
         $this->resetPage();
     }
-
+    //ABRIR MODAL DE CONFIRMACION DE ELIMINACION
     public function confirmarEliminacion($id)
     {
         $persona = Persona::findOrFail($id);
 
         $this->trabajadorAEliminar = $persona->id;
         $this->nombreTrabajadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
+        $this->tipoModalEliminar = 'trabajador';
+        $this->mensajeModalEliminar = 
+        "¿Estás completamente seguro de que deseas eliminar a este trabajador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema.";
         $this->modalEliminar = true;
     }
-
-    public function eliminar()
+    //ABRIR MODAL DE CONFIRMACION DE ELIMINACION SOLO CUENTA
+    public function confirmarEliminacionCuenta($id)
     {
-        $persona = Persona::with(['user.roles', 'trabajador'])->findOrFail($this->adminAEliminar);
+        $persona = Persona::findOrFail($id);
 
-        if ($persona->user && $persona->user->id === Auth::id()) {
-            $this->modalEliminar = false;
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Por seguridad, no puedes eliminar tu propio perfil mientras tienes la sesión iniciada.');
-            return;
+        $this->trabajadorAEliminar = $persona->id;
+        $this->nombreTrabajadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
+        $this->tipoModalEliminar = 'cuenta';
+        $this->mensajeModalEliminar = 
+        "¿Estás completamente seguro de que deseas eliminar solo la cuenta de acceso de este trabajador? Esta acción revocará su acceso al sistema pero mantendrá sus datos personales intactos.";
+        $this->modalEliminar = true;
+    }
+    //EJECUTAR ELIMINACION SEGUN EL TIPO DE MODAL
+    public function eliminarRedirect()
+    {
+        if ($this->tipoModalEliminar === 'trabajador') {
+            $this->eliminar();
+        } elseif ($this->tipoModalEliminar === 'cuenta') {
+            $this->eliminarCuenta();
         }
+    }
+    //ABRIR MODAL DE CONFIRMACION DE REGENERAR ACCESO
+    public function confirmarRegenerarAcceso($personaId, $nombreCompleto, $tipoAccion)
+    {
+        $this->trabajadorARegenerarId = $personaId;
+        $this->nombreTrabajadorARegenerar = $nombreCompleto;
+        $this->tipoModalRegenerar = $tipoAccion; 
+        $this->modalRegenerar = true;
+    }
+   //EJECUTAR REGENERACION DE ACCESO
+    public function ejecutarRegenerarAcceso()
+    {
+        $this->regenerarAcceso($this->trabajadorARegenerarId);
+
+        $this->modalRegenerar = false;
+        $this->trabajadorARegenerarId = null;
+        $this->nombreTrabajadorARegenerar = '';
+    }
+    //FUNCION DE ELIMINACION DE TRABAJADOR
+    protected function eliminar()
+    {
+        $persona = Persona::with(['user.roles', 'trabajador'])->findOrFail($this->trabajadorAEliminar);
+
+        if ($persona->user) {
+            if ($persona->user->id === Auth::id()) {
+                $this->modalEliminar = false;
+                $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Por seguridad, no puedes eliminar tu propio perfil mientras tienes la sesión iniciada.');
+                return;
+            }
+
+            if ($persona->user->hasRole('super_administrador')) {
+                $this->modalEliminar = false;
+                $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'No tienes permiso para eliminar a este trabajador porque tiene el rol de Super Administrador.');
+                return;
+            }
+        }
+
+        if ($persona->trabajador) {
+            $persona->trabajador->delete();
+        }
+
+        $mensajeExito = 'Trabajador eliminado correctamente.';
 
         if ($persona->user) {
             $persona->user->removeRole('administrador');
@@ -62,55 +125,141 @@ class Index extends Component
             }
         } else {
             $persona->delete();
+            $mensajeExito = 'El registro del trabajador ha sido eliminado del sistema.';
         }
 
         $this->modalEliminar = false;
         $this->trabajadorAEliminar = null;
         $this->nombreTrabajadorAEliminar = null;
+        $this->mensajeModalEliminar = null;
+        $this->tipoModalEliminar = null;
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
-        
-    public function regenerarAcceso($personaId)
+    //FUNCION DE ELIMINACION SOLO DE CUENTA DE TRABAJADOR
+    protected function eliminarCuenta()
+    {
+        $persona = Persona::with(['user.roles', 'trabajador'])->findOrFail($this->trabajadorAEliminar);
+
+        if (!$persona->user) {
+            $this->modalEliminar = false;
+            $this->dispatch('mostrar-alerta', tipo: 'warning', mensaje: 'Este trabajador no tiene una cuenta de usuario activa en el sistema.');
+            return;
+        }
+
+        if ($persona->user->id === Auth::id()) {
+            $this->modalEliminar = false;
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Por seguridad, no puedes revocar tu propio acceso mientras tienes la sesión iniciada.');
+            return;
+        }
+
+        if ($persona->user->hasRole('super_administrador')) {
+            $this->modalEliminar = false;
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'No tienes permiso para revocar el acceso a un Super Administrador.');
+            return;
+        }
+
+        $persona->user->removeRole('administrador');
+
+        if ($persona->user->roles()->count() === 0) {
+            $persona->user->delete(); 
+            $mensajeExito = 'Acceso revocado exitosamente. La cuenta ha sido suspendida, pero el expediente del trabajador se mantiene intacto.';
+        } else {
+            $rolesRestantes = $persona->user->roles->pluck('name')->implode(', ');
+            $mensajeExito = "Acceso administrativo revocado. El expediente se mantiene y el usuario sigue activo con el rol de: {$rolesRestantes}.";
+        }
+
+        $this->modalEliminar = false;
+        $this->trabajadorAEliminar = null;
+        $this->nombreTrabajadorAEliminar = null;
+        $this->mensajeModalEliminar = null;
+        $this->tipoModalEliminar = null;
+
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
+    }
+    //FUNCION DE REGENERACION DE ACCESO 
+    protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
+        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
         if (!$user) {
-            User::create([
+            $user = User::create([
                 'persona_id' => $persona->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
-                'perfil_completo' => true
             ]);
-        } elseif ($user->trashed()) {
+
+            $user->assignRole('administrador');
+
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula del trabajador.');
+            return;
+        } 
+        
+        if ($user->trashed()) {
             $user->restore();
-            $user->update([
-                'created_at' => now(),
-                'password' => Hash::make($persona->cedula) 
-            ]);
+            
+            $user->created_at = now();
+            $user->cambiar_contrasena = false;
+
+            if (!Hash::check($persona->cedula, $user->password)) {
+                $user->password = Hash::make($persona->cedula);
+                $mensaje = 'Acceso restaurado. Se reseteó la contraseña a su número de cédula.';
+            } else {
+                $mensaje = 'Acceso restaurado exitosamente. La contraseña sigue siendo su cédula.';
+            }
+
+            $user->save();
+
+            if (!$user->hasRole('administrador')) {
+                $user->assignRole('administrador');
+            }
+
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensaje);
+            return;
         }
 
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso regenerado exitosamente. La contraseña temporal es la cédula del administrador.');    
+        if (!$user->hasRole('administrador')) {
+            $user->assignRole('administrador');
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de administrador a este trabajador.');
+        } else {
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El trabajador ya tiene su acceso administrativo activo en el sistema.');
+        }
     }
 
     public function render()
     {
-        $trabajadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'user', 'trabajador'])
-            ->has('trabajador')->when($this->search, function ($query) {
+        $trabajadores = Persona::with([
+                'prefijo', 
+                'nacionalidad', 
+                'genero', 
+                'trabajador',
+                'user' => function ($query) {
+                    $query->withTrashed();
+                }
+            ])
+            ->has('trabajador')
+            ->when($this->search, function ($query) {
                 $termino = strtolower($this->search);
 
                 $query->where(function ($q) use ($termino) {
                     $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
                       ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
                       ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('trabajador', function ($disciplinaQuery) use ($termino) {
-                          $disciplinaQuery->whereRaw('LOWER(cargo) LIKE ?', ['%' . $termino . '%']);
+                      ->orWhereHas('trabajador', function ($trabajadorQuery) use ($termino) {
+                          $trabajadorQuery->whereRaw('LOWER(cargo) LIKE ?', ['%' . $termino . '%']);
                       });
                 });
             })
             ->paginate(10);
+
+        $trabajadores->getCollection()->transform(function ($persona) {
+            $persona->cuenta_suspendida = $persona->user && $persona->user->trashed();
+            $persona->sin_cuenta = $persona->user === null;
+            return $persona;
+        });
 
         return view('livewire.personas.trabajador.index', [
             'trabajadores' => $trabajadores

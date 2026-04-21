@@ -52,18 +52,6 @@
                             <td class="p-4 text-gray-700 font-medium">
                                 <div class="flex items-center space-x-2">
                                     <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad) }}-{{ $entrenador->cedula }}</span>
-                                    
-                                    @if($entrenador->user && !$entrenador->user->cambiar_contrasena)
-                                        <div class="relative group flex items-center">
-                                            <i class='bx bx-info-circle text-amber-500 text-lg cursor-help'></i>
-                                            
-                                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-52 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                                Este usuario aún no ha realizado su primer inicio de sesión ni ha cambiado su contraseña.
-                                                
-                                                <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
-                                            </div>
-                                        </div>
-                                    @endif
                                 </div>
                             </td>
                             
@@ -76,27 +64,48 @@
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                @if($entrenador->user && ($entrenador->user->perfil_completo && ($entrenador->user->cambiar_contrasena && $entrenador->user->hasRole('entrenador'))))
-                                    <div class="relative group flex items-center bg-green-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800">Usuario Activo</p>
+                                {{-- SISTEMA DE TOOLTIPS (Seguro contra Nulos) --}}
+                                @if($entrenador->sin_cuenta)
+                                    <div class="relative group flex items-center bg-gray-200 rounded-lg">
+                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Sin Usuario</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Este entrenador tiene la información de perfil completa y es usuario del sistema.
+                                            Este entrenador no tiene cuenta de acceso al sistema.
                                             <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
-                                @elseif($entrenador->user && ($entrenador->user->hasRole('entrenador') || (!$entrenador->user->perfil_completo && !$entrenador->user->cambiar_contrasena)))
-                                    <div class="relative group flex items-center bg-yellow-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800">Usuario en Espera</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Este entrenador tiene 48 horas para completar la información de perfil y registrar su cuenta de usuario.
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
-                                        </div>
-                                    </div>
-                                @else
+
+                                @elseif($entrenador->cuenta_suspendida)
                                     <div class="relative group flex items-center bg-red-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800">Sin Usuario</p>
+                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Acceso Revocado</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Este entrenador tiene la información de perfil incompleto y no tiene cuenta de usuario.
+                                            El acceso de este entrenador ha sido suspendido.
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+
+                                @elseif($entrenador->perfil_incompleto)
+                                    <div class="relative group flex items-center bg-amber-300 rounded-lg">
+                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Perfil Incompleto</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Faltan datos en el expediente de este entrenador (Experiencia, etc).
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+
+                                @elseif($entrenador->primer_inicio)
+                                    <div class="relative group flex items-center bg-yellow-400 rounded-lg">
+                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Cambiar Clave</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            El usuario debe iniciar sesión y cambiar su contraseña temporal.
+                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+
+                                @else
+                                    <div class="relative group flex items-center bg-green-300 rounded-lg">
+                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Usuario Activo</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Entrenador con cuenta activa y perfil completo.
                                             <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
@@ -111,58 +120,50 @@
                                     <button wire:click="$dispatch('editar-entrenador', { id: {{ $entrenador->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Entrenador">
                                         <i class='bx bx-edit text-xl'></i>
                                     </button>
-                                    <div class="flex items-center space-x-2">
-    
-                                        
-                                        <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    
+                                    {{-- MENÚ DESPLEGABLE ESTANDARIZADO --}}
+                                    <div x-data="{ open: false }" class="relative inline-block text-left">
+                                        <button @click="open = !open" @click.outside="open = false" 
+                                            class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
+                                            <i class='bx bx-chevron-down text-lg text-slate-500' :class="{'rotate-180': open, 'rotate-0': !open}" style="transition: transform 0.2s;"></i>
+                                        </button>
+
+                                        <div x-show="open" style="display: none;"
+                                            x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100"
+                                            x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95"
+                                            class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
                                             
-                                            <button @click="open = !open" @click.outside="open = false" 
-                                                class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
-                                                <i class='bx bx-chevron-down text-lg text-slate-500' 
-                                                :class="{'rotate-180': open, 'rotate-0': !open}" 
-                                                style="transition: transform 0.2s;"></i>
-                                            </button>
-
-                                            <div x-show="open" 
-                                                style="display: none;"
-                                                x-transition:enter="transition ease-out duration-100"
-                                                x-transition:enter-start="transform opacity-0 scale-95"
-                                                x-transition:enter-end="transform opacity-100 scale-100"
-                                                x-transition:leave="transition ease-in duration-75"
-                                                x-transition:leave-start="transform opacity-100 scale-100"
-                                                x-transition:leave-end="transform opacity-0 scale-95"
-                                                class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                                
-                                                <div class="py-1">
-
-                                                    @if(!$entrenador->user))
-                                                        <button wire:click="regenerarAcceso({{ $entrenador->id }})"
-                                                            class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
-                                                            <i class='bx bx-paper-plane mr-2 text-lg'></i>
-                                                            Reenviar Solicitud
-                                                        </button>
-                                                    @elseif($entrenador->user && !$entrenador->user->hasRole('entrenador'))
-                                                        <button wire:click="regenerarAcceso({{ $entrenador->id }})"
-                                                            class="flex items-center w-full px-4 py-2 text-sm text-sky-600 hover:bg-sky-50 transition-colors">
-                                                            <i class='bx bx-key mr-2 text-lg'></i>
-                                                            Autorizar Cuenta
-                                                        </button>
-                                                    @elseif($entrenador->user && ($entrenador->user->cambiar_contrasena && $entrenador->user->perfil_completo))
+                                            <div class="py-1">
+                                                @if($entrenador->sin_cuenta)
+                                                    <button wire:click="confirmarRegenerarAcceso({{ $entrenador->id }}, '{{ $entrenador->nombre }} {{ $entrenador->apellido }}', 'crear')"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 text-left">
+                                                        <i class='bx bx-user-plus mr-2 text-lg'></i> Crear Acceso
+                                                    </button>
+                                                @elseif($entrenador->cuenta_suspendida)
+                                                    <button wire:click="confirmarRegenerarAcceso({{ $entrenador->id }}, '{{ $entrenador->nombre }} {{ $entrenador->apellido }}', 'restaurar')"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 text-left">
+                                                        <i class='bx bx-refresh mr-2 text-lg'></i> Restaurar Acceso
+                                                    </button>
+                                                @else
+                                                    @if($entrenador->primer_inicio)
                                                         <button wire:click="confirmarEliminacionCuenta({{ $entrenador->id }})"
-                                                            class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                                                            <i class='bx bx-user-circle mr-2 text-lg'></i>
-                                                            Eliminar Cuenta
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left">
+                                                            <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
+                                                        </button>
+                                                    @else
+                                                        <button wire:click="confirmarEliminacionCuenta({{ $entrenador->id }})"
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 text-left">
+                                                            <i class='bx bx-user-x mr-2 text-lg'></i> Revocar Acceso
                                                         </button>
                                                     @endif
-                                                    
-                                                    <hr class="border-slate-100 my-1">
+                                                @endif
+                                                
+                                                <hr class="border-slate-100 my-1">
 
-                                                    <button wire:click="confirmarEliminacion({{ $entrenador->id }})"
-                                                        class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
-                                                        <i class='bx bx-trash mr-2 text-lg'></i>
-                                                        Eliminar Entrenador
-                                                    </button>
-                                                </div>
+                                                <button wire:click="confirmarEliminacion({{ $entrenador->id }})"
+                                                    @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left">
+                                                    <i class='bx bx-trash mr-2 text-lg'></i> Eliminar Entrenador
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -215,7 +216,7 @@
                             </div>
                             
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar {{$cuentaOEntrenador === 1 ? 'Entrenador' : 'Cuenta'}} {{ $nombreEntrenadorAEliminar }}</h3>
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">Eliminar {{$tipoModalEliminar}} {{ $nombreEntrenadorAEliminar }}</h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-gray-500">
                                         {{$mensajeEliminacion}} <br><br> <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
@@ -226,18 +227,70 @@
                     </div>
                     
                     <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                        @if($cuentaOEntrenador === 1)
-                            <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
-                                <span wire:loading.remove wire:target="eliminar">Eliminar Entrenador</span>
-                                <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
-                            </button>
-                        @else
-                            <button wire:click="eliminarCuenta" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
-                                <span wire:loading.remove wire:target="eliminarCuenta">Eliminar Cuenta</span>
-                                <span wire:loading wire:target="eliminarCuenta"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
-                            </button>
-                        @endif
+                        <button wire:click="eliminarRedirect" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="eliminarRedirect">Eliminar Cuenta</span>
+                            <span wire:loading wire:target="eliminarRedirect"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                        </button>
                         <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL PARA OTORGAR / REGENERAR ACCESO --}}
+    <div x-data="{ open: @entangle('modalRegenerar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title-acceso" role="dialog" aria-modal="true" style="display: none;">
+        
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div x-show="open" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-blue-100">
+                    
+                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            
+                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class='bx bx-key text-2xl text-blue-600'></i>
+                            </div>
+                            
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title-acceso">
+                                    {{ $tipoModalRegenerar === 'crear' ? 'Crear Acceso para' : 'Restaurar Acceso de' }} {{ $nombreEntrenadorARegenerar }}
+                                </h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-500">
+                                        ¿Estás seguro de que deseas {{ $tipoModalRegenerar === 'crear' ? 'generar' : 'restaurar' }} las credenciales de acceso al sistema para este trabajador? 
+                                        <br><br> 
+                                        <span class="font-medium text-blue-700 bg-blue-50 px-2 py-1 rounded-md inline-block">
+                                            <i class='bx bx-info-circle mr-1'></i> Su contraseña temporal será su número de cédula.
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                        <button wire:click="ejecutarRegenerarAcceso" type="button" class="inline-flex w-full justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="ejecutarRegenerarAcceso">
+                                {{ $tipoModalRegenerar === 'crear' ? 'Sí, crear acceso' : 'Sí, restaurar cuenta' }}
+                            </span>
+                            <span wire:loading wire:target="ejecutarRegenerarAcceso">
+                                <i class='bx bx-loader-alt animate-spin mr-2'></i> Procesando...
+                            </span>
+                        </button>
+                        <button wire:click="$set('modalRegenerar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
                             Cancelar
                         </button>
                     </div>

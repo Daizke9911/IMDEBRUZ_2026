@@ -1,4 +1,3 @@
-
 <div class="max-w-4xl mx-auto py-8 px-4">
     
     <div class="mb-6 flex items-center justify-between">
@@ -18,7 +17,7 @@
                 <div class="col-span-1 md:col-span-2">
                     <x-input-label value="Documento de Identidad" />
                     <div class="flex mt-1">
-                        <select wire:model="nacionalidad_id" @disabled($personaExiste) class="{{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}    rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
+                        <select wire:model="nacionalidad_id" @disabled($personaExiste) class="{{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }} rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                             <option value="">Nacionalidad</option>
                             @foreach($nacionalidad_collection as $nacionalidad)
                                 <option value="{{ $nacionalidad->id }}">{{ strtoupper($nacionalidad->nombre_nacionalidad) }}</option>
@@ -32,28 +31,28 @@
 
                 <div>
                     <x-input-label for="nombre" value="Nombres" />
-                    <x-text-input wire:model="nombre" id="nombre" type="text" disabled={{$personaExiste}} class=" block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}" />
+                    <x-text-input wire:model="nombre" id="nombre" type="text" disabled="{{$personaExiste}}" class="block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}" />
                     <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                 </div>
 
                 <div>
                     <x-input-label for="apellido" value="Apellidos" />
-                    <x-text-input wire:model="apellido" id="apellido" type="text" disabled={{$personaExiste}} class="block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }} " />
+                    <x-text-input wire:model="apellido" id="apellido" type="text" disabled="{{$personaExiste}}" class="block mt-1 w-full {{ $personaExiste ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : '' }}" />
                     <x-input-error :messages="$errors->get('apellido')" class="mt-2" />
                 </div>
 
                 @if($personaExiste)
-                    <div class="col-span-1 md:col-span-2 mt-2 text-sm text-sky-600 bg-sky-50 p-2 rounded flex items-center">
-                        <i class='bx bx-info-circle mr-2'></i>
-                        Persona autocompletada. Proceda a elegir la disciplina.
+                    <div class="col-span-1 md:col-span-2 mt-2 text-sm text-sky-700 bg-sky-50 border-l-4 border-sky-500 p-3 rounded flex items-center">
+                        <i class='bx bx-info-circle text-xl mr-2'></i>
+                        <span><strong>Persona encontrada:</strong> Los datos se han autocompletado. Proceda a elegir la disciplina para registrarlo como entrenador.</span>
                     </div>
                 @endif
 
-                <div class="">
-                    <x-input-label value="Disciplinas" />
+                <div class="col-span-1 md:col-span-2 pt-4 border-t border-gray-100">
+                    <x-input-label value="Disciplina Deportiva" />
                     <div class="flex mt-1">
                         <select wire:model="disciplina_id" class="w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
-                            <option value="">Disciplina</option>
+                            <option value="">Seleccione una disciplina...</option>
                             @foreach($disciplina_collection as $disciplina)
                                 <option value="{{ $disciplina->id }}">{{ strtoupper($disciplina->nombre_disciplina) }}</option>
                             @endforeach
@@ -63,7 +62,7 @@
                 </div>
             </div>
 
-            <div class="flex justify-end pt-4 border-t border-gray-100">
+            <div class="flex justify-end pt-6 mt-2 border-t border-gray-100">
                 <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="guardar">Registrar Entrenador</span>
                     <span wire:loading wire:target="guardar">

@@ -14,6 +14,7 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
+        $rolAdmin = Role::create(['name' => 'super_administrador']);
         $rolAdmin = Role::create(['name' => 'administrador']);
         $rolEntrenador = Role::create(['name' => 'entrenador']);
         $rolAtleta = Role::create(['name' => 'atleta']);

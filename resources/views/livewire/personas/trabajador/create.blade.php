@@ -14,6 +14,37 @@
         <form wire:submit="guardar" class="space-y-6">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                @if($personaExiste)
+                    <div class="col-span-1 md:col-span-2 bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md mt-2">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class='bx bx-info-circle text-blue-500 text-xl'></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-blue-700">
+                                    <strong>Persona Encontrada:</strong> Los datos han sido autocompletados. Puedes modificarlos si están desactualizados y se guardarán los cambios.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-input-label value="Documento de Identidad" />
+                    <div class="flex mt-1">
+                        <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
+                            <option value="">Nacionalidad</option>
+                            @foreach($nacionalidad_collection as $nacionalidad)
+                                <option value="{{ $nacionalidad->id }}">{{ $nacionalidad->id === 1 ? 'V' : 'E' }}</option>
+                            @endforeach
+                        </select>
+                        <x-text-input wire:model.blur="cedula" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />
+                    </div>
+                    <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
+                    <x-input-error :messages="$errors->get('nacionalidad_id')" class="mt-2" />
+                </div>
+
                 <div class="col-span-1 md:col-span-2 mb-6">
                     <x-input-label value="Foto de Perfil (Opcional)" />
                     
@@ -61,21 +92,6 @@
                 </div>
 
                 <div class="col-span-1 md:col-span-2">
-                    <x-input-label value="Documento de Identidad" />
-                    <div class="flex mt-1">
-                        <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
-                            <option value="">Nacionalidad</option>
-                            @foreach($nacionalidad_collection as $nacionalidad)
-                                <option value="{{ $nacionalidad->id }}">{{ $nacionalidad->id === 1 ? 'V' : 'E' }}</option>
-                            @endforeach
-                        </select>
-                        <x-text-input wire:model="cedula" type="text" class="rounded-l-none block w-full" placeholder="Ej: 12345678" />
-                    </div>
-                    <x-input-error :messages="$errors->get('cedula')" class="mt-2" />
-                    <x-input-error :messages="$errors->get('nacionalidad_id')" class="mt-2" />
-                </div>
-
-                <div class="col-span-1 md:col-span-2">
                     <x-input-label for="correo" value="Correo Electrónico" />
                     <x-text-input wire:model="correo" id="correo" type="email" class="block mt-1 w-full" />
                     <x-input-error :messages="$errors->get('correo')" class="mt-2" />
@@ -92,7 +108,7 @@
                     <select wire:model="genero_id" id="genero" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
                         <option value="">Seleccione un género</option>
                         @foreach($genero_collection as $genero)
-                            <option value="{{ $genero->id }}">{{ $genero->nombre_genero }}</option>
+                            <option value="{{ $genero->id }}">{{ $genero->descripcion }}</option>
                         @endforeach
                     </select>
                     <x-input-error :messages="$errors->get('genero_id')" class="mt-2" />
@@ -118,6 +134,26 @@
                     <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full" />
                     <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                 </div>
+
+                <div class="col-span-1 md:col-span-2 border-t border-gray-200 mt-6 pt-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Datos Laborales</h3>
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-input-label for="cargo" value="Cargo / Puesto de Trabajo" />
+                    <x-text-input wire:model="cargo" id="cargo" type="text" class="block mt-1 w-full border-teal-200 focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: Recepcionista, Mantenimiento, Coordinador..." />
+                    <x-input-error :messages="$errors->get('cargo')" class="mt-2" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" wire:model="crearUsuario" class="rounded border-gray-300 text-teal-600 shadow-sm focus:ring-teal-500 w-5 h-5">
+                        <div class="ml-3">
+                            <span class="block font-medium text-slate-700">Otorgar acceso administrativo al sistema</span>
+                            <span class="block text-sm text-gray-500">Se creará un usuario con rol de Administrador. Su contraseña temporal será su número de cédula con un maximo 2 días para iniciar sesión.</span>
+                        </div>
+                    </label>
+                </div>
             </div>
 
             <div class="flex justify-end pt-4 border-t border-gray-100">
@@ -126,7 +162,7 @@
                     <span wire:loading wire:target="guardar">
                         <i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...
                     </span>
-                </button>
+                </button> 
             </div>
         </form>
     </div>

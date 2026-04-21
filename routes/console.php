@@ -12,18 +12,12 @@ Artisan::command('inspire', function () {
 Schedule::call(function () {
     $usuariosVencidos = User::where('created_at', '<', now()->subDays(2))
         ->where(function ($query) {
-            $query->where('perfil_completado', false)
-                  ->orWhere('cambiar_contrasena', false);
+            $query->orWhere('cambiar_contrasena', false);
         })
         ->get();
 
     foreach ($usuariosVencidos as $usuario) {
-        
-        if(!$usuario->perfil_completado){
-            $usuario->forceDelete(); 
-        }else{
-            $usuario->delete();
-        }
+        $usuario->delete();
     }
 
 })->daily();

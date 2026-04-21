@@ -7,11 +7,11 @@ use Livewire\Component;
 
 class Show extends Component
 {
-    public $admin;
+    public $trabajador;
 
     public function mount($id)
     {
-        $this->admin = Persona::with(['prefijo', 'user', 'trabajador'])
+        $this->trabajador = Persona::with(['prefijo', 'user', 'trabajador'])
             ->findOrFail($id);
     }
 

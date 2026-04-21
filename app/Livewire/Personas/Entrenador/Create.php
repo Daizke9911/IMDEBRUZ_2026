@@ -49,6 +49,7 @@ class Create extends Component
         $this->disciplina_collection = Disciplina::all();
     }
 
+    // EL AUTOCOMPLETADO MÁGICO Y PROTEGIDO
     public function updatedCedula($value)
     {
         if (empty($value)) {
@@ -56,9 +57,18 @@ class Create extends Component
             return;
         }
 
-        $persona = Persona::where('cedula', $value)->first();
+        // Buscamos a la persona y cargamos su relación de entrenador
+        $persona = Persona::with('entrenador')->where('cedula', $value)->first();
 
         if ($persona) {
+            
+            // VALIDACIÓN CRÍTICA: ¿Ya es un entrenador activo?
+            if ($persona->entrenador) {
+                $this->resetPersonaData();
+                $this->addError('cedula', 'Esta persona ya se encuentra registrada como Entrenador activo en el sistema.');
+                return;
+            }
+
             $this->personaExiste = true;
             $this->personaId = $persona->id;
             
@@ -66,7 +76,7 @@ class Create extends Component
             $this->apellido = $persona->apellido;
             $this->nacionalidad_id = $persona->nacionalidad_id;
 
-            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Persona encontrada. Autocompletando datos.');
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Persona encontrada en el sistema. Datos autocompletados.');
         } else {
             $this->resetPersonaData();
         }
@@ -77,23 +87,24 @@ class Create extends Component
         $this->personaExiste = false;
         $this->personaId = null;
         $this->reset(['nombre', 'apellido', 'nacionalidad_id']);
+        $this->resetErrorBag('cedula');
     }
 
     public function rules()
     {
-        $reglas = [
+        return [
             'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => ['required', 'numeric', 'digits_between:6,11'],
+            'cedula' => [
+                'required', 
+                'numeric', 
+                'digits_between:6,11',
+                // Ignorar el ID si la persona ya existe
+                Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()
+            ],
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
             'disciplina_id' => 'required|exists:disciplinas,id'
         ];
-
-        if (!$this->personaExiste) {
-            $reglas['cedula'][] = Rule::unique('personas', 'cedula')->withoutTrashed();
-        }
-
-        return $reglas;
     }
 
     public function guardar()
@@ -105,13 +116,10 @@ class Create extends Component
     {
         $this->validate();
 
-        if ($this->personaExiste && Entrenador::where('persona_id', $this->personaId)->exists()) {
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Esta persona ya está registrada como entrenador.');
-            return;
-        }
-
+        // Usamos una transacción de base de datos para asegurar que si algo falla, no se guarde nada a medias
         DB::transaction(function () {
             
+            // 1. GESTIÓN DE LA PERSONA
             if ($this->personaExiste) {
                 $persona = Persona::findOrFail($this->personaId);
             } else {
@@ -123,22 +131,36 @@ class Create extends Component
                 ]);
             }
 
-            $user = $persona->user()->first();
+            // 2. GESTIÓN DEL USUARIO (Blindado contra SoftDeletes)
+            $user = User::withTrashed()->where('persona_id', $persona->id)->first();
 
             if (!$user) {
                 $user = User::create([
                     'persona_id' => $persona->id,
                     'password' => Hash::make($this->cedula),
                     'primera_sesion' => false,
-                    'cambiar_contrasena' => false,
-                    'perfil_completado' => false
+                    'cambiar_contrasena' => true, // SIEMPRE TRUE
+                    'perfil_completo' => false // Nombre de columna corregido
                 ]);
+            } elseif ($user->trashed()) {
+                // Si la persona ya tenía cuenta pero estaba suspendida, la restauramos
+                $user->restore();
+                $user->created_at = now();
+                
+                // Si su clave actual no es la cédula, se la reseteamos
+                if (!Hash::check($this->cedula, $user->password)) {
+                    $user->password = Hash::make($this->cedula);
+                    $user->cambiar_contrasena = true;
+                }
+                $user->save();
             }
 
+            // 3. ASIGNACIÓN DEL ROL
             if (!$user->hasRole('entrenador')) {
                 $user->assignRole('entrenador');
             }
 
+            // 4. CREACIÓN DEL PERFIL DE ENTRENADOR
             Entrenador::create([
                 'persona_id' => $persona->id,
                 'disciplina_id' => $this->disciplina_id

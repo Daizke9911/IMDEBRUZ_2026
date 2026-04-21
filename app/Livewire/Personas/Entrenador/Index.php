@@ -19,7 +19,13 @@ class Index extends Component
     public $entrenadorAEliminar = null;
     public $nombreEntrenadorAEliminar = null;
     public $mensajeEliminacion = null;
-    public $cuentaOEntrenador = null;
+    public $tipoModalEliminar = null; //  'entrenador' o 'cuenta'
+
+    public $modalRegenerar = false;
+    public $entrenadorARegenerarId = null;
+    public $nombreEntrenadorARegenerar = '';
+    public $tipoModalRegenerar = 'crear'; 
+
     public $search = '';
 
     #[On('entrenador-actualizado')]
@@ -36,23 +42,35 @@ class Index extends Component
     public function confirmarEliminacion($id)
     {
         $persona = Persona::findOrFail($id);
-
         $this->entrenadorAEliminar = $persona->id;
         $this->nombreEntrenadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
         $this->mensajeEliminacion ='¿Estás completamente seguro de que deseas eliminar a este entrenador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema.';
-        $this->cuentaOEntrenador = 1;
+        $this->tipoModalEliminar = 'entrenador';
         $this->modalEliminar = true;
+    }
+
+    public function confirmarEliminacionCuenta($id)
+    {
+        $persona = Persona::findOrFail($id);
+        $this->entrenadorAEliminar = $persona->id;
+        $this->nombreEntrenadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
+        $this->mensajeEliminacion = '¿Estás seguro de que deseas revocar el acceso a este entrenador? Su expediente se mantendrá intacto.';
+        $this->tipoModalEliminar = 'cuenta';
+        $this->modalEliminar = true;
+    }
+    //EJECUTAR ELIMINACION SEGUN EL TIPO DE MODAL
+    public function eliminarRedirect()
+    {
+        if ($this->tipoModalEliminar === 'entrenador') {
+            $this->eliminar();
+        } elseif ($this->tipoModalEliminar === 'cuenta') {
+            $this->eliminarCuenta();
+        }
     }
 
     public function eliminar()
     {
         $persona = Persona::with(['user.roles', 'entrenador'])->findOrFail($this->entrenadorAEliminar);
-
-        if ($persona->user && $persona->user->id === Auth::id()) {
-            $this->modalEliminar = false;
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Por seguridad, no puedes eliminar tu propio perfil mientras tienes la sesión iniciada.');
-            return;
-        }
 
         if ($persona->entrenador) {
             $persona->entrenador->delete();
@@ -75,60 +93,60 @@ class Index extends Component
             $persona->delete();
         }
 
-        $this->modalEliminar = false;
-        $this->entrenadorAEliminar = null;
-        $this->nombreEntrenadorAEliminar = null;
-        $this->mensajeEliminacion = null;
-        $this->cuentaOEntrenador = null;
-
+        $this->cerrarModalEliminar();
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
-    }
-
-    public function confirmarEliminacionCuenta($id)
-    {
-        $persona = Persona::findOrFail($id);
-
-        $this->entrenadorAEliminar = $persona->id;
-        $this->nombreEntrenadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
-        $this->mensajeEliminacion = '¿Estás completamente seguro de que deseas eliminar la cuenta de usuario a este entrenador? Esta acción borrará todas sus credenciales de acceso, mas no sus datos de entrenador.';
-        $this->cuentaOEntrenador = 2;
-        $this->modalEliminar = true;
     }
 
     public function eliminarCuenta()
     {
         $persona = Persona::with(['user.roles', 'entrenador'])->findOrFail($this->entrenadorAEliminar);
 
-        if ($persona->user && $persona->user->id === Auth::id()) {
-            $this->modalEliminar = false;
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Por seguridad, no puedes eliminar tu propio perfil mientras tienes la sesión iniciada.');
+        if (!$persona->user) {
+            $this->dispatch('mostrar-alerta', tipo: 'warning', mensaje: 'Este entrenador no tiene cuenta activa.');
             return;
         }
 
-        if ($persona->user) {
-            $persona->user->removeRole('entrenador');
+        $persona->user->removeRole('entrenador');
 
-            if ($persona->user->roles()->count() === 0) {
-                $persona->user->delete();
-                $mensajeExito = 'Todos los accesos del entrenador han sido eliminados por completo del sistema.';
-            } else {
-                $rolesRestantes = $persona->user->roles->pluck('name')->implode(', ');
-                $mensajeExito = "La cuenta de entrenador eliminado. El usuario sigue activo en el sistema con el rol de: {$rolesRestantes}.";
-            }
+        if ($persona->user->roles()->count() === 0) {
+            $persona->user->delete();
+            $mensajeExito = 'Acceso revocado. El expediente del entrenador se mantiene intacto.';
         } else {
-            $persona->delete();
+            $rolesRestantes = $persona->user->roles->pluck('name')->implode(', ');
+            $mensajeExito = "Acceso revocado. El usuario sigue activo con el rol de: {$rolesRestantes}.";
         }
 
+        $this->cerrarModalEliminar();
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
+    }
+
+    protected function cerrarModalEliminar()
+    {
         $this->modalEliminar = false;
         $this->entrenadorAEliminar = null;
         $this->nombreEntrenadorAEliminar = null;
         $this->mensajeEliminacion = null;
         $this->cuentaOEntrenador = null;
-
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
-    public function regenerarAcceso($personaId)
+    // --- MÉTODOS DEL MODAL DE ACCESO ---
+    public function confirmarRegenerarAcceso($personaId, $nombreCompleto, $tipoAccion)
+    {
+        $this->entrenadorARegenerarId = $personaId;
+        $this->nombreEntrenadorARegenerar = $nombreCompleto;
+        $this->tipoModalRegenerar = $tipoAccion; 
+        $this->modalRegenerar = true;
+    }
+
+    public function ejecutarRegenerarAcceso()
+    {
+        $this->regenerarAcceso($this->entrenadorARegenerarId);
+        $this->modalRegenerar = false;
+        $this->entrenadorARegenerarId = null;
+        $this->nombreEntrenadorARegenerar = '';
+    }
+
+    protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
@@ -138,30 +156,50 @@ class Index extends Component
                 'persona_id' => $persona->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
-                'cambiar_contrasena' => false,
+                'cambiar_contrasena' => true, // OBLIGATORIO TRUE
                 'perfil_completo' => false
             ]);
 
             $user->assignRole('entrenador');
-
-        } elseif ($user->trashed()) {
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula.');
+            return;
+        } 
+        
+        if ($user->trashed()) {
             $user->restore();
-            $user->update([
-                'created_at' => now(),
-                'password' => Hash::make($persona->cedula)
-            ]);
-        }else{
-            $user->assignRole('entrenador');
-            return $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso regenerado exitosamente. El Entrenador puede acceder a su cuenta!.');
+            $user->created_at = now();
+            $user->cambiar_contrasena = true; 
+
+            if (!Hash::check($persona->cedula, $user->password)) {
+                $user->password = Hash::make($persona->cedula);
+                $mensaje = 'Acceso restaurado. Se reseteó la contraseña a su número de cédula.';
+            } else {
+                $mensaje = 'Acceso restaurado exitosamente. La contraseña sigue siendo su cédula.';
+            }
+
+            $user->save();
+
+            if (!$user->hasRole('entrenador')) {
+                $user->assignRole('entrenador');
+            }
+
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensaje);
+            return;
         }
 
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso regenerado exitosamente. La contraseña temporal es la cédula del entrenador.');
+        if (!$user->hasRole('entrenador')) {
+            $user->assignRole('entrenador');
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de entrenador.');
+        }
     }
 
     public function render()
     {
-        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user'])
-            ->has('entrenador')->when($this->search, function ($query) {
+        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user' => function ($query) {
+                $query->withTrashed(); 
+            }])
+            ->has('entrenador') 
+            ->when($this->search, function ($query) {
                 $termino = strtolower($this->search);
 
                 $query->where(function ($q) use ($termino) {
@@ -174,6 +212,31 @@ class Index extends Component
                 });
             })
             ->paginate(10);
+
+        // MAPEO SEGURO PARA LA VISTA BLADE
+        $entrenadores->getCollection()->transform(function ($persona) {
+            
+            // 1. Validar Perfil Completo
+            $camposRequeridos = ['experiencia_anios', 'fecha_ingreso', 'certificaciones']; 
+            $perfilIncompleto = false;
+            
+            if ($persona->entrenador) {
+                foreach ($camposRequeridos as $campo) {
+                    if (empty($persona->entrenador->{$campo})) {
+                        $perfilIncompleto = true;
+                        break;
+                    }
+                }
+            }
+            $persona->perfil_incompleto = $perfilIncompleto;
+            
+            // 2. Validar Estados de Cuenta (Null-Safe)
+            $persona->sin_cuenta = $persona->user === null;
+            $persona->cuenta_suspendida = $persona->user && $persona->user->trashed();
+            $persona->primer_inicio = $persona->user && $persona->user->cambiar_contrasena;
+
+            return $persona;
+        });
         
         return view('livewire.personas.entrenador.index', [ 
             'entrenadores' => $entrenadores

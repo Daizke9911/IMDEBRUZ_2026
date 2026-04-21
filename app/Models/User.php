@@ -27,8 +27,7 @@ class User extends Authenticatable
         'persona_id',
         'password',
         'primera_sesion',
-        'cambiar_contrasena',
-        'perfil_completo',
+        'cambiar_contrasena'
     ];
 
     /**

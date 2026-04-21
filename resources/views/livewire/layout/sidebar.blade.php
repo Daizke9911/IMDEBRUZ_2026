@@ -240,7 +240,7 @@ new class extends Component
                     <a href="#"
                         class="flex items-center px-4 py-3 rounded-lg group hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->is('configuracion*') || request()->routeIs('configuracion.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-50' }}">
                         <i class='bx bx-cog text-xl mr-3 group-hover:text-blue-600 {{ request()->is('configuracion*') || request()->routeIs('configuracion.*') ? 'text-blue-600' : 'text-gray-50' }}'></i>
-                        <span class="font-medium">Configuración</span>
+                        <span class="font-medium">Ajustes</span>
                     </a>
 
                     <button type="submit" wire:click="logout"
