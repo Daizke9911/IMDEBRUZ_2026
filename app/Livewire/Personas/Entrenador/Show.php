@@ -15,7 +15,6 @@ class Show extends Component
         $this->entrenadorId = $id;
     }
 
-    // Escuchamos el evento del modal Edit para recargar los datos en tiempo real
     #[On('entrenador-actualizado')]
     public function render()
     {
@@ -25,13 +24,12 @@ class Show extends Component
                 'genero',
                 'entrenador.disciplina',
                 'user' => function ($query) {
-                    $query->withTrashed(); // Traemos usuarios incluso si están suspendidos
+                    $query->withTrashed();
                 }
             ])
             ->whereHas('entrenador') 
             ->findOrFail($this->entrenadorId);
 
-        // 1. EVALUACIÓN LÓGICA: ¿El perfil está completo?
         $camposRequeridos = ['experiencia_anios', 'fecha_ingreso', 'certificaciones'];
         $completo = true;
 
@@ -46,7 +44,6 @@ class Show extends Component
             $completo = false;
         }
 
-        // 2. INYECCIÓN DE VARIABLES SEGURAS
         $entrenador->perfil_completo = $completo;
         $entrenador->sin_cuenta = $entrenador->user === null;
         $entrenador->cuenta_suspendida = $entrenador->user && $entrenador->user->trashed();

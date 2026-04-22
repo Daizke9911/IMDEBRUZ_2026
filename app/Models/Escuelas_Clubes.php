@@ -32,6 +32,11 @@ class Escuelas_Clubes extends Model
         return $this->belongsTo(Entrenador::class);
     }
 
+    public function atletas()
+    {
+        return $this->hasMany(Atleta::class, 'escuela_club_id');
+    }
+
     public function disciplina()
     {
         return $this->belongsTo(Disciplina::class);

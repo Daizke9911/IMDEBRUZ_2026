@@ -8,7 +8,6 @@ use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class Index extends Component
@@ -68,7 +67,7 @@ class Index extends Component
         }
     }
 
-    public function eliminar()
+    protected function eliminar()
     {
         $persona = Persona::with(['user.roles', 'entrenador'])->findOrFail($this->entrenadorAEliminar);
 
@@ -97,7 +96,7 @@ class Index extends Component
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
-    public function eliminarCuenta()
+    protected function eliminarCuenta()
     {
         $persona = Persona::with(['user.roles', 'entrenador'])->findOrFail($this->entrenadorAEliminar);
 
@@ -126,7 +125,7 @@ class Index extends Component
         $this->entrenadorAEliminar = null;
         $this->nombreEntrenadorAEliminar = null;
         $this->mensajeEliminacion = null;
-        $this->cuentaOEntrenador = null;
+        $this->tipoModalEliminar = null;
     }
 
     // --- MÉTODOS DEL MODAL DE ACCESO ---
@@ -156,7 +155,7 @@ class Index extends Component
                 'persona_id' => $persona->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
-                'cambiar_contrasena' => true, // OBLIGATORIO TRUE
+                'cambiar_contrasena' => false,
                 'perfil_completo' => false
             ]);
 
@@ -168,7 +167,7 @@ class Index extends Component
         if ($user->trashed()) {
             $user->restore();
             $user->created_at = now();
-            $user->cambiar_contrasena = true; 
+            $user->cambiar_contrasena = false; 
 
             if (!Hash::check($persona->cedula, $user->password)) {
                 $user->password = Hash::make($persona->cedula);
@@ -213,10 +212,7 @@ class Index extends Component
             })
             ->paginate(10);
 
-        // MAPEO SEGURO PARA LA VISTA BLADE
         $entrenadores->getCollection()->transform(function ($persona) {
-            
-            // 1. Validar Perfil Completo
             $camposRequeridos = ['experiencia_anios', 'fecha_ingreso', 'certificaciones']; 
             $perfilIncompleto = false;
             
@@ -229,11 +225,12 @@ class Index extends Component
                 }
             }
             $persona->perfil_incompleto = $perfilIncompleto;
+            $user = $persona->user;
             
-            // 2. Validar Estados de Cuenta (Null-Safe)
-            $persona->sin_cuenta = $persona->user === null;
-            $persona->cuenta_suspendida = $persona->user && $persona->user->trashed();
-            $persona->primer_inicio = $persona->user && $persona->user->cambiar_contrasena;
+            $persona->sin_cuenta = $user === null;
+            $persona->cuenta_suspendida = $user && $user->trashed();
+            $persona->sin_rol_entrenador = $user && !$user->trashed() && !$user->hasRole('entrenador');
+            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('entrenador') && $user->cambiar_contrasena;
 
             return $persona;
         });

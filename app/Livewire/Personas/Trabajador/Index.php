@@ -256,8 +256,14 @@ class Index extends Component
             ->paginate(10);
 
         $trabajadores->getCollection()->transform(function ($persona) {
-            $persona->cuenta_suspendida = $persona->user && $persona->user->trashed();
-            $persona->sin_cuenta = $persona->user === null;
+            
+            $user = $persona->user;
+            $persona->sin_cuenta = $user === null;
+            $persona->cuenta_suspendida = $user && $user->trashed();
+            $persona->sin_rol_administrador = $user && !$user->trashed() && !$user->hasAnyRole(['administrador', 'super_administrador']);
+            $persona->primer_inicio = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && $user->cambiar_contrasena;
+            $persona->es_super_admin = $user && !$user->trashed() && $user->hasRole('super_administrador');
+            $persona->es_usuario_actual = $user && $user->id === Auth::id();
             return $persona;
         });
 

@@ -64,13 +64,20 @@
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                {{-- SISTEMA DE TOOLTIPS (Seguro contra Nulos) --}}
+                                {{-- SISTEMA DE TOOLTIPS (Seguro contra Nulos y Roles) --}}
                                 @if($entrenador->sin_cuenta)
-                                    <div class="relative group flex items-center bg-gray-200 rounded-lg">
-                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Sin Usuario</p>
+                                    <div class="relative group flex items-center bg-slate-200 rounded-lg">
+                                        <p class="mx-auto text-slate-700 text-xs font-semibold py-1">Sin Usuario</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Este entrenador no tiene cuenta de acceso al sistema.
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
+                                        </div>
+                                    </div>
+
+                                @elseif($entrenador->sin_rol_entrenador)
+                                    <div class="relative group flex items-center bg-indigo-100 rounded-lg border border-indigo-200">
+                                        <p class="mx-auto text-indigo-800 text-xs font-semibold py-1">Sin Rol de Entrenador</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Esta persona tiene cuenta en el sistema, pero no tiene acceso como Entrenador.
                                         </div>
                                     </div>
 
@@ -79,7 +86,6 @@
                                         <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Acceso Revocado</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             El acceso de este entrenador ha sido suspendido.
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
 
@@ -88,7 +94,6 @@
                                         <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Perfil Incompleto</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Faltan datos en el expediente de este entrenador (Experiencia, etc).
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
 
@@ -97,7 +102,6 @@
                                         <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Cambiar Clave</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             El usuario debe iniciar sesión y cambiar su contraseña temporal.
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
 
@@ -106,7 +110,6 @@
                                         <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Usuario Activo</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Entrenador con cuenta activa y perfil completo.
-                                            <svg class="absolute text-slate-800 h-2 w-full left-0 top-full" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                                         </div>
                                     </div>
                                 @endif
@@ -139,11 +142,19 @@
                                                         @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 text-left">
                                                         <i class='bx bx-user-plus mr-2 text-lg'></i> Crear Acceso
                                                     </button>
+                                                
+                                                @elseif($entrenador->sin_rol_entrenador)
+                                                    <button wire:click="confirmarRegenerarAcceso({{ $entrenador->id }}, '{{ $entrenador->nombre }} {{ $entrenador->apellido }}', 'restaurar')"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-indigo-600 hover:bg-indigo-50 text-left">
+                                                        <i class='bx bx-id-card mr-2 text-lg'></i> Otorgar Rol de Entrenador
+                                                    </button>
+
                                                 @elseif($entrenador->cuenta_suspendida)
                                                     <button wire:click="confirmarRegenerarAcceso({{ $entrenador->id }}, '{{ $entrenador->nombre }} {{ $entrenador->apellido }}', 'restaurar')"
                                                         @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 text-left">
                                                         <i class='bx bx-refresh mr-2 text-lg'></i> Restaurar Acceso
                                                     </button>
+                                                
                                                 @else
                                                     @if($entrenador->primer_inicio)
                                                         <button wire:click="confirmarEliminacionCuenta({{ $entrenador->id }})"
@@ -227,10 +238,17 @@
                     </div>
                     
                     <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                        <button wire:click="eliminarRedirect" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="eliminarRedirect">Eliminar Cuenta</span>
-                            <span wire:loading wire:target="eliminarRedirect"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
-                        </button>
+                        @if($tipoModalEliminar === 'entrenador')
+                            <button wire:click="eliminarRedirect" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="eliminarRedirect">Eliminar Entrenador</span>
+                                <span wire:loading wire:target="eliminarRedirect"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                            </button>
+                        @else
+                            <button wire:click="eliminarRedirect" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="eliminarRedirect">Revocar Acceso</span>
+                                <span wire:loading wire:target="eliminarRedirect"><i class='bx bx-loader-alt animate-spin mr-2'></i> Procesando...</span>
+                            </button>
+                        @endif
                         <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
                             Cancelar
                         </button>

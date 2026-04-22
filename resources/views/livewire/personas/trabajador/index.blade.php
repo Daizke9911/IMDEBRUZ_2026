@@ -67,94 +67,112 @@
                             
                             <td class="p-4 text-gray-600">
                                 @if($trabajador->sin_cuenta)
-                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                                        Sin Acceso
+                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                        <i class='bx bx-user-x mr-1'></i> Sin Acceso
                                     </span>
+                                    
+                                @elseif($trabajador->sin_rol_administrador)
+                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200" title="Tiene cuenta en el sistema, pero no como Trabajador">
+                                        <i class='bx bx-id-card mr-1'></i> Sin Rol Admin
+                                    </span>
+                                    
                                 @elseif($trabajador->cuenta_suspendida)
-                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                        Acceso Revocado
+                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                        <i class='bx bx-block mr-1'></i> Acceso Revocado
                                     </span>
-                                @elseif(!$trabajador->user->cambiar_contrasena)
-                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                                        Primer Inicio Pendiente
+                                    
+                                @elseif($trabajador->primer_inicio)
+                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <i class='bx bx-key mr-1'></i> Primer Inicio Pendiente
                                     </span>
+                                    
                                 @else
-                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                        Acceso Activo
+                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                        <i class='bx bx-check-shield mr-1'></i> Acceso Activo
                                     </span>
                                 @endif
                             </td>
                             
                             <td class="p-4">
-                                <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('personas.trabajadores.show', $trabajador->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
-                                        <i class='bx bx-show text-xl'></i>
-                                    </a>
+                                @if($trabajador->es_super_admin && !$trabajador->es_usuario_actual)
+                                    <div class="flex justify-center">
+                                        <span class="px-3 py-1.5 bg-purple-50 text-purple-700 text-xs font-bold rounded-lg border border-purple-200 flex items-center shadow-sm cursor-not-allowed" title="Nivel de acceso máximo. Acciones bloqueadas por seguridad.">
+                                            <i class='bx bx-shield-quarter mr-1 text-lg'></i> Super Admin
+                                        </span>
+                                    </div>
+                                @else
                                     
-                                    <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Trabajador">
-                                        <i class='bx bx-edit text-xl'></i>
-                                    </button>
-                                    
-                                    <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    <div class="flex items-center justify-center space-x-3">
+                                        <a href="{{ route('personas.trabajadores.show', $trabajador->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
+                                            <i class='bx bx-show text-xl'></i>
+                                        </a>
                                         
-                                        <button @click="open = !open" @click.outside="open = false" 
-                                            class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
-                                            <i class='bx bx-chevron-down text-lg text-slate-500' 
-                                            :class="{'rotate-180': open, 'rotate-0': !open}" 
-                                            style="transition: transform 0.2s;"></i>
+                                        <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Trabajador">
+                                            <i class='bx bx-edit text-xl'></i>
                                         </button>
-
-                                        <div x-show="open" 
-                                            style="display: none;"
-                                            x-transition:enter="transition ease-out duration-100"
-                                            x-transition:enter-start="transform opacity-0 scale-95"
-                                            x-transition:enter-end="transform opacity-100 scale-100"
-                                            x-transition:leave="transition ease-in duration-75"
-                                            x-transition:leave-start="transform opacity-100 scale-100"
-                                            x-transition:leave-end="transform opacity-0 scale-95"
-                                            class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        
+                                        @if($trabajador->es_usuario_actual)
+                                            <span class="px-2 py-1 bg-teal-50 text-teal-700 text-xs font-bold rounded border border-teal-200 cursor-default flex items-center" title="Esta es tu sesión actual. No puedes revocar tus propios accesos desde aquí.">
+                                                <i class='bx bx-user-pin mr-1'></i> Tú
+                                            </span>
+                                        @else
                                             
-                                            <div class="py-1">
+                                            <div x-data="{ open: false }" class="relative inline-block text-left">
+                                                <button @click="open = !open" @click.outside="open = false" 
+                                                    class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
+                                                    <i class='bx bx-chevron-down text-lg text-slate-500' :class="{'rotate-180': open, 'rotate-0': !open}" style="transition: transform 0.2s;"></i>
+                                                </button>
 
-                                                {{-- LÓGICA DE ACCESOS (3 ESTADOS) --}}
-                                                @if($trabajador->sin_cuenta)
-                                                    <button wire:click="confirmarRegenerarAcceso({{ $trabajador->id }}, '{{ $trabajador->nombre }} {{ $trabajador->apellido }}', 'crear')"
-                                                        @click="open = false"
-                                                        class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
-                                                        <i class='bx bx-user-plus mr-2 text-lg'></i>
-                                                        Crear Acceso
-                                                    </button>
+                                                <div x-show="open" style="display: none;"
+                                                    x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100"
+                                                    x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95"
+                                                    class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                                    
+                                                    <div class="py-1">
+                                                        @if($trabajador->sin_cuenta)
+                                                            <button wire:click="confirmarRegenerarAcceso({{ $trabajador->id }}, '{{ $trabajador->nombre }} {{ $trabajador->apellido }}', 'crear')"
+                                                                @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
+                                                                <i class='bx bx-user-plus mr-2 text-lg'></i> Crear Acceso
+                                                            </button>
+                                                            
+                                                        @elseif($trabajador->sin_rol_administrador)
+                                                            <button wire:click="confirmarRegenerarAcceso({{ $trabajador->id }}, '{{ $trabajador->nombre }} {{ $trabajador->apellido }}', 'restaurar')"
+                                                                @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-indigo-600 hover:bg-indigo-50 transition-colors text-left">
+                                                                <i class='bx bx-id-card mr-2 text-lg'></i> Otorgar Rol Admin
+                                                            </button>
 
-                                                @elseif($trabajador->cuenta_suspendida)
-                                                    <button wire:click="confirmarRegenerarAcceso({{ $trabajador->id }}, '{{ $trabajador->nombre }} {{ $trabajador->apellido }}', 'restaurar')"
-                                                        @click="open = false"
-                                                        class="flex items-center w-full px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors text-left">
-                                                        <i class='bx bx-refresh mr-2 text-lg'></i>
-                                                        Restaurar Acceso
-                                                    </button>
+                                                        @elseif($trabajador->cuenta_suspendida)
+                                                            <button wire:click="confirmarRegenerarAcceso({{ $trabajador->id }}, '{{ $trabajador->nombre }} {{ $trabajador->apellido }}', 'restaurar')"
+                                                                @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors text-left">
+                                                                <i class='bx bx-refresh mr-2 text-lg'></i> Restaurar Acceso
+                                                            </button>
 
-                                                @else
-                                                    <button wire:click="confirmarEliminacionCuenta({{ $trabajador->id }})"
-                                                        @click="open = false"
-                                                        class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors text-left">
-                                                        <i class='bx bx-user-x mr-2 text-lg'></i>
-                                                        Revocar Acceso
-                    </button>
-                @endif
-                
-                <hr class="border-slate-100 my-1">
+                                                        @else
+                                                            @if($trabajador->primer_inicio)
+                                                                <button wire:click="confirmarEliminacionCuenta({{ $trabajador->id }})"
+                                                                    @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                                    <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
+                                                                </button>
+                                                            @else
+                                                                <button wire:click="confirmarEliminacionCuenta({{ $trabajador->id }})"
+                                                                    @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors text-left">
+                                                                    <i class='bx bx-user-x mr-2 text-lg'></i> Revocar Acceso
+                                                                </button>
+                                                            @endif
+                                                        @endif
+                                                        
+                                                        <hr class="border-slate-100 my-1">
 
-                <button wire:click="confirmarEliminacion({{ $trabajador->id }})"
-                    @click="open = false"
-                    class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
-                    <i class='bx bx-trash mr-2 text-lg'></i>
-                    Eliminar Trabajador
-                </button>
-
-            </div>
-        </div>
-    </div>
-</div>
+                                                        <button wire:click="confirmarEliminacion({{ $trabajador->id }})"
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                            <i class='bx bx-trash mr-2 text-lg'></i> Eliminar Trabajador
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -231,7 +249,7 @@
     {{-- MODAL PARA OTORGAR / REGENERAR ACCESO --}}
     <div x-data="{ open: @entangle('modalRegenerar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title-acceso" role="dialog" aria-modal="true" style="display: none;">
         
-        <div x-show="open" 
+        <div x-show="open"  
              x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
              x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
              class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm transition-opacity"></div>

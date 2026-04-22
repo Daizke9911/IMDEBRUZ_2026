@@ -155,14 +155,14 @@ class UsuarioSeeder extends Seeder
             $user->persona()->associate($persona);
             $user->save();
 
-            if ($index === 0) {
+            if ($index === 0 || $index === 5) {
                 $user->assignRole($rolSuperAdministrador);
                 Trabajador::create([
                     'persona_id' => $persona->id,
                     'cargo' => 'Secretario',
                 ]);
             }
-            if (in_array($index, [4, 5])) {
+            if (in_array($index, [4])) {
                 $user->assignRole($rolAdministrador);
                 Trabajador::create([
                     'persona_id' => $persona->id,

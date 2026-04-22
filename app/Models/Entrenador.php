@@ -27,6 +27,12 @@ class Entrenador extends Model
         return $this->belongsTo(Persona::class);
     }
 
+    public function atletas()
+    {
+        return $this->belongsToMany(Atleta::class, 'atleta_entrenadors')
+                    ->withTimestamps();
+    }
+
     public function disciplina()
     {
         return $this->belongsTo(Disciplina::class);

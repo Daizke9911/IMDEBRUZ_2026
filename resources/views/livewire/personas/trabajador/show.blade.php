@@ -30,14 +30,31 @@
                     <span class="px-3 py-1 bg-teal-100 text-teal-800 text-xs font-semibold rounded-full uppercase tracking-wider">
                         {{$trabajador->trabajador->cargo   ?? 'Cargo no asignado'}}
                     </span>
-                    <span class="text-sm text-gray-500 flex items-center">
+                    <span class="text-sm text-gray-600 flex items-center font-medium bg-white px-2 py-1 rounded-md border border-gray-200">
                         <i class='bx bx-id-card mr-1'></i> {{ strtoupper($trabajador->nacionalidad->nombre_nacionalidad) }}-{{ $trabajador->cedula }}
-                    </span>
+                    </span> 
+                    @if($trabajador->sin_cuenta)
+                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center">
+                            <i class='bx bx-user-x mr-1'></i> Sin Cuenta
+                        </span>
+                    @elseif($trabajador->cuenta_suspendida)
+                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center">
+                            <i class='bx bx-block mr-1'></i> Acceso Revocado
+                        </span>
+                    @elseif(!$trabajador->primer_inicio)
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center">
+                            <i class='bx bx-key mr-1'></i> Clave Temporal
+                        </span>
+                    @else
+                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200 flex items-center">
+                            <i class='bx bx-check-shield mr-1'></i> Cuenta Activa
+                        </span>
+                    @endif
                 </div> 
             </div>
             
             <div>
-                <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center">
+                <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
                     <i class='bx bx-edit mr-2'></i> Editar Perfil
                 </button>
             </div>

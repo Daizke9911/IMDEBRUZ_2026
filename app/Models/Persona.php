@@ -16,6 +16,7 @@ class Persona extends Model
         'nacionalidad_id',
         'correo',
         'fecha_nacimiento',
+        'lugar_nacimiento',
         'genero_id',
         'prefijo_id',
         'telefono',
@@ -63,5 +64,10 @@ class Persona extends Model
     public function atleta()
     {
         return $this->hasOne(Atleta::class);
+    }
+
+    public function representante()
+    {
+        return $this->hasOne(Representante::class);
     }
 }

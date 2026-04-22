@@ -8,11 +8,11 @@ export default defineConfig({
             refresh: true,
         }),
     ],
-/*     server: {
+    server: {
         host: true, // Equivale a escribir --host en la terminal (0.0.0.0)
         cors: true,
         hmr: {
             host: '192.168.2.3', // REEMPLAZA ESTO: Pon aquí la IP local de tu computadora
         },
-    }, */
+    },
 });
