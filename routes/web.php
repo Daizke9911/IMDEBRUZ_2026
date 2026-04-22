@@ -41,14 +41,19 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.atletas.show');
 
     //RUTAS DE ACTIVIDADES//////////////////////////
-    //Eventos
-
     //Disciplinas
     Route::get('actividades/disciplinas',\App\Livewire\Actividades\Disciplina\Index::class)
         ->name('actividades.disciplinas.index');
     //Instalaciones
     Route::get('actividades/instalaciones',\App\Livewire\Actividades\Instalaciones\Index::class)
         ->name('actividades.instalaciones.index');
+    //Superviciones de clubes
+    Route::get('actividades/verificaciones',\App\Livewire\Actividades\VerificacionesClub\Index::class)
+        ->name('actividades.verificaciones.index');
+    Route::get('actividades/verificaciones/create',\App\Livewire\Actividades\VerificacionesClub\Create::class)
+        ->name('actividades.verificaciones.create');
+    Route::get('actividades/verificaciones/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
+        ->name('actividades.verificaciones.show');
 
 });
 

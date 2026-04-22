@@ -78,19 +78,19 @@ new class extends Component
                     
                     <a href="{{ route('personas.atletas.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-run text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Núcleo Motivacional
                     </a>
 
                     <a href="{{ route('personas.trabajadores.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-award text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Logros de Entrenadores
                     </a>
                     
                     <a href="{{ route('personas.entrenadores.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.entrenadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-stopwatch text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        <i class='bx bx-medal text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Logros de Atletas
                     </a>
 
@@ -209,9 +209,9 @@ new class extends Component
                         Escuelas / Clubes
                     </a>
 
-                    <a href="{{ route('personas.trabajadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-list-check text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('actividades.verificaciones.index') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('actividades.verificaciones.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-list-check text-lg mr-2 {{ request()->routeIs('actividades.verificaciones.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Superviciones
                     </a>
 

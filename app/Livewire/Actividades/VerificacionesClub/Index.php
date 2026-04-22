@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Livewire\Actividades\VerificacionesClub;
+
+use App\Models\ClubVerificacion;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Index extends Component
+{
+    use WithPagination;
+
+    public $search = '';
+    
+    // Variables para el Modal de Eliminación
+    public $modalEliminar = false;
+    public $actaAEliminarId = null;
+    public $nombreClubAEliminar = '';
+    public $fechaActaAEliminar = '';
+
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function confirmarEliminacion($id)
+    {
+        $acta = ClubVerificacion::with('escuelaClub')->findOrFail($id);
+        
+        $this->actaAEliminarId = $acta->id;
+        $this->nombreClubAEliminar = $acta->escuelaClub->nombre_escuela ?? 'Club Desconocido';
+        $this->fechaActaAEliminar = \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y');
+        
+        $this->modalEliminar = true;
+    }
+
+    public function eliminar()
+    {
+        $acta = ClubVerificacion::findOrFail($this->actaAEliminarId);
+        $acta->delete();
+
+        $this->cerrarModalEliminar();
+        
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'El acta de verificación ha sido eliminada del sistema.');
+    }
+
+    public function cerrarModalEliminar()
+    {
+        $this->modalEliminar = false;
+        $this->actaAEliminarId = null;
+        $this->nombreClubAEliminar = '';
+        $this->fechaActaAEliminar = '';
+    }
+
+    public function render()
+    {
+        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona'])
+            ->when($this->search, function ($query) {
+                $termino = strtolower($this->search);
+                
+                $query->where(function ($q) use ($termino) {
+                    $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%'])
+                      ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
+                      ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
+                          $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
+                      });
+                });
+            })
+            ->orderBy('fecha_visita', 'desc')
+            ->paginate(10);
+
+        return view('livewire.actividades.verificaciones-club.index', [
+            'verificaciones' => $verificaciones
+        ])->layout('layouts.app');
+    }
+}

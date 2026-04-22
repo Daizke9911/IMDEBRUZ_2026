@@ -41,4 +41,9 @@ class Escuelas_Clubes extends Model
     {
         return $this->belongsTo(Disciplina::class);
     }
+
+    public function verificaciones()
+    {
+        return $this->hasMany(ClubVerificacion::class, 'escuela_club_id');
+    }
 }
