@@ -1,3 +1,89 @@
-<div>
-    {{-- Do your work, then step back. --}}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Registrar Acta de Verificación</h2>
+            <p class="text-sm text-gray-500 mt-1">Transcripción de visita técnica o auditoría a clubes deportivos.</p>
+        </div>
+        <a href="{{ route('actividades.verificaciones.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center" wire:navigate>
+            <i class='bx bx-arrow-back mr-1'></i> Volver a la lista
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        
+        <div class="bg-slate-50 px-8 py-5 border-b border-gray-200 flex items-center">
+            <div class="h-10 w-10 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mr-4 shrink-0">
+                <i class='bx bx-file-blank text-2xl'></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-800">Datos de la Inspección</h3>
+                <p class="text-xs text-gray-500">Complete los campos exactamente como aparecen en el acta física.</p>
+            </div>
+        </div>
+
+        <form wire:submit="guardar" class="p-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {{-- SECCIÓN: DATOS DE UBICACIÓN Y CLUB --}}
+                <div class="col-span-1 md:col-span-2">
+                    <x-input-label value="Nombre del Club o Escuela Deportiva *" />
+                    <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                        <option value="">Seleccione el club inspeccionado...</option>
+                        @foreach($clubes_collection as $club)
+                            <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('escuela_club_id')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label value="Fecha de Visita *" />
+                    <x-text-input wire:model="fecha_visita" type="date" class="block mt-1 w-full" />
+                    <x-input-error :messages="$errors->get('fecha_visita')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label value="Comunidad Visitada *" />
+                    <x-text-input wire:model="comunidad" type="text" class="block mt-1 w-full" placeholder="Ej: Sector La Lucha" />
+                    <x-input-error :messages="$errors->get('comunidad')" class="mt-2" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-input-label value="Observaciones / Novedades" />
+                    <textarea wire:model="observaciones" rows="4" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Redacte aquí las observaciones corroboradas durante el desarrollo de la práctica deportiva..."></textarea>
+                    <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
+                </div>
+
+                {{-- SECCIÓN: FIRMAS Y RESPONSABLES --}}
+                <div class="col-span-1 md:col-span-2 mt-4 pt-6 border-t border-gray-100">
+                    <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4"><i class='bx bx-pen mr-1 text-teal-600'></i> Firmantes del Acta</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-5 rounded-xl border border-gray-100">
+                        <div>
+                            <x-input-label value="Visita Realizada Por (Auditor) *" />
+                            <x-text-input wire:model="visitador_nombre" type="text" class="block mt-1 w-full bg-white" placeholder="Nombre de quien inspeccionó" />
+                            <x-input-error :messages="$errors->get('visitador_nombre')" class="mt-2" />
+                            <span class="text-[10px] text-gray-400 mt-1 block">Se autocompleta con tu nombre, pero puedes modificarlo si transcribes para otra persona.</span>
+                        </div>
+
+                        <div>
+                            <x-input-label value="Representante del Club" />
+                            <x-text-input wire:model="representante_club_nombre" type="text" class="block mt-1 w-full bg-white" placeholder="Nombre de quien firmó por el club" />
+                            <x-input-error :messages="$errors->get('representante_club_nombre')" class="mt-2" />
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-bold transition flex items-center shadow-md" wire:loading.attr="disabled" wire:target="guardar">
+                    <span wire:loading.remove wire:target="guardar"><i class='bx bx-save mr-2'></i> Guardar Acta</span>
+                    <span wire:loading wire:target="guardar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Registrando...</span>
+                </button>
+            </div>
+        </form>
+    </div>
 </div>

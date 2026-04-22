@@ -41,6 +41,15 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.atletas.show');
 
     //RUTAS DE ACTIVIDADES//////////////////////////
+    //Escuelas y clubes
+    Route::get('actividades/escuelas', \App\Livewire\Actividades\VerificacionesClub\Index::class)
+        ->name('actividades.escuelas.index');
+    Route::get('actividades/escuelas/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
+        ->name('actividades.escuelas.create');
+    Route::get('actividades/escuelas/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
+        ->name('actividades.escuelas.edit');
+    Route::get('actividades/escuelas/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
+        ->name('actividades.escuelas.show');
     //Disciplinas
     Route::get('actividades/disciplinas',\App\Livewire\Actividades\Disciplina\Index::class)
         ->name('actividades.disciplinas.index');
@@ -48,13 +57,14 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('actividades/instalaciones',\App\Livewire\Actividades\Instalaciones\Index::class)
         ->name('actividades.instalaciones.index');
     //Superviciones de clubes
-    Route::get('actividades/verificaciones',\App\Livewire\Actividades\VerificacionesClub\Index::class)
+    Route::get('actividades/verificaciones', \App\Livewire\Actividades\VerificacionesClub\Index::class)
         ->name('actividades.verificaciones.index');
-    Route::get('actividades/verificaciones/create',\App\Livewire\Actividades\VerificacionesClub\Create::class)
+    Route::get('actividades/verificaciones/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
         ->name('actividades.verificaciones.create');
+    Route::get('actividades/verificaciones/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
+        ->name('actividades.verificaciones.edit');
     Route::get('actividades/verificaciones/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
         ->name('actividades.verificaciones.show');
-
 });
 
 require __DIR__.'/auth.php';

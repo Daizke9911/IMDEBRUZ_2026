@@ -24,7 +24,12 @@
                     @endif
                 </div>
             </div>
-            {{-- Asegúrate de que esta ruta coincida con tu archivo web.php --}}
+
+            <button wire:click="generarPDF" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" title="Exportar lista actual" wire:loading.attr="disabled">
+                <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl'></i>
+                <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl animate-spin'></i>
+            </button>
+
             <a href="{{ route('actividades.verificaciones.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" wire:navigate>
                 <i class='bx bx-plus text-xl mr-2'></i> Registrar Acta
             </a>
@@ -72,12 +77,11 @@
                             
                             <td class="p-4">
                                 <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('clubes.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Acta">
+                                    <a href="{{ route('actividades.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Acta">
                                         <i class='bx bx-show text-xl'></i>
                                     </a>
                                     
-                                    {{-- El edit podría ser un modal o una página. Asumamos página por ahora --}}
-                                    <a href="{{ route('clubes.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Acta">
+                                    <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Acta">
                                         <i class='bx bx-edit text-xl'></i>
                                     </a>
                                     

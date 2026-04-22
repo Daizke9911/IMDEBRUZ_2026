@@ -5,6 +5,7 @@ namespace App\Livewire\Actividades\VerificacionesClub;
 use App\Models\ClubVerificacion;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class Index extends Component
 {
@@ -21,6 +22,32 @@ class Index extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function generarPDF()
+    {
+        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona'])
+            ->when($this->search, function ($query) {
+                $termino = strtolower($this->search);
+                $query->where(function ($q) use ($termino) {
+                    $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%'])
+                      ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
+                      ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
+                          $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
+                      });
+                });
+            })
+            ->orderBy('fecha_visita', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView('pdf.verificacionClubesPDFGeneral', [
+            'verificaciones' => $verificaciones,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Reporte_Verificaciones_IMDEBRUZ_' . now()->format('Ymd') . '.pdf');
     }
 
     public function confirmarEliminacion($id)
