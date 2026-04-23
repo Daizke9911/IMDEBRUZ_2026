@@ -59,10 +59,7 @@
                             </td>
 
                             <td class="p-4 text-gray-600">
-                                @if($trabajador->prefijo)
-                                    {{ $trabajador->prefijo->codigo }} 
-                                @endif
-                                {{ $trabajador->telefono ?? 'No registrado' }}
+                                {{ $trabajador->telefono_movil ?? 'No registrado' }}
                             </td>
                             
                             <td class="p-4 text-gray-600">
@@ -80,7 +77,7 @@
                                     <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
                                         <i class='bx bx-block mr-1'></i> Acceso Revocado
                                     </span>
-                                    
+                                     
                                 @elseif($trabajador->primer_inicio)
                                     <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
                                         <i class='bx bx-key mr-1'></i> Primer Inicio Pendiente

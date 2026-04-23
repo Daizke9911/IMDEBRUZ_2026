@@ -3,6 +3,7 @@
 namespace App\Livewire\Personas\Entrenador;
 
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use Livewire\Component;
@@ -20,34 +21,26 @@ class Edit extends Component
     use WithFileUploads;
 
     public $abierto = false;
+    public $currentStep = 1;
+    public $totalSteps = 2;
 
     public $userId;
     public $personaId;
 
-    // Campos Básicos
-    public $nacionalidad_id;
-    public $cedula;
-    public $nombre;
-    public $apellido;
-    public $disciplina_id;
-
-    // Campos Extendidos
-    public $correo;
-    public $fecha_nacimiento;
-    public $genero_id;
-    public $prefijo_id;
-    public $telefono;
-    public $direccion;
-    public $foto_perfil;
-    public $foto_perfil_nueva;
+    // --- PASO 1: Campos Personales ---
+    public $nacionalidad_id, $cedula, $nombre, $apellido, $correo;
+    public $fecha_nacimiento, $genero_id, $prefijo_id, $telefono;
+    public $direccion, $foto_perfil, $foto_perfil_nueva;
     
-    // Bandera lógica (Ya no viene de la base de datos)
-    public $perfil_completo = false;
+    // --- PASO 2: Campos Profesionales (Entrenador) ---
+    public $disciplina_id;
+    public $experiencia_anios;
+    public $fecha_ingreso_entrenador; // Renombrado para no chocar con la fecha de la persona
+    public $certificaciones;
 
-    public $nacionalidad_collection;
-    public $genero_collection;
-    public $prefijo_collection;
-    public $disciplina_collection;
+    // --- Colecciones ---
+    public $nacionalidad_collection, $genero_collection;
+    public $prefijo_collection, $disciplina_collection;
 
     public function mount()
     {
@@ -65,137 +58,144 @@ class Edit extends Component
     #[On('editar-entrenador')]
     public function cargarDatos($id)
     {
-        $persona = Persona::with(['user', 'entrenador'])->findOrFail($id);
+        $this->resetValidation();
+        $this->currentStep = 1;
+        $this->reset('foto_perfil_nueva');
+
+        $persona = Persona::with(['user', 'entrenador', 'telefono'])->findOrFail($id);
         
+        if (!$persona->entrenador) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'El registro no pertenece a un entrenador válido.');
+            return;
+        }
+
         $this->personaId = $persona->id;
         $this->userId = $persona->user ? $persona->user->id : null; 
         
-        // Cargar datos básicos (Siempre existen)
+        // PASO 1: Datos Personales
         $this->nacionalidad_id = $persona->nacionalidad_id;
         $this->cedula = $persona->cedula;
         $this->nombre = $persona->nombre;
         $this->apellido = $persona->apellido;
+        $this->correo = $persona->correo;
+        $this->fecha_nacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
+        $this->genero_id = $persona->genero_id;
+        $this->direccion = $persona->direccion;
+        $this->foto_perfil = $persona->foto_perfil;
+
+        // Extracción segura del Teléfono Normalizado
+        $relacionTelefono = $persona->telefono;
+        $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 
+            ? $relacionTelefono->first() 
+            : $relacionTelefono;
+
+        if ($telefonoPrincipal) {
+            $this->prefijo_id = $telefonoPrincipal->prefijo_id;
+            $this->telefono = $telefonoPrincipal->numero;
+        } else {
+            $this->prefijo_id = '';
+            $this->telefono = '';
+        }
+
+        // PASO 2: Datos del Entrenador
         $this->disciplina_id = $persona->entrenador->disciplina_id;
+        $this->experiencia_anios = $persona->entrenador->experiencia_anios;
+        $this->fecha_ingreso_entrenador = $persona->entrenador->fecha_ingreso ? $persona->entrenador->fecha_ingreso->format('Y-m-d') : null;
+        $this->certificaciones = $persona->entrenador->certificaciones;
 
-        // EVALUACIÓN LÓGICA: ¿El perfil está completo?
-        $camposRequeridos = ['experiencia_anios', 'fecha_ingreso', 'certificaciones'];
-        $completo = true;
-        
-        if ($persona->entrenador) {
-            foreach ($camposRequeridos as $campo) {
-                if (empty($persona->entrenador->{$campo})) {
-                    $completo = false;
-                    break;
-                }
-            }
-        } else {
-            $completo = false;
-        }
-
-        $this->perfil_completo = $completo;
-
-        // Cargar datos extendidos SOLO si el perfil está completo
-        if ($this->perfil_completo) {
-            $this->correo = $persona->correo;
-            $this->fecha_nacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
-            $this->genero_id = $persona->genero_id;
-            $this->prefijo_id = $persona->prefijo_id;
-            $this->telefono = $persona->telefono;
-            $this->direccion = $persona->direccion;
-            $this->foto_perfil = $persona->foto_perfil;
-        } else {
-            $this->reset([
-                'correo', 'fecha_nacimiento', 'genero_id', 
-                'prefijo_id', 'telefono', 'direccion', 'foto_perfil'
-            ]);
-        }
-
-        $this->reset('foto_perfil_nueva'); // Limpiar la caché de subida de imagen
         $this->collections();
         $this->abierto = true;
     }
 
-    public function actualizar()
+    // --- NAVEGACIÓN ---
+    public function nextStep()
     {
-        // 1. Validaciones Dinámicas
-        $reglas = [
-            'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => [
-                'required',
-                'numeric',
-                Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()
-            ],
-            'nombre' => 'required|string|max:255',
-            'apellido' => 'required|string|max:255',
-            'disciplina_id' => 'required|exists:disciplinas,id'
-        ];
+        $this->validateStep();
+        if ($this->currentStep < $this->totalSteps) $this->currentStep++;
+    }
 
-        // Solo validamos los demás si el perfil está completo
-        if ($this->perfil_completo) {
-            $reglas['correo'] = [
-                'required',
-                'email',
-                Rule::unique('personas', 'correo')->ignore($this->personaId)->withoutTrashed()
-            ];
-            $reglas['fecha_nacimiento'] = 'required|date|before:today';
-            $reglas['genero_id'] = 'required|exists:generos,id';
-            $reglas['prefijo_id'] = 'nullable|exists:prefijos,id';
-            $reglas['telefono'] = 'nullable|string|max:20';
-            $reglas['direccion'] = 'required|string|max:255';
-            $reglas['foto_perfil_nueva'] = 'nullable|image|max:2048';
-        }
+    public function previousStep()
+    {
+        $this->resetErrorBag();
+        if ($this->currentStep > 1) $this->currentStep--;
+    }
 
-        $this->validate($reglas);
-
-        $persona = Persona::with(['user', 'entrenador'])->findOrFail($this->personaId);
-
-        if (! $persona->entrenador) {
-            abort(403, 'La persona seleccionada no es un entrenador.');
-        }
-        
-        $cedulaCambiada = $persona->cedula !== $this->cedula;
-
-        // 2. Preparar los datos a actualizar (Guardado Dinámico)
-        $datosPersona = [
-            'nacionalidad_id' => $this->nacionalidad_id,
-            'cedula' => $this->cedula,
-            'nombre' => $this->nombre,
-            'apellido' => $this->apellido,
-        ];
-
-        // Solo inyectamos los datos extendidos si el perfil está completo
-        if ($this->perfil_completo) {
-            if ($this->foto_perfil_nueva) {
-                if ($persona->foto_perfil) {
-                    Storage::disk('public')->delete($persona->foto_perfil);
-                }
-                $datosPersona['foto_perfil'] = $this->foto_perfil_nueva->store('perfiles/entrenadores', 'public');
-            }
-            $datosPersona['correo'] = $this->correo;
-            $datosPersona['fecha_nacimiento'] = $this->fecha_nacimiento;
-            $datosPersona['genero_id'] = $this->genero_id;
-            $datosPersona['prefijo_id'] = $this->prefijo_id;
-            $datosPersona['telefono'] = $this->telefono;
-            $datosPersona['direccion'] = $this->direccion;
-        }
-
-        // 3. Ejecutar actualizaciones
-        $persona->update($datosPersona);
-
-        $persona->entrenador->update([
-            'disciplina_id' => $this->disciplina_id
-        ]);
-
-        // Si cambió la cédula y AÚN usa la cédula como contraseña (cambiar_contrasena == true)
-        if ($cedulaCambiada && $persona->user && $persona->user->cambiar_contrasena) {
-            $persona->user->update([
-                'password' => Hash::make($this->cedula)
+    public function validateStep()
+    {
+        if ($this->currentStep === 1) {
+            $this->validate([
+                'nacionalidad_id' => 'required|exists:nacionalidads,id',
+                'cedula' => ['required', 'numeric', 'digits_between:7,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
+                'nombre' => 'required|string|max:100',
+                'apellido' => 'required|string|max:100',
+                'correo' => ['nullable', 'email', Rule::unique('personas', 'correo')->ignore($this->personaId)->withoutTrashed()],
+                'fecha_nacimiento' => 'nullable|date|before:today',
+                'genero_id' => 'nullable|exists:generos,id',
+                'prefijo_id' => 'nullable|exists:prefijos,id',
+                'telefono' => 'nullable|numeric|digits_between:6,8',
+                'direccion' => 'nullable|string|max:150',
+                'foto_perfil_nueva' => 'nullable|image|max:2048',
+            ]);
+        } elseif ($this->currentStep === 2) {
+            $this->validate([
+                'disciplina_id' => 'required|exists:disciplinas,id',
+                'experiencia_anios' => 'nullable|numeric|min:0|max:100',
+                'fecha_ingreso_entrenador' => 'nullable|date|before_or_equal:today',
+                'certificaciones' => 'nullable|string',
             ]);
         }
+    }
+
+    public function actualizar()
+    {
+        $this->validateStep();
+
+        $persona = Persona::with(['user', 'entrenador'])->findOrFail($this->personaId);
+        $cedulaCambiada = $persona->cedula !== $this->cedula;
+
+        DB::transaction(function () use ($persona, $cedulaCambiada) {
+            
+            if ($this->foto_perfil_nueva) {
+                if ($persona->foto_perfil) Storage::disk('public')->delete($persona->foto_perfil);
+                $persona->foto_perfil = $this->foto_perfil_nueva->store('perfiles/entrenadores', 'public');
+            }
+
+            $persona->update([
+                'nacionalidad_id' => $this->nacionalidad_id,
+                'cedula' => $this->cedula,
+                'nombre' => $this->nombre,
+                'apellido' => $this->apellido,
+                'correo' => $this->correo,
+                'fecha_nacimiento' => $this->fecha_nacimiento,
+                'genero_id' => $this->genero_id,
+                'direccion' => $this->direccion,
+            ]);
+
+            if (!empty($this->telefono) && !empty($this->prefijo_id)) {
+                $persona->telefono()->updateOrCreate(
+                    ['persona_id' => $persona->id], 
+                    ['prefijo_id' => $this->prefijo_id, 'numero' => $this->telefono]
+                );
+            } elseif (empty($this->telefono) && empty($this->prefijo_id)) {
+                $persona->telefono()->delete();
+            }
+
+            $persona->entrenador->update([
+                'disciplina_id' => $this->disciplina_id,
+                'experiencia_anios' => $this->experiencia_anios,
+                'fecha_ingreso' => $this->fecha_ingreso_entrenador,
+                'certificaciones' => $this->certificaciones,
+            ]);
+
+            if ($cedulaCambiada && $persona->user && $persona->user->cambiar_contrasena) {
+                $persona->user->update(['password' => Hash::make($this->cedula)]);
+            }
+
+        });
 
         $this->abierto = false;
         $this->dispatch('entrenador-actualizado');
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Datos del entrenador actualizados correctamente.');
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Expediente del entrenador actualizado correctamente.');
     }
 
     public function render()

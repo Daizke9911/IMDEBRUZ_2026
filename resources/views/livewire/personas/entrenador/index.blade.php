@@ -64,50 +64,50 @@
                             </td>
                             
                             <td class="p-4 text-gray-600">
-                                {{-- SISTEMA DE TOOLTIPS (Seguro contra Nulos y Roles) --}}
+                                {{-- SISTEMA DE TOOLTIPS (Seguro contra Nulos y Roles) --}} 
                                 @if($entrenador->sin_cuenta)
-                                    <div class="relative group flex items-center bg-slate-200 rounded-lg">
-                                        <p class="mx-auto text-slate-700 text-xs font-semibold py-1">Sin Usuario</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                        <p><i class='bx bx-user-x mr-1'></i> Sin Usuario</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Este entrenador no tiene cuenta de acceso al sistema.
                                         </div>
                                     </div>
 
                                 @elseif($entrenador->sin_rol_entrenador)
-                                    <div class="relative group flex items-center bg-indigo-100 rounded-lg border border-indigo-200">
-                                        <p class="mx-auto text-indigo-800 text-xs font-semibold py-1">Sin Rol de Entrenador</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                        <p><i class='bx bx-id-card mr-1'></i> Sin Rol de Entrenador</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Esta persona tiene cuenta en el sistema, pero no tiene acceso como Entrenador.
                                         </div>
                                     </div>
 
                                 @elseif($entrenador->cuenta_suspendida)
-                                    <div class="relative group flex items-center bg-red-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Acceso Revocado</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                        <p><i class='bx bx-block mr-1'></i> Acceso Revocado</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             El acceso de este entrenador ha sido suspendido.
                                         </div>
                                     </div>
 
                                 @elseif($entrenador->perfil_incompleto)
-                                    <div class="relative group flex items-center bg-amber-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Perfil Incompleto</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <p><i class="bx bx-info-circle mr-1"></i>Perfil Incompleto</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Faltan datos en el expediente de este entrenador (Experiencia, etc).
                                         </div>
                                     </div>
 
                                 @elseif($entrenador->primer_inicio)
-                                    <div class="relative group flex items-center bg-yellow-400 rounded-lg">
-                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Cambiar Clave</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <p><i class='bx bx-key mr-1'></i>Cambiar Clave</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             El usuario debe iniciar sesión y cambiar su contraseña temporal.
                                         </div>
                                     </div>
 
                                 @else
-                                    <div class="relative group flex items-center bg-green-300 rounded-lg">
-                                        <p class="mx-auto text-gray-800 text-xs font-semibold py-1">Usuario Activo</p>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                        <p><i class='bx bx-check-shield mr-1'></i>Usuario Activo</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
                                             Entrenador con cuenta activa y perfil completo.
                                         </div>

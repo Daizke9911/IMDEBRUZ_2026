@@ -27,13 +27,20 @@
             <div class="text-center md:text-left flex-1 mt-2">
                 <h1 class="text-3xl font-bold text-gray-900">{{ $atleta->nombre }} {{ $atleta->apellido }}</h1>
                 
-                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-2">
                     
-                    <span class="px-3 py-1 bg-teal-100 text-teal-800 text-xs font-bold rounded-full uppercase tracking-wider border border-teal-200 flex items-center">
-                        <i class='bx bx-run mr-1 text-base'></i> {{ $atleta->atleta->disciplina->nombre_disciplina ?? 'Sin Disciplina' }}
-                    </span>
+                    {{-- MÚLTIPLES DISCIPLINAS --}}
+                    @forelse($atleta->atleta->disciplinas as $disciplina)
+                        <span class="px-3 py-1 bg-teal-100 text-teal-800 text-[11px] font-bold rounded-full uppercase tracking-wider border border-teal-200 flex items-center">
+                            <i class='bx bx-run mr-1 text-sm'></i> {{ $disciplina->nombre_disciplina }}
+                        </span>
+                    @empty
+                        <span class="px-3 py-1 bg-gray-100 text-gray-500 text-[11px] font-bold rounded-full uppercase tracking-wider border border-gray-200 flex items-center">
+                            <i class='bx bx-run mr-1 text-sm'></i> Sin Disciplina
+                        </span>
+                    @endforelse
                     
-                    <span class="text-sm text-gray-600 flex items-center font-medium bg-white px-3 py-1 rounded-full border border-gray-200 shadow-sm">
+                    <span class="text-sm text-gray-600 flex items-center font-medium bg-white px-3 py-1 rounded-full border border-gray-200 shadow-sm ml-1">
                         <i class='bx bx-id-card mr-2 text-gray-400'></i> 
                         @if($atleta->cedula)
                             {{ strtoupper($atleta->nacionalidad->nombre_nacionalidad ?? '') }}-{{ $atleta->cedula }}
@@ -49,11 +56,11 @@
                     @elseif($atleta->sin_rol_atleta)
                         <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded border border-indigo-200"><i class='bx bx-id-card mr-1'></i> Sin Rol de Atleta</span>
                     @elseif($atleta->cuenta_suspendida)
-                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200"><i class='bx bx-block mr-1'></i> Acceso Revocado</span>
+                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200"><i class='bx bx-block mr-1'></i> Revocado</span>
                     @elseif($atleta->primer_inicio)
-                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200"><i class='bx bx-key mr-1'></i> Clave Temporal</span>
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200"><i class='bx bx-key mr-1'></i> Cambiar Clave</span>
                     @else
-                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200"><i class='bx bx-check-shield mr-1'></i> Usuario Activo</span>
+                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200"><i class='bx bx-check-shield mr-1'></i> Activo</span>
                     @endif
                 </div>
             </div>
@@ -91,7 +98,7 @@
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Contacto</span>
                             <div class="text-gray-900 font-medium mt-0.5">
                                 <i class='bx bx-phone text-gray-400 mr-1'></i> 
-                                @if($atleta->prefijo) 0{{ $atleta->prefijo->codigo_operadora }}-@endif{{ $atleta->telefono ?? 'Sin teléfono' }}
+                                {{ $atleta->telefono_movil ?? 'Sin teléfono' }}
                             </div>
                             @if($atleta->correo)
                                 <div class="text-gray-900 font-medium mt-1 text-sm">
@@ -132,7 +139,7 @@
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Peso</span>
                             <div class="text-gray-900 font-medium">{{ $atleta->atleta->morfologico->peso ? $atleta->atleta->morfologico->peso . ' Kg' : 'N/A' }}</div>
                         </div>
-                        <div>
+                        <div class="col-span-2">
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tallas</span>
                             <div class="text-xs text-gray-700 mt-1 space-y-1">
                                 <p><b>Zapato:</b> {{ $atleta->atleta->morfologico->talla_zapato ?? '-' }}</p>
@@ -148,6 +155,7 @@
 
 
             {{-- INFORMACIÓN DEPORTIVA (Entrenadores y Club) --}}
+            <div class="lg:col-span-2 space-y-8">
                 <div>
                     <h3 class="text-base font-bold text-slate-800 border-b border-gray-200 pb-2 mb-4 flex items-center">
                         <i class='bx bx-run mr-2 text-teal-600 text-xl'></i> Entorno Deportivo
@@ -165,14 +173,6 @@
                                     <span class="text-gray-900 font-bold text-sm">{{ $atleta->atleta->escuelaClub->nombre_escuela ?? 'Atleta Independiente' }}</span>
                                 </div>
                             </div>
-                            
-                            @if($atleta->atleta->escuela_club_id)
-                                <a {{-- href="{{ route('clubes.show', $atleta->atleta->escuela_club_id) }}"  --}}
-                                   class="h-8 w-8 flex items-center justify-center bg-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-lg transition-colors shadow-sm" 
-                                   title="Ver expediente del club" wire:navigate>
-                                    <i class='bx bx-link-external'></i>
-                                </a>
-                            @endif
                         </div>
                         
                         {{-- TARJETA DE ENTRENADORES --}}
@@ -195,12 +195,6 @@
                                                 <p class="text-[10px] font-semibold text-blue-600 uppercase">{{ $entrenador->pivot->rol ?? 'Entrenador' }}</p>
                                             </div>
                                         </div>
-
-                                        <a href="{{ route('personas.entrenadores.show', $entrenador->persona->id) }}" 
-                                           class="h-7 w-7 flex items-center justify-center text-blue-500 hover:bg-blue-500 hover:text-white rounded transition-colors" 
-                                           title="Ver expediente del entrenador" wire:navigate>
-                                            <i class='bx bx-link-external'></i>
-                                        </a>
 
                                     </div>
                                 @empty
@@ -267,9 +261,17 @@
                                     </div>
                                     <div>
                                         <p class="font-bold text-gray-800">{{ $representante->persona->nombre }} {{ $representante->persona->apellido }}</p>
+                                        
+                                        {{-- EXTRACCIÓN SEGURA DEL TELÉFONO DEL REPRESENTANTE --}}
+                                        @php
+                                            $telRep = $representante->persona->telefono instanceof \Illuminate\Support\Collection ? $representante->persona->telefono->first() : $representante->persona->telefono;
+                                        @endphp
+                                        
                                         <p class="text-xs text-gray-500">
-                                            CI: {{ $representante->persona->cedula ?? 'N/A' }} | Telf: @if($representante->persona->prefijo) 0{{ $representante->persona->prefijo->codigo_operadora }}-@endif{{ $representante->persona->telefono ?? 'N/A' }}
+                                            CI: {{ $representante->persona->cedula ?? 'N/A' }} | 
+                                            Telf: @if($telRep && $telRep->prefijo) 0{{ $telRep->prefijo->codigo_operadora }}-{{ $telRep->numero }} @else N/A @endif
                                         </p>
+                                        
                                         @if($representante->profesion_oficio)
                                             <p class="text-xs text-gray-500 mt-0.5"><i class='bx bx-briefcase mr-1'></i>{{ $representante->profesion_oficio }}</p>
                                         @endif
@@ -312,4 +314,3 @@
     <livewire:personas.atleta.edit />
     </div>
 </div>
-

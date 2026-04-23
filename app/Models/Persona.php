@@ -18,8 +18,6 @@ class Persona extends Model
         'fecha_nacimiento',
         'lugar_nacimiento',
         'genero_id',
-        'prefijo_id',
-        'telefono',
         'direccion',
         'foto_perfil'
     ];
@@ -36,9 +34,9 @@ class Persona extends Model
         return $this->hasOne(User::class);
     }
 
-    public function prefijo()
+    public function telefono()
     {
-        return $this->belongsTo(Prefijo::class);
+        return $this->hasMany(Telefono::class);
     }
 
     public function genero()

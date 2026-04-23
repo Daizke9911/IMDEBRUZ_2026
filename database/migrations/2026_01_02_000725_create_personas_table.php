@@ -21,8 +21,6 @@ return new class extends Migration
             $table->date('fecha_nacimiento')->nullable();
             $table->string('lugar_nacimiento')->nullable();
             $table->foreignId('genero_id')->nullable()->constrained('generos')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('prefijo_id')->nullable()->constrained('prefijos')->restrictOnDelete()->cascadeOnUpdate();
-            $table->string('telefono')->nullable();
             $table->string('direccion')->nullable();
             $table->string('foto_perfil')->nullable();
             $table->softDeletes();

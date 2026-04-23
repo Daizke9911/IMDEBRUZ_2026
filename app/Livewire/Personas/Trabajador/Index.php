@@ -90,7 +90,7 @@ class Index extends Component
     //FUNCION DE ELIMINACION DE TRABAJADOR
     protected function eliminar()
     {
-        $persona = Persona::with(['user.roles', 'trabajador'])->findOrFail($this->trabajadorAEliminar);
+        $persona = Persona::with(['user.roles', 'trabajador', 'telefono'])->findOrFail($this->trabajadorAEliminar);
 
         if ($persona->user) {
             if ($persona->user->id === Auth::id()) {
@@ -117,6 +117,7 @@ class Index extends Component
 
             if ($persona->user->roles()->count() === 0) {
                 $persona->user->delete();
+                $persona->telefono->delete();
                 $persona->delete();
                 $mensajeExito = 'Trabajador y todos sus accesos han sido eliminados por completo del sistema.';
             } else {
@@ -139,7 +140,7 @@ class Index extends Component
     //FUNCION DE ELIMINACION SOLO DE CUENTA DE TRABAJADOR
     protected function eliminarCuenta()
     {
-        $persona = Persona::with(['user.roles', 'trabajador'])->findOrFail($this->trabajadorAEliminar);
+        $persona = Persona::with(['user.roles', 'trabajador', 'telefono'])->findOrFail($this->trabajadorAEliminar);
 
         if (!$persona->user) {
             $this->modalEliminar = false;
@@ -232,7 +233,7 @@ class Index extends Component
     public function render()
     {
         $trabajadores = Persona::with([
-                'prefijo', 
+                'telefono.prefijo', 
                 'nacionalidad', 
                 'genero', 
                 'trabajador',
@@ -258,12 +259,21 @@ class Index extends Component
         $trabajadores->getCollection()->transform(function ($persona) {
             
             $user = $persona->user;
+            
             $persona->sin_cuenta = $user === null;
             $persona->cuenta_suspendida = $user && $user->trashed();
             $persona->sin_rol_administrador = $user && !$user->trashed() && !$user->hasAnyRole(['administrador', 'super_administrador']);
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && $user->cambiar_contrasena;
+            $persona->primer_inicio = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena;
+            
             $persona->es_super_admin = $user && !$user->trashed() && $user->hasRole('super_administrador');
             $persona->es_usuario_actual = $user && $user->id === Auth::id();
+            
+            $telefonoPrincipal = $persona->telefono->first();
+            
+            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+                : 'No registrado';
+
             return $persona;
         });
 

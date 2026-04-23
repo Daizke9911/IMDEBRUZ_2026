@@ -1,22 +1,5 @@
-<?php
-
-use App\Livewire\Actions\Logout;
-use Livewire\Volt\Component;
-
-new class extends Component
-{
-    /**
-     * Log the current user out of the application.
-     */
-    public function logout(Logout $logout): void
-    {
-        $logout();
-
-        $this->redirect('/', navigate: true);
-    }
-}; ?>
 <aside
-    class="fixed inset-y-0 left-0 z-50 w-64 bg-blue-600 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 w-72 md:w-80 bg-blue-600 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0"
     :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }">
     <div class="bg-sky-50">
         <div class="bg-blue-600 p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
@@ -55,11 +38,11 @@ new class extends Component
 
             <div x-data="{ open: false }" class="space-y-1 relative">
                 <button @click="open = ! open" @click.outside="open = false" 
-                    class="flex items-center justify-between px-2 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('personas.*') || request()->routeIs('personas.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}"
+                    class="flex items-center justify-between px-2 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('') || request()->routeIs('') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}"
                     :class="{ 'bg-white border-2 border-indigo-100': open }">
                     
                     <div class="flex items-center">
-                        <i class='bx bx-trophy text-xl mr-3 group-hover:text-blue-600 {{ request()->is('personas.*') || request()->routeIs('personas.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                        <i class='bx bx-trophy text-xl mr-3 group-hover:text-blue-600 {{ request()->is('') || request()->routeIs('') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                         <span class="font-medium max-lg:text-sm">Logros y Motivación</span>
                     </div>
 
@@ -77,20 +60,20 @@ new class extends Component
                     style="display: none;">
                     
                     <a href="{{ route('personas.atletas.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.atletas.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('personas.atletas.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Núcleo Motivacional
                     </a>
 
                     <a href="{{ route('personas.trabajadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-award text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-award text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Logros de Entrenadores
                     </a>
                     
                     <a href="{{ route('personas.entrenadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.entrenadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-medal text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-medal text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Logros de Atletas
                     </a>
 
@@ -166,14 +149,14 @@ new class extends Component
                     style="display: none;">
                     
                     <a href="{{ route('personas.trabajadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-football text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-football text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Casuales
                     </a>
                     
                     <a href="{{ route('personas.entrenadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.entrenadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-crown text-lg mr-2 {{ request()->routeIs('personas.entrenadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-crown text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Ligas
                     </a>
                 </div>
@@ -231,23 +214,9 @@ new class extends Component
         </div>
 
         <div class="bg-sky-50">
-            <div class="bg-blue-600 p-2 mb-4 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_40px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                <div class="bg-blue-400 shadow-xl px-4 pb-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_40px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                    <div class="pt-4 pb-2">
-                        <p class="px-4 text-xs font-semibold text-gray-50 uppercase tracking-wider">Sistema</p>
-                    </div>
+            <div class="bg-blue-600 p-2 mb-4 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+                <div class="max-md:hidden bg-blue-400 shadow-xl px-4 py-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
 
-                    <a href="#"
-                        class="flex items-center px-4 py-3 rounded-lg group hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->is('configuracion*') || request()->routeIs('configuracion.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-50' }}">
-                        <i class='bx bx-cog text-xl mr-3 group-hover:text-blue-600 {{ request()->is('configuracion*') || request()->routeIs('configuracion.*') ? 'text-blue-600' : 'text-gray-50' }}'></i>
-                        <span class="font-medium">Ajustes</span>
-                    </a>
-
-                    <button type="submit" wire:click="logout"
-                        class="w-full flex items-center px-4 py-3 text-red-600 rounded-lg group hover:bg-red-50 transition-colors">
-                        <i class='bx bx-log-out text-xl mr-3 text-red-500 group-hover:text-red-600'></i>
-                        <span class="font-medium">Cerrar Sesión</span>
-                    </button>
                 </div>
             </div>
         </div>

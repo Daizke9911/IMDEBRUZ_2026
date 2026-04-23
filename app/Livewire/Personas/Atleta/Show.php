@@ -20,13 +20,13 @@ class Show extends Component
     public function render()
     {
         $atleta = Persona::with([
-                'prefijo', 'nacionalidad', 'genero',
-                'atleta.disciplina', 
+                'telefono.prefijo', 'nacionalidad', 'genero',
+                'atleta.disciplinas',
                 'atleta.escuelaClub',
                 'atleta.entrenadores.persona',
                 'atleta.academia',
                 'atleta.socioeconomico',
-                'atleta.representantes.persona',
+                'atleta.representantes.persona.telefono.prefijo',
                 'atleta.morfologico',
                 'user' => function ($query) {
                     $query->withTrashed();
@@ -43,7 +43,13 @@ class Show extends Component
         $atleta->sin_cuenta = $user === null;
         $atleta->cuenta_suspendida = $user && $user->trashed();
         $atleta->sin_rol_atleta = $user && !$user->trashed() && !$user->hasRole('atleta');
-        $atleta->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && $user->cambiar_contrasena;
+        $atleta->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && !$user->cambiar_contrasena;
+
+        $telefonoPrincipal = $atleta->telefono instanceof \Illuminate\Support\Collection ? $atleta->telefono->first() : $atleta->telefono;
+            
+        $atleta->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+            ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+            : 'No registrado';
 
         return view('livewire.personas.atleta.show', [
             'atleta' => $atleta

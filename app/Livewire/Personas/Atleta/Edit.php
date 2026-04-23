@@ -35,8 +35,9 @@ class Edit extends Component
     public $nacionalidad_id, $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
     public $genero_id, $prefijo_id, $telefono, $direccion, $foto_perfil, $foto_perfil_nueva;
 
-    // --- PASO 2: DEPORTIVOS ---
-    public $disciplina_id, $escuela_club_id, $observaciones;
+    // --- PASO 2: DEPORTIVOS (Modificado a Array) ---
+    public $disciplinas_atleta = []; 
+    public $escuela_club_id, $observaciones;
     public $entrenadores_atleta = [];
 
     // --- PASO 3: ACADEMIA ---
@@ -64,7 +65,7 @@ class Edit extends Component
         $this->prefijo_collection = Prefijo::all();
         $this->disciplina_collection = Disciplina::all();
         $this->escuela_club_collection = Escuelas_Clubes::all();
-        $this->entrenador_collection = Entrenador::with('persona')->get();
+        $this->entrenador_collection = Entrenador::with('persona', 'disciplina')->get();
     }
 
     #[On('editar-atleta')]
@@ -75,28 +76,43 @@ class Edit extends Component
         $this->foto_perfil_nueva = null;
 
         $persona = Persona::with([
-            'atleta.escuelaClub', 'atleta.entrenadores',
-            'atleta.academia', 'atleta.socioeconomico', 'atleta.morfologico',
-            'atleta.representantes.persona'
+            'telefono', // Agregamos la relación teléfono
+            'atleta.escuelaClub', 
+            'atleta.disciplinas', // Agregamos la relación disciplinas
+            'atleta.entrenadores',
+            'atleta.academia', 
+            'atleta.socioeconomico', 
+            'atleta.morfologico',
+            'atleta.representantes.persona.telefono' // Agregamos teléfonos de representantes
         ])->findOrFail($id);
 
         $this->personaId = $persona->id;
         $this->atletaId = $persona->atleta->id;
 
+        // Extracción segura del Teléfono Principal
+        $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
+
         // PASO 1
         $this->fill([
-            'nacionalidad_id' => $persona->nacionalidad_id, 'cedula' => $persona->cedula,
-            'nombre' => $persona->nombre, 'apellido' => $persona->apellido,
-            'correo' => $persona->correo, 'fecha_nacimiento' => $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null,
-            'genero_id' => $persona->genero_id, 'prefijo_id' => $persona->prefijo_id,
-            'telefono' => $persona->telefono, 'direccion' => $persona->direccion,
+            'nacionalidad_id' => $persona->nacionalidad_id, 
+            'cedula' => $persona->cedula,
+            'nombre' => $persona->nombre, 
+            'apellido' => $persona->apellido,
+            'correo' => $persona->correo, 
+            'fecha_nacimiento' => $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null,
+            'genero_id' => $persona->genero_id, 
+            'prefijo_id' => $telefonoPrincipal ? $telefonoPrincipal->prefijo_id : '',
+            'telefono' => $telefonoPrincipal ? $telefonoPrincipal->numero : '', 
+            'direccion' => $persona->direccion,
             'foto_perfil' => $persona->foto_perfil,
         ]);
 
         // PASO 2
-        $this->disciplina_id = $persona->atleta->disciplina_id;
         $this->escuela_club_id = $persona->atleta->escuela_club_id;
         $this->observaciones = $persona->atleta->observaciones;
+
+        // Extraemos los IDs de las disciplinas a nuestro arreglo
+        $this->disciplinas_atleta = $persona->atleta->disciplinas->pluck('id')->toArray();
 
         $this->entrenadores_atleta = [];
         foreach ($persona->atleta->entrenadores as $ent) {
@@ -127,11 +143,16 @@ class Edit extends Component
 
         $this->representantes_atleta = [];
         foreach ($persona->atleta->representantes as $rep) {
+            
+            // Extracción segura del Teléfono del Representante
+            $telefonoRep = $rep->persona->telefono instanceof \Illuminate\Support\Collection ? $rep->persona->telefono->first() : $rep->persona->telefono;
+
             $this->representantes_atleta[] = [
                 'representante_id' => $rep->id, 'personaId' => $rep->persona->id, 'personaExiste' => true,
                 'nacionalidad_id' => $rep->persona->nacionalidad_id, 'cedula' => $rep->persona->cedula,
                 'nombre' => $rep->persona->nombre, 'apellido' => $rep->persona->apellido,
-                'prefijo_id' => $rep->persona->prefijo_id, 'telefono' => $rep->persona->telefono,
+                'prefijo_id' => $telefonoRep ? $telefonoRep->prefijo_id : '', 
+                'telefono' => $telefonoRep ? $telefonoRep->numero : '',
                 'profesion_oficio' => $rep->profesion_oficio, 'parentesco' => $rep->pivot->parentesco,
                 'es_representante_legal' => (bool)$rep->pivot->es_representante_legal,
             ];
@@ -178,15 +199,18 @@ class Edit extends Component
         }
 
         if (!empty($cedulaRep)) {
-            $persona = Persona::where('cedula', $cedulaRep)->first();
+            $persona = Persona::with('telefono')->where('cedula', $cedulaRep)->first();
             if ($persona) {
+                
+                $telefonoRep = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
+
                 $this->representantes_atleta[$index]['personaExiste'] = true;
                 $this->representantes_atleta[$index]['personaId'] = $persona->id;
                 $this->representantes_atleta[$index]['nacionalidad_id'] = $persona->nacionalidad_id;
                 $this->representantes_atleta[$index]['nombre'] = $persona->nombre;
                 $this->representantes_atleta[$index]['apellido'] = $persona->apellido;
-                $this->representantes_atleta[$index]['prefijo_id'] = $persona->prefijo_id;
-                $this->representantes_atleta[$index]['telefono'] = $persona->telefono;
+                $this->representantes_atleta[$index]['prefijo_id'] = $telefonoRep ? $telefonoRep->prefijo_id : '';
+                $this->representantes_atleta[$index]['telefono'] = $telefonoRep ? $telefonoRep->numero : '';
             } else {
                 $this->representantes_atleta[$index]['personaExiste'] = false;
                 $this->representantes_atleta[$index]['personaId'] = null;
@@ -213,28 +237,32 @@ class Edit extends Component
         if ($this->currentStep === 1) {
             $this->validate([
                 'nacionalidad_id' => 'required',
-                'cedula' => ['nullable', 'numeric', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
-                'nombre' => 'required|string', 'apellido' => 'required|string',
+                'cedula' => ['nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
+                'nombre' => 'required|string|max:100', 'apellido' => 'required|string|max:100',
                 'fecha_nacimiento' => 'required|date|before:today',
             ]);
         } elseif ($this->currentStep === 2) {
             $this->validate([
-                'disciplina_id' => 'required|exists:disciplinas,id',
+                'disciplinas_atleta' => 'required|array|min:1',
+                'disciplinas_atleta.*' => 'exists:disciplinas,id',
+                'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            ], [
+                'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.'
             ]);
         } elseif ($this->currentStep === 3) {
             $this->validate([
-                'nombre_institucion' => 'nullable|string', 'nivel_academico' => 'nullable|string',
+                'nombre_institucion' => 'nullable|string', 'nivel_academico' => 'nullable|string|max:20',
             ]);
         } elseif ($this->currentStep === 4) {
             $reglas = ['condicion_vivienda' => 'nullable|string'];
             foreach ($this->representantes_atleta as $index => $rep) {
                 if(!empty($rep['nombre'])) {
                     $reglas["representantes_atleta.{$index}.cedula"] = [
-                        'nullable', 'numeric', Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
+                        'nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
                         function ($attribute, $value, $fail) { if ($value === $this->cedula) $fail('No puede ser su propio representante.'); }
                     ];
-                    $reglas["representantes_atleta.{$index}.nombre"] = 'required|string';
-                    $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string';
+                    $reglas["representantes_atleta.{$index}.nombre"] = 'required|string|max:100';
+                    $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:100';
                 }
             }
             $this->validate($reglas);
@@ -258,19 +286,31 @@ class Edit extends Component
                 $persona->foto_perfil = $rutaFoto;
             }
 
+            // 1. Actualizar Datos Básicos
             $persona->update([
                 'nacionalidad_id' => $this->nacionalidad_id, 'cedula' => $this->cedula,
                 'nombre' => $this->nombre, 'apellido' => $this->apellido,
                 'correo' => $this->correo, 'fecha_nacimiento' => $this->fecha_nacimiento,
-                'genero_id' => $this->genero_id, 'prefijo_id' => $this->prefijo_id,
-                'telefono' => $this->telefono, 'direccion' => $this->direccion,
+                'genero_id' => $this->genero_id, 'direccion' => $this->direccion,
             ]);
 
-            // 2. ATLETA
+            // Guardar Teléfono del Atleta normalizado
+            if (!empty($this->telefono) && !empty($this->prefijo_id)) {
+                $persona->telefono()->updateOrCreate(
+                    ['persona_id' => $persona->id], 
+                    ['prefijo_id' => $this->prefijo_id, 'numero' => $this->telefono]
+                );
+            } elseif (empty($this->telefono) && empty($this->prefijo_id)) {
+                $persona->telefono()->delete();
+            }
+
+            // 2. ATLETA Y MÚLTIPLES DISCIPLINAS
             $persona->atleta->update([
-                'disciplina_id' => $this->disciplina_id, 'escuela_club_id' => $this->escuela_club_id ?: null,
+                'escuela_club_id' => $this->escuela_club_id ?: null,
                 'observaciones' => $this->observaciones,
             ]);
+
+            $persona->atleta->disciplinas()->sync($this->disciplinas_atleta);
 
             // 2.1 ENTRENADORES (Sync)
             $entrenadoresSync = [];
@@ -302,9 +342,19 @@ class Edit extends Component
                 if (!empty($repInput['nombre'])) {
                     $repPersona = $repInput['personaExiste'] 
                         ? Persona::findOrFail($repInput['personaId'])->tap(function($p) use($repInput) {
-                            $p->update(['nacionalidad_id' => $repInput['nacionalidad_id'], 'cedula' => $repInput['cedula'], 'nombre' => $repInput['nombre'], 'apellido' => $repInput['apellido'], 'prefijo_id' => $repInput['prefijo_id'], 'telefono' => $repInput['telefono']]);
+                            $p->update(['nacionalidad_id' => $repInput['nacionalidad_id'], 'cedula' => $repInput['cedula'], 'nombre' => $repInput['nombre'], 'apellido' => $repInput['apellido']]);
                         })
-                        : Persona::create(['nacionalidad_id' => $repInput['nacionalidad_id'], 'cedula' => $repInput['cedula'], 'nombre' => $repInput['nombre'], 'apellido' => $repInput['apellido'], 'prefijo_id' => $repInput['prefijo_id'], 'telefono' => $repInput['telefono']]);
+                        : Persona::create(['nacionalidad_id' => $repInput['nacionalidad_id'], 'cedula' => $repInput['cedula'], 'nombre' => $repInput['nombre'], 'apellido' => $repInput['apellido']]);
+
+                    // Guardar teléfono del Representante
+                    if (!empty($repInput['telefono']) && !empty($repInput['prefijo_id'])) {
+                        $repPersona->telefono()->updateOrCreate(
+                            ['persona_id' => $repPersona->id], 
+                            ['prefijo_id' => $repInput['prefijo_id'], 'numero' => $repInput['telefono']]
+                        );
+                    } elseif (empty($repInput['telefono']) && empty($repInput['prefijo_id'])) {
+                        $repPersona->telefono()->delete();
+                    }
 
                     $representante = Representante::firstOrCreate(
                         ['persona_id' => $repPersona->id],

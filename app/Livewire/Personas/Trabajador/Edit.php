@@ -11,6 +11,7 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class Edit extends Component
 {
@@ -34,7 +35,6 @@ class Edit extends Component
     public $foto_perfil;
     public $foto_perfil_nueva;
 
-    // Nuevo campo agregado
     public $cargo;
 
     public $nacionalidad_collection;
@@ -56,17 +56,14 @@ class Edit extends Component
     #[On('editar-trabajador')]
     public function cargarDatos($id)
     {
-        // Cargamos la persona con su trabajador y su user (si lo tiene)
-        $persona = Persona::with(['user', 'trabajador'])->findOrFail($id);
+        $persona = Persona::with(['user', 'trabajador', 'telefono'])->findOrFail($id);
         
-        // Verificación de seguridad correcta
         if (!$persona->trabajador) {
             $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'El registro seleccionado no pertenece a un trabajador válido.');
             return;
         }
 
         $this->personaId = $persona->id;
-        // Asignamos userId SOLO si tiene un usuario asociado
         $this->userId = $persona->user ? $persona->user->id : null; 
         
         $this->nacionalidad_id = $persona->nacionalidad_id;
@@ -76,13 +73,22 @@ class Edit extends Component
         $this->correo = $persona->correo;
         $this->fecha_nacimiento = $persona->fecha_nacimiento->format('Y-m-d');
         $this->genero_id = $persona->genero_id;
-        $this->prefijo_id = $persona->prefijo_id;
-        $this->telefono = $persona->telefono;
         $this->direccion = $persona->direccion;
         $this->foto_perfil = $persona->foto_perfil;
-        
-        // Cargamos el cargo
         $this->cargo = $persona->trabajador->cargo;
+
+        $relacionTelefono = $persona->telefono;
+        $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 
+            ? $relacionTelefono->first() 
+            : $relacionTelefono;
+
+        if ($telefonoPrincipal) {
+            $this->prefijo_id = $telefonoPrincipal->prefijo_id;
+            $this->telefono = $telefonoPrincipal->numero;
+        } else {
+            $this->prefijo_id = '';
+            $this->telefono = '';
+        }
 
         $this->collections();
 
@@ -96,10 +102,11 @@ class Edit extends Component
             'cedula' => [
                 'required',
                 'numeric',
+                'digits_between:6,11',
                 Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()
             ],
-            'nombre' => 'required|string|max:255',
-            'apellido' => 'required|string|max:255',
+            'nombre' => 'required|string|max:100',
+            'apellido' => 'required|string|max:100',
             'correo' => [
                 'required',
                 'email',
@@ -108,41 +115,53 @@ class Edit extends Component
             'fecha_nacimiento' => 'required|date|before:today',
             'genero_id' => 'required|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
-            'telefono' => 'nullable|string|max:20',
-            'direccion' => 'nullable|string|max:255',
+            'telefono' => 'nullable|string|digits_between:6,8',
+            'direccion' => 'nullable|string|max:150',
             'foto_perfil_nueva' => 'nullable|image|max:2048',
-            'cargo' => 'required|string|max:255', // Regla del cargo
+            'cargo' => 'required|string|max:50',
         ]);
 
         $persona = Persona::with('trabajador')->findOrFail($this->personaId);
 
-        // Verificamos únicamente que sea un trabajador
         if (!$persona->trabajador) {
             abort(403, 'La persona seleccionada no es un trabajador.');
         }
 
-        if ($this->foto_perfil_nueva) {
-            $rutaFoto = $this->foto_perfil_nueva->store('perfiles/trabajadores', 'public');
-            $persona->foto_perfil = $rutaFoto;
-        }
+        DB::transaction(function () use ($persona) {
+            
+            if ($this->foto_perfil_nueva) {
+                $rutaFoto = $this->foto_perfil_nueva->store('perfiles/trabajadores', 'public');
+                $persona->foto_perfil = $rutaFoto;
+            }
 
-        $persona->update([
-            'nacionalidad_id' => $this->nacionalidad_id,
-            'cedula' => $this->cedula,
-            'nombre' => $this->nombre,
-            'apellido' => $this->apellido,
-            'correo' => $this->correo,
-            'fecha_nacimiento' => $this->fecha_nacimiento,
-            'genero_id' => $this->genero_id,
-            'prefijo_id' => $this->prefijo_id,
-            'telefono' => $this->telefono,
-            'direccion' => $this->direccion,
-        ]);
+            $persona->update([
+                'nacionalidad_id' => $this->nacionalidad_id,
+                'cedula' => $this->cedula,
+                'nombre' => $this->nombre,
+                'apellido' => $this->apellido,
+                'correo' => $this->correo,
+                'fecha_nacimiento' => $this->fecha_nacimiento,
+                'genero_id' => $this->genero_id,
+                'direccion' => $this->direccion,
+            ]);
 
-        // Actualización dinámica del cargo (Adiós al cargo 'papa')
-        $persona->trabajador->update([
-            'cargo' => $this->cargo
-        ]);
+            if (!empty($this->telefono) && !empty($this->prefijo_id)) {
+                $persona->telefono()->updateOrCreate(
+                    ['persona_id' => $persona->id], 
+                    [
+                        'prefijo_id' => $this->prefijo_id, 
+                        'numero' => $this->telefono
+                    ]
+                );
+            } elseif (empty($this->telefono) && empty($this->prefijo_id)) {
+                $persona->telefono()->delete();
+            }
+
+            $persona->trabajador->update([
+                'cargo' => $this->cargo
+            ]);
+
+        });
 
         $this->abierto = false;
 

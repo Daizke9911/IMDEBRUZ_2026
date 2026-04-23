@@ -19,9 +19,10 @@ class Disciplina extends Model
         return $this->hasMany(Entrenador::class);
     }
 
-    public function atleta()
+    public function atletas()
     {
-        return $this->hasMany(Atleta::class);
+        return $this->belongsToMany(Atleta::class, 'disciplina_atletas')
+                    ->withTimestamps();
     }
 
     public function escuelasClubes()

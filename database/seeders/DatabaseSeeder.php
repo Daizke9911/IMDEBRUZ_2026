@@ -27,9 +27,9 @@ class DatabaseSeeder extends Seeder
         $this->call(NacionalidadSeeder::class);
         $this->call(PrefijoSeeder::class);
         $this->call(DisciplinaSeeder::class);
-        $this->call(PreguntasSeguridadSeeder::class);
         $this->call(RoleSeeder::class);
         $this->call(UsuarioSeeder::class);
+        $this->call(PreguntasSeguridadSeeder::class);
         $this->call(EscuelaClubSeeder::class);
     }
 }

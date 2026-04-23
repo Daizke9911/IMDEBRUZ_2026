@@ -52,12 +52,6 @@ class Index extends Component
     public function confirmarEliminacionCuenta($id)
     {
         $persona = Persona::findOrFail($id);
-        
-        if ($persona->user && $persona->user->id === Auth::id()) {
-            $this->modalEliminar = false;
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'No puedes revocar tu propio acceso.');
-            return;
-        }
 
         $this->atletaAEliminar = $persona->id;
         $this->nombreAtletaAEliminar = $persona->nombre . ' ' . $persona->apellido;
@@ -91,6 +85,7 @@ class Index extends Component
 
             if ($persona->user->roles()->count() === 0) {
                 $persona->user->delete();
+                $persona->telefono->delete();
                 $persona->delete();
                 $mensajeExito = 'Atleta y todos sus accesos han sido eliminados por completo.';
             } else {
@@ -189,7 +184,7 @@ class Index extends Component
         if ($user->trashed()) {
             $user->restore();
             $user->created_at = now();
-            $user->cambiar_contrasena = true; 
+            $user->cambiar_contrasena = false; 
 
             if (!Hash::check($persona->cedula, $user->password)) {
                 $user->password = Hash::make($persona->cedula);
@@ -216,7 +211,7 @@ class Index extends Component
 
     public function render()
     {
-        $atletas = Persona::with(['prefijo', 'nacionalidad', 'genero', 'atleta.disciplina', 'user' => function ($query) {
+        $atletas = Persona::with(['telefono.prefijo', 'nacionalidad', 'genero', 'atleta.disciplinas', 'user' => function ($query) {
                 $query->withTrashed(); 
             }])
             ->has('atleta') 
@@ -242,8 +237,13 @@ class Index extends Component
             $persona->sin_cuenta = $user === null;
             $persona->cuenta_suspendida = $user && $user->trashed();
             $persona->sin_rol_atleta = $user && !$user->trashed() && !$user->hasRole('atleta');
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && $user->cambiar_contrasena;
+            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && !$user->cambiar_contrasena;
 
+            $telefonoPrincipal = $persona->telefono->first();
+            
+            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+                : 'No registrado';
             return $persona;
         });
         

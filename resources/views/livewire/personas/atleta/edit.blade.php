@@ -96,11 +96,21 @@
                         <div x-data x-transition.opacity>
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-run mr-2 text-teal-600'></i>Datos Deportivos</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div>
-                                    <x-input-label value="Disciplina Principal *" />
-                                    <select wire:model="disciplina_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Seleccione...</option>@foreach($disciplina_collection as $disc) <option value="{{ $disc->id }}">{{ strtoupper($disc->nombre_disciplina) }}</option> @endforeach</select>
-                                    <x-input-error :messages="$errors->get('disciplina_id')" class="mt-2" />
+                                
+                                <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <x-input-label value="Disciplinas Deportivas a las que pertenece el atleta *" class="mb-3 text-base" />
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        @foreach($disciplina_collection as $disc) 
+                                            <label class="inline-flex items-center cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-gray-200 shadow-sm">
+                                                <input type="checkbox" wire:model="disciplinas_atleta" value="{{ $disc->id }}" class="rounded border-gray-300 text-teal-600 shadow-sm focus:border-teal-300 focus:ring focus:ring-teal-200 focus:ring-opacity-50 w-5 h-5">
+                                                <span class="ml-3 text-sm text-gray-700 font-medium">{{ strtoupper($disc->nombre_disciplina) }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    <x-input-error :messages="$errors->get('disciplinas_atleta')" class="mt-3" />
                                 </div>
+
                                 <div>
                                     <x-input-label value="Escuela o Club" />
                                     <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Independiente / Sin Club</option>@foreach($escuela_club_collection as $club) <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> @endforeach</select>
@@ -112,7 +122,12 @@
                                     </div>
                                     @foreach($entrenadores_atleta as $index => $entrenadorItem)
                                         <div class="flex items-center space-x-2 mb-2">
-                                            <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm"><option value="">Seleccione entrenador...</option>@foreach($entrenador_collection as $ent) <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }}</option> @endforeach</select>
+                                            <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm">
+                                                <option value="">Seleccione entrenador...</option>
+                                                @foreach($entrenador_collection as $ent) 
+                                                    <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }} ({{ $ent->disciplina->nombre_disciplina ?? 'N/A' }})</option> 
+                                                @endforeach
+                                            </select>
                                             <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol" class="w-1/3 text-sm" />
                                             <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700"><i class='bx bx-trash text-lg'></i></button>
                                         </div>

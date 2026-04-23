@@ -4,6 +4,8 @@ namespace App\Livewire\Actividades\VerificacionesClub;
 
 use Livewire\Component;
 use App\Models\ClubVerificacion;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 class Show extends Component
 { 
@@ -11,10 +13,30 @@ class Show extends Component
 
     public function mount($id)
     {
-        // Cargamos el acta junto con la información del club y del auditor que la registró
-        $this->acta = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona'])
-            ->findOrFail($id);
+        $this->acta = ClubVerificacion::with([
+            'escuelaClub.disciplina', 
+            'registradoPor.persona'
+        ])->findOrFail($id);
     }
+
+    public function generarPDF()
+    {
+        Carbon::setLocale('es');
+        $fecha = Carbon::parse($this->acta->fecha_visita);
+
+        $pdf = Pdf::loadView('pdf.verificacionClubesPDFIndividual', [
+            'acta' => $this->acta,
+            'dia' => $fecha->format('d'),
+            'mes' => strtolower($fecha->translatedFormat('F')),
+            'anio' => $fecha->format('Y'),
+        ]);
+
+        // Forzamos la descarga con el número de acta
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Acta_Verificacion_' . str_pad($this->acta->id, 5, '0', STR_PAD_LEFT) . '.pdf');
+    }
+
     public function render()
     {
         return view('livewire.actividades.verificaciones-club.show')->layout('layouts.app');

@@ -82,6 +82,7 @@ class Index extends Component
 
             if ($persona->user->roles()->count() === 0) {
                 $persona->user->delete();
+                $persona->telefono->delete();
                 $persona->delete();
                 $mensajeExito = 'Entrenador y todos sus accesos han sido eliminados por completo del sistema.';
             } else {
@@ -194,7 +195,7 @@ class Index extends Component
 
     public function render()
     {
-        $entrenadores = Persona::with(['prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user' => function ($query) {
+        $entrenadores = Persona::with(['telefono.prefijo', 'nacionalidad', 'genero', 'entrenador.disciplina', 'user' => function ($query) {
                 $query->withTrashed(); 
             }])
             ->has('entrenador') 
@@ -230,8 +231,13 @@ class Index extends Component
             $persona->sin_cuenta = $user === null;
             $persona->cuenta_suspendida = $user && $user->trashed();
             $persona->sin_rol_entrenador = $user && !$user->trashed() && !$user->hasRole('entrenador');
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('entrenador') && $user->cambiar_contrasena;
+            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('entrenador') && !$user->cambiar_contrasena;
 
+            $telefonoPrincipal = $persona->telefono->first();
+            
+            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+                : 'No registrado';
             return $persona;
         });
         

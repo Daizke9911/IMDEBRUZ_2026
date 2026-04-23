@@ -19,7 +19,7 @@ class Show extends Component
     public function render()
     {
         $trabajador = Persona::with([
-                'prefijo', 
+                'telefono.prefijo', 
                 'nacionalidad', 
                 'genero',
                 'trabajador',
@@ -33,6 +33,12 @@ class Show extends Component
         $trabajador->sin_cuenta = $trabajador->user === null;
         $trabajador->cuenta_suspendida = $trabajador->user && $trabajador->user->trashed();
         $trabajador->primer_inicio = $trabajador->user && $trabajador->user->cambiar_contrasena;
+
+        $telefonoPrincipal = $trabajador->telefono->first();
+            
+        $trabajador->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+            ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+            : 'No registrado';
 
         return view('livewire.personas.trabajador.show', [
             'trabajador' => $trabajador

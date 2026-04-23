@@ -77,10 +77,7 @@
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Teléfono</span>
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-phone text-gray-400 mr-2 text-lg'></i>
-                        @if($trabajador->prefijo)
-                            0{{ $trabajador->prefijo->codigo_operadora }}-
-                        @endif
-                        {{ $trabajador->telefono ?? 'No registrado' }}
+                        {{ $trabajador->telefono_movil ?? 'No registrado' }}
                     </div>
                 </div>
 

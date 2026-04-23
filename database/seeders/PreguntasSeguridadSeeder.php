@@ -6,6 +6,7 @@ use App\Models\PreguntasSeguridad;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class PreguntasSeguridadSeeder extends Seeder
 {
@@ -42,7 +43,7 @@ class PreguntasSeguridadSeeder extends Seeder
                 PreguntasSeguridad::create([
                     'user_id' => $userId,
                     'pregunta' => $item['pregunta'],
-                    'respuesta' => $item['respuesta'],
+                    'respuesta' => Hash::make($item['respuesta']),
                 ]);
             }
         }

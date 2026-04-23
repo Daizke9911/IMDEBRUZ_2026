@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use Livewire\Component;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class Create extends Component
 {
@@ -24,10 +25,11 @@ class Create extends Component
     public $correo;
     public $fecha_nacimiento;
     public $genero_id;
-    public $prefijo_id;
-    public $telefono;
     public $direccion;
     public $foto_perfil;
+
+    public $prefijo_id;
+    public $telefono;
 
     public $cargo;
     public $crearUsuario = false;
@@ -61,8 +63,8 @@ class Create extends Component
                 'digits_between:6,11',
                 Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()
             ],
-            'nombre' => 'required|string|max:255',
-            'apellido' => 'required|string|max:255',
+            'nombre' => 'required|string|max:100',
+            'apellido' => 'required|string|max:100',
             'correo' => [
                 'required',
                 'email',
@@ -70,12 +72,14 @@ class Create extends Component
             ],
             'fecha_nacimiento' => 'required|date|before:today',
             'genero_id' => 'required|exists:generos,id',
+            
             'prefijo_id' => 'nullable|exists:prefijos,id',
-            'telefono' => 'nullable|string|max:20',
-            'direccion' => 'nullable|string|max:255',
+            'telefono' => 'nullable|numeric|digits_between:6,8',
+            
+            'direccion' => 'nullable|string|max:150',
             'foto_perfil' => 'nullable|image|max:2048',
             
-            'cargo' => 'required|string|max:255',
+            'cargo' => 'required|string|max:50',
             'crearUsuario' => 'boolean',
         ];
     }
@@ -87,7 +91,7 @@ class Create extends Component
             return;
         }
 
-        $persona = Persona::with('trabajador')->where('cedula', $value)->first();
+        $persona = Persona::with(['trabajador', 'telefono'])->where('cedula', $value)->first();
 
         if ($persona) {
             
@@ -106,9 +110,13 @@ class Create extends Component
             $this->correo = $persona->correo;
             $this->fecha_nacimiento = $persona->fecha_nacimiento->format('Y-m-d');
             $this->genero_id = $persona->genero_id;
-            $this->prefijo_id = $persona->prefijo_id;
-            $this->telefono = $persona->telefono;
             $this->direccion = $persona->direccion;
+
+            $telefonos = $persona->telefono;
+            if ($telefonos->isNotEmpty()) {
+                $this->prefijo_id = $telefonos->first()->prefijo_id;
+                $this->telefono = $telefonos->first()->numero;
+            }
 
             $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Persona encontrada en el sistema. Datos autocompletados.');
         } else {
@@ -122,8 +130,8 @@ class Create extends Component
         $this->personaId = null;
         $this->reset([
             'nacionalidad_id', 'nombre', 'apellido', 'correo', 
-            'fecha_nacimiento', 'genero_id', 'prefijo_id', 
-            'telefono', 'direccion'
+            'fecha_nacimiento', 'genero_id', 'direccion',
+            'prefijo_id', 'telefono'
         ]);
         $this->resetErrorBag('cedula');
     }
@@ -137,55 +145,67 @@ class Create extends Component
     {
         $this->validate();
 
-        $rutaFoto = null;
-        if ($this->foto_perfil) {
-            $rutaFoto = $this->foto_perfil->store('perfiles/trabajadores', 'public');
-        }
+        DB::transaction(function () {
+            
+            $rutaFoto = null;
+            if ($this->foto_perfil) {
+                $rutaFoto = $this->foto_perfil->store('perfiles/trabajadores', 'public');
+            }
 
-        $datosPersona = [
-            'nacionalidad_id' => $this->nacionalidad_id,
-            'cedula' => $this->cedula,
-            'nombre' => $this->nombre,
-            'apellido' => $this->apellido,
-            'correo' => $this->correo,
-            'fecha_nacimiento' => $this->fecha_nacimiento,
-            'genero_id' => $this->genero_id,
-            'prefijo_id' => $this->prefijo_id,
-            'telefono' => $this->telefono,
-            'direccion' => $this->direccion,
-        ];
+            $datosPersona = [
+                'nacionalidad_id' => $this->nacionalidad_id,
+                'cedula' => $this->cedula,
+                'nombre' => $this->nombre,
+                'apellido' => $this->apellido,
+                'correo' => $this->correo,
+                'fecha_nacimiento' => $this->fecha_nacimiento,
+                'genero_id' => $this->genero_id,
+                'direccion' => $this->direccion,
+            ];
 
-        if ($rutaFoto) {
-            $datosPersona['foto_perfil'] = $rutaFoto;
-        }
+            if ($rutaFoto) {
+                $datosPersona['foto_perfil'] = $rutaFoto;
+            }
 
-        if ($this->personaExiste) {
-            $persona = Persona::find($this->personaId);
-            $persona->update($datosPersona);
-        } else {
-            $persona = Persona::create($datosPersona);
-        }
+            if ($this->personaExiste) {
+                $persona = Persona::findOrFail($this->personaId);
+                $persona->update($datosPersona);
+                
+                $persona->telefono()->delete();
+            } else {
+                $persona = Persona::create($datosPersona);
+            }
 
-        if($this->crearUsuario){
-            if (!$persona->user) {
-                User::create([
-                    'persona_id' => $persona->id,
-                    'password' => Hash::make($this->cedula),
-                    'primera_sesion' => false,
-                    'cambiar_contrasena' => false
+            if (!empty($this->telefono) && !empty($this->prefijo_id)) {
+                $persona->telefono()->create([
+                    'prefijo_id' => $this->prefijo_id, 
+                    'numero' => $this->telefono
                 ]);
             }
-            
-            if (!$persona->user->hasRole('administrador')) {
-                $persona->user->assignRole('administrador');
+
+            if ($this->crearUsuario) {
+                $user = $persona->user; 
+
+                if (!$user) {
+                    $user = User::create([
+                        'persona_id' => $persona->id,
+                        'password' => Hash::make($this->cedula),
+                        'primera_sesion' => false,
+                        'cambiar_contrasena' => false
+                    ]);
+                }
+                
+                if (!$user->hasRole('administrador')) {
+                    $user->assignRole('administrador');
+                }
             }
-            
-        }
- 
-        Trabajador::create([
-            'persona_id' => $persona->id,
-            'cargo' => $this->cargo
-        ]);
+     
+            Trabajador::create([
+                'persona_id' => $persona->id,
+                'cargo' => $this->cargo
+            ]);
+
+        });
 
         $mensaje = $this->crearUsuario 
             ? 'Trabajador registrado. Se le ha creado acceso al sistema (Clave: Cédula).' 

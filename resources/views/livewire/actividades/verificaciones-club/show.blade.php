@@ -7,6 +7,11 @@
             <p class="text-sm text-gray-500 mt-1">Expediente de inspección técnica N° {{ str_pad($acta->id, 5, '0', STR_PAD_LEFT) }}</p>
         </div>
         <div class="flex space-x-3">
+            <button wire:click="generarPDF" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm" wire:loading.attr="disabled">
+                <i class='bx bxs-file-pdf mr-2 text-lg'></i>
+                <span wire:loading.remove wire:target="generarPDF">Exportar Acta</span>
+                <span wire:loading wire:target="generarPDF"><i class='bx bx-loader-alt animate-spin mr-2'></i> Generando...</span>
+            </button>
             <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm" wire:navigate>
                 <i class='bx bx-edit mr-2'></i> Editar Acta
             </a>

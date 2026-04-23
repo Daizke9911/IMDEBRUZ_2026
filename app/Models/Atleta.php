@@ -11,7 +11,6 @@ class Atleta extends Model
 
     protected $fillable = [
         'persona_id',
-        'disciplina_id',
         'escuela_club_id',
         'observaciones',
         'fecha_ingreso',
@@ -35,9 +34,10 @@ class Atleta extends Model
                     ->withTimestamps();
     }
 
-    public function disciplina()
+    public function disciplinas()
     {
-        return $this->belongsTo(Disciplina::class);
+        return $this->belongsToMany(Disciplina::class, 'disciplina_atletas')
+                    ->withTimestamps();
     }
 
     public function escuelaClub()

@@ -11,10 +11,10 @@ Route::middleware('guest')->group(function () {
     Volt::route('login', 'pages.auth.login')
         ->name('login');
 
-    Volt::route('forgot-password', 'pages.auth.forgot-password')
+    Volt::route('recuperar_acceso', 'pages.auth.recuperar-acceso')
         ->name('password.request');
 
-    Volt::route('reset-password/{token}', 'pages.auth.reset-password')
+    Volt::route('cambio_de_contrasena/{token}', 'pages.auth.cambio-de-contrasena')
         ->name('password.reset');
 });
 

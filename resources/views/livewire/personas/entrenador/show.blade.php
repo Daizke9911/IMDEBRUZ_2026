@@ -12,7 +12,8 @@
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         
-        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+        {{-- CABECERA DEL PERFIL --}}
+        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 relative">
             
             <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white">
                 @if ($entrenador->foto_perfil)
@@ -26,39 +27,33 @@
 
             <div class="text-center md:text-left flex-1 mt-2">
                 <h1 class="text-3xl font-bold text-gray-900">{{ $entrenador->nombre }} {{ $entrenador->apellido }}</h1>
-                <div class="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-3">
                     
-                    <span class="px-3 py-1 bg-sky-100 text-sky-800 text-xs font-semibold rounded-full uppercase tracking-wider border border-sky-200">
-                        Entrenador de {{ $entrenador->entrenador->disciplina->nombre_disciplina }}
+                    <span class="px-3 py-1 bg-teal-100 text-teal-800 text-[11px] font-bold rounded-full uppercase tracking-wider border border-teal-200 flex items-center">
+                        <i class='bx bx-medal mr-1 text-sm'></i> Entrenador de {{ $entrenador->entrenador->disciplina->nombre_disciplina ?? 'Disciplina N/A' }}
                     </span>
                     
-                    <span class="text-sm text-gray-600 flex items-center font-medium bg-white px-2 py-1 rounded-md border border-gray-200">
-                        <i class='bx bx-id-card mr-1 text-gray-400'></i> 
+                    <span class="text-sm text-gray-600 flex items-center font-medium bg-white px-3 py-1 rounded-full border border-gray-200 shadow-sm">
+                        <i class='bx bx-id-card mr-2 text-gray-400'></i> 
                         {{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad ?? '') }}-{{ $entrenador->cedula }}
                     </span>
 
                     {{-- ETIQUETAS DINÁMICAS DE ESTADO DE CUENTA --}}
                     @if($entrenador->sin_cuenta)
-                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center">
-                            <i class='bx bx-user-x mr-1'></i> Sin Cuenta
-                        </span>
+                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center"><i class='bx bx-user-x mr-1'></i> Sin Cuenta</span>
+                    @elseif($entrenador->sin_rol_entrenador)
+                        <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded border border-indigo-200"><i class='bx bx-id-card mr-1'></i> Sin Rol</span>
                     @elseif($entrenador->cuenta_suspendida)
-                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center">
-                            <i class='bx bx-block mr-1'></i> Acceso Revocado
-                        </span>
+                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center"><i class='bx bx-block mr-1'></i> Acceso Revocado</span>
                     @elseif($entrenador->primer_inicio)
-                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center">
-                            <i class='bx bx-key mr-1'></i> Clave Temporal
-                        </span>
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center"><i class='bx bx-key mr-1'></i> Clave Temporal</span>
                     @else
-                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200 flex items-center">
-                            <i class='bx bx-check-shield mr-1'></i> Cuenta Activa
-                        </span>
+                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200 flex items-center"><i class='bx bx-check-shield mr-1'></i> Cuenta Activa</span>
                     @endif
                 </div>
             </div>
             
-            <div>
+            <div class="absolute top-6 right-6">
                 <button wire:click="$dispatch('editar-entrenador', { id: {{ $entrenador->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
                     <i class='bx bx-edit mr-2'></i> Editar Perfil
                 </button>
@@ -67,121 +62,118 @@
 
         <div class="p-8">
 
-            @if($entrenador->perfil_completo)
-                
-                {{-- SECCIÓN 1: INFORMACIÓN PERSONAL --}}
-                <div class="mb-8">
-                    <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
-                        <i class='bx bx-user-circle mr-2 text-teal-600 text-xl'></i> Información Personal
-                    </h3>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 bg-gray-50 p-6 rounded-xl border border-gray-100">
-                        
-                        <div>
-                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Correo Electrónico</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-envelope text-gray-400 mr-2 text-lg'></i>
-                                {{ $entrenador->correo ?? 'No registrado'}}
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Teléfono</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-phone text-gray-400 mr-2 text-lg'></i>
-                                @if($entrenador->prefijo)
-                                    0{{ $entrenador->prefijo->codigo_operadora }}-
-                                @endif
-                                {{ $entrenador->telefono ?? 'No registrado' }}
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Fecha de Nacimiento</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-calendar text-gray-400 mr-2 text-lg'></i>
-                                @if($entrenador->fecha_nacimiento)
-                                    {{ \Carbon\Carbon::parse($entrenador->fecha_nacimiento)->format('d/m/Y') }}
-                                    <span class="ml-2 text-sm text-gray-500 font-normal">({{ \Carbon\Carbon::parse($entrenador->fecha_nacimiento)->age }} años)</span>
-                                @else
-                                    No registrada
-                                @endif
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Género</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-user-pin text-gray-400 mr-2 text-lg'></i>
-                                {{ $entrenador->genero->descripcion ?? 'No registrado' }}
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Dirección de Domicilio</span>
-                            <div class="text-gray-900 font-medium flex items-start">
-                                <i class='bx bx-map text-gray-400 mr-2 text-lg mt-0.5'></i>
-                                {{ $entrenador->direccion ?? 'No registrada' }}
-                            </div>
+            {{-- BANNER DE PERFIL INCOMPLETO (El aviso que te gustó) --}}
+            @if(!$entrenador->perfil_completo)
+                <div class="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start shadow-sm relative overflow-hidden">
+                    <div class="absolute right-0 top-0 h-full w-2 bg-amber-400"></div>
+                    <div class="h-10 w-10 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mr-4 shrink-0">
+                        <i class='bx bx-info-circle text-2xl'></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-amber-900 uppercase tracking-wider mb-1">Perfil Básico de Entrenador</h4>
+                        <p class="text-sm text-amber-800 leading-relaxed max-w-3xl">
+                            Este entrenador ha sido registrado con sus datos de identificación básicos. Aún debe completar algunos datos de su expediente profesional (experiencia, certificaciones) o de contacto.
+                        </p>
+                        <div class="mt-3 text-xs font-semibold text-amber-700 bg-amber-100/50 inline-block px-3 py-1 rounded-md border border-amber-200/50">
+                            Puede completar estos datos editando su perfil manualmente, o esperando a que inicie sesión por primera vez.
                         </div>
                     </div>
-                </div>
-
-                {{-- SECCIÓN 2: INFORMACIÓN LABORAL/PROFESIONAL --}}
-                <div>
-                    <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
-                        <i class='bx bx-briefcase text-teal-600 text-xl mr-2'></i> Información Profesional
-                    </h3>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-blue-50/50 p-6 rounded-xl border border-blue-100">
-                        
-                        <div>
-                            <span class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Años de Experiencia</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-timer text-blue-400 mr-2 text-xl'></i>
-                                {{ $entrenador->entrenador->experiencia_anios }} años
-                            </div>
-                        </div>
-
-                        <div>
-                            <span class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Fecha de Ingreso a la Institución</span>
-                            <div class="text-gray-900 font-medium flex items-center">
-                                <i class='bx bx-calendar-star text-blue-400 mr-2 text-xl'></i>
-                                {{ \Carbon\Carbon::parse($entrenador->entrenador->fecha_ingreso)->format('d/m/Y') }}
-                            </div>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <span class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">Certificaciones y Estudios</span>
-                            <div class="bg-white p-4 rounded-lg border border-blue-100 text-gray-700 whitespace-pre-wrap font-medium">
-                                {{ $entrenador->entrenador->certificaciones }}
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-            @else
-                {{-- PANTALLA DE PERFIL INCOMPLETO --}}
-                <div class="bg-amber-50/50 border-2 border-dashed border-amber-200 rounded-2xl p-10 flex flex-col items-center justify-center text-center">
-                    
-                    <div class="h-20 w-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mb-5 shadow-sm">
-                        <i class='bx bx-id-card text-4xl'></i>
-                    </div>
-                    
-                    <h3 class="text-xl font-bold text-slate-800 mb-2">Perfil Básico de Entrenador</h3>
-                    
-                    <p class="text-slate-600 max-w-lg mb-6 leading-relaxed">
-                        Este entrenador ha sido registrado con sus datos de identificación básicos y disciplina. Aún debe completar su expediente profesional (experiencia, certificaciones) y sus datos de contacto.
-                    </p>
-                    
-                    <div class="inline-flex items-center text-sm text-sky-700 bg-sky-50 border border-sky-200 px-4 py-3 rounded-lg font-medium shadow-sm">
-                        <i class='bx bx-info-circle mr-2 text-xl'></i>
-                        Puede completar estos datos editando su perfil manualmente, o esperando a que el entrenador inicie sesión por primera vez.
-                    </div>
-                    
                 </div>
             @endif
+
+            {{-- SECCIÓN 1: INFORMACIÓN PERSONAL --}}
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
+                    <i class='bx bx-user-circle mr-2 text-teal-600 text-xl'></i> Información Personal
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 bg-gray-50 p-6 rounded-xl border border-gray-100">
+                    
+                    <div>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Correo Electrónico</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ empty($entrenador->correo) ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-envelope text-gray-400 mr-2 text-lg'></i>
+                            {{ $entrenador->correo ?? 'No registrado'}}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Teléfono</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ $entrenador->telefono_movil == 'No registrado' ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-phone text-gray-400 mr-2 text-lg'></i>
+                            {{ $entrenador->telefono_movil }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Fecha de Nacimiento</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ empty($entrenador->fecha_nacimiento) ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-calendar text-gray-400 mr-2 text-lg'></i>
+                            @if($entrenador->fecha_nacimiento)
+                                {{ \Carbon\Carbon::parse($entrenador->fecha_nacimiento)->format('d/m/Y') }}
+                                <span class="ml-2 text-sm text-gray-500 font-normal">({{ \Carbon\Carbon::parse($entrenador->fecha_nacimiento)->age }} años)</span>
+                            @else
+                                No registrada
+                            @endif
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Género</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ empty($entrenador->genero_id) ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-user-pin text-gray-400 mr-2 text-lg'></i>
+                            {{ $entrenador->genero->descripcion ?? 'No registrado' }}
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Dirección de Domicilio</span>
+                        <div class="text-gray-900 font-medium flex items-start {{ empty($entrenador->direccion) ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-map text-gray-400 mr-2 text-lg mt-0.5'></i>
+                            {{ $entrenador->direccion ?? 'No registrada' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- SECCIÓN 2: INFORMACIÓN LABORAL/PROFESIONAL --}}
+            <div>
+                <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
+                    <i class='bx bx-briefcase text-teal-600 text-xl mr-2'></i> Información Profesional
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-blue-50/50 p-6 rounded-xl border border-blue-100">
+                    
+                    <div>
+                        <span class="block text-[11px] font-bold text-blue-800 uppercase tracking-wider mb-1">Años de Experiencia</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ $entrenador->entrenador->experiencia_anios === null ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-timer text-blue-400 mr-2 text-xl'></i>
+                            {{ $entrenador->entrenador->experiencia_anios !== null ? $entrenador->entrenador->experiencia_anios . ' años' : 'No registrados' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-[11px] font-bold text-blue-800 uppercase tracking-wider mb-1">Fecha de Ingreso a la Institución</span>
+                        <div class="text-gray-900 font-medium flex items-center {{ empty($entrenador->entrenador->fecha_ingreso) ? 'text-gray-400 italic' : '' }}">
+                            <i class='bx bx-calendar-star text-blue-400 mr-2 text-xl'></i>
+                            @if($entrenador->entrenador->fecha_ingreso)
+                                {{ \Carbon\Carbon::parse($entrenador->entrenador->fecha_ingreso)->format('d/m/Y') }}
+                            @else
+                                No registrada
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <span class="block text-[11px] font-bold text-blue-800 uppercase tracking-wider mb-2">Certificaciones y Estudios</span>
+                        <div class="bg-white p-4 rounded-lg border border-blue-100 text-gray-700 whitespace-pre-wrap {{ empty($entrenador->entrenador->certificaciones) ? 'text-gray-400 italic text-sm' : 'font-medium' }}">
+                            {{ $entrenador->entrenador->certificaciones ?: 'No hay certificaciones o estudios registrados en este perfil.' }}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
     </div>
 
