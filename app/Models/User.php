@@ -27,7 +27,8 @@ class User extends Authenticatable
         'persona_id',
         'password',
         'primera_sesion',
-        'cambiar_contrasena'
+        'cambiar_contrasena',
+        'tema_color',
     ];
 
     /**
@@ -52,7 +53,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'primera_sesion' => 'boolean',
             'cambiar_contrasena' => 'boolean',
-            'perfil_completo' => 'boolean'
+            'perfil_completo' => 'boolean',
+            'tema_color' => 'string',
         ];
     }
 

@@ -36,4 +36,16 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('password.forzar.store');
     Route::post('/cambiar-clave-obligatorio-logout',[\App\Http\Controllers\Auth\ForzarCambioClaveController::class, 'logout'])
         ->name('password.forzar.logout');
+
+    //RUTAS DE AJUSTES
+    Route::get('/ajustes/perfil', \App\Livewire\Ajustes\Perfil::class)
+        ->name('ajustes.perfil');
+    Route::get('/ajustes/preguntas', \App\Livewire\Ajustes\PreguntasSeguridad::class)
+        ->name('ajustes.preguntas');
+    Route::get('/ajustes/cambiar-contrasena', \App\Livewire\Ajustes\CambiarContrasenaPerfil::class)
+        ->name('ajustes.cambiar-contrasena-perfil');
+    Route::get('/ajustes/configuracion-sistema', \App\Livewire\Ajustes\ConfiguracionSistema::class)
+        ->name('ajustes.configuracion-sistema');
+    Route::get('/ajustes/informacion-sistema', \App\Livewire\Ajustes\InformacionSistema::class)
+        ->name('ajustes.informacion-sistema');
 });

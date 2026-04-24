@@ -19,6 +19,7 @@ return new class extends Migration
            
             $table->boolean('primera_sesion')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
             $table->boolean('cambiar_contrasena')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
+            $table->string('tema_color', 20)->default('default');
             
             $table->rememberToken();
             $table->timestamps();

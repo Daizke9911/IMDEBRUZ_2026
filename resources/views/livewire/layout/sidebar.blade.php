@@ -1,9 +1,12 @@
 <aside
     class="fixed inset-y-0 left-0 z-50 w-72 md:w-80 bg-blue-600 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0"
-    :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }">
-    <div class="bg-sky-50">
-        <div class="bg-blue-600 p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-            <div class="flex items-center justify-center h-24 bg-blue-400 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+    :class="`${temas[tema].bg} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`">
+    <div class="bg-sky-50"
+    :class="temas[tema].bgTwo">
+        <div class="bg-blue-600 p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+        :class="temas[tema].bg">
+            <div class="flex items-center justify-center h-24 bg-blue-400 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+            :class="temas[tema].bgDark">
                 <a href="{{ route('dashboard') }}" class="mr-6 mb-2">
                     <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="w-48 h-auto">
                 </a>
@@ -13,7 +16,8 @@
 
     <nav class="flex flex-col h-[calc(100vh-6rem)]">
 
-        <div class="overflow-y-auto p-4 flex-1 bg-sky-50 border-l-8 border-blue-600 space-y-1">
+        <div class="overflow-y-auto p-4 flex-1 bg-sky-50 border-l-8 border-blue-600 space-y-1"
+        :class="temas[tema].bgTwo + ' ' + temas[tema].border">
             <a href="{{ route('dashboard') }}"
                 class="flex items-center px-2 py-3 rounded-lg group hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->is('dashboard') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
                 <i class='bx bx-grid-alt text-xl mr-3 group-hover:text-blue-600 {{ request()->is('dashboard') ? 'text-blue-600' : 'text-gray-600' }}'></i>
@@ -30,7 +34,7 @@
                 <span class="font-medium">Núcleo Nutricional</span>
             </a>
 
-            <a href="{{ route('dashboard') }}"
+            <a href="{{ route('actividades.planes-fisicos.index') }}"
                 class="flex items-center px-2 py-3 rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
                 <i class='bx bx-dumbbell text-xl mr-3 group-hover:text-blue-600 {{ request()->is('') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                 <span class="font-medium">Planes Físicos</span>
@@ -59,9 +63,9 @@
                     class="z-50 space-y-1 w-48 bg-white rounded-lg shadow-lg absolute border-l-2 border-indigo-200 ml-2" 
                     style="display: none;">
                     
-                    <a href="{{ route('personas.atletas.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                    <a href="{{ route('nucleo-motivacional') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('nucleo-motivacional') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('nucleo-motivacional') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Núcleo Motivacional
                     </a>
 
@@ -213,9 +217,12 @@
             </div>
         </div>
 
-        <div class="bg-sky-50">
-            <div class="bg-blue-600 p-2 mb-4 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
-                <div class="max-md:hidden bg-blue-400 shadow-xl px-4 py-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+        <div class="bg-sky-50"
+        :class="temas[tema].bgTwo">
+            <div class="bg-blue-600 p-2 mb-4 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+            :class="temas[tema].bg">
+                <div class="max-md:hidden bg-blue-400 shadow-xl px-4 py-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+                :class="temas[tema].bgDark">
 
                 </div>
             </div>

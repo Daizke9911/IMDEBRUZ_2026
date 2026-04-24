@@ -17,6 +17,20 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::view('profile', 'profile')
         ->name('profile');
 
+    //PLANES FISICOS
+    Route::get('actividades/planes-fisicos', \App\Livewire\Actividades\PlanFisico\Index::class)
+        ->name('actividades.planes-fisicos.index');
+    Route::get('actividades/planes-fisicos/create', \App\Livewire\Actividades\PlanFisico\Create::class)
+        ->name('actividades.planes-fisicos.create');
+    Route::get('actividades/planes-fisicos/{id}/edit', \App\Livewire\Actividades\PlanFisico\Edit::class)
+        ->name('actividades.planes-fisicos.edit');
+    Route::get('actividades/planes-fisicos/{id}', \App\Livewire\Actividades\PlanFisico\Show::class)
+        ->name('actividades.planes-fisicos.show');
+
+    //NUCLEO MOTIVACIONAL
+    Route::get('nucleo-motivacional', \App\Livewire\NucleMotivacional::class)
+        ->name('nucleo-motivacional');
+
     //RUTAS DE PERSONAS//////////////////////////
     //Usuarios
     Route::get('personas/trabajadores',\App\Livewire\Personas\Trabajador\Index::class)
