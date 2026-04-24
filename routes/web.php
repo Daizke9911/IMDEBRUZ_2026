@@ -10,7 +10,7 @@ Route::get('/', function () {
 Route::middleware(['auth', 'role:administrador|super_administrador'])->group(function () {
 
     //RUTA DEL DASHBOARD
-    Route::view('dashboard', 'dashboard')
+    Route::get('inicio', \App\Livewire\Dashboard::class)
         ->middleware(['verified'])
         ->name('dashboard');
 
