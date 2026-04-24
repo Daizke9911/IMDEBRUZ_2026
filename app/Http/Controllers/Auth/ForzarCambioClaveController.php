@@ -22,8 +22,10 @@ class ForzarCambioClaveController extends Controller
 
         $request->validate([
             'password' => [
-                'required', 
+                'required',
+                'string',
                 'confirmed',
+                Password::min(8)->letters()->numbers(),
                 Password::defaults(),
                 'not_in:' . $user->persona->cedula
             ],

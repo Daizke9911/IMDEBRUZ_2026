@@ -54,6 +54,13 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('personas/atletas/{id}', \App\Livewire\Personas\Atleta\Show::class)
         ->name('personas.atletas.show');
 
+    //RUTAS DE MOTIVACIONES Y LOGROS
+    //motivacion
+    Route::get('/logros/nucleo-motivacional', \App\Livewire\Logros\NucleoMotivacional::class)
+    ->name('logros.motivacional.index');
+    Route::get('/gestion-frases', \App\Livewire\Motivacion\GestionFrases::class)
+    ->name('frases.index');
+
     //RUTAS DE ACTIVIDADES//////////////////////////
     //Escuelas y clubes
     Route::get('actividades/escuelas', \App\Livewire\Actividades\VerificacionesClub\Index::class)
