@@ -1,5 +1,5 @@
 <div>
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex max-md:flex-col md:justify-between items-center mb-6">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Actas de Supervición</h2>
             <p class="text-sm text-gray-500 mt-1">Historial de inspecciones y visitas a clubes deportivos</p>
@@ -31,7 +31,7 @@
             </button>
 
             <a href="{{ route('actividades.verificaciones.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" wire:navigate>
-                <i class='bx bx-plus text-xl mr-2'></i> Registrar Acta
+                <i class='bx bx-plus text-xl md:mr-2'></i> <p class="max-md:hidden">Registrar Acta</p>
             </a>
         </div>
     </div>

@@ -14,8 +14,8 @@ class ConfiguracionSistema extends Component
         'zinc'    => ['nombre' => 'Gris Oscuro / Negro', 'hex' => 'bg-zinc-800', 'border' => 'border-zinc-800', 'text' => 'text-zinc-800'],
         'rose'    => ['nombre' => 'Rosa Neón', 'hex' => 'bg-rose-500', 'border' => 'border-rose-500', 'text' => 'text-rose-600'],
         'emerald' => ['nombre' => 'Verde Esmeralda', 'hex' => 'bg-emerald-500', 'border' => 'border-emerald-500', 'text' => 'text-emerald-600'],
-        'red'     => ['nombre' => 'Rojo Carmesí', 'hex' => 'bg-red-600', 'border' => 'border-red-600', 'text' => 'text-red-600'],/* 
-        'amber'   => ['nombre' => 'Amarillo Ámbar', 'hex' => 'bg-amber-500', 'border' => 'border-amber-500', 'text' => 'text-amber-600'], */
+        'red'     => ['nombre' => 'Rojo Carmesí', 'hex' => 'bg-red-600', 'border' => 'border-red-600', 'text' => 'text-red-600'],
+        'amber'   => ['nombre' => 'Amarillo Ámbar', 'hex' => 'bg-amber-500', 'border' => 'border-amber-500', 'text' => 'text-amber-600'],
         'purple'  => ['nombre' => 'Morado Real', 'hex' => 'bg-purple-600', 'border' => 'border-purple-600', 'text' => 'text-purple-600'],
     ];
 

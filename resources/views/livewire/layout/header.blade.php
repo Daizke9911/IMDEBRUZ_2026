@@ -24,14 +24,14 @@ new class extends Component
 }; ?>
 
 <header
-    class="flex-shrink-0 md:border-t-8 border-blue-600 max-md:bg-blue-600 h-16 flex items-center justify-between max-md:px-4"
+    class="flex-shrink-0 md:border-t-8 h-16 flex items-center justify-between max-md:px-4"
     :class="temas[tema].border + ' ' + temas[tema].maxBg">
     <button @click="sidebarOpen = true"
         class="text-gray-50 md:text-gray-500 focus:outline-none md:hidden hover:text-gray-300">
         <i class='bx bx-menu text-3xl'></i>
     </button>
 
-    <div class="bg-blue-600 max-md:pl-14 pb-2 pr-2 w-72 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+    <div class="max-md:pl-14 pb-2 pr-2 w-72 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
     :class="temas[tema].bg + ' ' + temas[tema].maxBg">
         <h1 class="max-md:hidden text-xl font-semibold text-gray-500 bg-white/90 shadow-xl h-full flex items-center pl-8 pr-20 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-50px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
             {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}
@@ -46,15 +46,15 @@ new class extends Component
         
         <div x-data="{ openProfile: false }" class="relative">
             
-            <button @click="openProfile = !openProfile" @click.outside="openProfile = false" class="focus:outline-none flex items-center transition-opacity hover:opacity-80 rounded-full ring-2 ring-transparent hover:ring-blue-300 focus:ring-blue-400 overflow-hidden"
+            <button @click="openProfile = !openProfile" @click.outside="openProfile = false" class="focus:outline-none flex items-center transition-opacity hover:opacity-80 rounded-full ring-2 ring-transparent overflow-hidden"
             :class="temas[tema].ringF + ' ' + temas[tema].ringH">
                 @if (Auth::user()->persona->foto_perfil)
-                    <div class="h-12 w-12 bg-blue-800 flex items-center justify-center text-white font-bold"
+                    <div class="h-12 w-12 flex items-center justify-center text-white font-bold"
                     :class="temas[tema].maxBg">
                         <img src="{{ asset('storage/' . Auth::user()->persona->foto_perfil) }}" alt="Foto de {{ Auth::user()->persona->nombre }}" class="h-11 w-11 rounded-full object-cover">
                     </div>
                 @else
-                    <div class="h-10 w-10 bg-white md:bg-blue-600 flex items-center justify-center text-blue-600 md:text-white font-bold"
+                    <div class="h-10 w-10 bg-white flex items-center justify-center text-blue-600 md:text-white font-bold"
                     :class="temas[tema].text + ' ' + temas[tema].mdBg">
                         <i class='bx bx-user text-2xl'></i>
                     </div>

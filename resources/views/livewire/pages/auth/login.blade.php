@@ -80,9 +80,10 @@ new #[Layout('layouts.guest')] class extends Component
                 </div>
 
                 <div class="flex flex-col items-center mt-6">
-                    <x-primary-button class="w-full text-white justify-center bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors">
-                        {{ __('Log in') }}
-                    </x-primary-button>
+                    <button class="w-full p-4 rounded-md text-white justify-center bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors"  wire:loading.attr="disabled" wire:target="login">
+                        <span wire:loading.remove wire:target="login">{{ __('Log in') }}</span>
+                        <span wire:loading wire:target="login"><i class='bx bx-loader-alt animate-spin mr-2'></i>Iniciando sesión...</span>
+                    </button>
 
                     @if (Route::has('password.request'))
                         <a class="mt-3 py-3 w-full text-sm text-center text-gray-500 hover:text-blue-600 rounded-md hover:bg-gray-200 active:bg-transparent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors" href="{{ route('password.request') }}" wire:navigate>

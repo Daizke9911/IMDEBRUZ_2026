@@ -9,8 +9,6 @@
                 </p>
             </div>
 
-            <x-auth-session-status class="mb-4" :status="session('status')" />
-
             <form method="POST" action="{{ route('password.forzar.store') }}" class="animate-fade-in">
                 @csrf
 
@@ -26,9 +24,9 @@
                 </div>
 
                 <div class="flex items-center justify-end mt-6 space-x-4">
-                    <x-primary-button>
+                    <button class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition-colors" type="submit">
                         Actualizar y Entrar
-                    </x-primary-button>
+                    </button>
                 </div>
             </form>
 

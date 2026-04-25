@@ -15,18 +15,18 @@
     x-data="{
               tema: '{{ Auth::user()->tema_color ?? 'default' }}',
               temas: {
-                  'default': { bg: 'bg-blue-600', bgTwo: 'bg-sky-50', bgThre: 'bg-indigo-100',border: 'border-blue-600', maxBg: 'max-md:bg-blue-600', mdBg: 'md:bg-blue-600', text: 'text-blue-600', ringH: 'hover:ring-blue-300', ringF: 'focus:ring-blue-400', bgDark: 'bg-blue-400' },
-                  'zinc': { bg: 'bg-zinc-800', bgTwo: 'bg-zinc-300', bgThre: 'bg-zinc-100',border: 'border-zinc-800', maxBg: 'max-md:bg-zinc-800', mdBg: 'md:bg-zinc-800', text: 'text-zinc-800', ringH: 'hover:ring-zinc-400', ringF: 'focus:ring-zinc-500', bgDark: 'bg-zinc-500' },
-                  'rose': { bg: 'bg-rose-500', bgTwo: 'bg-pink-50',bgThre: 'bg-pink-100', border: 'border-rose-500', maxBg: 'max-md:bg-rose-500', mdBg: 'md:bg-rose-500', text: 'text-rose-500', ringH: 'hover:ring-rose-300', ringF: 'focus:ring-rose-400', bgDark: 'bg-rose-300' },
-                  'emerald': { bg: 'bg-emerald-500', bgTwo: 'bg-emerald-50',bgThre: 'bg-emerald-100', border: 'border-emerald-500', maxBg: 'max-md:bg-emerald-500', mdBg: 'md:bg-emerald-500', text: 'text-emerald-500', ringH: 'hover:ring-emerald-300', ringF: 'focus:ring-emerald-400', bgDark: 'bg-emerald-300' },
-                  'red': { bg: 'bg-red-600', bgTwo: 'bg-rose-50' ,bgThre: 'bg-red-100', border: 'border-red-600', maxBg: 'max-md:bg-red-600', mdBg: 'md:bg-red-600', text: 'text-red-600', ringH: 'hover:ring-red-300', ringF: 'focus:ring-red-400', bgDark: 'bg-red-400' },
-                  'amber': { bg: 'bg-amber-500', bgTwo: 'bg-amber-100' ,bgThre: 'bg-amber-100', border: 'border-amber-500', maxBg: 'max-md:bg-amber-500', mdBg: 'md:bg-amber-500', text: 'text-amber-500', ringH: 'hover:ring-amber-300', ringF: 'focus:ring-amber-400', bgDark: 'bg-amber-400' },
-                  'purple': { bg: 'bg-purple-600', bgTwo: 'bg-purple-100' , bgThre: 'bg-violet-100',border: 'border-purple-600', maxBg: 'max-md:bg-purple-600', mdBg: 'md:bg-purple-600', text: 'text-purple-600', ringH: 'hover:ring-purple-300', ringF: 'focus:ring-purple-400', bgDark: 'bg-purple-300' },
+                  'default': { bg: 'bg-blue-600', bgTwo: 'bg-sky-50', bgThre: 'bg-indigo-100', bgFour: 'bg-gradient-to-r from-blue-400 to-blue-300',border: 'border-blue-600', maxBg: 'max-md:bg-blue-600', mdBg: 'md:bg-blue-600', text: 'text-blue-600', ringH: 'hover:ring-blue-300', ringF: 'focus:ring-blue-400', bgDark: 'bg-blue-400' },
+                  'zinc': { bg: 'bg-zinc-800', bgTwo: 'bg-zinc-300', bgThre: 'bg-zinc-100',bgFour: 'bg-gradient-to-r from-zinc-400 to-zinc-300' ,border: 'border-zinc-800', maxBg: 'max-md:bg-zinc-800', mdBg: 'md:bg-zinc-800', text: 'text-zinc-800', ringH: 'hover:ring-zinc-400', ringF: 'focus:ring-zinc-500', bgDark: 'bg-zinc-500' },
+                  'rose': { bg: 'bg-rose-500', bgTwo: 'bg-pink-50',bgThre: 'bg-pink-100',bgFour: 'bg-gradient-to-r from-pink-400 to-pink-300' ,border: 'border-rose-500', maxBg: 'max-md:bg-rose-500', mdBg: 'md:bg-rose-500', text: 'text-rose-500', ringH: 'hover:ring-rose-300', ringF: 'focus:ring-rose-400', bgDark: 'bg-rose-300' },
+                  'emerald': { bg: 'bg-emerald-500', bgTwo: 'bg-emerald-50',bgThre: 'bg-emerald-100',bgFour: 'bg-gradient-to-r from-emerald-400 to-emerald-300' ,border: 'border-emerald-500', maxBg: 'max-md:bg-emerald-500', mdBg: 'md:bg-emerald-500', text: 'text-emerald-500', ringH: 'hover:ring-emerald-300', ringF: 'focus:ring-emerald-400', bgDark: 'bg-emerald-300' },
+                  'red': { bg: 'bg-red-600', bgTwo: 'bg-rose-50' ,bgThre: 'bg-red-100',bgFour: 'bg-gradient-to-r from-red-400 to-red-300' ,border: 'border-red-600', maxBg: 'max-md:bg-red-600', mdBg: 'md:bg-red-600', text: 'text-red-600', ringH: 'hover:ring-red-300', ringF: 'focus:ring-red-400', bgDark: 'bg-red-400' },
+                  'amber': { bg: 'bg-amber-500', bgTwo: 'bg-amber-100' ,bgThre: 'bg-amber-100' ,bgFour: 'bg-gradient-to-r from-amber-400 to-amber-300' ,border: 'border-amber-500', maxBg: 'max-md:bg-amber-500', mdBg: 'md:bg-amber-500', text: 'text-amber-500', ringH: 'hover:ring-amber-300', ringF: 'focus:ring-amber-400', bgDark: 'bg-amber-400' },
+                  'purple': { bg: 'bg-purple-600', bgTwo: 'bg-purple-100' , bgThre: 'bg-violet-100', bgFour: 'bg-gradient-to-r from-purple-400 to-purple-300',border: 'border-purple-600', maxBg: 'max-md:bg-purple-600', mdBg: 'md:bg-purple-600', text: 'text-purple-600', ringH: 'hover:ring-purple-300', ringF: 'focus:ring-purple-400', bgDark: 'bg-purple-300' },
               }
           }"
           @tema-actualizado.window="tema = $event.detail.color">
 
-        <div x-data="{ sidebarOpen: false }" class="flex h-screen overflow-hidden bg-sky-50"
+        <div x-data="{ sidebarOpen: false }" class="flex h-screen overflow-hidden"
         :class="temas[tema].bgTwo">
 
             <div x-show="sidebarOpen" @click="sidebarOpen = false"
@@ -38,13 +38,13 @@
             {{--BARRA LATERAL--}}
             <livewire:layout.sidebar />
 
-            <div class="flex-1 flex flex-col md:ml-80 transition-all duration-300 ease-in-out h-screen w-screen md:border-b-8 md:border-r-8 border-blue-600"
+            <div class="flex-1 flex flex-col md:ml-72 transition-all duration-300 ease-in-out h-screen w-screen md:border-b-8 md:border-r-8"
             :class="temas[tema].border">
 
                 {{--PARTE SUPERIOR--}}
                 <livewire:layout.header />
 
-                <main class="flex-1 overflow-y-auto m-2 lg:m-4 p-4 sm:p-6 lg:p-8 bg-indigo-100 rounded-3xl shadow-inner"
+                <main class="flex-1 overflow-y-auto m-2 p-4 md:px-6 rounded-3xl shadow-inner"
                 :class="temas[tema].bgThre">
                     {{ $slot }}
                 </main>
