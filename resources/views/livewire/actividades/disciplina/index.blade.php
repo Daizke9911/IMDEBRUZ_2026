@@ -24,7 +24,7 @@
 
             {{-- MODO EDITAR --}}
             @elseif($modo === 'editar')
-                <h2 class="text-xl font-bold text-slate-800 mb-4 text-sky-600">Editar Disciplina</h2>
+                <h2 class="text-xl font-bold mb-4 text-sky-600">Editar Disciplina</h2>
                 <form wire:submit.prevent="actualizar" class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-slate-700">Nombre</label>

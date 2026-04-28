@@ -94,9 +94,9 @@ new #[Layout('layouts.guest')] class extends Component
         </div>
 
         <div class="flex items-center justify-end mt-6">
-            <x-primary-button wire:loading.attr="disabled" wire:target="resetPassword">
+            <button wire:loading.attr="disabled" wire:target="resetPassword" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-md transition-colors">
                 {{ __('Restablecer Contraseña') }}
-            </x-primary-button>
+            </button>
         </div>
     </form>
 </div>
