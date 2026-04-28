@@ -26,19 +26,16 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div class="flex min-h-screen w-full overflow-hidden bg-gradient-to-r from-blue-400 to-blue-200">
 
-    <div class="flex flex-col w-full lg:w-[50%] transition-all duration-700 ease-in-out">
+    <div class="flex flex-col justify-between h-screen w-full lg:w-[45%] transition-all duration-700 ease-in-out overflow-auto">
         
-        <div class="bg-blue-600 border-b-2 border-x-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full p-8 flex flex-col items-center lg:items-start justify-center
-        {{-- lg:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-50%),calc(100%-47px)_100%,20px_100%,0_calc(100%-0px),0_20px)]  --}}
-        ">
-            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="lg:hidden lg:w-[90%] h-24 mb-4 px-2 rounded-xl">
-                
+        <div class="w-full h-28 bg-blue-600 border-b-2 border-x-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full flex flex-col items-center lg:items-start justify-center">
+            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="flex h-24 mb-4 mx-auto px-2">
         </div>
 
-        <div class="w-full lg:w-[calc(100%-150px)] my-10 lg:my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
+        <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
             <div class="flex flex-col items-center mx-auto mb-6 ">
-                <h2 class="text-4xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
-                <p class="text-gray-700 text-center">Bienvenido de Vuelta</p>
+                <h2 class="text-3xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
+                <p class="text-sm text-gray-700 text-center">Bienvenido de Vuelta</p>
             </div>
             
             <form wire:submit="login" class="my-auto">
@@ -94,16 +91,14 @@ new #[Layout('layouts.guest')] class extends Component
             </form>
         </div>
 
-        <div class="text-sm text-white text-center bg-blue-600 w-full pt-12 pb-2 shadow-inner shadow-blue-700 border-t-2 border-x-2 border-white rounded-t-full
-        {{-- lg:[clip-path:polygon(0px_0,calc(100%-47px)_0,100%_50%,100%_calc(100%-0px),calc(100%-0px)_100%,20px_100%,0_calc(100%-0px),0_20px)] --}}
-        ">
-            <p>Derechos reservados</p>
+        <div class="flex items-center justify-center text-sm text-white text-center bg-blue-600 w-full h-20 shadow-inner shadow-blue-700 border-t-2 border-x-2 border-white rounded-t-full">
+            <p class="font-bold py-5">Derechos reservados</p>
         </div>
 
     </div>
     
     <div class="hidden lg:flex flex-1 items-center justify-center transition-all duration-1000 ease-in-out transform
-                lg:w-[50%] lg:visible lg:opacity-100
+                lg:w-[55%] lg:visible lg:opacity-100
                 lg:translate-x-0
                 lg:max-w-none">
         
