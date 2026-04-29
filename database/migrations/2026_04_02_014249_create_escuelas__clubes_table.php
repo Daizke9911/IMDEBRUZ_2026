@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('identificador_legal')->nullable()->comment('RIF o Código DEA');
             $table->string('descripcion')->nullable();
             
-            $table->foreignId('instalacion_id')->nullable()->constrained('instalacions')->onUpdate('cascade')->nullOnDelete();
+            $table->foreignId('instalacion_id')->nullable()->constrained('instalaciones')->onUpdate('cascade')->nullOnDelete();
             $table->string('direccion')->nullable();
             
             $table->string('telefono_contacto')->nullable();

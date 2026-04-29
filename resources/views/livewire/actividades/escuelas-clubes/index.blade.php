@@ -107,7 +107,6 @@
                                 <a href="{{ route('actividades.escuelas.show', $escuela->id) }}" wire:navigate class="text-slate-400 hover:text-sky-600 transition-colors p-1" title="Ver Expediente">
                                     <i class='bx bx-show text-xl'></i>
                                 </a>
-                                {{-- Este botón emite un evento global para que el Modal de Edición lo atrape --}}
                                 <button type="button" x-data @click="$dispatch('editar-escuela', { id: {{ $escuela->id }} })" class="text-slate-400 hover:text-amber-500 transition-colors p-1 ml-1" title="Editar Rápidamente">
                                     <i class='bx bx-edit-alt text-xl'></i>
                                 </button>

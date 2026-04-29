@@ -7,6 +7,7 @@ use App\Models\Comunidad;
 use App\Models\Parroquia;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
+use App\Models\Instalaciones;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Computed;
@@ -16,7 +17,7 @@ class Create extends Component
 {
     use WithFileUploads;
 
-    public $currentStep = 1;
+ public $currentStep = 1;
     public $totalSteps = 3;
 
     // --- PASO 1: CLASIFICACIÓN E IDENTIFICACIÓN ---
@@ -29,7 +30,7 @@ class Create extends Component
     public $logo_url;
 
     // --- PASO 2: UBICACIÓN Y CONTACTO ---
-    public $comunidad_id;
+    public $instalacion_id; // <-- CAMBIO APLICADO
     public $direccion;
     public $telefono_contacto;
     public $correo_contacto;
@@ -43,16 +44,14 @@ class Create extends Component
     public $disciplinas_collection = [];
     public $entrenadores_collection = [];
 
-    // --- VARIABLES MODAL COMUNIDAD ---
-    public $searchComunidad = '';
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
+    // --- VARIABLES MODAL INSTALACIÓN RÁPIDA ---
+    public $searchInstalacion = '';
+    public $modalInstalacion = false;
+    public $comunidades_collection = []; // Para el select dentro del modal
+    public $nueva_instalacion_nombre = '';
+    public $nueva_instalacion_comunidad_id = '';
+    public $nueva_instalacion_direccion = '';
+    public $nueva_instalacion_descripcion = '';
 
     public function mount()
     {
@@ -63,12 +62,13 @@ class Create extends Component
         $this->entrenadores_club = [['entrenador_id' => '', 'rol' => 'Entrenador Principal']];
     }
 
+    // Buscador en tiempo real de Instalaciones
     #[Computed]
-    public function comunidades()
+    public function instalaciones()
     {
-        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
-            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
-        })->orderBy('comunidad', 'asc')->get();
+        return Instalaciones::with('comunidad.parroquia')->when($this->searchInstalacion, function($query) {
+            $query->whereRaw('LOWER(nombre_instalacion) LIKE ?', ['%' . strtolower($this->searchInstalacion) . '%']);
+        })->orderBy('nombre_instalacion', 'asc')->get();
     }
 
     // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
@@ -110,7 +110,7 @@ class Create extends Component
             ]);
         } elseif ($this->currentStep === 2) {
             $this->validate([
-                'comunidad_id' => 'nullable|exists:comunidads,id',
+                'instalacion_id' => 'nullable|exists:instalaciones,id', // <-- VALIDACIÓN ACTUALIZADA
                 'direccion' => 'nullable|string|max:255',
                 'telefono_contacto' => 'nullable|string|max:20',
                 'correo_contacto' => 'nullable|email|max:100',
@@ -143,7 +143,7 @@ class Create extends Component
                 'nombre_escuela' => $this->nombre_escuela,
                 'identificador_legal' => $this->identificador_legal,
                 'descripcion' => $this->descripcion,
-                'comunidad_id' => $this->comunidad_id,
+                'instalacion_id' => $this->instalacion_id ?: null, // <-- GUARDADO ACTUALIZADO
                 'direccion' => $this->direccion,
                 'telefono_contacto' => $this->telefono_contacto,
                 'correo_contacto' => $this->correo_contacto,
@@ -174,45 +174,35 @@ class Create extends Component
         $this->redirectRoute('actividades.escuelas.index', navigate: true);
     }
 
-    // --- MÉTODOS DEL MODAL DE COMUNIDAD RÁPIDA ---
-    public function abrirModalComunidad()
+    // --- MÉTODOS DEL MODAL DE INSTALACIÓN RÁPIDA ---
+    public function abrirModalInstalacion()
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
+        $this->comunidades_collection = Comunidad::orderBy('comunidad', 'asc')->get();
+        $this->reset(['nueva_instalacion_nombre', 'nueva_instalacion_comunidad_id', 'nueva_instalacion_direccion', 'nueva_instalacion_descripcion']);
         $this->resetErrorBag();
-        $this->modalComunidad = true;
+        $this->modalInstalacion = true;
     }
 
-    public function guardarParroquiaRapida()
+    public function guardarInstalacionRapida()
     {
         $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
+            'nueva_instalacion_nombre' => 'required|string|max:255',
+            'nueva_instalacion_comunidad_id' => 'required|exists:comunidads,id',
+            'nueva_instalacion_direccion' => 'nullable|string|max:255',
+            'nueva_instalacion_descripcion' => 'nullable|string',
         ]);
 
-        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
-    }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
+        $instalacion = Instalaciones::create([
+            'nombre_instalacion' => $this->nueva_instalacion_nombre,
+            'comunidad_id' => $this->nueva_instalacion_comunidad_id,
+            'direccion' => $this->nueva_instalacion_direccion,
+            'descripcion' => $this->nueva_instalacion_descripcion,
         ]);
 
-        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
-
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = ''; 
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada y seleccionada.');
+        $this->instalacion_id = $instalacion->id;
+        $this->searchInstalacion = ''; 
+        $this->modalInstalacion = false;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Instalación registrada y autoseleccionada.');
     }
 
     public function render()
