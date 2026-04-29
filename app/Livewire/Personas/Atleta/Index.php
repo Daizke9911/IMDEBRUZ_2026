@@ -226,7 +226,7 @@ class Index extends Component
                       });
                 });
             })
-            ->paginate(10);
+            ->paginate(10)->onEachSide(-2);
 
         $atletas->getCollection()->transform(function ($persona) {
             $edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;

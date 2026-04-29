@@ -26,7 +26,7 @@ class Perfil extends Component
     {
         $user = Auth::user();
         
-        $persona = $user->persona->load(['trabajador', 'telefono', 'nacionalidad']);
+        $persona = $user->persona->load(['trabajador.cargo', 'telefono', 'nacionalidad']);
 
         $this->nombre = $persona->nombre;
         $this->apellido = $persona->apellido;
@@ -35,7 +35,7 @@ class Perfil extends Component
         $this->foto_perfil = $persona->foto_perfil;
 
         $this->cedula_completa = (strtoupper($persona->nacionalidad->nombre_nacionalidad) ?? 'V') . '-' . $persona->cedula;
-        $this->cargo = $persona->trabajador->cargo ?? 'No especificado';
+        $this->cargo = $persona->trabajador->cargo->nombre_cargo ?? 'No especificado';
 
         $relacionTelefono = $persona->telefono;
         $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 

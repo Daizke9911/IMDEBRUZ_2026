@@ -236,7 +236,7 @@ class Index extends Component
                 'telefono.prefijo', 
                 'nacionalidad', 
                 'genero', 
-                'trabajador',
+                'trabajador.cargo',
                 'user' => function ($query) {
                     $query->withTrashed();
                 }
@@ -249,12 +249,13 @@ class Index extends Component
                     $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
                       ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
                       ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('trabajador', function ($trabajadorQuery) use ($termino) {
-                          $trabajadorQuery->whereRaw('LOWER(cargo) LIKE ?', ['%' . $termino . '%']);
+                      // NUEVO: Buscamos a través de la relación anidada 'trabajador.cargo'
+                      ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
+                          $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
                       });
                 });
             })
-            ->paginate(10);
+            ->paginate(10)->onEachSide(-2);
 
         $trabajadores->getCollection()->transform(function ($persona) {
             

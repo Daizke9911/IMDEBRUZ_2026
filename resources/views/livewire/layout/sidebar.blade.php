@@ -109,8 +109,8 @@
                     style="display: none;">
                     
                     <a href="{{ route('personas.trabajadores.index') }}"
-                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-user-circle text-lg mr-2 {{ request()->routeIs('personas.trabajadores.*') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Trabajadores
                     </a>
                     
@@ -173,8 +173,8 @@
                     :class="{ 'bg-white border-2 border-indigo-100': open }">
                     
                     <div class="flex items-center">
-                        <i class='bx bx-task text-xl mr-3 group-hover:text-blue-600 {{ request()->is('actividades.*') || request()->routeIs('actividades.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
-                        <span class="font-medium">Actividades</span>
+                        <i class='bx bx-archive text-xl mr-3 group-hover:text-blue-600 {{ request()->is('actividades.*') || request()->routeIs('actividades.*') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                        <span class="font-medium">Registros</span>
                     </div>
 
                     <i class='bx bx-chevron-down text-xl transition-transform duration-200' :class="open ? 'rotate-180' : ''"></i>
@@ -190,7 +190,7 @@
                     class="z-50 space-y-1 w-48 bg-white rounded-lg shadow-lg absolute border-l-2 border-indigo-200 ml-2" 
                     style="display: none;">
                     
-                    <a href="{{ route('personas.trabajadores.index') }}"
+                    <a href="{{ route('actividades.escuelas.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('personas.trabajadores.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
                         <i class='bx bx-group text-lg mr-2 {{ request()->routeIs('personas.trabajadores.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Escuelas / Clubes
@@ -212,6 +212,12 @@
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('actividades.instalaciones.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
                         <i class='bx bx-building-house text-lg mr-2 {{ request()->routeIs('actividades.instalaciones.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
                         Instalaciones
+                    </a>
+
+                    <a href="{{ route('actividades.comunidades.index') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('actividades.comunidades.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-map text-lg mr-2 {{ request()->routeIs('actividades.comunidades.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Comunidades
                     </a>
                 </div>
             </div>

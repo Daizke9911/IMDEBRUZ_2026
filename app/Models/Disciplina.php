@@ -27,6 +27,8 @@ class Disciplina extends Model
 
     public function escuelasClubes()
     {
-        return $this->hasMany(Escuelas_Clubes::class);
+        return $this->belongsToMany(Escuelas_Clubes::class, 'disciplina_escuela_club', 'disciplina_id', 'escuela_club_id')
+                    ->withPivot('categoria_edades')
+                    ->withTimestamps();
     }
 }

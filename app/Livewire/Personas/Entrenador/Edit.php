@@ -12,6 +12,9 @@ use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
 use App\Models\Prefijo;
+use App\Models\Comunidad;
+use App\Models\Parroquia;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -30,7 +33,7 @@ class Edit extends Component
     // --- PASO 1: Campos Personales ---
     public $nacionalidad_id, $cedula, $nombre, $apellido, $correo;
     public $fecha_nacimiento, $genero_id, $prefijo_id, $telefono;
-    public $direccion, $foto_perfil, $foto_perfil_nueva;
+    public $comunidad_id, $direccion, $foto_perfil, $foto_perfil_nueva;
     
     // --- PASO 2: Campos Profesionales (Entrenador) ---
     public $disciplina_id;
@@ -41,6 +44,17 @@ class Edit extends Component
     // --- Colecciones ---
     public $nacionalidad_collection, $genero_collection;
     public $prefijo_collection, $disciplina_collection;
+
+    public $searchComunidad = '';
+
+    public $modalComunidad = false;
+    public $mostrarFormParroquia = false;
+    public $parroquias_collection = [];
+    public $nueva_parroquia_nombre = '';
+    public $nueva_parroquia_descripcion = '';
+    public $nueva_parroquia_id = '';
+    public $nueva_comunidad_nombre = '';
+    public $nueva_comunidad_descripcion = '';
 
     public function mount()
     {
@@ -53,6 +67,54 @@ class Edit extends Component
         $this->genero_collection = Genero::all();
         $this->prefijo_collection = Prefijo::all();
         $this->disciplina_collection = Disciplina::all();
+    }
+
+    #[Computed]
+    public function comunidades()
+    {
+        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
+            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
+        })->orderBy('comunidad', 'asc')->get();
+    }
+
+    public function abrirModalComunidad()
+    {
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
+        $this->resetErrorBag();
+        $this->modalComunidad = true;
+    }
+
+    public function guardarParroquiaRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
+            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
+
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->nueva_parroquia_id = $parroquia->id;
+        $this->mostrarFormParroquia = false;
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
+    }
+
+    public function guardarComunidadRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_id' => 'required|exists:parroquias,id',
+            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
+            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
+
+        $this->comunidad_id = $comunidad->id;
+        $this->searchComunidad = ''; 
+        $this->modalComunidad = false;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada exitosamente.');
     }
 
     #[On('editar-entrenador')]
@@ -80,10 +142,12 @@ class Edit extends Component
         $this->correo = $persona->correo;
         $this->fecha_nacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
         $this->genero_id = $persona->genero_id;
+        $this->comunidad_id = $persona->comunidad_id;
         $this->direccion = $persona->direccion;
         $this->foto_perfil = $persona->foto_perfil;
 
-        // Extracción segura del Teléfono Normalizado
+        $this->searchComunidad = '';
+
         $relacionTelefono = $persona->telefono;
         $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 
             ? $relacionTelefono->first() 
@@ -133,6 +197,7 @@ class Edit extends Component
                 'genero_id' => 'nullable|exists:generos,id',
                 'prefijo_id' => 'nullable|exists:prefijos,id',
                 'telefono' => 'nullable|numeric|digits_between:6,8',
+                'comunidad_id' => 'nullable|exists:comunidads,id',
                 'direccion' => 'nullable|string|max:150',
                 'foto_perfil_nueva' => 'nullable|image|max:2048',
             ]);
@@ -168,6 +233,7 @@ class Edit extends Component
                 'correo' => $this->correo,
                 'fecha_nacimiento' => $this->fecha_nacimiento,
                 'genero_id' => $this->genero_id,
+                'comunidad_id' => $this->comunidad_id,
                 'direccion' => $this->direccion,
             ]);
 

@@ -244,7 +244,7 @@ class Index extends Component
                     );
             })
             ->orderBy('id', 'desc')
-            ->paginate(10);
+            ->paginate(10)->onEachSide(-2);
 
         $atletas      = Atleta::with('persona')->get();
         $entrenadores = Entrenador::with('persona')->get();

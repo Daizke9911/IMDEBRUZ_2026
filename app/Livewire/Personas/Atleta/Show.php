@@ -20,7 +20,7 @@ class Show extends Component
     public function render()
     {
         $atleta = Persona::with([
-                'telefono.prefijo', 'nacionalidad', 'genero',
+                'telefono.prefijo', 'nacionalidad', 'genero', 'comunidad.parroquia',
                 'atleta.disciplinas',
                 'atleta.escuelaClub',
                 'atleta.entrenadores.persona',

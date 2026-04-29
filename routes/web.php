@@ -32,11 +32,14 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('nucleo-motivacional');
 
     //RUTAS DE PERSONAS//////////////////////////
-    //Usuarios
+    //Trabajadores
     Route::get('personas/trabajadores',\App\Livewire\Personas\Trabajador\Index::class)
         ->name('personas.trabajadores.index');
     Route::get('personas/trabajadores/create',\App\Livewire\Personas\Trabajador\Create::class)
         ->name('personas.trabajadores.create');
+    //Cargos
+    Route::get('personas/trabajadores/cargos', \App\Livewire\Personas\Trabajador\Cargo\Index::class)
+        ->name('personas.trabajadores.cargos.index');
     Route::get('personas/trabajadores/{id}', \App\Livewire\Personas\Trabajador\Show::class)
         ->name('personas.trabajadores.show');
     //Entrenadores
@@ -63,29 +66,36 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
 
     //RUTAS DE ACTIVIDADES//////////////////////////
     //Escuelas y clubes
-    Route::get('actividades/escuelas', \App\Livewire\Actividades\VerificacionesClub\Index::class)
+    Route::get('registros/escuelas', \App\Livewire\Actividades\EscuelasClubes\Index::class)
         ->name('actividades.escuelas.index');
-    Route::get('actividades/escuelas/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
+    Route::get('registros/escuelas/create', \App\Livewire\Actividades\EscuelasClubes\Create::class)
         ->name('actividades.escuelas.create');
-    Route::get('actividades/escuelas/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
+    Route::get('registros/escuelas/{id}/edit', \App\Livewire\Actividades\EscuelasClubes\Edit::class)
         ->name('actividades.escuelas.edit');
-    Route::get('actividades/escuelas/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
+    Route::get('registros/escuelas/{id}', \App\Livewire\Actividades\EscuelasClubes\Show::class)
         ->name('actividades.escuelas.show');
     //Disciplinas
-    Route::get('actividades/disciplinas',\App\Livewire\Actividades\Disciplina\Index::class)
+    Route::get('registros/disciplinas',\App\Livewire\Actividades\Disciplina\Index::class)
         ->name('actividades.disciplinas.index');
     //Instalaciones
-    Route::get('actividades/instalaciones',\App\Livewire\Actividades\Instalaciones\Index::class)
+    Route::get('registros/instalaciones',\App\Livewire\Actividades\Instalaciones\Index::class)
         ->name('actividades.instalaciones.index');
     //Superviciones de clubes
-    Route::get('actividades/verificaciones', \App\Livewire\Actividades\VerificacionesClub\Index::class)
+    Route::get('registros/verificaciones', \App\Livewire\Actividades\VerificacionesClub\Index::class)
         ->name('actividades.verificaciones.index');
-    Route::get('actividades/verificaciones/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
+    Route::get('registros/verificaciones/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
         ->name('actividades.verificaciones.create');
-    Route::get('actividades/verificaciones/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
+    Route::get('registros/verificaciones/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
         ->name('actividades.verificaciones.edit');
-    Route::get('actividades/verificaciones/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
+    Route::get('registros/verificaciones/{id}', \App\Livewire\Actividades\VerificacionesClub\Show::class)
         ->name('actividades.verificaciones.show');
+    //Parroquias
+    Route::get('registros/parroquias',\App\Livewire\Actividades\Ubicacion\IndexParroquia::class)
+        ->name('actividades.parroquias.index');
+    //Comunidades
+    Route::get('registros/comunidades',\App\Livewire\Actividades\Ubicacion\IndexComunidad::class)
+        ->name('actividades.comunidades.index');
+
 });
 
 require __DIR__.'/auth.php';

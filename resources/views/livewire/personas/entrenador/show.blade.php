@@ -130,7 +130,7 @@
                         <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Dirección de Domicilio</span>
                         <div class="text-gray-900 font-medium flex items-start {{ empty($entrenador->direccion) ? 'text-gray-400 italic' : '' }}">
                             <i class='bx bx-map text-gray-400 mr-2 text-lg mt-0.5'></i>
-                            {{ $entrenador->direccion ?? 'No registrada' }}
+                            {{ ucfirst($entrenador->comunidad->parroquia->parroquia ?? 'No registrado') }} - {{ $entrenador->comunidad->comunidad ?? 'No registrado' }} - {{ $entrenador->direccion ?? 'No registrada' }}
                         </div>
                     </div>
                 </div>

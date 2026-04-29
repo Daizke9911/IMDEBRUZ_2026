@@ -14,6 +14,9 @@ use App\Models\Persona;
 use App\Models\Prefijo;
 use App\Models\User;
 use App\Models\Disciplina;
+use App\Models\Comunidad;
+use App\Models\Parroquia;
+use Livewire\Attributes\Computed;
 
 class Create extends Component
 {
@@ -26,12 +29,23 @@ class Create extends Component
 
     // --- PASO 1: DATOS PERSONALES ---
     public $nacionalidad_id, $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
-    public $genero_id, $prefijo_id, $telefono, $direccion, $foto_perfil;
+    public $genero_id, $prefijo_id, $telefono, $comunidad_id,$direccion, $foto_perfil;
     public $personaExiste = false, $personaId = null;
 
     // --- PASO 2: PERFIL PROFESIONAL ---
     public $disciplina_id, $experiencia_anios, $fecha_ingreso_entrenador, $certificaciones;
+
     public $crearUsuario = false;
+    public $searchComunidad = '';
+
+    public $modalComunidad = false;
+    public $mostrarFormParroquia = false;
+    public $parroquias_collection = [];
+    public $nueva_parroquia_nombre = '';
+    public $nueva_parroquia_descripcion = '';
+    public $nueva_parroquia_id = '';
+    public $nueva_comunidad_nombre = '';
+    public $nueva_comunidad_descripcion = '';
 
     public function mount()
     {
@@ -44,6 +58,63 @@ class Create extends Component
         $this->genero_collection = Genero::all();
         $this->prefijo_collection = Prefijo::all();
         $this->disciplina_collection = Disciplina::all();
+    }
+
+    #[Computed]
+    public function comunidades()
+    {
+        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
+            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
+        })->orderBy('comunidad', 'asc')->get();
+    }
+
+    public function abrirModalComunidad()
+    {
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
+        $this->resetErrorBag();
+        $this->modalComunidad = true;
+    }
+
+    public function guardarParroquiaRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
+            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $parroquia = Parroquia::create([
+            'parroquia' => $this->nueva_parroquia_nombre,
+            'descripcion' => $this->nueva_parroquia_descripcion
+        ]);
+
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->nueva_parroquia_id = $parroquia->id;
+        $this->mostrarFormParroquia = false;
+        
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
+    }
+
+    public function guardarComunidadRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_id' => 'required|exists:parroquias,id',
+            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
+            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $comunidad = Comunidad::create([
+            'parroquia_id' => $this->nueva_parroquia_id,
+            'comunidad' => $this->nueva_comunidad_nombre,
+            'descripcion' => $this->nueva_comunidad_descripcion
+        ]);
+
+        $this->comunidad_id = $comunidad->id;
+        $this->searchComunidad = '';
+        
+        $this->modalComunidad = false;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada y autoseleccionada exitosamente.');
     }
 
     public function updatedCedula($value)
@@ -71,7 +142,10 @@ class Create extends Component
             $this->correo = $persona->correo;
             $this->fecha_nacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
             $this->genero_id = $persona->genero_id;
+            $this->comunidad_id = $persona->comunidad_id;
             $this->direccion = $persona->direccion;
+
+            $this->searchComunidad = '';
 
             $relacionTelefono = $persona->telefono;
             $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection ? $relacionTelefono->first() : $relacionTelefono;
@@ -93,7 +167,7 @@ class Create extends Component
         $this->personaId = null;
         $this->reset([
             'nacionalidad_id', 'nombre', 'apellido', 'correo',
-            'fecha_nacimiento', 'genero_id', 'direccion',
+            'fecha_nacimiento', 'genero_id', 'comunidad_id', 'direccion',
             'prefijo_id', 'telefono'
         ]);
         $this->resetErrorBag('cedula');
@@ -124,6 +198,7 @@ class Create extends Component
                 'genero_id' => 'nullable|exists:generos,id',
                 'prefijo_id' => 'nullable|exists:prefijos,id',
                 'telefono' => 'nullable|numeric|digits_between:6,8',
+                'comunidad_id' => 'nullable|exists:comunidads,id',
                 'direccion' => 'nullable|string|max:150',
                 'foto_perfil' => 'nullable|image|max:2048',
                 'crearUsuario' => 'boolean',
@@ -140,7 +215,6 @@ class Create extends Component
 
     public function guardar()
     {
-        // Validamos ABSOLUTAMENTE TODO antes de guardar, sin importar en qué paso esté el usuario
         $this->validate([
             'nacionalidad_id' => 'required|exists:nacionalidads,id',
             'cedula' => ['required', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
@@ -151,6 +225,7 @@ class Create extends Component
             'genero_id' => 'nullable|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
+            'comunidad_id' => 'nullable|exists:comunidads,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil' => 'nullable|image|max:2048',
             'disciplina_id' => 'required|exists:disciplinas,id',
@@ -168,7 +243,8 @@ class Create extends Component
                 'nacionalidad_id' => $this->nacionalidad_id, 'cedula' => $this->cedula,
                 'nombre' => $this->nombre, 'apellido' => $this->apellido,
                 'correo' => $this->correo, 'fecha_nacimiento' => $this->fecha_nacimiento,
-                'genero_id' => $this->genero_id, 'direccion' => $this->direccion,
+                'genero_id' => $this->genero_id, 
+                'comunidad_id' => $this->comunidad_id, 'direccion' => $this->direccion,
             ];
 
             if ($rutaFoto) $datosPersona['foto_perfil'] = $rutaFoto;

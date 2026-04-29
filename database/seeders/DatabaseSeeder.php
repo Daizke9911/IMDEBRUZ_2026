@@ -23,14 +23,17 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        $this->call(ParroquiaSeeder::class);
+        $this->call(ComunidadesSeeder::class);
+        $this->call(CargoSeeder::class);
         $this->call(GeneroSeeder::class);
         $this->call(NacionalidadSeeder::class);
         $this->call(PrefijoSeeder::class);
         $this->call(DisciplinaSeeder::class);
         $this->call(RoleSeeder::class);
         $this->call(UsuarioSeeder::class);
-        $this->call(PreguntasSeguridadSeeder::class);
-        $this->call(EscuelaClubSeeder::class);
+        $this->call(PreguntasSeguridadSeeder::class);/* 
+        $this->call(EscuelaClubSeeder::class); */
         $this->call(PlanFisicoPermissionsSeeder::class);
     }
 }

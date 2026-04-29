@@ -23,6 +23,7 @@ class Show extends Component
                 'nacionalidad', 
                 'genero',
                 'entrenador.disciplina',
+                'comunidad.parroquia',
                 'user' => function ($query) {
                     $query->withTrashed();
                 }

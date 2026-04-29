@@ -14,11 +14,16 @@ class Trabajador extends Model
 
     protected $fillable = [
         'persona_id',
-        'cargo',
+        'cargo_id',
     ];
 
     public function persona()
     {
         return $this->belongsTo(Persona::class);
+    }
+
+    public function cargo()
+    {
+        return $this->belongsTo(Cargo::class);
     }
 }

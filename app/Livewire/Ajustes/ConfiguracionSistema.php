@@ -3,11 +3,19 @@
 namespace App\Livewire\Ajustes;
 
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ConfiguracionSistema extends Component
 {
+    use WithFileUploads;
+
     public $tema_color;
+
+    public $nuevaFoto;
+    public $numeroFotoActualizar = null;
+    public $modalImagenAbierto = false;
 
     public $coloresDisponibles = [
         'default' => ['nombre' => 'Azul IMDEBRUZ (Base)', 'hex' => 'bg-blue-600', 'border' => 'border-blue-600', 'text' => 'text-blue-700'],
@@ -34,14 +42,76 @@ class ConfiguracionSistema extends Component
     public function guardarConfiguracion()
     {
         $user = Auth::user();
-        
-        $user->update([
-            'tema_color' => $this->tema_color
+        $user->update(['tema_color' => $this->tema_color]);
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Configuración guardada. Recarga la página para ver los cambios.');
+        $this->dispatch('tema-actualizado', color: $this->tema_color);
+    }
+
+
+
+    public function getFotosActualesProperty()
+    {
+        $fotos = [
+            1 => asset('img/placeholder.jpg'),
+            2 => asset('img/placeholder.jpg'),
+            3 => asset('img/placeholder.jpg'),
+        ];
+
+        if(Storage::disk('public')->exists('galeria_login')) {
+            $archivos = Storage::disk('public')->files('galeria_login');
+
+            foreach ($archivos as $archivo) {
+                if (preg_match('/foto-login-(1|2|3)\./', $archivo, $matches)) {
+                    $numero = $matches[1];
+                    $fotos[$numero] = Storage::url($archivo) . '?v=' . filemtime(Storage::disk('public')->path($archivo));
+                }
+            }
+        }
+
+        return $fotos;
+    }
+
+    public function abrirModalFoto($numero)
+    {
+        $this->numeroFotoActualizar = $numero;
+        $this->nuevaFoto = null;
+        $this->modalImagenAbierto = true;
+    }
+
+    public function cerrarModalFoto()
+    {
+        $this->modalImagenAbierto = false;
+        $this->numeroFotoActualizar = null;
+        $this->nuevaFoto = null;
+    }
+
+    public function guardarNuevaFoto()
+    {
+        $this->validate([
+            'nuevaFoto' => 'required|image|max:2048', 
+        ], [
+            'nuevaFoto.required' => 'Debes seleccionar una imagen para actualizar.',
+            'nuevaFoto.image' => 'El archivo debe ser una imagen válida (JPG, PNG, etc).',
+            'nuevaFoto.max' => 'La imagen es muy pesada. Máximo 2MB.',
         ]);
 
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Configuración guardada. Recarga la página para ver los cambios en todo el sistema.');
+        if(Storage::disk('public')->exists('galeria_login')) {
+            $archivosViejos = Storage::disk('public')->files('galeria_login');
+            foreach ($archivosViejos as $archivo) {
+                if (str_contains($archivo, 'foto-login-' . $this->numeroFotoActualizar . '.')) {
+                    Storage::disk('public')->delete($archivo);
+                }
+            }
+        }
+
+        $extension = $this->nuevaFoto->getClientOriginalExtension();
+        $nombreArchivo = 'foto-login-' . $this->numeroFotoActualizar . '.' . $extension;
         
-        $this->dispatch('tema-actualizado', color: $this->tema_color);
+        $this->nuevaFoto->storeAs('galeria_login', $nombreArchivo, 'public');
+
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Imagen ' . $this->numeroFotoActualizar . ' del login actualizada exitosamente.');
+        
+        $this->cerrarModalFoto();
     }
 
     public function render()

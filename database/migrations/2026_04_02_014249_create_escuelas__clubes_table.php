@@ -6,32 +6,36 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('escuelas_clubes', function (Blueprint $table) {
             $table->id();
+            
+            $table->enum('tipo', ['escuela_deportiva', 'club', 'institucion_educativa', 'empresa', 'organizacion_comunal', 'otro'])->default('club');
+            $table->enum('sector', ['publico', 'privado', 'mixto'])->default('publico');
+            
             $table->string('nombre_escuela');
+            $table->string('identificador_legal')->nullable()->comment('RIF o Código DEA');
             $table->string('descripcion')->nullable();
-            $table->string('direccion');
-            $table->enum('estatus', ['activo', 'inactivo', 'suspendido'])->default('activo');
-            $table->enum('tipo', ['escuela', 'club', 'organizacion', 'empresa', 'otro'])->default('club');
-            $table->date('fecha_fundacion')->nullable();
+            
+            $table->foreignId('instalacion_id')->nullable()->constrained('instalacions')->onUpdate('cascade')->nullOnDelete();
+            $table->string('direccion')->nullable();
+            
+            $table->string('telefono_contacto')->nullable();
+            $table->string('correo_contacto')->nullable();
             $table->string('logo_url')->nullable();
+            $table->date('fecha_fundacion')->nullable();
+            
+            $table->foreignId('disciplina_id')->nullable()->constrained('disciplinas')->onUpdate('cascade')->nullOnDelete();
+            $table->foreignId('encargado_id')->nullable()->constrained('entrenadors')->onUpdate('cascade')->nullOnDelete();
 
-            $table->foreignId('entrenador_id')->constrained('entrenadors')->onUpdate('cascade')->onDelete('cascade');
-            $table->foreignId('disciplina_id')->constrained('disciplinas')->onUpdate('cascade')->onDelete('cascade');
-
+            $table->enum('estatus', ['activo', 'inactivo', 'suspendido'])->default('activo');
+            
             $table->timestamps();
             $table->softDeletes();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('escuelas_clubes');

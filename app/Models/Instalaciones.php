@@ -9,6 +9,17 @@ class Instalaciones extends Model
     protected $fillable = [
         'nombre_instalacion',
         'descripcion',
-        'ubicacion'
+        'comunidad_id',
+        'direccion'
     ];
+
+    public function escuelasClubes()
+    {
+        return $this->hasMany(Escuelas_Clubes::class, 'instalacion_id');
+    }
+    
+    public function comunidad()
+    {
+        return $this->belongsTo(Comunidad::class);
+    }
 }

@@ -1,4 +1,19 @@
 <div>
+    <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
+        <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
+        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
+            <i class='bx bx-group mr-2 text-lg'></i>
+            Trabajadores
+        </a>
+        
+        <a href="{{ route('personas.trabajadores.cargos.index') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+            <i class='bx bx-briefcase mr-2 text-lg opacity-70'></i>
+            Cargos
+        </a>
+    </div>
+
     <div class="flex justify-between items-center mb-6">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Trabajadores del Sistema</h2>
@@ -9,7 +24,7 @@
             <div class="p-4 border-b border-gray-200">
                 <div class="flex items-center space-x-4">
                     <div class="flex-1">
-                        <label for="search" class="sr-only">Buscar entrenadores</label>
+                        <label for="search" class="sr-only">Buscar trabajadores</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class='bx bx-search text-gray-400'></i>
@@ -40,6 +55,7 @@
                         <th class="p-4 font-semibold">Cédula</th>
                         <th class="p-4 font-semibold">Nombre y Apellido</th>
                         <th class="p-4 font-semibold">Teléfono</th>
+                        <th class="p-4 font-semibold">Cargo</th>
                         <th class="p-4 font-semibold">Estatus</th>
                         <th class="p-4 font-semibold text-center">Acciones</th>
                     </tr>
@@ -61,32 +77,51 @@
                             <td class="p-4 text-gray-600">
                                 {{ $trabajador->telefono_movil ?? 'No registrado' }}
                             </td>
+
+                            <td class="p-4 text-gray-600">
+                                {{ ucfirst(($trabajador->trabajador->cargo->nombre_cargo) ?? 'No registrado') }}
+                            </td>
                             
                             <td class="p-4 text-gray-600">
                                 @if($trabajador->sin_cuenta)
-                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                        <i class='bx bx-user-x mr-1'></i> Sin Acceso
-                                    </span>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                        <p><i class='bx bx-user-x mr-1'></i> Sin Usuario</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Este trabajador no tiene por ningun medio acceso al sistema.
+                                        </div>
+                                    </div>
                                     
-                                @elseif($trabajador->sin_rol_administrador)
-                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200" title="Tiene cuenta en el sistema, pero no como Trabajador">
-                                        <i class='bx bx-id-card mr-1'></i> Sin Rol Admin
-                                    </span>
+                                @elseif($trabajador->sin_rol_administrador) 
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                        <p><i class='bx bx-id-card mr-1'></i> Sin Rol de Admin</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Esta persona tiene acceso al sistema, pero no como trabajador.
+                                        </div>
+                                    </div>
                                     
                                 @elseif($trabajador->cuenta_suspendida)
-                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
-                                        <i class='bx bx-block mr-1'></i> Acceso Revocado
-                                    </span>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                        <p><i class='bx bx-block mr-1'></i> Acceso Revocado</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            El acceso de este trabajador ha sido suspendido.
+                                        </div>
+                                    </div>
                                      
                                 @elseif($trabajador->primer_inicio)
-                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
-                                        <i class='bx bx-key mr-1'></i> Primer Inicio Pendiente
-                                    </span>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <p><i class='bx bx-key mr-1'></i>Cambiar Clave</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            El usuario debe iniciar sesión por primera vez y cambiar su contraseña temporal.
+                                        </div>
+                                    </div>
                                     
                                 @else
-                                    <span class="px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
-                                        <i class='bx bx-check-shield mr-1'></i> Acceso Activo
-                                    </span>
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                        <p><i class='bx bx-check-shield mr-1'></i>Usuario Activo</p>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                            Entrenador con cuenta activa y perfil completo.
+                                        </div>
+                                    </div>
                                 @endif
                             </td>
                             

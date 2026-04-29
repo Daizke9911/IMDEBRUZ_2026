@@ -126,7 +126,7 @@ class Index extends Component
         $disciplinas = Disciplina::when($this->search, function ($query) {
             $query->where('nombre_disciplina', 'like', '%' . $this->search . '%')
                 ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-        })->orderBy('id', 'desc')->paginate(10);
+        })->orderBy('id', 'desc')->paginate(10)->onEachSide(-2);
 
         return view('livewire.actividades.disciplina.index', compact('disciplinas'))
             ->layout('layouts.app');

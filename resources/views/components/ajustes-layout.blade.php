@@ -10,7 +10,7 @@
 
     <div class="flex flex-col md:flex-row gap-8">
         
-        <div class="w-full md:w-72 shrink-0 bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+        <div class="w-full md:w-72 shrink-0 h-fit bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
             <nav class="space-y-2">
                 
                 <a href="{{ route('ajustes.perfil') }}" wire:navigate class="flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-colors {{ $active === 'perfil' ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-sm' : 'text-gray-600 hover:bg-white hover:text-gray-900 border border-transparent hover:border-gray-200' }}">

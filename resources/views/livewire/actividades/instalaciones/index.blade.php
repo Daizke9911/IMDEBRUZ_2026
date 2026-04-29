@@ -8,21 +8,47 @@
                 <h2 class="text-xl font-bold text-slate-800 mb-4">Nueva Instalación</h2>
                 <form wire:submit.prevent="guardar" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Nombre de la Instalación</label>
+                        <label class="block text-sm font-medium text-slate-700">Nombre de la Instalación *</label>
                         <input type="text" wire:model="nombre_instalacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
                         @error('nombre_instalacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Ubicación / Dirección</label>
-                        <input type="text" wire:model="ubicacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
-                        @error('ubicacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    
+                    {{-- COMUNIDAD Y DIRECCIÓN --}}
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 space-y-3">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-medium text-slate-700">Comunidad o Sector *</label>
+                                <button type="button" wire:click="abrirModalComunidad" class="text-[11px] bg-sky-100 text-sky-700 hover:bg-sky-200 px-2 py-0.5 rounded border border-sky-200 font-bold transition flex items-center">
+                                    <i class='bx bx-plus mr-1'></i> Añadir
+                                </button>
+                            </div>
+                            <div class="border border-slate-300 rounded-md bg-white shadow-sm focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 overflow-hidden">
+                                <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
+                                    <i class='bx bx-search text-slate-400 text-lg'></i>
+                                    <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
+                                </div>
+                                <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                    <option value="">Seleccione una comunidad...</option>
+                                    @foreach($this->comunidades as $comunidad)
+                                        <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{$comunidad->parroquia->parroquia}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('comunidad_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700">Dirección Específica</label>
+                            <input type="text" wire:model="direccion" placeholder="Ej: Av. Principal..." class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
+                            @error('direccion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
                     </div>
+
                     <div>
                         <label class="block text-sm font-medium text-slate-700">Descripción (Opcional)</label>
-                        <textarea wire:model="descripcion" rows="3" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm"></textarea>
+                        <textarea wire:model="descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm"></textarea>
                         @error('descripcion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
-                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-colors">
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-colors" wire:loading.attr="disabled">
                         Guardar Instalación
                     </button>
                 </form>
@@ -32,25 +58,51 @@
                 <h2 class="text-xl font-bold mb-4 text-sky-600">Editar Instalación</h2>
                 <form wire:submit.prevent="actualizar" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700">Nombre de la Instalación</label>
+                        <label class="block text-sm font-medium text-slate-700">Nombre de la Instalación *</label>
                         <input type="text" wire:model="nombre_instalacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
                         @error('nombre_instalacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Ubicación / Dirección</label>
-                        <input type="text" wire:model="ubicacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
-                        @error('ubicacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                    
+                    {{-- COMUNIDAD Y DIRECCIÓN --}}
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 space-y-3">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-medium text-slate-700">Comunidad o Sector *</label>
+                                <button type="button" wire:click="abrirModalComunidad" class="text-[11px] bg-sky-100 text-sky-700 hover:bg-sky-200 px-2 py-0.5 rounded border border-sky-200 font-bold transition flex items-center">
+                                    <i class='bx bx-plus mr-1'></i> Añadir
+                                </button>
+                            </div>
+                            <div class="border border-slate-300 rounded-md bg-white shadow-sm focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-500 overflow-hidden">
+                                <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
+                                    <i class='bx bx-search text-slate-400 text-lg'></i>
+                                    <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
+                                </div>
+                                <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                    <option value="">Seleccione una comunidad...</option>
+                                    @foreach($this->comunidades as $comunidad)
+                                        <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('comunidad_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700">Dirección Específica</label>
+                            <input type="text" wire:model="direccion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
+                            @error('direccion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
                     </div>
+
                     <div>
                         <label class="block text-sm font-medium text-slate-700">Descripción (Opcional)</label>
-                        <textarea wire:model="descripcion" rows="3" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm"></textarea>
+                        <textarea wire:model="descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm"></textarea>
                         @error('descripcion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                     </div>
                     <div class="flex space-x-3 mt-4">
                         <button type="button" wire:click="cancelar" class="w-1/2 flex justify-center py-2 px-4 border border-slate-300 rounded-md shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
                             Cancelar
                         </button>
-                        <button type="submit" class="w-1/2 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 transition-colors">
+                        <button type="submit" class="w-1/2 flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 transition-colors" wire:loading.attr="disabled">
                             Actualizar
                         </button>
                     </div>
@@ -62,15 +114,18 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nombre</label>
-                        <p class="mt-1 text-slate-900 font-medium">{{ $nombre_instalacion }}</p>
+                        <p class="mt-1 text-slate-900 font-bold text-lg">{{ $nombre_instalacion }}</p>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Ubicación</label>
-                        <p class="mt-1 text-slate-700">{{ $ubicacion }}</p>
+                    <div class="bg-slate-50 p-3 rounded border border-slate-100">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1"><i class='bx bx-map text-sky-600'></i> Ubicación</label>
+                        <p class="text-slate-900 font-medium">{{ $comunidad_nombre_ver }}</p>
+                        @if($direccion)
+                            <p class="mt-1 text-sm text-slate-600 italic">{{ $direccion }}</p>
+                        @endif
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Descripción</label>
-                        <p class="mt-1 text-slate-700">{{ $descripcion ?: 'Sin descripción.' }}</p>
+                        <p class="mt-1 text-slate-700 text-sm">{{ $descripcion ?: 'Sin descripción registrada.' }}</p>
                     </div>
                     <div class="mt-6 pt-6 border-t border-slate-100">
                         <button type="button" wire:click="cancelar" class="w-full flex justify-center py-2 px-4 border border-slate-300 rounded-md shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
@@ -83,12 +138,13 @@
         </div>
     </div>
 
+    {{-- TABLA LATERAL DERECHA --}}
     <div class="w-full lg:w-2/3">
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-xl font-bold text-slate-800 mb-4">Listado de Instalaciones</h2>
             
             <div class="mb-4">
-                <input type="text" wire:model.live="search" placeholder="Buscar por nombre, ubicación o descripción..." class="w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
+                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Buscar por instalación, comunidad o dirección..." class="w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 sm:text-sm">
             </div>
 
             <div class="overflow-x-auto">
@@ -102,15 +158,18 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-200">
                         @foreach($instalaciones as $instalacion)
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-medium text-slate-900">
+                        <tr class="hover:bg-slate-50 transition-colors {{ $instalacion->id === $instalacion_id && $modo === 'editar' ? 'bg-sky-50' : '' }}">
+                            <td class="px-6 py-4 text-sm font-bold text-slate-900">
                                 {{ $instalacion->nombre_instalacion }}
                             </td>
                             <td class="px-6 py-4 text-sm text-slate-500">
-                                {{ Str::limit($instalacion->ubicacion, 40) }}
+                                <div class="font-medium text-slate-700"><i class='bx bx-map'></i> {{ $instalacion->comunidad->comunidad ?? 'Sin Comunidad' }}</div>
+                                @if($instalacion->direccion)
+                                    <div class="text-[11px] truncate max-w-xs mt-0.5" title="{{ $instalacion->direccion }}">{{ $instalacion->direccion }}</div>
+                                @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                                <button wire:click="ver({{ $instalacion->id }})" class="text-slate-400 hover:text-sky-600 transition-colors" title="Ver">
+                                <button wire:click="ver({{ $instalacion->id }})" class="text-slate-400 hover:text-sky-600 transition-colors" title="Ver detalles">
                                     <i class='bx bx-show text-xl'></i>
                                 </button>
                                 <button wire:click="editar({{ $instalacion->id }})" class="text-slate-400 hover:text-amber-500 transition-colors" title="Editar">
@@ -122,6 +181,12 @@
                             </td>
                         </tr>
                         @endforeach
+                        
+                        @if($instalaciones->isEmpty())
+                        <tr>
+                            <td colspan="3" class="px-6 py-8 text-center text-slate-500">No se encontraron instalaciones registradas.</td>
+                        </tr>
+                        @endif
                     </tbody>
                 </table>
             </div>
@@ -131,8 +196,9 @@
         </div>
     </div>
 
+    {{-- MODAL DE ELIMINACIÓN --}}
     @if($modalEliminar)
-    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-slate-500 bg-opacity-75 transition-opacity" wire:click="$set('modalEliminar', false)"></div>
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -162,4 +228,71 @@
         </div>
     </div>
     @endif
+
+    {{-- MODAL SOBRE MODAL: CREAR COMUNIDAD RÁPIDA --}}
+    <div x-data="{ open: @entangle('modalComunidad') }" x-show="open" class="relative z-[80]" aria-labelledby="modal-title-comunidad" role="dialog" aria-modal="true" style="display: none;">
+        <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+        <div class="fixed inset-0 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-xl border border-slate-100">
+                    
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center"><i class='bx bx-buildings mr-2 text-sky-600'></i> Registrar Comunidad Rápida</h3>
+                        <button type="button" wire:click="$set('modalComunidad', false)" class="text-slate-400 hover:text-red-500"><i class='bx bx-x text-2xl'></i></button>
+                    </div>
+                    
+                    <div class="px-6 py-6 overflow-y-auto max-h-[70vh]">
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-sm font-medium text-slate-700">1. Seleccione la Parroquia *</label>
+                                <button type="button" wire:click="$toggle('mostrarFormParroquia')" class="text-xs text-sky-600 hover:underline font-bold">¿La parroquia no existe? Créala aquí</button>
+                            </div>
+                            
+                            <div x-data="{ showParroquia: @entangle('mostrarFormParroquia') }">
+                                <div x-show="showParroquia" x-collapse>
+                                    <div class="bg-sky-50 p-4 rounded-lg border border-sky-200 mb-4 shadow-inner">
+                                        <h4 class="text-xs font-bold text-sky-800 uppercase mb-3"><i class='bx bx-map-alt mr-1'></i> Nueva Parroquia</h4>
+                                        <div class="grid grid-cols-1 gap-4">
+                                            <div>
+                                                <input type="text" wire:model="nueva_parroquia_nombre" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Nombre de la Parroquia *" />
+                                                @error('nueva_parroquia_nombre') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                                            </div>
+                                            <div><textarea wire:model="nueva_parroquia_descripcion" rows="2" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Descripción"></textarea></div>
+                                            <div class="flex justify-end"><button type="button" wire:click="guardarParroquiaRapida" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-1.5 rounded text-sm font-bold shadow-sm" wire:loading.attr="disabled">Guardar Parroquia</button></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <select wire:model="nueva_parroquia_id" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm">
+                                <option value="">Seleccione una parroquia...</option>
+                                @foreach($parroquias_collection as $parroquia)
+                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
+                                @endforeach
+                            </select>
+                            @error('nueva_parroquia_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="space-y-4 pt-4 border-t border-slate-100">
+                            <label class="block text-sm font-bold text-slate-700 uppercase">2. Datos de la Comunidad</label>
+                            <div>
+                                <input type="text" wire:model="nueva_comunidad_nombre" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Nombre de la Comunidad *" />
+                                @error('nueva_comunidad_nombre') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            </div>
+                            <div><textarea wire:model="nueva_comunidad_descripcion" rows="2" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Descripción (Opcional)"></textarea></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end space-x-3">
+                        <button type="button" wire:click="$set('modalComunidad', false)" class="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg font-medium text-sm">Cancelar</button>
+                        <button type="button" wire:click="guardarComunidadRapida" class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm text-sm" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="guardarComunidadRapida"><i class='bx bx-check mr-1'></i> Registrar</span>
+                            <span wire:loading wire:target="guardarComunidadRapida">Guardando...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>

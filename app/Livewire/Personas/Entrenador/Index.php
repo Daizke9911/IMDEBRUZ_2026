@@ -211,7 +211,7 @@ class Index extends Component
                       });
                 });
             })
-            ->paginate(10);
+            ->paginate(10)->onEachSide(-2);
 
         $entrenadores->getCollection()->transform(function ($persona) {
             $camposRequeridos = ['experiencia_anios', 'fecha_ingreso', 'certificaciones']; 

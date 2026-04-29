@@ -18,6 +18,7 @@ class Persona extends Model
         'fecha_nacimiento',
         'lugar_nacimiento',
         'genero_id',
+        'comunidad_id',
         'direccion',
         'foto_perfil'
     ];
@@ -67,5 +68,10 @@ class Persona extends Model
     public function representante()
     {
         return $this->hasOne(Representante::class);
+    }
+
+    public function comunidad()
+    {
+        return $this->belongsTo(Comunidad::class);
     }
 }

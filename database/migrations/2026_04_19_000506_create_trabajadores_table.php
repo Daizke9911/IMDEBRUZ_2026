@@ -16,7 +16,7 @@ return new class extends Migration
             
             $table->foreignId('persona_id')->constrained('personas')->cascadeOnUpdate()->cascadeOnDelete();
             
-            $table->string('cargo')->default('Administrador Sistema');
+            $table->foreignId('cargo_id')->constrained('cargos')->cascadeOnUpdate()->cascadeOnDelete();
             
             $table->timestamps();
             $table->softDeletes();

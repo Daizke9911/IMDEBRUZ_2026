@@ -8,6 +8,10 @@ use App\Models\Nacionalidad;
 use App\Models\Persona;
 use App\Models\Prefijo;
 use App\Models\User;
+use App\Models\Cargo;
+use App\Models\Comunidad;
+use App\Models\Parroquia;
+use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
 use Livewire\Component;
@@ -25,21 +29,37 @@ class Create extends Component
     public $correo;
     public $fecha_nacimiento;
     public $genero_id;
+    public $comunidad_id;
     public $direccion;
     public $foto_perfil;
 
     public $prefijo_id;
     public $telefono;
 
-    public $cargo;
+    public $cargo_id;
     public $crearUsuario = false;
 
     public $personaExiste = false;
     public $personaId = null;
+    public $existe_presidente = false;
     
     public $nacionalidad_collection;
     public $genero_collection;
     public $prefijo_collection;
+    public $cargo_collection;
+
+    public $searchComunidad = '';
+    // Modal
+    public $modalComunidad = false;
+    public $mostrarFormParroquia = false;
+    public $parroquias_collection = [];
+    // nueva Parroquia
+    public $nueva_parroquia_nombre = '';
+    public $nueva_parroquia_descripcion = '';
+    // nueva Comunidad
+    public $nueva_parroquia_id = '';
+    public $nueva_comunidad_nombre = '';
+    public $nueva_comunidad_descripcion = '';
     
     public function mount()
     {
@@ -50,7 +70,68 @@ class Create extends Component
     {
         $this->nacionalidad_collection = Nacionalidad::all();
         $this->genero_collection = Genero::all();
-        $this->prefijo_collection = Prefijo::all();
+        $this->prefijo_collection = Prefijo::all();$this->cargo_collection = Cargo::all();
+        $this->existe_presidente = Trabajador::where('cargo_id', 1)->exists();
+    }
+
+    #[Computed]
+    public function comunidades()
+    {
+        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
+            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
+        })->orderBy('comunidad', 'asc')->get();
+    }
+
+    // --- MÉTODOS DE CREACIÓN RÁPIDA ---
+    public function abrirModalComunidad()
+    {
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
+        $this->resetErrorBag();
+        $this->modalComunidad = true;
+    }
+
+    public function guardarParroquiaRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
+            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $parroquia = Parroquia::create([
+            'parroquia' => $this->nueva_parroquia_nombre,
+            'descripcion' => $this->nueva_parroquia_descripcion
+        ]);
+
+        // Recargamos la lista, seleccionamos la nueva automáticamente y cerramos el formulario oculto
+        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
+        $this->nueva_parroquia_id = $parroquia->id;
+        $this->mostrarFormParroquia = false;
+        
+        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
+    }
+
+    public function guardarComunidadRapida()
+    {
+        $this->validate([
+            'nueva_parroquia_id' => 'required|exists:parroquias,id',
+            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
+            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
+        ]);
+
+        $comunidad = Comunidad::create([
+            'parroquia_id' => $this->nueva_parroquia_id,
+            'comunidad' => $this->nueva_comunidad_nombre,
+            'descripcion' => $this->nueva_comunidad_descripcion
+        ]);
+
+        // Autoseleccionamos la nueva comunidad en el formulario principal y cerramos el modal
+        $this->comunidad_id = $comunidad->id;
+        $this->searchComunidad = ''; // Limpiamos el buscador para que se vea el nombre seleccionado
+        
+        $this->modalComunidad = false;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada y autoseleccionada exitosamente.');
     }
 
     public function rules()
@@ -76,10 +157,19 @@ class Create extends Component
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
             
+            'comunidad_id' => 'nullable|exists:comunidads,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil' => 'nullable|image|max:2048',
-            
-            'cargo' => 'required|string|max:50',
+
+            'cargo_id' => [
+                'required',
+                'exists:cargos,id',
+                function ($attribute, $value, $fail) {
+                    if ($value == 1 && $this->existe_presidente) {
+                        $fail('Ya existe un Presidente/a registrado en el sistema. Solo puede haber uno.');
+                    }
+                }
+            ],
             'crearUsuario' => 'boolean',
         ];
     }
@@ -110,6 +200,7 @@ class Create extends Component
             $this->correo = $persona->correo;
             $this->fecha_nacimiento = $persona->fecha_nacimiento->format('Y-m-d');
             $this->genero_id = $persona->genero_id;
+            $this->comunidad_id = $persona->comunidad_id;
             $this->direccion = $persona->direccion;
 
             $telefonos = $persona->telefono;
@@ -130,7 +221,7 @@ class Create extends Component
         $this->personaId = null;
         $this->reset([
             'nacionalidad_id', 'nombre', 'apellido', 'correo', 
-            'fecha_nacimiento', 'genero_id', 'direccion',
+            'fecha_nacimiento', 'genero_id', 'comunidad_id','direccion',
             'prefijo_id', 'telefono'
         ]);
         $this->resetErrorBag('cedula');
@@ -160,6 +251,7 @@ class Create extends Component
                 'correo' => $this->correo,
                 'fecha_nacimiento' => $this->fecha_nacimiento,
                 'genero_id' => $this->genero_id,
+                'comunidad_id' => $this->comunidad_id,
                 'direccion' => $this->direccion,
             ];
 
@@ -202,7 +294,7 @@ class Create extends Component
      
             Trabajador::create([
                 'persona_id' => $persona->id,
-                'cargo' => $this->cargo
+                'cargo_id' => $this->cargo_id
             ]);
 
         });

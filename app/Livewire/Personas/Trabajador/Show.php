@@ -22,7 +22,8 @@ class Show extends Component
                 'telefono.prefijo', 
                 'nacionalidad', 
                 'genero',
-                'trabajador',
+                'trabajador.cargo',
+                'comunidad.parroquia',
                 'user' => function ($query) {
                     $query->withTrashed();
                 }

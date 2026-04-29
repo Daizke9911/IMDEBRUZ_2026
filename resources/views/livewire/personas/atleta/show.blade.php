@@ -108,7 +108,7 @@
                         </div>
                         <div>
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Dirección</span>
-                            <div class="text-gray-900 font-medium mt-0.5 text-sm">{{ $atleta->direccion ?? 'No registrada' }}</div>
+                            <div class="text-gray-900 font-medium mt-0.5 text-sm">{{ ucfirst($atleta->comunidad->parroquia->parroquia ?? 'No registrado') }} - {{ $atleta->comunidad->comunidad ?? 'No registrado' }} - {{ $atleta->direccion ?? 'No registrada' }}</div>
                         </div>
                     </div>
                 </div>
