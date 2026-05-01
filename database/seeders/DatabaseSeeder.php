@@ -35,5 +35,6 @@ class DatabaseSeeder extends Seeder
         $this->call(PreguntasSeguridadSeeder::class);/* 
         $this->call(EscuelaClubSeeder::class); */
         $this->call(PlanFisicoPermissionsSeeder::class);
+        $this->call(NucleoNutricionalPermissionsSeeder::class);
     }
 }

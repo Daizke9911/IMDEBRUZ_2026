@@ -28,15 +28,15 @@
                 <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
             </div>
 
-            <a href="{{ route('dashboard') }}"
-                class="flex items-center px-2 py-3 rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
-                <i class='bx bx-food-menu text-xl mr-3 group-hover:text-blue-600 {{ request()->is('') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+            <a href="{{ route('nucleo-nutricional.index') }}"
+                class="flex items-center px-2 py-3 rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('nucleo-nutricional.index') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
+                <i class='bx bx-food-menu text-xl mr-3 group-hover:text-blue-600 {{ request()->is('nucleo-nutricional.index') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                 <span class="font-medium">Núcleo Nutricional</span>
             </a>
 
             <a href="{{ route('actividades.planes-fisicos.index') }}"
-                class="flex items-center px-2 py-3 rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
-                <i class='bx bx-dumbbell text-xl mr-3 group-hover:text-blue-600 {{ request()->is('') ? 'text-blue-600' : 'text-gray-600' }}'></i>
+                class="flex items-center px-2 py-3 rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('actividades.planes-fisicos.index') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}">
+                <i class='bx bx-dumbbell text-xl mr-3 group-hover:text-blue-600 {{ request()->is('actividades.planes-fisicos.index') ? 'text-blue-600' : 'text-gray-600' }}'></i>
                 <span class="font-medium">Planes Físicos</span>
             </a>
 
@@ -63,10 +63,16 @@
                     class="z-50 space-y-1 w-48 bg-white rounded-lg shadow-lg absolute border-l-2 border-indigo-200 ml-2" 
                     style="display: none;">
                     
+                    <a href="{{ route('nucleo-motivacional') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('nucleo-motivacional') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
+                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('nucleo-motivacional') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Núcleo Motivacional
+                    </a>
+
                     <a href="{{ route('frases.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors {{ request()->routeIs('frases.index') ? 'bg-blue-50 text-blue-600' : 'text-gray-600' }}">
-                        <i class='bx bx-heart text-lg mr-2 {{ request()->routeIs('frases.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
-                        Núcleo Motivacional
+                        <i class='bx bx-message text-lg mr-2 {{ request()->routeIs('frases.index') ? 'text-blue-600' : 'text-gray-400' }}'></i>
+                        Gestión de Frases
                     </a>
 
                     <a href="{{ route('personas.trabajadores.index') }}"
@@ -129,7 +135,7 @@
             </div>
 
             {{-- Menu para eventos deportivos --}}
-            <div x-data="{ open: false }" class="space-y-1 relative">
+{{--             <div x-data="{ open: false }" class="space-y-1 relative">
                 <button @click="open = ! open" @click.outside="open = false" 
                     class="flex items-center justify-between px-2 py-3 w-full rounded-lg group hover:bg-white hover:text-blue-600 transition-colors {{ request()->is('eventos.*') || request()->routeIs('eventos.*') ? 'bg-indigo-100 text-blue-600 shadow-inner' : 'text-gray-600' }}"
                     :class="{ 'bg-white border-2 border-indigo-100': open }">
@@ -164,7 +170,7 @@
                         Ligas
                     </a>
                 </div>
-            </div>
+            </div> --}}
 
             {{-- Menu para actividades administrativas --}}
             <div x-data="{ open: false }" class="space-y-1 relative">

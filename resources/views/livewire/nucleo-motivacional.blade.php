@@ -1,14 +1,26 @@
 <div class="py-5">
-    <div class="max-w-7xl mx-auto">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 border border-gray-100">
             
-            {{-- Encabezado y Buscador estilo IMDEBRUZ --}}
+            {{-- Encabezado: Título y Botón a la derecha --}}
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Núcleo Motivacional</h2>
-                    <p class="text-sm text-slate-500">Gestión de estados de ánimo y energía de los atletas del sistema</p>
+                <div class="flex justify-between w-full items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Núcleo Motivacional</h2>
+                        <p class="text-sm text-slate-500">Gestión de estados de ánimo y energía de los atletas</p>
+                    </div>
+                    
+                    {{-- Botón Azul a la derecha --}}
+                    <a href="{{ route('frases.index') }}" 
+   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-all shadow-sm font-medium">
+    <i class='bx bx-plus text-xl mr-2'></i>
+    Nueva Motivación
+</a>
                 </div>
-                
+            </div>
+
+            {{-- Buscador estilo IMDEBRUZ --}}
+            <div class="mb-6">
                 <div class="relative w-full md:w-80">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class='bx bx-search text-gray-400 text-lg'></i>
@@ -67,7 +79,7 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="px-6 py-10 text-center text-slate-500">
-                                    No se encontraron registros de motivación actualmente.
+                                    No se encontraron reportes de motivación actualmente.
                                 </td>
                             </tr>
                         @endforelse

@@ -2,12 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Models\ReporteAnimo;
 use Livewire\Component;
 
 class NucleMotivacional extends Component
 {
     public function render()
     {
-        return view('livewire.nucle-motivacional')->layout('layouts.app');
+        $reportes = ReporteAnimo::paginate(10);
+        return view('livewire.nucleo-motivacional', compact('reportes'))->layout('layouts.app');
     }
 }

@@ -76,7 +76,7 @@ class Create extends Component
         ]);
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Plan físico registrado correctamente.');
-        $this->redirect(route('actividades.planes-fisicos.index'), navigate: true);
+        $this->redirect(route('planes-fisicos.index'), navigate: true);
     }
 
     // ── Atleta Rápido ────────────────────────────────────────────────────────
@@ -90,14 +90,17 @@ class Create extends Component
     public function guardarNuevoAtleta(): void
     {
         $this->validate([
-            'nuevo_atleta_nombre'   => 'required|string|max:255',
-            'nuevo_atleta_apellido' => 'required|string|max:255',
-            'nuevo_atleta_cedula'   => 'required|string|max:20|unique:personas,cedula',
+            'nuevo_atleta_nombre'   => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
+            'nuevo_atleta_apellido' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
+            'nuevo_atleta_cedula'   => ['required', 'digits_between:6,10', 'unique:personas,cedula'],
         ], [
-            'nuevo_atleta_nombre.required'   => 'El nombre es obligatorio.',
-            'nuevo_atleta_apellido.required' => 'El apellido es obligatorio.',
-            'nuevo_atleta_cedula.required'   => 'La cédula es obligatoria.',
-            'nuevo_atleta_cedula.unique'     => 'Ya existe una persona con esa cédula.',
+            'nuevo_atleta_nombre.required'       => 'El nombre es obligatorio.',
+            'nuevo_atleta_nombre.regex'          => 'El nombre solo puede contener letras y espacios.',
+            'nuevo_atleta_apellido.required'     => 'El apellido es obligatorio.',
+            'nuevo_atleta_apellido.regex'        => 'El apellido solo puede contener letras y espacios.',
+            'nuevo_atleta_cedula.required'       => 'La cédula es obligatoria.',
+            'nuevo_atleta_cedula.digits_between' => 'La cédula debe tener entre 6 y 10 dígitos numéricos.',
+            'nuevo_atleta_cedula.unique'         => 'Ya existe una persona registrada con esa cédula.',
         ]);
 
         DB::transaction(function () {
