@@ -75,51 +75,35 @@
                                         </div>
                                     </div>
 
-                                @elseif($atleta->sin_cuenta)
+                                @elseif($atleta->estado_sin_usuario)
                                     <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                         <p><i class='bx bx-user-x mr-1'></i> Sin Usuario</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Este atleta no tiene por ningun medio acceso al sistema.
+                                            No tiene acceso como atleta al sistema.
                                         </div>
                                     </div>
-
-                                @elseif($atleta->sin_rol_atleta)
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
-                                        <p><i class='bx bx-id-card mr-1'></i> Sin Rol de Atleta</p>
+                                    
+                                @elseif($atleta->estado_en_espera) 
+                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                        <p><i class='bx bx-time-five mr-1'></i> En Espera</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Esta persona tiene acceso al sistema, pero no como atleta.
+                                            El usuario debe ingresar y cambiar su contraseña. Tiene 48 horas de vigencia.
                                         </div>
                                     </div>
-
-                                @elseif($atleta->cuenta_suspendida)
+                                    
+                                @elseif($atleta->estado_expirado)
                                     <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
-                                        <p><i class='bx bx-block mr-1'></i> Acceso Revocado</p>
+                                        <p><i class='bx bx-block mr-1'></i> Expirado</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            El acceso de este atleta ha sido suspendido.
+                                            Pasaron más de 2 días sin que el usuario cambiara su contraseña. Debe regenerar el acceso.
                                         </div>
                                     </div>
-
-                                @elseif($atleta->perfil_incompleto)
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
-                                        <p><i class="bx bx-info-circle mr-1"></i>Perfil Incompleto</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Faltan datos en el expediente de este atleta (Experiencia, etc).
-                                        </div>
-                                    </div>
-
-                                @elseif($atleta->primer_inicio)
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
-                                        <p><i class='bx bx-key mr-1'></i>Cambiar Clave</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            El usuario debe iniciar sesión por primera vez y cambiar su contraseña temporal.
-                                        </div>
-                                    </div>
-
+                                    
                                 @else
                                     <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
-                                        <p><i class='bx bx-check-shield mr-1'></i>Usuario Activo</p>
+                                        <p><i class='bx bx-check-shield mr-1'></i> Usuario Activo</p>
                                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Atleta con cuenta activa y perfil completo.
+                                            Atleta con cuenta activa.
                                         </div>
                                     </div>
                                 @endif
@@ -148,27 +132,31 @@
                                             <div class="py-1">
                                                 @if($atleta->es_mayor_12)
                                                     
-                                                    @if($atleta->sin_cuenta)
+                                                    @if($atleta->estado_sin_usuario)
                                                         <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'crear')"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 text-left">
-                                                            <i class='bx bx-user-plus mr-2 text-lg'></i> Crear Acceso
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
+                                                            <i class='bx bx-user-plus mr-2 text-lg'></i> Habilitar Acceso
                                                         </button>
-                                                    
-                                                    @elseif($atleta->sin_rol_atleta)
+
+                                                    @elseif($atleta->estado_en_espera)
+                                                        <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                            <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
+                                                        </button>
+
+                                                    @elseif($atleta->estado_expirado)
                                                         <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'restaurar')"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-indigo-600 hover:bg-indigo-50 text-left">
-                                                            <i class='bx bx-id-card mr-2 text-lg'></i> Otorgar Rol de Atleta
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
+                                                            <i class='bx bx-refresh mr-2 text-lg'></i> Regenerar Acceso
                                                         </button>
-                                                    
-                                                    @elseif($atleta->cuenta_suspendida)
-                                                        <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'restaurar')"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 text-left">
-                                                            <i class='bx bx-refresh mr-2 text-lg'></i> Restaurar Acceso
+                                                        <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                            <i class='bx bx-trash mr-2 text-lg'></i> Revocar Cuenta
                                                         </button>
-                                                    
+
                                                     @else
                                                         <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 text-left">
+                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors text-left">
                                                             <i class='bx bx-user-x mr-2 text-lg'></i> Revocar Acceso
                                                         </button>
                                                     @endif

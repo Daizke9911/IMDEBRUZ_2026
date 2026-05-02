@@ -1,37 +1,4 @@
-<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-
-    @if (session('mostrar_bienvenida'))
-        <div x-data="{ showSplash: true }" 
-             x-init="setTimeout(() => showSplash = false, 2500)" 
-             x-show="showSplash"
-             x-transition:leave="transition ease-in duration-700"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white bg-white"
-             :class="temas[tema].bgFour">
-            
-            <div class="flex flex-col items-center">
-                <img src="{{ asset('img/logo_imdebruz_antorcha_blanco.png') }}" alt="Logo Institucional" width="600" height="200" class="absolute opacity-30 [mask-image:linear-gradient(to_right,black_10%,transparent_100%)] -left-32 -bottom-24">
-                <img src="{{ asset('img/imdebruz_logo_blanco_texto.png') }}" alt="Logo Institucional" width="250" height="200" class="absolute top-5">
-                <img src="{{ asset('img/maria_lionza.png') }}" alt="Logo Institucional" width="1200" height="200" class="absolute opacity-40 [mask-image:linear-gradient(to_bottom,black_20%,transparent_100%)] -right-24 md:-right-52 bottom-0 transform -scale-x-100">
-                
-                <h1 class="text-5xl font-bold mb-2">¡Bienvenido!</h1>
-                <h2 class="text-xl font-light mb-8">{{ auth()->user()->persona->nombre }} {{ auth()->user()->persona->apellido }}</h2>
-                
-                <svg class="w-10 h-10 animate-spin text-white" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <p class="mt-4 text-sm font-medium text-white tracking-widest uppercase">Preparando tu entorno...</p>
-                <div class="absolute bottom-0 flex space-x-6 mt-8 animate-bounce">
-                    <i class="bx bx-dumbbell text-4xl text-white mb-4 opacity-50"></i>
-                    <i class="bx bx-run text-4xl text-white mb-4 opacity-50"></i>
-                    <i class="bx bx-medal text-4xl text-white mb-4 opacity-50"></i>
-                </div>
-            </div>
-        </div>
-    @endif
-
+<div class="max-w-7xl mx-auto">
     {{-- AVISO CRÍTICO DE SEGURIDAD --}}
     @if($faltaSeguridad)
         <div class="mb-8 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between animate-pulse">
@@ -57,92 +24,92 @@
             <p class="text-sm text-gray-500 mt-1">Este es el resumen general de tu gestión en IMDEBRUZ.</p>
         </div>
         <div class="mt-4 md:mt-0 text-sm font-medium text-gray-500 flex items-center">
-            <i class='bx bx-calendar mr-2'></i> {{ \Carbon\Carbon::now()->translatedFormat('l, d de F de Y') }}
+            <i class='bx bx-calendar mr-2'></i> {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
         </div>
     </div>
 
     {{-- TARJETAS DE INDICADORES (KPIs) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         
-        {{-- Atletas --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden group hover:border-gray-200 transition-colors">
-            <div class="absolute -right-4 -top-4 opacity-5 transition-transform group-hover:scale-110">
+        {{-- Atletas (Pastel Azul) --}}
+        <div class="bg-blue-400 rounded-2xl shadow-sm border border-blue-400 p-6 relative overflow-hidden group hover:border-blue-500 transition-colors">
+            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
                 <i class='bx bx-run text-9xl'></i>
             </div>
             <div class="flex items-center justify-between relative z-10">
                 <div>
-                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Atletas</p>
-                    <h3 class="text-4xl font-black text-gray-800 mt-1">{{ $totalAtletas }}</h3>
+                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Atletas</p>
+                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalAtletas }}</h3>
                 </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
+                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
                     <i class='bx bx-run text-3xl'></i>
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300" :class="temas[tema].text">
+                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
         </div>
 
-        {{-- Entrenadores --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden group hover:border-gray-200 transition-colors">
-            <div class="absolute -right-4 -top-4 opacity-5 transition-transform group-hover:scale-110">
+        {{-- Entrenadores (Pastel Verde) --}}
+        <div class="bg-emerald-400 rounded-2xl shadow-sm border border-emerald-400 p-6 relative overflow-hidden group hover:border-emerald-500 transition-colors">
+            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
                 <i class='bx bx-medal text-9xl'></i>
             </div>
             <div class="flex items-center justify-between relative z-10">
                 <div>
-                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Entrenadores</p>
-                    <h3 class="text-4xl font-black text-gray-800 mt-1">{{ $totalEntrenadores }}</h3>
+                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Entrenadores</p>
+                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalEntrenadores }}</h3>
                 </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
+                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
                     <i class='bx bx-medal text-3xl'></i>
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300" :class="temas[tema].text">
+                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
         </div>
 
-        {{-- Trabajadores --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden group hover:border-gray-200 transition-colors">
-            <div class="absolute -right-4 -top-4 opacity-5 transition-transform group-hover:scale-110">
+        {{-- Trabajadores (Pastel Morado) --}}
+        <div class="bg-purple-400 rounded-2xl shadow-sm border border-purple-400 p-6 relative overflow-hidden group hover:border-purple-500 transition-colors">
+            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
                 <i class='bx bx-briefcase-alt text-9xl'></i>
             </div>
             <div class="flex items-center justify-between relative z-10">
                 <div>
-                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Trabajadores</p>
-                    <h3 class="text-4xl font-black text-gray-800 mt-1">{{ $totalTrabajadores }}</h3>
+                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Trabajadores</p>
+                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalTrabajadores }}</h3>
                 </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
+                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
                     <i class='bx bx-briefcase-alt text-3xl'></i>
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300" :class="temas[tema].text">
+                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
         </div>
 
-        {{-- Disciplinas --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden group hover:border-gray-200 transition-colors">
-            <div class="absolute -right-4 -top-4 opacity-5 transition-transform group-hover:scale-110">
+        {{-- Disciplinas (Pastel Naranja) --}}
+        <div class="bg-orange-400 rounded-2xl shadow-sm border border-orange-400 p-6 relative overflow-hidden group hover:border-orange-500 transition-colors">
+            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
                 <i class='bx bx-football text-9xl'></i>
             </div>
             <div class="flex items-center justify-between relative z-10">
                 <div>
-                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Disciplinas</p>
-                    <h3 class="text-4xl font-black text-gray-800 mt-1">{{ $totalDisciplinas }}</h3>
+                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Disciplinas</p>
+                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalDisciplinas }}</h3>
                 </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
+                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
                     <i class='bx bx-football text-3xl'></i>
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('actividades.disciplinas.index')}}" class="text-sm font-medium hover:underline flex items-center transition-colors duration-300" :class="temas[tema].text">
+                <a href="{{ route('actividades.disciplinas.index')}}" class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
                     Ver catálogo <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>

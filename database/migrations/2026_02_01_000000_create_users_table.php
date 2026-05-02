@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('password');
            
             $table->boolean('primera_sesion')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
-            $table->boolean('cambiar_contrasena')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS
+            $table->boolean('cambiar_contrasena')->default(false); //PARA LOS ADMINISTRADORES, ENTRENADORES Y ATLETAS. false=debe cambiar contrasea. true=ya cambio su contraseña.
             $table->string('tema_color', 20)->default('default');
             
             $table->rememberToken();

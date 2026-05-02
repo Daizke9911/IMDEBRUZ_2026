@@ -1,4 +1,4 @@
-<div class="max-w-5xl mx-auto py-8 px-4">
+<div class="max-w-5xl mx-auto">
 
     {{-- HEADER --}}
     <div class="mb-6 flex items-center justify-between">
@@ -6,7 +6,7 @@
             <h2 class="text-2xl font-bold text-slate-800">Detalle del Plan Físico</h2>
             <p class="text-sm text-gray-500 mt-1">Información completa del programa de entrenamiento</p>
         </div>
-        <a href="{{ route('actividades.planes-fisicos.index') }}" wire:navigate
+        <a href="{{ route('planes-fisicos.index') }}" wire:navigate
             class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
             <i class='bx bx-arrow-back mr-2'></i> Volver a la lista
         </a>
@@ -53,7 +53,7 @@
 
             {{-- Botón Editar --}}
             <div>
-                <a href="{{ route('actividades.planes-fisicos.edit', $plan->id) }}" wire:navigate
+                <a href="{{ route('planes-fisicos.edit', $plan->id) }}" wire:navigate
                     class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
                     <i class='bx bx-edit mr-2'></i> Editar Plan
                 </a>

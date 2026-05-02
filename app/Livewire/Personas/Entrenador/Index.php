@@ -149,26 +149,30 @@ class Index extends Component
     protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
+        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
+        // 1. CREAR EL USUARIO SI NO EXISTE
         if (!$user) {
             $user = User::create([
                 'persona_id' => $persona->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
                 'cambiar_contrasena' => false,
-                'perfil_completo' => false
             ]);
 
             $user->assignRole('entrenador');
-            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula.');
+
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula del entrenador.');
             return;
         } 
         
+        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
         if ($user->trashed()) {
             $user->restore();
+            
             $user->created_at = now();
-            $user->cambiar_contrasena = false; 
+            $user->cambiar_contrasena = false;
 
             if (!Hash::check($persona->cedula, $user->password)) {
                 $user->password = Hash::make($persona->cedula);
@@ -187,9 +191,25 @@ class Index extends Component
             return;
         }
 
+        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Administrador / Atleta)
         if (!$user->hasRole('entrenador')) {
+            
             $user->assignRole('entrenador');
-            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de entrenador.');
+            
+            if ($user->hasAnyRole(['super_administrador', 'administrador', 'atleta'])) {
+                
+                if ($user->cambiar_contrasena) {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de entrenador otorgado. Mantendrá su misma contraseña.');
+                } else {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de entrenador otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
+                }
+                
+            } else {
+                $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de entrenador.');
+            }
+            
+        } else {
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El entrenador ya tiene su acceso activo en el sistema.');
         }
     }
 
@@ -228,10 +248,9 @@ class Index extends Component
             $persona->perfil_incompleto = $perfilIncompleto;
             $user = $persona->user;
             
-            $persona->sin_cuenta = $user === null;
-            $persona->cuenta_suspendida = $user && $user->trashed();
-            $persona->sin_rol_entrenador = $user && !$user->trashed() && !$user->hasRole('entrenador');
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('entrenador') && !$user->cambiar_contrasena;
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('entrenador');
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = !$user && $user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
 
             $telefonoPrincipal = $persona->telefono->first();
             

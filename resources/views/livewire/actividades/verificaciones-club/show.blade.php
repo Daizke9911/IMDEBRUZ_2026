@@ -1,4 +1,4 @@
-<div class="max-w-6xl mx-auto py-8 px-4">
+<div class="max-w-6xl mx-auto">
     
     {{-- CABECERA Y NAVEGACIÓN --}}
     <div class="mb-6 flex items-center justify-between">

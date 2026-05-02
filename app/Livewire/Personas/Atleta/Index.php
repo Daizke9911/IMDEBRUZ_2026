@@ -160,31 +160,30 @@ class Index extends Component
     protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
+        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
-        if(empty($persona->cedula)){
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'El atleta debe tener una Cédula registrada para poder crearle un acceso.');
-            return;
-        }
-
+        // 1. CREAR EL USUARIO SI NO EXISTE
         if (!$user) {
             $user = User::create([
                 'persona_id' => $persona->id,
                 'password' => Hash::make($persona->cedula),
                 'primera_sesion' => false,
-                'cambiar_contrasena' => true, 
-                'perfil_completo' => false
+                'cambiar_contrasena' => false,
             ]);
 
             $user->assignRole('atleta');
-            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula.');
+
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula del atleta.');
             return;
         } 
         
+        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
         if ($user->trashed()) {
             $user->restore();
+            
             $user->created_at = now();
-            $user->cambiar_contrasena = false; 
+            $user->cambiar_contrasena = false;
 
             if (!Hash::check($persona->cedula, $user->password)) {
                 $user->password = Hash::make($persona->cedula);
@@ -203,9 +202,25 @@ class Index extends Component
             return;
         }
 
+        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Entrenador / Atleta)
         if (!$user->hasRole('atleta')) {
+            
             $user->assignRole('atleta');
-            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de atleta.');
+            
+            if ($user->hasAnyRole(['super_administrador', 'administrador', 'entrenador'])) {
+                
+                if ($user->cambiar_contrasena) {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de atleta otorgado. Mantendrá su misma contraseña.');
+                } else {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de atleta otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
+                }
+                
+            } else {
+                $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de atleta a este atleta.');
+            }
+            
+        } else {
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El atleta ya tiene su acceso activo en el sistema.');
         }
     }
 
@@ -232,12 +247,11 @@ class Index extends Component
             $edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;
             $persona->es_mayor_12 = $edad > 12;
             $persona->edad = $edad;
-
             $user = $persona->user;
-            $persona->sin_cuenta = $user === null;
-            $persona->cuenta_suspendida = $user && $user->trashed();
-            $persona->sin_rol_atleta = $user && !$user->trashed() && !$user->hasRole('atleta');
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && !$user->cambiar_contrasena;
+            
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('entrenador');
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = !$user && $user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
 
             $telefonoPrincipal = $persona->telefono->first();
             

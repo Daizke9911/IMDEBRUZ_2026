@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto py-8 px-4">
+<div class="max-w-4xl mx-auto">
 
     {{-- HEADER --}}
     <div class="mb-6 flex items-center justify-between">

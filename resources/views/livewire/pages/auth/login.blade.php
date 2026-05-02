@@ -69,12 +69,12 @@ new #[Layout('layouts.guest')] class extends Component
                     <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
                 </div>
 
-                {{-- <div class="block mt-5">
+                <div class="block mt-5">
                     <label for="remember" class="inline-flex items-center cursor-pointer">
                         <input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500" name="remember">
                         <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
                     </label>
-                </div> --}}
+                </div>
 
                 <div class="flex flex-col items-center mt-6">
                     <button class="w-full p-4 rounded-md text-white justify-center bg-blue-600 hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 transition-colors"  wire:loading.attr="disabled" wire:target="login">
@@ -92,7 +92,6 @@ new #[Layout('layouts.guest')] class extends Component
         </div>
 
         <div class="flex items-center justify-center text-sm text-white text-center bg-blue-600 w-full h-20 shadow-inner shadow-blue-700 border-t-2 border-x-2 border-white rounded-t-full">
-            <p class="font-bold py-5">Derechos reservados</p>
         </div>
 
     </div>

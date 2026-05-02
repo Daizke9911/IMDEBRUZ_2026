@@ -3,17 +3,17 @@
     {{-- HEADER --}}
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Registrar Nuevo Plan Físico</h2>
-            <p class="text-sm text-gray-500 mt-1">Complete los campos para crear el programa de entrenamiento.</p>
+            <h2 class="text-2xl font-bold text-slate-800">Editar Plan Físico</h2>
+            <p class="text-sm text-gray-500 mt-1">Modifique los campos necesarios y guarde los cambios.</p>
         </div>
-        <a href="{{ route('actividades.planes-fisicos.index') }}" wire:navigate
+        <a href="{{ route('planes-fisicos.show', $planId) }}" wire:navigate
             class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
-            <i class='bx bx-arrow-back mr-1'></i> Volver
+            <i class='bx bx-arrow-back mr-2'></i> Volver al detalle
         </a>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <form wire:submit="guardar" class="space-y-6">
+        <form wire:submit="actualizar" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 {{-- ── Nombre del Plan ── --}}
@@ -21,7 +21,7 @@
                     <label class="block text-sm font-medium text-slate-700">
                         Nombre del Plan <span class="text-red-500">*</span>
                     </label>
-                    <input wire:model.live.debounce.500ms="nombre_plan" type="text"
+                    <input wire:model="nombre_plan" type="text"
                         placeholder="Ej: Plan de fuerza explosiva 2026"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                     @error('nombre_plan')
@@ -55,10 +55,6 @@
                     @error('atleta_id')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-xs text-gray-400 mt-1">
-                        ¿El atleta no está en la lista? Haz clic en
-                        <i class='bx bx-user-plus'></i> <strong>Nuevo</strong> para añadirlo al instante.
-                    </p>
                 </div>
 
                 {{-- ── Entrenador ── --}}
@@ -70,7 +66,7 @@
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm bg-gray-50">
                         <option value="">-- Seleccione un entrenador --</option>
                         @foreach($entrenadores as $e)
-                            <option value="{{ $e->id }}">
+                            <option value="{{ $e->id }}" @selected($entrenador_id == $e->id)>
                                 {{ $e->persona?->nombre }} {{ $e->persona?->apellido }}
                             </option>
                         @endforeach
@@ -80,7 +76,7 @@
                     @enderror
                 </div>
 
-                {{-- ── Separador: Detalles del Plan ── --}}
+                {{-- ── Separador ── --}}
                 <div class="col-span-1 md:col-span-2 border-t border-gray-200 pt-4">
                     <h3 class="text-base font-bold text-slate-700">Detalles del Plan</h3>
                 </div>
@@ -89,7 +85,7 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Descripción</label>
                     <textarea wire:model="descripcion" rows="4"
-                        placeholder="Descripción general del programa de entrenamiento..."
+                        placeholder="Descripción general del programa..."
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
                     @error('descripcion') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -98,12 +94,12 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Objetivos</label>
                     <textarea wire:model="objetivos" rows="4"
-                        placeholder="Metas y objetivos a alcanzar con este plan..."
+                        placeholder="Metas y objetivos a alcanzar..."
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
                     @error('objetivos') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                {{-- ── Separador: Temporalidad ── --}}
+                {{-- ── Separador Temporalidad ── --}}
                 <div class="col-span-1 md:col-span-2 border-t border-gray-200 pt-4">
                     <h3 class="text-base font-bold text-slate-700">Temporalidad y Estado</h3>
                     <p class="text-xs text-gray-400 mt-0.5">La fecha de finalización debe ser posterior a la de inicio.</p>
@@ -147,21 +143,25 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Observaciones</label>
                     <textarea wire:model="observaciones" rows="2"
-                        placeholder="Notas adicionales sobre el plan..."
+                        placeholder="Notas adicionales..."
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
                     @error('observaciones') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
             </div>
 
-            {{-- ── Botón Submit ── --}}
-            <div class="flex justify-end pt-4 border-t border-gray-100">
+            {{-- ── Botones ── --}}
+            <div class="flex justify-end space-x-3 pt-4 border-t border-gray-100">
+                <a href="{{ route('planes-fisicos.show', $planId) }}" wire:navigate
+                    class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cancelar
+                </a>
                 <button type="submit" wire:loading.attr="disabled"
                     class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition flex items-center shadow-sm">
-                    <span wire:loading.remove wire:target="guardar">
-                        <i class='bx bx-save mr-2'></i> Registrar Plan Físico
+                    <span wire:loading.remove wire:target="actualizar">
+                        <i class='bx bx-save mr-2'></i> Guardar Cambios
                     </span>
-                    <span wire:loading wire:target="guardar">
+                    <span wire:loading wire:target="actualizar">
                         <i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...
                     </span>
                 </button>
@@ -169,22 +169,16 @@
         </form>
     </div>
 
-    {{-- ═══════════════════════════════════════════════════
-         MODAL: Atleta Rápido
-         Alpine.js (x-show + entangle) controla la visibilidad.
-         El modal SIEMPRE existe en el DOM, nunca se destruye.
-    ═══════════════════════════════════════════════════ --}}
+    {{-- MODAL: Atleta Rápido (x-show — nunca se destruye del DOM) --}}
     <div x-data="{ show: $wire.entangle('modalNuevoAtleta') }"
          x-show="show"
          x-cloak
          class="fixed inset-0 z-50 flex items-center justify-center p-4"
          style="display:none;">
 
-        {{-- Backdrop: cierra con Alpine, sin request --}}
         <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
              @click="show = false"></div>
 
-        {{-- Card del modal con transición --}}
         <div x-show="show"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
@@ -197,51 +191,36 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Registrar Atleta Rápido</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">
-                        Se creará y seleccionará automáticamente en el formulario.
-                    </p>
+                    <p class="text-xs text-gray-400 mt-0.5">Se creará y seleccionará automáticamente.</p>
                 </div>
-                <button type="button" @click="show = false"
-                    class="text-gray-400 hover:text-gray-600 transition-colors">
+                <button type="button" @click="show = false" class="text-gray-400 hover:text-gray-600">
                     <i class='bx bx-x text-2xl'></i>
                 </button>
             </div>
 
             <div class="space-y-3">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">
-                        Nombre <span class="text-red-500">*</span>
-                    </label>
+                    <label class="block text-sm font-medium text-slate-700">Nombre <span class="text-red-500">*</span></label>
                     <input type="text" wire:model="nuevo_atleta_nombre"
                         placeholder="Ej: Carlos"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    @error('nuevo_atleta_nombre')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    @error('nuevo_atleta_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">
-                        Apellido <span class="text-red-500">*</span>
-                    </label>
+                    <label class="block text-sm font-medium text-slate-700">Apellido <span class="text-red-500">*</span></label>
                     <input type="text" wire:model="nuevo_atleta_apellido"
                         placeholder="Ej: González"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    @error('nuevo_atleta_apellido')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    @error('nuevo_atleta_apellido') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">
-                        Cédula <span class="text-red-500">*</span>
-                    </label>
+                    <label class="block text-sm font-medium text-slate-700">Cédula <span class="text-red-500">*</span></label>
                     <input type="text" wire:model="nuevo_atleta_cedula"
                         inputmode="numeric" pattern="[0-9]*" maxlength="10"
                         placeholder="Ej: 12345678"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                     <p class="text-xs text-gray-400 mt-0.5">Solo números, entre 6 y 10 dígitos.</p>
-                    @error('nuevo_atleta_cedula')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    @error('nuevo_atleta_cedula') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
@@ -262,5 +241,6 @@
             </div>
         </div>
     </div>
+
 
 </div>

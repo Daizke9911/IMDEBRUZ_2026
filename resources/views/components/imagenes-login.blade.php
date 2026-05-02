@@ -15,7 +15,7 @@
     
     <div class="flex flex-col w-full h-full">
         <div class="w-full h-2 flex justify-end">
-            <div class="fixed z-50 w-96 right-4 text-center text-white bg-blue-700 shadow-inner rounded-b-lg rounded-x-lg border-b-2 border-x-2 border-white">
+            <div class="fixed z-50 w-96 right-4 text-center text-white bg-blue-700 shadow-inner rounded-b-3xl rounded-x-3xl border-b-2 border-x-2 border-white">
                 <span class="text-sm font-bold px-2">Instituto Municipal de Deportes y Recreación de Bruzual</span>
             </div>
             {{-- <div class="fixed top-0 bg-blue-700 p-2 w-64 mr-4 rounded-b-xl border-b-4 border-x-4 border-white shadow-lg">

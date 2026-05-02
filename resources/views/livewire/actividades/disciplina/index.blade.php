@@ -1,7 +1,7 @@
-<div class="flex flex-col lg:flex-row gap-6 p-2 md:p-6 max-lg:min-h-screen">
+<div class="flex flex-col lg:flex-row gap-6 max-lg:min-h-screen">
     
     <div class="w-full lg:w-1/3">
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky">
             
             {{-- MODO CREAR --}}
             @if($modo === 'crear')

@@ -26,7 +26,7 @@ class NucleoMotivacional extends Component
             ->paginate(10);
 
         // Verifica que 'layouts.app' sea el nombre de tu archivo en resources/views/layouts/app.blade.php
-        return view('livewire.logros.nucleo-motivacional', [
+        return view('livewire.motivacion.nucleo-motivacional.nucleo-motivacional', [
             'reportes' => $reportes
         ])->layout('layouts.app'); 
     }

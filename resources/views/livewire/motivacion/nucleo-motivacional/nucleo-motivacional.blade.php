@@ -1,3 +1,4 @@
+<x-app-layout>
 <div class="py-5">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 border border-gray-100">
@@ -11,10 +12,10 @@
                     </div>
                     
                     {{-- Botón Azul a la derecha --}}
-                    <a href="{{ route('frases.index') }}" 
+                    <a href="{{ route('motivacion.frases.index') }}" 
    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-all shadow-sm font-medium">
     <i class='bx bx-plus text-xl mr-2'></i>
-    Nueva Motivación
+    Nueva Frase
 </a>
                 </div>
             </div>
@@ -94,3 +95,4 @@
         </div>
     </div>
 </div>
+</x-app-layout>

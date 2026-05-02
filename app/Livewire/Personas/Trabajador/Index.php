@@ -185,6 +185,7 @@ class Index extends Component
         
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
+        // 1. CREAR EL USUARIO SI NO EXISTE
         if (!$user) {
             $user = User::create([
                 'persona_id' => $persona->id,
@@ -199,6 +200,7 @@ class Index extends Component
             return;
         } 
         
+        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
         if ($user->trashed()) {
             $user->restore();
             
@@ -222,9 +224,23 @@ class Index extends Component
             return;
         }
 
+        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Entrenador / Atleta)
         if (!$user->hasRole('administrador')) {
+            
             $user->assignRole('administrador');
-            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de administrador a este trabajador.');
+            
+            if ($user->hasAnyRole(['entrenador', 'atleta'])) {
+                
+                if ($user->cambiar_contrasena) {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. Mantendrá su misma contraseña.');
+                } else {
+                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
+                }
+                
+            } else {
+                $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de administrador a este trabajador.');
+            }
+            
         } else {
             $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El trabajador ya tiene su acceso administrativo activo en el sistema.');
         }
@@ -261,10 +277,9 @@ class Index extends Component
             
             $user = $persona->user;
             
-            $persona->sin_cuenta = $user === null;
-            $persona->cuenta_suspendida = $user && $user->trashed();
-            $persona->sin_rol_administrador = $user && !$user->trashed() && !$user->hasAnyRole(['administrador', 'super_administrador']);
-            $persona->primer_inicio = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena;
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole(['administrador', 'super_administrador']);
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = !$user && $user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
             
             $persona->es_super_admin = $user && !$user->trashed() && $user->hasRole('super_administrador');
             $persona->es_usuario_actual = $user && $user->id === Auth::id();

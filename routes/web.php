@@ -18,14 +18,14 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('profile');
 
     //PLANES FISICOS
-    Route::get('actividades/planes-fisicos', \App\Livewire\Actividades\PlanFisico\Index::class)
-        ->name('actividades.planes-fisicos.index');
-    Route::get('actividades/planes-fisicos/create', \App\Livewire\Actividades\PlanFisico\Create::class)
-        ->name('actividades.planes-fisicos.create');
-    Route::get('actividades/planes-fisicos/{id}/edit', \App\Livewire\Actividades\PlanFisico\Edit::class)
-        ->name('actividades.planes-fisicos.edit');
-    Route::get('actividades/planes-fisicos/{id}', \App\Livewire\Actividades\PlanFisico\Show::class)
-        ->name('actividades.planes-fisicos.show');
+    Route::get('planes-fisicos', \App\Livewire\PlanFisico\Index::class)
+        ->name('planes-fisicos.index');
+    Route::get('planes-fisicos/create', \App\Livewire\PlanFisico\Create::class)
+        ->name('planes-fisicos.create');
+    Route::get('planes-fisicos/{id}/edit', \App\Livewire\PlanFisico\Edit::class)
+        ->name('planes-fisicos.edit');
+    Route::get('planes-fisicos/{id}', \App\Livewire\PlanFisico\Show::class)
+        ->name('planes-fisicos.show');
 
     //NUCLEO NUTRICIONAL
     Route::get('nucleo-nutricional', \App\Livewire\NucleoNutricional\Index::class)
@@ -37,12 +37,14 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('nucleo-nutricional/{id}', \App\Livewire\NucleoNutricional\Show::class)
         ->name('nucleo-nutricional.show');
         
-    //NUCLEO MOTIVACIONAL
-    Route::get('nucleo-motivacional', \App\Livewire\NucleMotivacional::class)
-        ->name('nucleo-motivacional');
-    //GESTION DE FRASES
-    Route::get('frases', \App\Livewire\Motivacion\GestionFrases::class)
-        ->name('frases.index');
+    
+    //RUTAS DE MOTIVACIONES//////////////////////////
+    //Nucleo motivacional
+    Route::get('logros/nucleo-motivacional', \App\Livewire\Motivacion\NucleoMotivacional\NucleoMotivacional::class)
+        ->name('motivacion.nucleo-motivacional.index');
+    //Gestion de frases
+    Route::get('logros/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
+        ->name('motivacion.frases.index');
 
     //RUTAS DE PERSONAS//////////////////////////
     //Trabajadores
@@ -69,11 +71,6 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.atletas.create');
     Route::get('personas/atletas/{id}', \App\Livewire\Personas\Atleta\Show::class)
         ->name('personas.atletas.show');
-
-    //RUTAS DE MOTIVACIONES Y LOGROS
-    //motivacion
-    Route::get('/logros/nucleo-motivacional', \App\Livewire\Logros\NucleoMotivacional::class)
-    ->name('logros.motivacional.index');
 
     //RUTAS DE ACTIVIDADES//////////////////////////
     //Escuelas y clubes

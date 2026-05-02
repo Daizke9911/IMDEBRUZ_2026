@@ -17,7 +17,7 @@
                 </div>
             </div>
             @can('crear-plan-fisico')
-            <a href="{{ route('actividades.planes-fisicos.create') }}" wire:navigate
+            <a href="{{ route('planes-fisicos.create') }}" wire:navigate
                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm whitespace-nowrap">
                 <i class='bx bx-plus text-xl mr-2'></i> Nuevo Plan
             </a>
@@ -66,11 +66,11 @@
                         </td>
                         <td class="p-4">
                             <div class="flex items-center justify-center space-x-3">
-                                <a href="{{ route('actividades.planes-fisicos.show', $plan->id) }}" wire:navigate
+                                <a href="{{ route('planes-fisicos.show', $plan->id) }}" wire:navigate
                                     class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver">
                                     <i class='bx bx-show text-xl'></i>
                                 </a>
-                                <a href="{{ route('actividades.planes-fisicos.edit', $plan->id) }}" wire:navigate
+                                <a href="{{ route('planes-fisicos.edit', $plan->id) }}" wire:navigate
                                     class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar">
                                     <i class='bx bx-edit text-xl'></i>
                                 </a>

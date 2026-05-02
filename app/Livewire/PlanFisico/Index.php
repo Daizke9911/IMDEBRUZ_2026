@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Actividades\PlanFisico;
+namespace App\Livewire\PlanFisico;
 
 use App\Models\Atleta;
 use App\Models\Entrenador;
@@ -249,7 +249,7 @@ class Index extends Component
         $atletas      = Atleta::with('persona')->get();
         $entrenadores = Entrenador::with('persona')->get();
 
-        return view('livewire.actividades.plan-fisico.index', compact('planes', 'atletas', 'entrenadores'))
+        return view('livewire.plan-fisico.index', compact('planes', 'atletas', 'entrenadores'))
             ->layout('layouts.app');
     }
 }

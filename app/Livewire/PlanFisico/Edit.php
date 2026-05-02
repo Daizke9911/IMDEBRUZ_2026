@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Actividades\PlanFisico;
+namespace App\Livewire\PlanFisico;
 
 use App\Models\Atleta;
 use App\Models\Entrenador;
@@ -140,7 +140,7 @@ class Edit extends Component
     // ── Render ────────────────────────────────────────────────────────────────
     public function render()
     {
-        return view('livewire.actividades.plan-fisico.edit', [
+        return view('livewire.plan-fisico.edit', [
             'atletas'      => Atleta::with('persona')->get(),
             'entrenadores' => Entrenador::with('persona')->get(),
         ])->layout('layouts.app');

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Motivacion;
+namespace App\Livewire\Motivacion\Frases;
 
 use Livewire\Component;
 use App\Models\FraseMotivacional;
@@ -101,7 +101,7 @@ class GestionFrases extends Component
         ->orderBy('id', 'desc')
         ->paginate(5);
 
-        return view('livewire.motivacion.gestion-frases', [
+        return view('livewire.motivacion.frases.gestion-frases', [
             'frases' => $frases
         ])->layout('layouts.app');
     }

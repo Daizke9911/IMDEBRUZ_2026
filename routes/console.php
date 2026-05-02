@@ -2,8 +2,8 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
-use App\Models\User;
 use Illuminate\Support\Facades\Schedule;
+use App\Models\User;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -11,9 +11,7 @@ Artisan::command('inspire', function () {
 
 Schedule::call(function () {
     $usuariosVencidos = User::where('created_at', '<', now()->subDays(2))
-        ->where(function ($query) {
-            $query->orWhere('cambiar_contrasena', false);
-        })
+        ->where('cambiar_contrasena', false)
         ->get();
 
     foreach ($usuariosVencidos as $usuario) {
