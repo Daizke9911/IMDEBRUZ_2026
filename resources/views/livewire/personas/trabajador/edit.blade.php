@@ -1,5 +1,8 @@
 <div x-data="{ open: @entangle('abierto') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
-    
+
+    <livewire:components.modals.create-cargos />
+    <livewire:components.modals.create-comunidades />
+
     <div x-show="open" 
          x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
          x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
@@ -133,7 +136,7 @@
                             <div class="col-span-1">
                                 <div class="flex justify-between items-center mb-1">
                                     <x-input-label value="Comunidad o Sector" class="mb-0" />
-                                    <button type="button" wire:click="abrirModalComunidad" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
+                                    <button type="button" wire:click="$dispatch('abrir-modal-comunidad')" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
                                         <i class='bx bx-plus mr-1'></i> Añadir
                                     </button>
                                 </div>
@@ -155,24 +158,37 @@
                             {{-- DIRECCIÓN --}}
                             <div class="col-span-1">
                                 <x-input-label for="direccion" value="Dirección Específica" />
-                                <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full h-[88px] pt-2 align-top" placeholder="Ej: Casa Nro 4..." />
+                                                                <textarea wire:model="direccion" maxlength="150" id="direccion" class="block mt-1 w-full h-[88px] pt-2 align-top rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: Calle 3, Casa Nro 4..." style="max-height: 150px; max-width: 100%;"></textarea>
                                 <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                             </div>
 
                             {{-- DATOS LABORALES (CARGO SELECT) --}}
                             <div class="col-span-1 md:col-span-2 pt-4 border-t border-gray-100">
                                 <h3 class="text-md font-bold text-slate-800 mb-3">Datos Laborales</h3>
-                                <x-input-label for="cargo_id" value="Cargo / Puesto de Trabajo *" />
-                                <select wire:model="cargo_id" id="cargo_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                    <option value="">Seleccione un cargo...</option>
-                                    @foreach($cargo_collection as $cargo_opcion)
-                                        <option value="{{ $cargo_opcion->id }}" 
-                                            @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) disabled @endif>
-                                            {{ ucfirst($cargo_opcion->nombre_cargo) }} 
-                                            @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) (Ya ocupado) @endif
-                                        </option>
-                                    @endforeach
-                                </select>
+                                
+                                <div class="flex justify-between items-center mb-1">
+                                    <x-input-label value="Cargo / Puesto de Trabajo *" class="mb-0" />
+                                    <button type="button" wire:click="$dispatch('abrir-modal-cargo')" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
+                                        <i class='bx bx-plus mr-1'></i> Nuevo Cargo
+                                    </button>
+                                </div>
+                                
+                                <div class="mt-1 border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
+                                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                                        <i class='bx bx-search text-gray-400 text-lg'></i>
+                                        <input wire:model.live.debounce.300ms="searchCargo" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar cargos..." />
+                                    </div>
+                                    <select wire:model="cargo_id" id="cargo_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                        <option value="">Seleccione un cargo...</option>
+                                        @foreach($this->cargosFiltrados as $cargo_opcion)
+                                            <option value="{{ $cargo_opcion->id }}" 
+                                                @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) disabled @endif>
+                                                {{ ucfirst($cargo_opcion->nombre_cargo) }} 
+                                                @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) (Ya ocupado) @endif
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
                                 <x-input-error :messages="$errors->get('cargo_id')" class="mt-2" />
                             </div>
                         </div>
@@ -190,68 +206,6 @@
                     </div>
                 </form>
 
-            </div>
-        </div>
-    </div>
-    {{-- MODAL SOBRE MODAL: CREAR COMUNIDAD RÁPIDA --}}
-    <div x-data="{ open: @entangle('modalComunidad') }" x-show="open" class="relative z-[60]" aria-labelledby="modal-title-comunidad" role="dialog" aria-modal="true" style="display: none;">
-        <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
-        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-xl border border-gray-100">
-                    
-                    <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                        <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class='bx bx-buildings mr-2 text-teal-600'></i> Registrar Comunidad Rápida</h3>
-                        <button type="button" wire:click="$set('modalComunidad', false)" class="text-gray-400 hover:text-red-500"><i class='bx bx-x text-2xl'></i></button>
-                    </div>
-                    
-                    <div class="px-6 py-6 overflow-y-auto max-h-[70vh]">
-                        <div class="mb-6">
-                            <div class="flex justify-between items-center mb-2">
-                                <x-input-label value="1. Seleccione la Parroquia *" />
-                                <button type="button" wire:click="$toggle('mostrarFormParroquia')" class="text-xs text-blue-600 hover:underline font-bold">¿La parroquia no existe? Créala aquí</button>
-                            </div>
-                            
-                            <div x-data="{ showParroquia: @entangle('mostrarFormParroquia') }">
-                                <div x-show="showParroquia" x-collapse>
-                                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-4 shadow-inner">
-                                        <h4 class="text-xs font-bold text-blue-800 uppercase mb-3"><i class='bx bx-map-alt mr-1'></i> Nueva Parroquia</h4>
-                                        <div class="grid grid-cols-1 gap-4">
-                                            <div>
-                                                <x-text-input wire:model="nueva_parroquia_nombre" type="text" class="block w-full text-sm" placeholder="Nombre de la Parroquia *" />
-                                                <x-input-error :messages="$errors->get('nueva_parroquia_nombre')" class="mt-1 text-xs" />
-                                            </div>
-                                            <div><textarea wire:model="nueva_parroquia_descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Descripción"></textarea></div>
-                                            <div class="flex justify-end"><button type="button" wire:click="guardarParroquiaRapida" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded text-sm font-bold shadow-sm" wire:loading.attr="disabled">Guardar Parroquia</button></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <select wire:model="nueva_parroquia_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500">
-                                <option value="">Seleccione una parroquia...</option>
-                                @foreach($parroquias_collection as $parroquia)
-                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
-                                @endforeach
-                            </select>
-                            <x-input-error :messages="$errors->get('nueva_parroquia_id')" class="mt-2" />
-                        </div>
-
-                        <div class="space-y-4 pt-4 border-t border-gray-100">
-                            <x-input-label value="2. Datos de la Comunidad" class="text-sm font-bold text-gray-700 uppercase" />
-                            <div><x-text-input wire:model="nueva_comunidad_nombre" type="text" class="block w-full" placeholder="Nombre de la Comunidad *" /><x-input-error :messages="$errors->get('nueva_comunidad_nombre')" class="mt-2" /></div>
-                            <div><textarea wire:model="nueva_comunidad_descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm" placeholder="Descripción (Opcional)"></textarea></div>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
-                        <button type="button" wire:click="$set('modalComunidad', false)" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm">Cancelar</button>
-                        <button type="button" wire:click="guardarComunidadRapida" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm text-sm" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="guardarComunidadRapida"><i class='bx bx-check mr-1'></i> Registrar</span>
-                            <span wire:loading wire:target="guardarComunidadRapida">Guardando...</span>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

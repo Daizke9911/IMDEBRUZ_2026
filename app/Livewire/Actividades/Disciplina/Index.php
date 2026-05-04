@@ -6,6 +6,7 @@ use App\Models\Disciplina;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class Index extends Component
 {
@@ -49,7 +50,7 @@ class Index extends Component
         $this->validate();
 
         Disciplina::create([
-            'nombre_disciplina' => $this->nombre_disciplina,
+            'nombre_disciplina' => Str::lower($this->nombre_disciplina),
             'descripcion' => $this->descripcion,
         ]);
 
@@ -75,7 +76,7 @@ class Index extends Component
 
         $disciplina = Disciplina::findOrFail($this->disciplina_id);
         $disciplina->update([
-            'nombre_disciplina' => $this->nombre_disciplina,
+            'nombre_disciplina' => Str::lower($this->nombre_disciplina),
             'descripcion' => $this->descripcion,
         ]);
 

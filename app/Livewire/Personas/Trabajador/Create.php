@@ -17,11 +17,12 @@ use Livewire\WithFileUploads;
 use Livewire\Component;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 
 class Create extends Component
 {
     use WithFileUploads;
-
+    //datos de persona
     public $nacionalidad_id;
     public $cedula;
     public $nombre;
@@ -32,7 +33,6 @@ class Create extends Component
     public $comunidad_id;
     public $direccion;
     public $foto_perfil;
-
     public $prefijo_id;
     public $telefono;
 
@@ -42,24 +42,21 @@ class Create extends Component
     public $personaExiste = false;
     public $personaId = null;
     public $existe_presidente = false;
-    
+    //colecciones
     public $nacionalidad_collection;
     public $genero_collection;
     public $prefijo_collection;
     public $cargo_collection;
-
+    //buscador de persona por cedula
+    public $mostrarFormulario = false;
+    public $rolesExistentes = [];
+    public $mensajeBusqueda = '';
+    public $tipoMensaje = ''; // 'success' o 'info'
+    // buscador de comunidades
     public $searchComunidad = '';
-    // Modal
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    // nueva Parroquia
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    // nueva Comunidad
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
+
+    // buscador de cargo
+    public $searchCargo = '';
     
     public function mount()
     {
@@ -73,7 +70,13 @@ class Create extends Component
         $this->prefijo_collection = Prefijo::all();$this->cargo_collection = Cargo::all();
         $this->existe_presidente = Trabajador::where('cargo_id', 1)->exists();
     }
-
+    //funciones para crear comunidades y parroquias
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
+    {
+        $this->comunidad_id = $id;
+        $this->searchComunidad = ''; 
+    }
     #[Computed]
     public function comunidades()
     {
@@ -81,59 +84,23 @@ class Create extends Component
             $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
         })->orderBy('comunidad', 'asc')->get();
     }
-
-    // --- MÉTODOS DE CREACIÓN RÁPIDA ---
-    public function abrirModalComunidad()
+    //modal de create cargos
+    #[On('cargo-creado')]
+    public function actualizarCargos($id)
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
+        $this->cargo_collection = Cargo::all(); 
+        $this->cargo_id = $id;
+        $this->searchCargo = ''; 
     }
 
-    public function guardarParroquiaRapida()
+    #[Computed]
+    public function cargosFiltrados()
     {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create([
-            'parroquia' => $this->nueva_parroquia_nombre,
-            'descripcion' => $this->nueva_parroquia_descripcion
-        ]);
-
-        // Recargamos la lista, seleccionamos la nueva automáticamente y cerramos el formulario oculto
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
+        return Cargo::when($this->searchCargo, function($query) {
+            $query->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . strtolower($this->searchCargo) . '%']);
+        })->orderBy('nombre_cargo', 'asc')->get();
     }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create([
-            'parroquia_id' => $this->nueva_parroquia_id,
-            'comunidad' => $this->nueva_comunidad_nombre,
-            'descripcion' => $this->nueva_comunidad_descripcion
-        ]);
-
-        // Autoseleccionamos la nueva comunidad en el formulario principal y cerramos el modal
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = ''; // Limpiamos el buscador para que se vea el nombre seleccionado
-        
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada y autoseleccionada exitosamente.');
-    }
-
+    //reglas de validaciones
     public function rules()
     {
         return [
@@ -173,24 +140,84 @@ class Create extends Component
             'crearUsuario' => 'boolean',
         ];
     }
-
-    public function updatedCedula($value)
+    
+    public function messages()
     {
-        if (empty($value)) {
-            $this->resetPersonaData();
-            return;
-        }
+        return [
+            // Búsqueda de Persona
+            'nacionalidad_id.required' => 'Debe seleccionar una nacionalidad (V o E).',
+            'nacionalidad_id.exists' => 'La nacionalidad seleccionada no es válida.',
+            
+            'cedula.required' => 'El número de cédula es obligatorio.',
+            'cedula.numeric' => 'La cédula debe contener solo números.',
+            'cedula.digits_between' => 'La cédula debe tener entre 6 y 11 dígitos.',
+            'cedula.unique' => 'Esta cédula ya se encuentra registrada en el sistema.',
+            
+            // Datos Personales
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.string' => 'El nombre debe ser un texto válido.',
+            'nombre.max' => 'El nombre no puede exceder los 100 caracteres.',
+            
+            'apellido.required' => 'El apellido es obligatorio.',
+            'apellido.string' => 'El apellido debe ser un texto válido.',
+            'apellido.max' => 'El apellido no puede exceder los 100 caracteres.',
+            
+            'correo.required' => 'El correo electrónico es obligatorio.',
+            'correo.email' => 'Debe ingresar un formato de correo válido (ejemplo@correo.com).',
+            'correo.unique' => 'Este correo electrónico ya está en uso por otra persona.',
+            
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fecha_nacimiento.date' => 'La fecha de nacimiento no tiene un formato válido.',
+            'fecha_nacimiento.before' => 'La fecha de nacimiento no puede ser el día de hoy o una fecha futura.',
+            
+            'genero_id.required' => 'Debe seleccionar el género de la persona.',
+            'genero_id.exists' => 'El género seleccionado no es válido.',
+            
+            // Teléfono
+            'prefijo_id.exists' => 'El código de operadora seleccionado no es válido.',
+            'telefono.numeric' => 'El número de teléfono debe contener solo números.',
+            'telefono.digits_between' => 'El número de teléfono debe tener entre 6 y 8 dígitos.',
+            
+            // Ubicación
+            'comunidad_id.exists' => 'La comunidad o sector seleccionado no es válido.',
+            'direccion.max' => 'La dirección es demasiado larga. Máximo 150 caracteres.',
+            
+            // Imagen
+            'foto_perfil.image' => 'El archivo seleccionado debe ser una imagen válida (JPG, PNG).',
+            'foto_perfil.max' => 'La foto de perfil es muy pesada. El tamaño máximo es 2MB.',
+            
+            // Laborales
+            'cargo_id.required' => 'Debe asignar un cargo o puesto de trabajo.',
+            'cargo_id.exists' => 'El cargo seleccionado no es válido en el sistema.',
+            
+            'crearUsuario.boolean' => 'El valor para crear usuario no es válido.',
+        ];
+    }
+    //autorellenar datos de persona si la cédula ya existe en el sistema
+    public function buscarPersona()
+    {
+        // Validamos solo la cédula y nacionalidad para la búsqueda
+        $this->validate([
+            'nacionalidad_id' => 'required',
+            'cedula' => 'required|numeric|digits_between:6,11'
+        ]);
 
-        $persona = Persona::with(['trabajador', 'telefono'])->where('cedula', $value)->first();
+        $persona = Persona::with(['trabajador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+
+        $this->rolesExistentes = [];
+        $this->mensajeBusqueda = '';
+        $this->tipoMensaje = '';
 
         if ($persona) {
-            
+            // 1. Si ya es trabajador, bloqueamos y no mostramos el formulario
             if ($persona->trabajador) {
-                $this->resetPersonaData();
+                $this->resetPersonaData(false);
                 $this->addError('cedula', 'Esta persona ya se encuentra registrada como Trabajador activo en el sistema.');
+                $this->mostrarFormulario = false;
                 return;
             }
 
+            // 2. Si existe pero NO es trabajador, cargamos sus datos
             $this->personaExiste = true;
             $this->personaId = $persona->id;
             
@@ -209,21 +236,49 @@ class Create extends Component
                 $this->telefono = $telefonos->first()->numero;
             }
 
-            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Persona encontrada en el sistema. Datos autocompletados.');
+            // Validar si tiene otros roles (Atleta / Entrenador)
+            if ($persona->user) {
+                if ($persona->user->hasRole('entrenador')) $this->rolesExistentes[] = 'Entrenador';
+                if ($persona->user->hasRole('atleta')) $this->rolesExistentes[] = 'Atleta';
+            }
+
+            $this->tipoMensaje = 'info';
+            $this->mensajeBusqueda = 'Persona encontrada. Sus datos han sido autocompletados.';
+            
+            if (count($this->rolesExistentes) > 0) {
+                $this->mensajeBusqueda .= ' Esta persona ya tiene un perfil activo como: ' . implode(' y ', $this->rolesExistentes) . '.';
+            }
+
+            $this->mostrarFormulario = true;
+
         } else {
-            $this->resetPersonaData();
+            // 3. Si no existe, abrimos el formulario vacío
+            $this->resetPersonaData(false); 
+            $this->tipoMensaje = 'success';
+            $this->mensajeBusqueda = 'Documento disponible. Por favor, complete los datos para registrar al nuevo trabajador.';
+            $this->mostrarFormulario = true;
         }
     }
 
-    protected function resetPersonaData()
+    protected function resetPersonaData($resetCedula = true)
     {
         $this->personaExiste = false;
         $this->personaId = null;
-        $this->reset([
-            'nacionalidad_id', 'nombre', 'apellido', 'correo', 
+        $this->rolesExistentes = [];
+        
+        $camposAResetear = [
+            'nombre', 'apellido', 'correo', 
             'fecha_nacimiento', 'genero_id', 'comunidad_id','direccion',
             'prefijo_id', 'telefono'
-        ]);
+        ];
+
+        if ($resetCedula) {
+            $camposAResetear[] = 'nacionalidad_id';
+            $camposAResetear[] = 'cedula';
+            $this->mostrarFormulario = false;
+        }
+
+        $this->reset($camposAResetear);
         $this->resetErrorBag('cedula');
     }
 

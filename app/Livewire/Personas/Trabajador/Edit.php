@@ -46,19 +46,12 @@ class Edit extends Component
     public $prefijo_collection;
 
     public $searchComunidad = '';
-
-    // Variables Modal Comunidad
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
+    public $searchCargo = '';
 
     public $cargo_collection;
     public $existe_presidente = false;
+
+    
 
     public function mount()
     {
@@ -74,6 +67,13 @@ class Edit extends Component
         $this->existe_presidente = \App\Models\Trabajador::where('cargo_id', 1)->exists();
     }
 
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
+    {
+        $this->comunidad_id = $id;
+        $this->searchComunidad = ''; 
+    }
+
     #[Computed]
     public function comunidades()
     {
@@ -82,44 +82,20 @@ class Edit extends Component
         })->orderBy('comunidad', 'asc')->get();
     }
 
-    public function abrirModalComunidad()
+    #[On('cargo-creado')]
+    public function actualizarCargos($id)
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
+        $this->cargo_collection = Cargo::all(); 
+        $this->cargo_id = $id;
+        $this->searchCargo = ''; 
     }
 
-    public function guardarParroquiaRapida()
+    #[Computed]
+    public function cargosFiltrados()
     {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
-    }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
-
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = ''; 
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada exitosamente.');
+        return Cargo::when($this->searchCargo, function($query) {
+            $query->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . strtolower($this->searchCargo) . '%']);
+        })->orderBy('nombre_cargo', 'asc')->get();
     }
 
     #[On('editar-trabajador')]
@@ -165,6 +141,59 @@ class Edit extends Component
         $this->collections();
 
         $this->abierto = true;
+    }
+
+    public function messages()
+    {
+        return [
+            // Búsqueda de Persona
+            'nacionalidad_id.required' => 'Debe seleccionar una nacionalidad (V o E).',
+            'nacionalidad_id.exists' => 'La nacionalidad seleccionada no es válida.',
+            
+            'cedula.required' => 'El número de cédula es obligatorio.',
+            'cedula.numeric' => 'La cédula debe contener solo números.',
+            'cedula.digits_between' => 'La cédula debe tener entre 6 y 11 dígitos.',
+            'cedula.unique' => 'Esta cédula ya se encuentra registrada en el sistema.',
+            
+            // Datos Personales
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.string' => 'El nombre debe ser un texto válido.',
+            'nombre.max' => 'El nombre no puede exceder los 100 caracteres.',
+            
+            'apellido.required' => 'El apellido es obligatorio.',
+            'apellido.string' => 'El apellido debe ser un texto válido.',
+            'apellido.max' => 'El apellido no puede exceder los 100 caracteres.',
+            
+            'correo.required' => 'El correo electrónico es obligatorio.',
+            'correo.email' => 'Debe ingresar un formato de correo válido (ejemplo@correo.com).',
+            'correo.unique' => 'Este correo electrónico ya está en uso por otra persona.',
+            
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fecha_nacimiento.date' => 'La fecha de nacimiento no tiene un formato válido.',
+            'fecha_nacimiento.before' => 'La fecha de nacimiento no puede ser el día de hoy o una fecha futura.',
+            
+            'genero_id.required' => 'Debe seleccionar el género de la persona.',
+            'genero_id.exists' => 'El género seleccionado no es válido.',
+            
+            // Teléfono
+            'prefijo_id.exists' => 'El código de operadora seleccionado no es válido.',
+            'telefono.numeric' => 'El número de teléfono debe contener solo números.',
+            'telefono.digits_between' => 'El número de teléfono debe tener entre 6 y 8 dígitos.',
+            
+            // Ubicación
+            'comunidad_id.exists' => 'La comunidad o sector seleccionado no es válido.',
+            'direccion.max' => 'La dirección es demasiado larga. Máximo 150 caracteres.',
+            
+            // Imagen
+            'foto_perfil.image' => 'El archivo seleccionado debe ser una imagen válida (JPG, PNG).',
+            'foto_perfil.max' => 'La foto de perfil es muy pesada. El tamaño máximo es 2MB.',
+            
+            // Laborales
+            'cargo_id.required' => 'Debe asignar un cargo o puesto de trabajo.',
+            'cargo_id.exists' => 'El cargo seleccionado no es válido en el sistema.',
+            
+            'crearUsuario.boolean' => 'El valor para crear usuario no es válido.',
+        ];
     }
 
     public function actualizar()

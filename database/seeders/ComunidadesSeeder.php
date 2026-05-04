@@ -164,7 +164,6 @@ class ComunidadesSeeder extends Seeder
             ['comunidad' => 'EL TAMARINDO II', 'parroquia_id' => 1],
             ['comunidad' => 'GUATANQUIRE I', 'parroquia_id' => 1],
             ['comunidad' => 'GUATANQUIRE II', 'parroquia_id' => 1],
-            ['comunidad' => 'TAMARINDO 2', 'parroquia_id' => 1],
             ['comunidad' => 'EL ESTADIUM', 'parroquia_id' => 1],
             ['comunidad' => 'JOSE FELIX RIBAS 2', 'parroquia_id' => 1],
             ['comunidad' => 'SANTA EDUVIGES', 'parroquia_id' => 1],

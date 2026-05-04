@@ -46,15 +46,7 @@ class Edit extends Component
     public $prefijo_collection, $disciplina_collection;
 
     public $searchComunidad = '';
-
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
+    public $searchDisciplina = '';
 
     public function mount()
     {
@@ -69,6 +61,13 @@ class Edit extends Component
         $this->disciplina_collection = Disciplina::all();
     }
 
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
+    {
+        $this->comunidad_id = $id;
+        $this->searchComunidad = ''; 
+    }
+
     #[Computed]
     public function comunidades()
     {
@@ -77,44 +76,19 @@ class Edit extends Component
         })->orderBy('comunidad', 'asc')->get();
     }
 
-    public function abrirModalComunidad()
+    #[On('disciplina-creada')]
+    public function actualizarDisciplina($id)
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
+        $this->searchDisciplina = ''; 
+        $this->disciplina_id = $id;
     }
 
-    public function guardarParroquiaRapida()
+    #[Computed]
+    public function disciplinasFiltradas()
     {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
-    }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
-
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = ''; 
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada exitosamente.');
+        return Disciplina::when($this->searchDisciplina, function($query) {
+            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
+        })->orderBy('nombre_disciplina', 'asc')->get();
     }
 
     #[On('editar-entrenador')]
@@ -182,6 +156,62 @@ class Edit extends Component
     {
         $this->resetErrorBag();
         if ($this->currentStep > 1) $this->currentStep--;
+    }
+
+    public function messages()
+    {
+        return [
+            'nacionalidad_id.required' => 'Debe seleccionar una nacionalidad (V o E).',
+            'nacionalidad_id.exists' => 'La nacionalidad seleccionada no es válida.',
+            
+            'cedula.required' => 'El número de cédula es obligatorio.',
+            'cedula.numeric' => 'La cédula debe contener solo números.',
+            'cedula.digits_between' => 'La cédula debe tener entre 6 y 11 dígitos.',
+            'cedula.unique' => 'Esta cédula ya se encuentra registrada en el sistema.',
+            
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.string' => 'El nombre debe ser un texto válido.',
+            'nombre.max' => 'El nombre no puede exceder los 100 caracteres.',
+            
+            'apellido.required' => 'El apellido es obligatorio.',
+            'apellido.string' => 'El apellido debe ser un texto válido.',
+            'apellido.max' => 'El apellido no puede exceder los 100 caracteres.',
+            
+            'correo.email' => 'Debe ingresar un formato de correo válido (ejemplo@correo.com).',
+            'correo.unique' => 'Este correo electrónico ya está en uso por otra persona.',
+            
+            'fecha_nacimiento.date' => 'La fecha de nacimiento no tiene un formato válido.',
+            'fecha_nacimiento.before' => 'La fecha de nacimiento no puede ser el día de hoy o una fecha futura.',
+            
+            'genero_id.exists' => 'El género seleccionado no es válido.',
+            
+            // Teléfono
+            'prefijo_id.exists' => 'El código de operadora seleccionado no es válido.',
+            'telefono.numeric' => 'El número de teléfono debe contener solo números.',
+            'telefono.digits_between' => 'El número de teléfono debe tener entre 6 y 8 dígitos.',
+            
+            // Ubicación
+            'comunidad_id.exists' => 'La comunidad o sector seleccionado no es válido.',
+            'direccion.max' => 'La dirección es demasiado larga. Máximo 150 caracteres.',
+            
+            // Imagen
+            'foto_perfil.image' => 'El archivo seleccionado debe ser una imagen válida (JPG, PNG).',
+            'foto_perfil.max' => 'La foto de perfil es muy pesada. El tamaño máximo es 2MB.',
+            
+            // Perfil Profesional
+            'disciplina_id.required' => 'Debe seleccionar la disciplina deportiva principal del entrenador.',
+            'disciplina_id.exists' => 'La disciplina seleccionada no es válida en el sistema.',
+            
+            'experiencia_anios.numeric' => 'Los años de experiencia deben ser un número.',
+            'experiencia_anios.min' => 'Los años de experiencia no pueden ser negativos.',
+            'experiencia_anios.max' => 'Los años de experiencia indicados parecen ser irreales (Máximo 50).',
+            
+            'fecha_ingreso_entrenador.date' => 'La fecha de ingreso no tiene un formato válido.',
+            'fecha_ingreso_entrenador.before_or_equal' => 'La fecha de ingreso no puede estar en el futuro.',
+            
+            // Accesos
+            'crearUsuario.boolean' => 'El valor para crear usuario no es válido.',
+        ];
     }
 
     public function validateStep()

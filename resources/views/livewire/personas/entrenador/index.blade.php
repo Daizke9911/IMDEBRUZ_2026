@@ -38,10 +38,51 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold">Cédula</th>
-                        <th class="p-4 font-semibold">Nombre y Apellido</th>
-                        <th class="p-4 font-semibold">Disciplina</th>
-                        <th class="p-4 font-semibold">Estatus</th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('cedula')">
+                            <div class="flex items-center space-x-1">
+                                <span>Cédula</span>
+                                <span class="text-gray-400 group-hover:text-gray-600">
+                                    @if($sortField === 'cedula')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('nombre')">
+                            <div class="flex items-center space-x-1">
+                                <span>Nombre y Apellido</span>
+                                <span class="text-gray-400 group-hover:text-gray-600">
+                                    @if($sortField === 'nombre')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplina')">
+                            <div class="flex items-center space-x-1">
+                                <span>Disciplina</span>
+                                <span class="text-gray-400 group-hover:text-gray-600">
+                                    @if($sortField === 'disciplina')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-2 font-semibold min-w-[140px]">
+                            <select wire:model.live="filtroEstatus" class="block w-full border-gray-300 rounded-md text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                                <option value="">Todos los Estatus</option>
+                                <option value="activo">Usuario Activo</option>
+                                <option value="en_espera">En Espera</option>
+                                <option value="sin_usuario">Sin Usuario</option>
+                                <option value="expirado">Expirado</option>
+                            </select>
+                        </th>
                         <th class="p-4 font-semibold text-center">Acciones</th>
                     </tr>
                 </thead>

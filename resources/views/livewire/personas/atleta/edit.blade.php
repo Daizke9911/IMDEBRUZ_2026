@@ -90,7 +90,7 @@
                                 <div class="col-span-1">
                                     <div class="flex justify-between items-center mb-1">
                                         <x-input-label value="Comunidad o Sector" class="mb-0" />
-                                        <button type="button" wire:click="abrirModalComunidad" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
+                                        <button type="button" wire:click="$dispatch('abrir-modal-comunidad')" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
                                             <i class='bx bx-plus mr-1'></i> Añadir
                                         </button>
                                     </div>
@@ -102,7 +102,7 @@
                                         <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
                                             <option value="">Seleccione una comunidad...</option>
                                             @foreach($this->comunidades as $comunidad)
-                                                <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }}</option>
+                                                <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{ $comunidad->parroquia->parroquia }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -125,43 +125,91 @@
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-run mr-2 text-teal-600'></i>Datos Deportivos</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 
+                                {{-- DISCIPLINAS (Pills / Etiquetas) --}}
                                 <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
-                                    <x-input-label value="Disciplinas Deportivas a las que pertenece el atleta *" class="mb-3 text-base" />
+                                    <div class="flex justify-between items-center mb-3">
+                                        <x-input-label value="Disciplinas Deportivas del Atleta *" class="mb-0 text-base" />
+                                        <button type="button" wire:click="$dispatch('abrir-modal-disciplina')" class="text-[11px] bg-teal-100 text-teal-700 hover:bg-teal-200 px-2 py-1 rounded border border-teal-200 font-bold transition flex items-center">
+                                            <i class='bx bx-plus mr-1'></i> Nueva Disciplina
+                                        </button>
+                                    </div>
                                     
-                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                                        @foreach($disciplina_collection as $disc) 
-                                            <label class="inline-flex items-center cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-gray-200 shadow-sm">
-                                                <input type="checkbox" wire:model="disciplinas_atleta" value="{{ $disc->id }}" class="rounded border-gray-300 text-teal-600 shadow-sm focus:border-teal-300 focus:ring focus:ring-teal-200 focus:ring-opacity-50 w-5 h-5">
-                                                <span class="ml-3 text-sm text-gray-700 font-medium">{{ strtoupper($disc->nombre_disciplina) }}</span>
-                                            </label>
-                                        @endforeach
+                                    {{-- Contenedor de Etiquetas (Pills) Seleccionadas --}}
+                                    <div class="flex flex-wrap gap-2 mb-4 min-h-[40px] p-2 bg-white rounded-md border border-dashed border-gray-300 items-center">
+                                        @forelse($disciplinas_atleta as $disc_id)
+                                            @php $disciplinaObj = $disciplina_collection->firstWhere('id', $disc_id); @endphp
+                                            @if($disciplinaObj)
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm animate-fade-in-up">
+                                                    {{ strtoupper($disciplinaObj->nombre_disciplina) }}
+                                                    <button type="button" wire:click="removerDisciplina({{ $disc_id }})" class="ml-2 inline-flex items-center justify-center w-4 h-4 rounded-full text-teal-400 hover:text-white hover:bg-teal-600 transition-colors focus:outline-none">
+                                                        <i class='bx bx-x text-lg'></i>
+                                                    </button>
+                                                </span>
+                                            @endif
+                                        @empty
+                                            <span class="text-sm text-gray-400 italic px-2">No se han seleccionado disciplinas...</span>
+                                        @endforelse
+                                    </div>
+
+                                    {{-- Select con Buscador --}}
+                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
+                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                                            <i class='bx bx-search text-gray-400 text-lg'></i>
+                                            <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
+                                        </div>
+                                        <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                            <option value="">Seleccione para añadir a la lista...</option>
+                                            @foreach($this->disciplinasFiltradas as $disc) 
+                                                <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_atleta)) disabled @endif>
+                                                    {{ strtoupper($disc->nombre_disciplina) }} @if(in_array($disc->id, $disciplinas_atleta)) (Ya seleccionada) @endif
+                                                </option> 
+                                            @endforeach
+                                        </select>
                                     </div>
                                     <x-input-error :messages="$errors->get('disciplinas_atleta')" class="mt-3" />
                                 </div>
 
+                                {{-- CLUB --}}
                                 <div>
                                     <x-input-label value="Escuela o Club" />
-                                    <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Independiente / Sin Club</option>@foreach($escuela_club_collection as $club) <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> @endforeach</select>
+                                    <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                        <option value="">Atleta Independiente / Sin Club</option>
+                                        @foreach($escuela_club_collection as $club) <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> @endforeach
+                                    </select>
                                 </div>
+
+                                {{-- ENTRENADORES --}}
                                 <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
                                     <div class="flex justify-between items-center mb-3">
                                         <x-input-label value="Entrenadores Asignados" class="mb-0" />
-                                        <button type="button" wire:click="addEntrenador" class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded hover:bg-teal-200"><i class='bx bx-plus'></i> Añadir</button>
+                                        <div class="flex space-x-2">
+                                            <button type="button" wire:click="$dispatch('abrir-modal-entrenador')" class="text-xs bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded hover:bg-indigo-200 font-medium transition flex items-center">
+                                                <i class='bx bx-user-plus mr-1'></i> Nuevo Entrenador
+                                            </button>
+                                            <button type="button" wire:click="addEntrenador" class="text-xs bg-teal-100 text-teal-700 px-3 py-1.5 rounded hover:bg-teal-200 font-medium transition flex items-center">
+                                                <i class='bx bx-list-plus mr-1'></i> Añadir Fila
+                                            </button>
+                                        </div>
                                     </div>
+                                    
                                     @foreach($entrenadores_atleta as $index => $entrenadorItem)
                                         <div class="flex items-center space-x-2 mb-2">
-                                            <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm">
+                                            <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                                 <option value="">Seleccione entrenador...</option>
                                                 @foreach($entrenador_collection as $ent) 
                                                     <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }} ({{ $ent->disciplina->nombre_disciplina ?? 'N/A' }})</option> 
                                                 @endforeach
                                             </select>
-                                            <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol" class="w-1/3 text-sm" />
-                                            <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700"><i class='bx bx-trash text-lg'></i></button>
+                                            <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol (Ej: Principal)" class="w-1/3 text-sm focus:border-teal-500 focus:ring-teal-500" />
+                                            <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700 transition"><i class='bx bx-trash text-xl'></i></button>
                                         </div>
                                     @endforeach
                                 </div>
-                                <div class="col-span-1 md:col-span-2"><x-input-label value="Observaciones Médicas/Deportivas" /><textarea wire:model="observaciones" rows="3" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"></textarea></div>
+
+                                <div class="col-span-1 md:col-span-2">
+                                    <x-input-label value="Observaciones Médicas/Deportivas" />
+                                    <textarea wire:model="observaciones" rows="3" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500"></textarea>
+                                </div>
                             </div>
                         </div>
                     @endif
@@ -278,66 +326,8 @@
             </div>
         </div>
     </div>
-    {{-- MODAL SOBRE MODAL: CREAR COMUNIDAD RÁPIDA --}}
-    <div x-data="{ open: @entangle('modalComunidad') }" x-show="open" class="relative z-[60]" aria-labelledby="modal-title-comunidad" role="dialog" aria-modal="true" style="display: none;">
-        <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
-        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-xl border border-gray-100">
-                    
-                    <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                        <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class='bx bx-buildings mr-2 text-teal-600'></i> Registrar Comunidad Rápida</h3>
-                        <button type="button" wire:click="$set('modalComunidad', false)" class="text-gray-400 hover:text-red-500"><i class='bx bx-x text-2xl'></i></button>
-                    </div>
-                    
-                    <div class="px-6 py-6 overflow-y-auto max-h-[70vh]">
-                        <div class="mb-6">
-                            <div class="flex justify-between items-center mb-2">
-                                <x-input-label value="1. Seleccione la Parroquia *" />
-                                <button type="button" wire:click="$toggle('mostrarFormParroquia')" class="text-xs text-blue-600 hover:underline font-bold">¿La parroquia no existe? Créala aquí</button>
-                            </div>
-                            
-                            <div x-data="{ showParroquia: @entangle('mostrarFormParroquia') }">
-                                <div x-show="showParroquia" x-collapse>
-                                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-4 shadow-inner">
-                                        <h4 class="text-xs font-bold text-blue-800 uppercase mb-3"><i class='bx bx-map-alt mr-1'></i> Nueva Parroquia</h4>
-                                        <div class="grid grid-cols-1 gap-4">
-                                            <div>
-                                                <x-text-input wire:model="nueva_parroquia_nombre" type="text" class="block w-full text-sm" placeholder="Nombre de la Parroquia *" />
-                                                <x-input-error :messages="$errors->get('nueva_parroquia_nombre')" class="mt-1 text-xs" />
-                                            </div>
-                                            <div><textarea wire:model="nueva_parroquia_descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm text-sm" placeholder="Descripción"></textarea></div>
-                                            <div class="flex justify-end"><button type="button" wire:click="guardarParroquiaRapida" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded text-sm font-bold shadow-sm" wire:loading.attr="disabled">Guardar Parroquia</button></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <select wire:model="nueva_parroquia_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500">
-                                <option value="">Seleccione una parroquia...</option>
-                                @foreach($parroquias_collection as $parroquia)
-                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
-                                @endforeach
-                            </select>
-                            <x-input-error :messages="$errors->get('nueva_parroquia_id')" class="mt-2" />
-                        </div>
-
-                        <div class="space-y-4 pt-4 border-t border-gray-100">
-                            <x-input-label value="2. Datos de la Comunidad" class="text-sm font-bold text-gray-700 uppercase" />
-                            <div><x-text-input wire:model="nueva_comunidad_nombre" type="text" class="block w-full" placeholder="Nombre de la Comunidad *" /><x-input-error :messages="$errors->get('nueva_comunidad_nombre')" class="mt-2" /></div>
-                            <div><textarea wire:model="nueva_comunidad_descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm" placeholder="Descripción (Opcional)"></textarea></div>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
-                        <button type="button" wire:click="$set('modalComunidad', false)" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm">Cancelar</button>
-                        <button type="button" wire:click="guardarComunidadRapida" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm text-sm" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="guardarComunidadRapida"><i class='bx bx-check mr-1'></i> Registrar</span>
-                            <span wire:loading wire:target="guardarComunidadRapida">Guardando...</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <livewire:components.modals.create-comunidades />
+    <livewire:components.modals.create-disciplinas />
+    <livewire:components.modals.create-entrenadores />
 </div>

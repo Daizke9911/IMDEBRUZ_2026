@@ -22,7 +22,7 @@ use App\Models\Entrenador;
 use App\Models\Escuelas_Clubes;
 use App\Models\Representante;
 use App\Models\Comunidad;
-use App\Models\Parroquia;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
 use Carbon\Carbon;
 
@@ -63,15 +63,14 @@ class Create extends Component
 
     public $crearUsuario = false;
     public $searchComunidad = '';
+    public $searchDisciplina = '';
+    public $disciplina_seleccionada = ''; // Para el select dinámico
 
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
+    public $mostrarFormulario = false;
+    public $rolesExistentes = [];
+    public $mensajeBusqueda = '';
+    public $tipoMensaje = '';
+    public $tipoRegistro = null;
 
     public function mount()
     {
@@ -90,6 +89,13 @@ class Create extends Component
         $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
     }
 
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
+    {
+        $this->comunidad_id = $id;
+        $this->searchComunidad = ''; 
+    }
+
     #[Computed]
     public function comunidades()
     {
@@ -98,53 +104,61 @@ class Create extends Component
         })->orderBy('comunidad', 'asc')->get();
     }
 
-    public function abrirModalComunidad()
+    #[On('disciplina-creada')]
+    public function actualizarDisciplina($id)
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
+        $this->searchDisciplina = ''; 
+        if (!in_array($id, $this->disciplinas_atleta)) {
+            $this->disciplinas_atleta[] = $id;
+        }
+        $this->disciplina_seleccionada = '';
     }
 
-    public function guardarParroquiaRapida()
+    #[Computed]
+    public function disciplinasFiltradas()
     {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create([
-            'parroquia' => $this->nueva_parroquia_nombre,
-            'descripcion' => $this->nueva_parroquia_descripcion
-        ]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
+        return Disciplina::when($this->searchDisciplina, function($query) {
+            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
+        })->orderBy('nombre_disciplina', 'asc')->get();
     }
 
-    public function guardarComunidadRapida()
+    #[On('entrenador-creado')]
+    public function agregarNuevoEntrenador($id)
     {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create([
-            'parroquia_id' => $this->nueva_parroquia_id,
-            'comunidad' => $this->nueva_comunidad_nombre,
-            'descripcion' => $this->nueva_comunidad_descripcion
-        ]);
-
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = '';
+        // 1. Recargamos la colección de entrenadores desde la base de datos
+        $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
         
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada y autoseleccionada exitosamente.');
+        // 2. Si el primer slot de entrenador está vacío, lo llenamos. Si no, agregamos un nuevo slot.
+        $slotVacioIndex = null;
+        foreach ($this->entrenadores_atleta as $index => $ent) {
+            if (empty($ent['entrenador_id'])) {
+                $slotVacioIndex = $index;
+                break;
+            }
+        }
+
+        if ($slotVacioIndex !== null) {
+            $this->entrenadores_atleta[$slotVacioIndex]['entrenador_id'] = (string) $id;
+            $this->entrenadores_atleta[$slotVacioIndex]['rol'] = 'Principal';
+        } else {
+            $this->entrenadores_atleta[] = ['entrenador_id' => (string) $id, 'rol' => 'Principal'];
+        }
+    }
+    //funciones para agregar y quitar disciplinas
+    public function updatedDisciplinaSeleccionada($value)
+    {
+        if (!empty($value) && !in_array($value, $this->disciplinas_atleta)) {
+            $this->disciplinas_atleta[] = (int) $value;
+        }
+        $this->disciplina_seleccionada = '';
+    }
+
+    public function removerDisciplina($id)
+    {
+        $this->disciplinas_atleta = array_filter($this->disciplinas_atleta, function($val) use ($id) {
+            return $val != $id;
+        });
+        $this->disciplinas_atleta = array_values($this->disciplinas_atleta);
     }
 
     // --- PROPIEDADES COMPUTADAS ---
@@ -160,20 +174,58 @@ class Create extends Component
         return Carbon::parse($this->fecha_nacimiento)->age > 12;
     }
 
-    // --- MÉTODOS ATLETA ---
-    public function updatedCedula($value)
+    public function setTipoRegistro($tipo)
     {
-        if (empty($value)) { $this->personaExiste = false; $this->personaId = null; return; }
-        $persona = Persona::with(['atleta', 'telefono'])->where('cedula', $value)->first();
+        // 1. Primero limpiamos todo (esto apaga el formulario por defecto)
+        $this->resetPersonaData(true); 
+        
+        // 2. Luego establecemos el tipo
+        $this->tipoRegistro = $tipo;
+        
+        // 3. Y finalmente, si es no_cedulado, encendemos el formulario a la fuerza
+        if ($tipo === 'no_cedulado') {
+            $this->mostrarFormulario = true;
+            $this->tipoMensaje = 'info';
+            $this->mensajeBusqueda = 'Registro de atleta sin cédula. Los datos del representante (Paso 4) son obligatorios.';
+        } else {
+            $this->mostrarFormulario = false;
+            $this->tipoMensaje = null;
+            $this->mensajeBusqueda = null;
+        }
+    }
+
+    public function cambiarTipoRegistro()
+    {
+        $this->resetPersonaData(true);
+        $this->tipoRegistro = null;
+        $this->mostrarFormulario = false;
+        $this->currentStep = 1;
+    }
+
+    public function buscarPersona()
+    {
+        $this->validate([
+            'nacionalidad_id' => 'required',
+            'cedula' => 'required|numeric|digits_between:6,11'
+        ]);
+
+        $persona = Persona::with(['atleta', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+
+        $this->rolesExistentes = [];
+        $this->mensajeBusqueda = '';
+        $this->tipoMensaje = '';
+
         if ($persona) {
             if ($persona->atleta) {
-                $this->addError('cedula', 'Esta persona ya es un Atleta activo.');
+                $this->resetPersonaData(false);
+                $this->addError('cedula', 'Esta persona ya se encuentra registrada como Atleta en el sistema.');
+                $this->mostrarFormulario = false;
                 return;
             }
+
             $this->personaExiste = true;
             $this->personaId = $persona->id;
-            
-            // Extracción segura del teléfono
+
             $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
 
             $this->fill([
@@ -188,7 +240,48 @@ class Create extends Component
                 'comunidad_id' => $persona->comunidad_id,
                 'direccion' => $persona->direccion,
             ]);
+
+            $this->searchComunidad = '';
+
+            if ($persona->user) {
+                if ($persona->user->hasRole('administrador')) $this->rolesExistentes[] = 'Administrador/Trabajador';
+                if ($persona->user->hasRole('entrenador')) $this->rolesExistentes[] = 'Entrenador';
+            }
+
+            $this->tipoMensaje = 'info';
+            $this->mensajeBusqueda = 'Persona encontrada. Sus datos han sido autocompletados.';
+            if (count($this->rolesExistentes) > 0) {
+                $this->mensajeBusqueda .= ' Esta persona ya tiene un perfil activo como: ' . implode(' y ', $this->rolesExistentes) . '.';
+            }
+            $this->mostrarFormulario = true;
+
+        } else {
+            $this->resetPersonaData(false);
+            $this->tipoMensaje = 'success';
+            $this->mensajeBusqueda = 'Documento disponible. Por favor, complete los datos para registrar al nuevo atleta.';
+            $this->mostrarFormulario = true;
         }
+    }
+
+    protected function resetPersonaData($resetCedula = true)
+    {
+        $this->personaExiste = false;
+        $this->personaId = null;
+        $this->rolesExistentes = [];
+
+        $camposAResetear = [
+            'nombre', 'apellido', 'correo', 'fecha_nacimiento', 'genero_id', 
+            'comunidad_id', 'direccion', 'prefijo_id', 'telefono'
+        ];
+
+        if ($resetCedula) {
+            $camposAResetear[] = 'nacionalidad_id';
+            $camposAResetear[] = 'cedula';
+            $this->mostrarFormulario = false;
+        }
+
+        $this->reset($camposAResetear);
+        $this->resetErrorBag('cedula');
     }
 
     // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
@@ -290,9 +383,10 @@ class Create extends Component
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'nacionalidad_id' => 'required|exists:nacionalidads,id',
-                'cedula' => ['nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
-                'nombre' => 'required|string|max:100', 'apellido' => 'required|string|max:100',
+                'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidads,id' : 'nullable|exists:nacionalidads,id',
+                'cedula' => $this->tipoRegistro === 'cedulado' ? ['required', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()] : 'nullable',
+                'nombre' => 'required|string|max:100', 
+                'apellido' => 'required|string|max:100',
                 'fecha_nacimiento' => 'required|date|before:today',
                 'genero_id' => 'nullable|exists:generos,id',
                 'prefijo_id' => 'nullable|exists:prefijos,id',
@@ -301,7 +395,7 @@ class Create extends Component
                 'direccion' => 'nullable|string|max:150',
                 'foto_perfil' => 'nullable|image|max:2048',
             ]);
-        } 
+        }
         elseif ($this->currentStep === 2) {
             $this->validate([
                 'disciplinas_atleta' => 'required|array|min:1', // Obligatorio elegir al menos 1

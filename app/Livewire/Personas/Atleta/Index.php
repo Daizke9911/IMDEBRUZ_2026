@@ -27,6 +27,9 @@ class Index extends Component
     public $tipoModalRegenerar = 'crear'; 
 
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
+    public $filtroEstatus = '';
 
     #[On('atleta-actualizado')]
     public function recargarTabla()
@@ -37,6 +40,21 @@ class Index extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function updatedFiltroEstatus()
+    {
+        $this->resetPage();
+    }
+
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
     }
 
     public function confirmarEliminacion($id)
@@ -224,45 +242,90 @@ class Index extends Component
         }
     }
 
-    public function render()
+public function render()
     {
-        $atletas = Persona::with(['telefono.prefijo', 'nacionalidad', 'genero', 'atleta.disciplinas', 'user' => function ($query) {
-                $query->withTrashed(); 
-            }])
-            ->has('atleta') 
-            ->when($this->search, function ($query) {
-                $termino = strtolower($this->search);
-                $query->where(function ($q) use ($termino) {
-                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                      ->orWhereHas('atleta.disciplina', function ($disciplinaQuery) use ($termino) {
-                          $disciplinaQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
-                      });
-                });
-            })
-            ->paginate(10)->onEachSide(-2);
+        $query = Persona::with([
+                'telefono.prefijo', 
+                'nacionalidad', 
+                'genero', 
+                'atleta.disciplinas', 
+                'user' => function ($query) {
+                    $query->withTrashed(); 
+                }
+            ])
+            ->has('atleta');
 
-        $atletas->getCollection()->transform(function ($persona) {
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('atleta.disciplinas', function ($disciplinaQuery) use ($termino) {
+                      $disciplinaQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
+
+        if ($this->sortField === 'disciplinas') {
+            $query->orderBy(
+                \Illuminate\Support\Facades\DB::table('disciplina_atletas')
+                    ->join('atletas', 'disciplina_atletas.atleta_id', '=', 'atletas.id')
+                    ->whereColumn('atletas.persona_id', 'personas.id')
+                    ->selectRaw('count(*)'),
+                $this->sortDirection
+            );
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
+        }
+
+        $atletas = $query->get();
+
+        $atletas->transform(function ($persona) {
             $edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;
             $persona->es_mayor_12 = $edad > 12;
             $persona->edad = $edad;
             $user = $persona->user;
             
-            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('entrenador');
-            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
-            $persona->estado_expirado = !$user && $user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('atleta');
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
 
             $telefonoPrincipal = $persona->telefono->first();
             
             $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
                 ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
                 : 'No registrado';
+                
             return $persona;
         });
+
+        if ($this->filtroEstatus !== '') {
+            $atletas = $atletas->filter(function ($persona) {
+                if (!$persona->es_mayor_12) return false; 
+
+                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+                return true;
+            });
+        }
+
+        $paginaActual = $this->getPage();
+        
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
+            $atletas->forPage($paginaActual, 10),
+            $atletas->count(),
+            10,
+            $paginaActual,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+        $paginator->onEachSide(-2);
         
         return view('livewire.personas.atleta.index', [
-            'atletas' => $atletas
+            'atletas' => $paginator
         ])->layout('layouts.app');
     }
 }

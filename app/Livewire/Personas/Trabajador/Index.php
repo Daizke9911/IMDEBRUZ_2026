@@ -2,6 +2,7 @@
  
 namespace App\Livewire\Personas\Trabajador;
 
+use App\Models\Cargo;
 use App\Models\Persona;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
@@ -25,6 +26,10 @@ class Index extends Component
     public $nombreTrabajadorARegenerar = '';
     public $tipoModalRegenerar = 'crear'; // 'crear' o 'restaurar'
 
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
+    public $filtroEstatus = '';
+
     public $search = '';
 
     #[On('entrenador-actualizado')]
@@ -34,6 +39,11 @@ class Index extends Component
     }
 
     public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFiltroEstatus()
     {
         $this->resetPage();
     }
@@ -246,41 +256,71 @@ class Index extends Component
         }
     }
 
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
+    }
+
     public function render()
     {
-        $trabajadores = Persona::with([
+        $query = Persona::with([
                 'telefono.prefijo', 
                 'nacionalidad', 
                 'genero', 
                 'trabajador.cargo',
-                'user' => function ($query) {
-                    $query->withTrashed();
+                'user' => function ($q) {
+                    $q->withTrashed();
                 }
             ])
-            ->has('trabajador')
-            ->when($this->search, function ($query) {
-                $termino = strtolower($this->search);
+            ->has('trabajador');
 
-                $query->where(function ($q) use ($termino) {
-                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                      // NUEVO: Buscamos a través de la relación anidada 'trabajador.cargo'
-                      ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
-                          $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
-                      });
-                });
-            })
-            ->paginate(10)->onEachSide(-2);
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
+                      $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
 
-        $trabajadores->getCollection()->transform(function ($persona) {
-            
+        if ($this->sortField === 'cargo') {
+            $query->orderBy(
+                Cargo::select('nombre_cargo')
+                    ->join('trabajadores', 'cargos.id', '=', 'trabajadores.cargo_id')
+                    ->whereColumn('trabajadores.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } elseif ($this->sortField === 'telefono') {
+            $query->orderBy(
+                \App\Models\Telefono::select('numero')
+                    ->whereColumn('telefonos.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
+        }
+
+        $trabajadores = $query->get(); 
+    
+        $trabajadores->transform(function ($persona) {
             $user = $persona->user;
             
             $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole(['administrador', 'super_administrador']);
             $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
-            $persona->estado_expirado = !$user && $user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
             
+            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
+
             $persona->es_super_admin = $user && !$user->trashed() && $user->hasRole('super_administrador');
             $persona->es_usuario_actual = $user && $user->id === Auth::id();
             
@@ -293,8 +333,29 @@ class Index extends Component
             return $persona;
         });
 
+        if ($this->filtroEstatus !== '') {
+            $trabajadores = $trabajadores->filter(function ($persona) {
+                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+                return true;
+            });
+        }
+
+        $paginaActual = $this->getPage();
+
+        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
+            $trabajadores->forPage($paginaActual, 10),
+            $trabajadores->count(),
+            10,
+            $paginaActual,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+        $paginator->onEachSide(-2);
+
         return view('livewire.personas.trabajador.index', [
-            'trabajadores' => $trabajadores
+            'trabajadores' => $paginator
         ])->layout('layouts.app');
     }
 }

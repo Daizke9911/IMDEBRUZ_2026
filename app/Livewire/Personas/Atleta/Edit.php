@@ -14,7 +14,6 @@ use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\Escuelas_Clubes;
 use App\Models\Comunidad;
-use App\Models\Parroquia;
 use Livewire\Attributes\Computed;
 use App\Models\Representante;
 use Carbon\Carbon;
@@ -55,16 +54,9 @@ class Edit extends Component
     public $estatura, $peso, $talla_zapato, $talla_mono, $talla_franela;
     public $talla_short, $talla_chaqueta, $alergico_medicamentos = false, $especificacion_alergia;
 
-    public $modalComunidad = false;
-    public $mostrarFormParroquia = false;
-    public $parroquias_collection = [];
-    public $nueva_parroquia_nombre = '';
-    public $nueva_parroquia_descripcion = '';
-    public $nueva_parroquia_id = '';
-    public $nueva_comunidad_nombre = '';
-    public $nueva_comunidad_descripcion = '';
-
     public $searchComunidad = '';
+    public $searchDisciplina = '';
+    public $disciplina_seleccionada = '';
 
     public function mount()
     {
@@ -89,44 +81,66 @@ class Edit extends Component
         })->orderBy('comunidad', 'asc')->get();
     }
 
-    public function abrirModalComunidad()
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
     {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
-    }
-
-    public function guardarParroquiaRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
-    }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
-
-        $this->comunidad_id = $comunidad->id;
+        $this->comunidad_id = $id;
         $this->searchComunidad = ''; 
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada exitosamente.');
+    }
+
+    #[On('disciplina-creada')]
+    public function actualizarDisciplina($id)
+    {
+        $this->searchDisciplina = ''; 
+        if (!in_array($id, $this->disciplinas_atleta)) {
+            $this->disciplinas_atleta[] = (int) $id;
+        }
+        $this->disciplina_seleccionada = '';
+    }
+
+    #[Computed]
+    public function disciplinasFiltradas()
+    {
+        return Disciplina::when($this->searchDisciplina, function($query) {
+            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
+        })->orderBy('nombre_disciplina', 'asc')->get();
+    }
+
+    #[On('entrenador-creado')]
+    public function agregarNuevoEntrenador($id)
+    {
+        $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
+        
+        $slotVacioIndex = null;
+        foreach ($this->entrenadores_atleta as $index => $ent) {
+            if (empty($ent['entrenador_id'])) {
+                $slotVacioIndex = $index;
+                break;
+            }
+        }
+
+        if ($slotVacioIndex !== null) {
+            $this->entrenadores_atleta[$slotVacioIndex]['entrenador_id'] = (string) $id;
+            $this->entrenadores_atleta[$slotVacioIndex]['rol'] = 'Principal';
+        } else {
+            $this->entrenadores_atleta[] = ['entrenador_id' => (string) $id, 'rol' => 'Principal'];
+        }
+    }
+
+    public function updatedDisciplinaSeleccionada($value)
+    {
+        if (!empty($value) && !in_array($value, $this->disciplinas_atleta)) {
+            $this->disciplinas_atleta[] = (int) $value;
+        }
+        $this->disciplina_seleccionada = '';
+    }
+
+    public function removerDisciplina($id)
+    {
+        $this->disciplinas_atleta = array_filter($this->disciplinas_atleta, function($val) use ($id) {
+            return $val != $id;
+        });
+        $this->disciplinas_atleta = array_values($this->disciplinas_atleta);
     }
 
     #[On('editar-atleta')]
