@@ -355,8 +355,13 @@ class Edit extends Component
             ]);
         }
     }
-
+    
     public function actualizar()
+    {
+        $this->update();
+    }
+
+    protected function update()
     {
         $this->validateStep();
 

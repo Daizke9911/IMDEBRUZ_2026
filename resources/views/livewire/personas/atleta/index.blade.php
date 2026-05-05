@@ -30,211 +30,211 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('cedula')">
-                            <div class="flex items-center space-x-1">
-                                <span>Cédula</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'cedula')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('nombre')">
-                            <div class="flex items-center space-x-1">
-                                <span>Nombre y Apellido</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'nombre')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplinas')">
-                            <div class="flex items-center space-x-1">
-                                <span>Disciplina</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'disciplinas')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-2 font-semibold min-w-[140px]">
-                            <select wire:model.live="filtroEstatus" class="block w-full border-gray-300 rounded-md text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
-                                <option value="">Todos los Estatus</option>
-                                <option value="activo">Usuario Activo</option>
-                                <option value="en_espera">En Espera</option>
-                                <option value="sin_usuario">Sin Usuario</option>
-                                <option value="expirado">Expirado</option>
-                            </select>
-                        </th>
-                        <th class="p-4 font-semibold text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($atletas as $atleta)
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            
-                            <td class="p-4 text-gray-700 font-medium whitespace-nowrap">
-                                @if($atleta->cedula)
-                                    {{ strtoupper($atleta->nacionalidad->nombre_nacionalidad ?? '') }}-{{ $atleta->cedula }}
-                                @else
-                                    <span class="text-gray-400 italic">Sin cédula</span>
-                                @endif
-                            </td>
-                            
-                            <td class="p-4 text-gray-900 font-medium">
-                                {{ $atleta->nombre }} {{ $atleta->apellido }}
-                            </td>
-                            
-                            <td class="p-4 text-gray-600">
-                                @foreach($atleta->atleta->disciplinas as $disciplina)
-                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-1">
-                                        {{ ucfirst($disciplina->nombre_disciplina) }}
-                                    </span>
-                                @endforeach
-                            </td>
-                            
-                            <td class="p-4 text-gray-600">
-                                @if(!$atleta->es_mayor_12)
-                                    <div class="relative group flex items-center bg-gray-100 rounded-lg">
-                                        <p class="mx-auto text-gray-500 text-xs font-semibold py-1">Menor de Edad ({{$atleta->edad}} años)</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Por políticas del sistema, los menores de 12 años no pueden tener acceso al sistema.
-                                        </div>
-                                    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-24">
 
-                                @elseif($atleta->estado_sin_usuario)
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                        <p><i class='bx bx-user-x mr-1'></i> Sin Usuario</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            No tiene acceso como atleta al sistema.
-                                        </div>
-                                    </div>
-                                    
-                                @elseif($atleta->estado_en_espera) 
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
-                                        <p><i class='bx bx-time-five mr-1'></i> En Espera</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            El usuario debe ingresar y cambiar su contraseña. Tiene 48 horas de vigencia.
-                                        </div>
-                                    </div>
-                                    
-                                @elseif($atleta->estado_expirado)
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
-                                        <p><i class='bx bx-block mr-1'></i> Expirado</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Pasaron más de 2 días sin que el usuario cambiara su contraseña. Debe regenerar el acceso.
-                                        </div>
-                                    </div>
-                                    
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl" wire:click="sortBy('cedula')">
+                        <div class="flex items-center space-x-1">
+                            <span>Cédula</span>
+                            <span class="text-gray-400 group-hover:text-gray-600">
+                                @if($sortField === 'cedula')
+                                    <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
                                 @else
-                                    <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
-                                        <p><i class='bx bx-check-shield mr-1'></i> Usuario Activo</p>
-                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
-                                            Atleta con cuenta activa.
-                                        </div>
-                                    </div>
+                                    <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
                                 @endif
-                            </td>
-                            
-                            <td class="p-4">
-                                <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('personas.atletas.show', $atleta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
-                                        <i class='bx bx-show text-xl'></i>
-                                    </a>
-                                    <button wire:click="$dispatch('editar-atleta', { id: {{ $atleta->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Atleta">
-                                        <i class='bx bx-edit text-xl'></i>
+                            </span>
+                        </div>
+                    </th>
+                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('nombre')">
+                        <div class="flex items-center space-x-1">
+                            <span>Nombre y Apellido</span>
+                            <span class="text-gray-400 group-hover:text-gray-600">
+                                @if($sortField === 'nombre')
+                                    <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                @else
+                                    <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                @endif
+                            </span>
+                        </div>
+                    </th>
+                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplinas')">
+                        <div class="flex items-center space-x-1">
+                            <span>Disciplina</span>
+                            <span class="text-gray-400 group-hover:text-gray-600">
+                                @if($sortField === 'disciplinas')
+                                    <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                @else
+                                    <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                @endif
+                            </span>
+                        </div>
+                    </th>
+                    <th class="p-2 font-semibold min-w-[140px]">
+                        <select wire:model.live="filtroEstatus" class="block w-full border-gray-300 rounded-md text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                            <option value="">Todos los Estatus</option>
+                            <option value="activo">Usuario Activo</option>
+                            <option value="en_espera">En Espera</option>
+                            <option value="sin_usuario">Sin Usuario</option>
+                            <option value="expirado">Expirado</option>
+                        </select>
+                    </th>
+                    <th class="p-4 font-semibold text-center rounded-tr-xl">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 bg-white">
+                @forelse($atletas as $atleta)
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        
+                        <td class="p-4 text-gray-700 font-medium whitespace-nowrap">
+                            @if($atleta->cedula)
+                                {{ strtoupper($atleta->nacionalidad->nombre_nacionalidad ?? '') }}-{{ $atleta->cedula }}
+                            @else
+                                <span class="text-gray-400 italic">Sin cédula</span>
+                            @endif
+                        </td>
+                        
+                        <td class="p-4 text-gray-900 font-medium">
+                            {{ $atleta->nombre }} {{ $atleta->apellido }}
+                        </td>
+                        
+                        <td class="p-4 text-gray-600">
+                            @foreach($atleta->atleta->disciplinas as $disciplina)
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-1">
+                                    {{ ucfirst($disciplina->nombre_disciplina) }}
+                                </span>
+                            @endforeach
+                        </td>
+                        
+                        <td class="p-4 text-gray-600">
+                            @if(!$atleta->es_mayor_12)
+                                <div class="relative group flex items-center bg-gray-100 rounded-lg">
+                                    <p class="mx-auto text-gray-500 text-xs font-semibold py-1">Menor de Edad ({{$atleta->edad}} años)</p>
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                        Por políticas del sistema, los menores de 12 años no pueden tener acceso al sistema.
+                                    </div>
+                                </div>
+
+                            @elseif($atleta->estado_sin_usuario)
+                                <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                    <p><i class='bx bx-user-x mr-1'></i> Sin Usuario</p>
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                        No tiene acceso como atleta al sistema.
+                                    </div>
+                                </div>
+                                
+                            @elseif($atleta->estado_en_espera) 
+                                <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 border border-yellow-200">
+                                    <p><i class='bx bx-time-five mr-1'></i> En Espera</p>
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                        El usuario debe ingresar y cambiar su contraseña. Tiene 48 horas de vigencia.
+                                    </div>
+                                </div>
+                                
+                            @elseif($atleta->estado_expirado)
+                                <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                    <p><i class='bx bx-block mr-1'></i> Expirado</p>
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                        Pasaron más de 2 días sin que el usuario cambiara su contraseña. Debe regenerar el acceso.
+                                    </div>
+                                </div>
+                                
+                            @else
+                                <div class="relative group px-2 inline-flex items-center text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                    <p><i class='bx bx-check-shield mr-1'></i> Usuario Activo</p>
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 text-center shadow-lg pointer-events-none">
+                                        Atleta con cuenta activa.
+                                    </div>
+                                </div>
+                            @endif
+                        </td>
+                        
+                        <td class="p-4">
+                            <div class="flex items-center justify-center space-x-3">
+                                <a href="{{ route('personas.atletas.show', $atleta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Detalles">
+                                    <i class='bx bx-show text-xl'></i>
+                                </a>
+                                <button wire:click="$dispatch('editar-atleta', { id: {{ $atleta->id }} })" class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Atleta">
+                                    <i class='bx bx-edit text-xl'></i>
+                                </button>
+                                
+                                <div x-data="{ open: false }" class="relative inline-block text-left">
+                                    <button @click="open = !open" @click.outside="open = false" 
+                                        class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
+                                        <i class='bx bx-chevron-down text-lg text-slate-500' :class="{'rotate-180': open, 'rotate-0': !open}" style="transition: transform 0.2s;"></i>
                                     </button>
-                                    
-                                    <div x-data="{ open: false }" class="relative inline-block text-left">
-                                        <button @click="open = !open" @click.outside="open = false" 
-                                            class="inline-flex items-center justify-center p-1 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200 transition-colors">
-                                            <i class='bx bx-chevron-down text-lg text-slate-500' :class="{'rotate-180': open, 'rotate-0': !open}" style="transition: transform 0.2s;"></i>
-                                        </button>
 
-                                        <div x-show="open" style="display: none;"
-                                            x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100"
-                                            x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95"
-                                            class="absolute right-0 z-20 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                            
-                                            <div class="py-1">
-                                                @if($atleta->es_mayor_12)
-                                                    
-                                                    @if($atleta->estado_sin_usuario)
-                                                        <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'crear')"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
-                                                            <i class='bx bx-user-plus mr-2 text-lg'></i> Habilitar Acceso
-                                                        </button>
+                                    <div x-show="open" style="display: none;"
+                                        x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100"
+                                        x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95"
+                                        class="absolute right-0 z-50 w-48 mt-2 origin-top-right bg-white border border-slate-100 rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                        
+                                        <div class="py-1">
+                                            @if($atleta->es_mayor_12)
+                                                
+                                                @if($atleta->estado_sin_usuario)
+                                                    <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'crear')"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
+                                                        <i class='bx bx-user-plus mr-2 text-lg'></i> Habilitar Acceso
+                                                    </button>
 
-                                                    @elseif($atleta->estado_en_espera)
-                                                        <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
-                                                            <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
-                                                        </button>
+                                                @elseif($atleta->estado_en_espera)
+                                                    <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                        <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
+                                                    </button>
 
-                                                    @elseif($atleta->estado_expirado)
-                                                        <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'restaurar')"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
-                                                            <i class='bx bx-refresh mr-2 text-lg'></i> Regenerar Acceso
-                                                        </button>
-                                                        <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
-                                                            <i class='bx bx-trash mr-2 text-lg'></i> Revocar Cuenta
-                                                        </button>
+                                                @elseif($atleta->estado_expirado)
+                                                    <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'restaurar')"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
+                                                        <i class='bx bx-refresh mr-2 text-lg'></i> Regenerar Acceso
+                                                    </button>
+                                                    <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+                                                        <i class='bx bx-trash mr-2 text-lg'></i> Revocar Cuenta
+                                                    </button>
 
-                                                    @else
-                                                        <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
-                                                            @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors text-left">
-                                                            <i class='bx bx-user-x mr-2 text-lg'></i> Revocar Acceso
-                                                        </button>
-                                                    @endif
-                                                    
-                                                    <hr class="border-slate-100 my-1">
+                                                @else
+                                                    <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
+                                                        @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors text-left">
+                                                        <i class='bx bx-user-x mr-2 text-lg'></i> Revocar Acceso
+                                                    </button>
                                                 @endif
+                                                
+                                                <hr class="border-slate-100 my-1">
+                                            @endif
 
-                                                <button wire:click="confirmarEliminacion({{ $atleta->id }})"
-                                                    @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left">
-                                                    <i class='bx bx-trash mr-2 text-lg'></i> Eliminar Atleta
-                                                </button>
-                                            </div>
+                                            <button wire:click="confirmarEliminacion({{ $atleta->id }})"
+                                                @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 text-left">
+                                                <i class='bx bx-trash mr-2 text-lg'></i> Eliminar Atleta
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="p-12 text-center text-gray-500">
-                                <div class="flex flex-col items-center">
-                                    <i class='bx bx-group text-5xl mb-3 text-teal-200'></i>
-                                    <p class="text-lg font-medium text-gray-700">No hay atletas registrados</p>
-                                    <p class="text-sm mt-1">Haz clic en "Nuevo Atleta" para comenzar.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="p-12 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <i class='bx bx-group text-5xl mb-3 text-teal-200'></i>
+                                <p class="text-lg font-medium text-gray-700">No hay atletas registrados</p>
+                                <p class="text-sm mt-1">Haz clic en "Nuevo Atleta" para comenzar.</p>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    
         @if($atletas->hasPages())
-            <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl">
                 {{ $atletas->links() }}
             </div>
         @endif
+
     </div>
 
     <livewire:personas.atleta.edit />

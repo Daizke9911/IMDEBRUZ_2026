@@ -8,9 +8,9 @@
                 <p class="text-sm text-gray-500 mt-1">Creación del perfil técnico y profesional paso a paso.</p>
             </div>
         </div>
-        <a href="{{ route('personas.entrenadores.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
+        <button type="button" wire:click="verificarSalida" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
             <i class='bx bx-arrow-back mr-1'></i> Volver
-        </a>
+        </button>
     </div>
 
     {{-- STEPPER DE PROGRESO (BUG VISUAL REPARADO) --}}
@@ -312,5 +312,6 @@
 
     <livewire:components.modals.create-comunidades />
     <livewire:components.modals.create-disciplinas />
+    <livewire:components.modals.confirmar-salida />
 
 </div>

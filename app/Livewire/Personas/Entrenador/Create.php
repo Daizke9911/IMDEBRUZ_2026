@@ -271,7 +271,27 @@ class Create extends Component
         ];
     }
 
+    public function verificarSalida()
+    {
+        $tieneDatos = $this->currentStep > 1 || 
+                      !empty($this->cedula) || 
+                      !empty($this->nombre) || 
+                      !empty($this->apellido) || 
+                      !empty($this->fecha_nacimiento);
+
+        if ($tieneDatos) {
+            $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.entrenadores.index');
+        } else {
+            $this->redirectRoute('personas.entrenadores.index', navigate: true);
+        }
+    }
+
     public function guardar()
+    {
+        $this->store();
+    }
+
+    protected function store()
     {
         $this->validate([
             'nacionalidad_id' => 'required|exists:nacionalidads,id',

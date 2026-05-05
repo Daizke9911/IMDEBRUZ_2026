@@ -440,7 +440,27 @@ class Create extends Component
         }
     }
 
+    public function verificarSalida()
+    {
+        $tieneDatos = $this->currentStep > 1 || 
+                      !empty($this->cedula) || 
+                      !empty($this->nombre) || 
+                      !empty($this->apellido) || 
+                      !empty($this->fecha_nacimiento);
+
+        if ($this->tipoRegistro !== null && $tieneDatos) {
+            $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.atletas.index');
+        } else {
+            $this->redirectRoute('personas.atletas.index', navigate: true);
+        }
+    }
+
     public function guardar()
+    {
+        $this->store();
+    }
+
+    protected function store()
     {
         $this->validateStep();
 

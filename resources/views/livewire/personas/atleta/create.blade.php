@@ -2,13 +2,16 @@
     
     {{-- CABECERA --}}
     <div class="mb-6 flex items-center justify-between">
-        <div>
-            <h2 class="text-2xl font-bold text-slate-800">Registro de Atleta</h2>
-            <p class="text-sm text-gray-500 mt-1">Creación del expediente deportivo paso a paso.</p>
+        <div class="flex items-center gap-3">
+            <i class="bx bx-run text-6xl text-blue-400 bg-white rounded-full p-1 border-2 border-blue-500"></i>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Registro de Atleta</h2>
+                <p class="text-sm text-gray-500 mt-1">Creación del expediente deportivo paso a paso.</p>
+            </div>
         </div>
-        <a href="{{ route('personas.atletas.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
+        <button type="button" wire:click="verificarSalida" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
             <i class='bx bx-arrow-back mr-1'></i> Volver
-        </a>
+        </button>
     </div>
 
     {{-- PANTALLA DE SELECCIÓN DE TIPO DE REGISTRO --}}
@@ -518,5 +521,6 @@
     <livewire:components.modals.create-comunidades />
     <livewire:components.modals.create-disciplinas />
     <livewire:components.modals.create-entrenadores />
+    <livewire:components.modals.confirmar-salida />
 
 </div>

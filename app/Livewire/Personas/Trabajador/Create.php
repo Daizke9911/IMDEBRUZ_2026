@@ -282,6 +282,20 @@ class Create extends Component
         $this->resetErrorBag('cedula');
     }
 
+    public function verificarSalida()
+    {
+        $tieneDatos = !empty($this->cedula) || 
+                      !empty($this->nombre) || 
+                      !empty($this->apellido) || 
+                      !empty($this->fecha_nacimiento);
+
+        if ($tieneDatos) {
+            $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.trabajadores.index');
+        } else {
+            $this->redirectRoute('personas.trabajadores.index', navigate: true);
+        }
+    }
+
     public function guardar()
     {
         $this->store();

@@ -47,13 +47,13 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('cedula')">
-                            <div class="flex items-center space-x-1">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-24">
+
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl" wire:click="sortBy('cedula')">
+                        <div class="flex items-center space-x-1">
                                 <span>Cédula</span>
                                 <span class="text-gray-400 group-hover:text-gray-600">
                                     @if($sortField === 'cedula')
@@ -109,10 +109,10 @@
                                 <option value="expirado">Expirado</option>
                             </select>
                         </th>
-                        <th class="p-4 font-semibold text-center">Acciones</th>
+                    <th class="p-4 font-semibold text-center rounded-tr-xl">Acciones</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($trabajadores as $trabajador)
                         <tr class="hover:bg-slate-50 transition-colors">
                             
@@ -261,13 +261,13 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
         
         @if($trabajadores->hasPages())
-            <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl">
                 {{ $trabajadores->links() }}
             </div>
         @endif
+
     </div>
 
     <livewire:personas.trabajador.edit />

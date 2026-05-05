@@ -198,6 +198,11 @@ class Edit extends Component
 
     public function actualizar()
     {
+        $this->update();
+    }
+
+    protected function update()
+    {
         $persona = Persona::with('trabajador')->findOrFail($this->personaId);
 
         if (!$persona->trabajador) {
@@ -213,7 +218,7 @@ class Edit extends Component
             'fecha_nacimiento' => 'required|date|before:today',
             'genero_id' => 'required|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
-            'telefono' => 'nullable|string|digits_between:6,8',
+            'telefono' => 'nullable|numeric|digits_between:6,8',
             
             'comunidad_id' => 'nullable|exists:comunidads,id',
             'direccion' => 'nullable|string|max:150',

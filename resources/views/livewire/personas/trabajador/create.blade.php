@@ -2,6 +2,7 @@
     
     <livewire:components.modals.create-cargos />
     <livewire:components.modals.create-comunidades />
+    <livewire:components.modals.confirmar-salida />
 
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -11,9 +12,9 @@
                 <p class="text-sm text-gray-500 mt-1">La contraseña temporal será el número de cédula del trabajador.</p>
             </div>
         </div>
-        <a href="{{ route('personas.trabajadores.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
+        <button type="button" wire:click="verificarSalida" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
             <i class='bx bx-arrow-back mr-1'></i> Volver
-        </a>
+        </button>
     </div>
 
     <form wire:submit="guardar">

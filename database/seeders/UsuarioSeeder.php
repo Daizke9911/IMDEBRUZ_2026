@@ -36,6 +36,7 @@ class UsuarioSeeder extends Seeder
 
         $disciplinaFutbolId = Disciplina::where('nombre_disciplina', 'futbol')->value('id') ?? Disciplina::first()->id ?? 1;
         $disciplinaBasquetId = Disciplina::where('nombre_disciplina', 'basquet')->value('id') ?? $disciplinaFutbolId;
+        $cargoAdministradorId = Cargo::where('nombre_cargo', 'secretario/a')->value('id') ?? Cargo::first()->id ?? 1;
 
         $usuariosSeed = [
             [
@@ -85,6 +86,86 @@ class UsuarioSeeder extends Seeder
                 'rol' => 'super_administrador',
                 'perfil' => 'trabajador',
                 'datos_perfil' => ['cargo_id' => Cargo::where('nombre_cargo', 'promotor/ra')->value('id')],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Siete', 'cedula' => '56789012', 'nacionalidad_id' => 1, 'correo' => 'usuario7@example.com', 'fecha_nacimiento' => '1996-07-07', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Calle Siete 7'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '7234567'],
+                'credenciales' => ['password' => 'adminpass1', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Ocho', 'cedula' => '67890123', 'nacionalidad_id' => 1, 'correo' => 'usuario8@example.com', 'fecha_nacimiento' => '1997-08-08', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Avenida Ocho 8'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '8234567'],
+                'credenciales' => ['password' => 'adminpass2', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Nueve', 'cedula' => '78901234', 'nacionalidad_id' => 1, 'correo' => 'usuario9@example.com', 'fecha_nacimiento' => '1998-09-09', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Boulevard Nueve 9'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '9234567'],
+                'credenciales' => ['password' => 'adminpass3', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Diez', 'cedula' => '89012345', 'nacionalidad_id' => 1, 'correo' => 'usuario10@example.com', 'fecha_nacimiento' => '1999-10-10', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Calle Diez 10'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1034567'],
+                'credenciales' => ['password' => 'adminpass4', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Once', 'cedula' => '90123456', 'nacionalidad_id' => 1, 'correo' => 'usuario11@example.com', 'fecha_nacimiento' => '2000-11-11', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Avenida Once 11'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1134567'],
+                'credenciales' => ['password' => 'adminpass5', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Doce', 'cedula' => '01234567', 'nacionalidad_id' => 1, 'correo' => 'usuario12@example.com', 'fecha_nacimiento' => '2001-12-12', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Boulevard Doce 12'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1234568'],
+                'credenciales' => ['password' => 'adminpass6', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Trece', 'cedula' => '11234567', 'nacionalidad_id' => 1, 'correo' => 'usuario13@example.com', 'fecha_nacimiento' => '2002-01-13', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Calle Trece 13'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1334567'],
+                'credenciales' => ['password' => 'adminpass7', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Catorce', 'cedula' => '21234567', 'nacionalidad_id' => 1, 'correo' => 'usuario14@example.com', 'fecha_nacimiento' => '2003-02-14', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Avenida Catorce 14'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1434567'],
+                'credenciales' => ['password' => 'adminpass8', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Quince', 'cedula' => '31234567', 'nacionalidad_id' => 1, 'correo' => 'usuario15@example.com', 'fecha_nacimiento' => '2004-03-15', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Boulevard Quince 15'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1534567'],
+                'credenciales' => ['password' => 'adminpass9', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
+            ],
+            [
+                'persona' => ['nombre' => 'Usuario', 'apellido' => 'Dieciseis', 'cedula' => '41234567', 'nacionalidad_id' => 1, 'correo' => 'usuario16@example.com', 'fecha_nacimiento' => '2005-04-16', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Calle Dieciseis 16'],
+                'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '1634567'],
+                'credenciales' => ['password' => 'adminpass10', 'primera_sesion' => false, 'cambiar_contrasena' => false],
+                'rol' => 'administrador',
+                'perfil' => 'trabajador',
+                'datos_perfil' => ['cargo_id' => $cargoAdministradorId],
             ],
         ];
 

@@ -190,9 +190,9 @@
                     
                     <a href="{{ route('actividades.escuelas.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg transition-colors"
-                        :class="{{ request()->routeIs('personas.trabajadores.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
+                        :class="{{ request()->routeIs('actividades.escuelas.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
                         <i class='bx bx-group text-lg mr-2' 
-                           :class="{{ request()->routeIs('personas.trabajadores.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
+                           :class="{{ request()->routeIs('actividades.escuelas.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
                         Escuelas / Clubes
                     </a>
 
