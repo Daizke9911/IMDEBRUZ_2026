@@ -94,13 +94,13 @@ new #[Layout('layouts.guest')] class extends Component
                     
                     {{-- REDES SOCIALES --}}
                     <div class="mt-6 flex justify-center items-center space-x-6 w-full pt-4 border-t border-gray-100">
-                        <a href="#" target="_blank" class="text-gray-400 hover:text-pink-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Instagram">
+                        <a href="https://www.instagram.com/imdebruzbruzual/" target="_blank" class="text-gray-400 hover:text-pink-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Instagram">
                             <i class='bx bxl-instagram text-3xl'></i>
                         </a>
-                        <a href="#" target="_blank" class="text-gray-400 hover:text-blue-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Facebook">
+                        <a href="https://www.facebook.com/imdebruz.bruzual.5/" target="_blank" class="text-gray-400 hover:text-blue-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Facebook">
                             <i class='bx bxl-facebook-circle text-3xl'></i>
                         </a>
-                        <a href="#" target="_blank" class="text-gray-400 hover:text-black transform hover:scale-110 transition-all duration-300" title="Síguenos en TikTok">
+                        <a href="https://www.tiktok.com/@imdebruz.bruzual?_r=1&_t=ZS-96p9EOEr8BF" target="_blank" class="text-gray-400 hover:text-black transform hover:scale-110 transition-all duration-300" title="Síguenos en TikTok">
                             <i class='bx bxl-tiktok text-3xl'></i>
                         </a>
                     </div>
