@@ -100,7 +100,7 @@ class Index extends Component
 
             if ($persona->user->roles()->count() === 0) {
                 $persona->user->delete();
-                $persona->telefono->delete();
+                $persona->telefono()->delete();
                 $persona->delete();
                 $mensajeExito = 'Entrenador y todos sus accesos han sido eliminados por completo del sistema.';
             } else {
@@ -112,7 +112,41 @@ class Index extends Component
         }
 
         $this->cerrarModalEliminar();
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
+        $this->dispatch('entrenador-eliminado', mensaje: $mensajeExito, undo_id: $persona->id);
+    }
+
+    #[On('deshacer-eliminacion-entrenador')]
+    public function restaurarEntrenador($id)
+    {
+        $persona = Persona::withTrashed()->find($id);
+
+        if ($persona) {
+            // Restauramos la persona
+            $persona->restore();
+
+            // Restauramos sus relaciones básicas
+            if ($persona->entrenador()->withTrashed()->exists()) {
+                $persona->entrenador()->withTrashed()->restore();
+            }
+            if ($persona->telefono()->withTrashed()->exists()) {
+                $persona->telefono()->withTrashed()->restore();
+            }
+
+            // Restauramos el usuario y LE DEVOLVEMOS EL ROL
+            if ($persona->user()->withTrashed()->exists()) {
+                $user = $persona->user()->withTrashed()->first();
+                $user->restore();
+                
+                // º112Le reasignamos el rol que le habíamos quitado
+                if (!$user->hasRole('entrenador')) {
+                    $user->assignRole('entrenador');
+                }
+            }
+
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Se ha deshecho la acción y el entrenador ha sido restaurado exitosamente.');
+            
+            $this->resetPage();
+        }
     }
 
     protected function eliminarCuenta()

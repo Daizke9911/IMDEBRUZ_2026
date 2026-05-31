@@ -28,20 +28,20 @@ new #[Layout('layouts.guest')] class extends Component
 
     <div class="flex flex-col justify-between h-screen w-full lg:w-[45%] transition-all duration-700 ease-in-out overflow-auto">
         
-        <div class="w-full h-28 bg-blue-600 border-b-2 border-x-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full flex flex-col items-center lg:items-start justify-center">
-            <img src="{{ asset('img/logo_recordato_imdebruz.png') }}" alt="IMDEBRUZ Logo" class="flex h-24 mb-4 mx-auto px-2">
+        <div class="w-full h-10 bg-blue-600 border-b-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full flex flex-col items-center lg:items-start justify-center">
         </div>
 
-        <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-12 flex flex-col bg-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
-            <div class="flex flex-col items-center mx-auto mb-6 ">
-                <h2 class="text-3xl font-bold mb-4 text-center text-gray-800">Iniciar Sesión</h2>
-                <p class="text-sm text-gray-700 text-center">Bienvenido de Vuelta</p>
+        <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-10 flex flex-col bg-gray-50 border-y-8 border-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
+            <div class="flex flex-col items-center mx-auto ">
+                <a href="{{ route('login') }}">
+                    <img src="{{ asset('img/logo_recordato_imdebruz_azul.png') }}" alt="IMDEBRUZ Logo" class="flex h-24 mb-4 mx-auto px-2">
+                </a>
             </div>
             
-            <form wire:submit="login" class="my-auto">
+            <form wire:submit="login" class="my-auto" x-data="{showPassword: false}">
                 <div class="relative mt-4">
                     <input wire:model="form.cedula" type="text" id="cedula" name="cedula" 
-                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-md text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
+                        class="bg-white peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-md text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
                         placeholder=" " required autofocus autocomplete="username" />
                     
                     <label for="cedula" 
@@ -55,12 +55,16 @@ new #[Layout('layouts.guest')] class extends Component
                 </div>
 
                 <div class="relative mt-5">
-                    <input wire:model="form.password" type="password" id="password" name="password" 
-                        class="peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-sm text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
+
+                    <input wire:model="form.password" :type="showPassword ? 'text' : 'password'"  id="password" name="password" 
+                        class="bg-white peer block w-full rounded-lg border border-gray-300 bg-transparent px-4 pb-2.5 pt-6 text-md text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600" 
                         placeholder=" " required autocomplete="current-password" />
+                    <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700 outline-none">
+                        <i class='bx text-xl' :class="showPassword ? 'bx-hide' : 'bx-show'"></i>
+                    </button>
                     
                     <label for="password" 
-                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-sm text-gray-500 duration-300 
+                        class="absolute left-4 top-4 z-10 origin-[0] -translate-y-3 scale-75 transform cursor-text text-md text-gray-500 duration-300 
                         peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 
                         peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
                         Contraseña
@@ -87,11 +91,24 @@ new #[Layout('layouts.guest')] class extends Component
                             {{ __('Forgot your password?') }}
                         </a>
                     @endif
+                    
+                    {{-- REDES SOCIALES --}}
+                    <div class="mt-6 flex justify-center items-center space-x-6 w-full pt-4 border-t border-gray-100">
+                        <a href="#" target="_blank" class="text-gray-400 hover:text-pink-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Instagram">
+                            <i class='bx bxl-instagram text-3xl'></i>
+                        </a>
+                        <a href="#" target="_blank" class="text-gray-400 hover:text-blue-600 transform hover:scale-110 transition-all duration-300" title="Síguenos en Facebook">
+                            <i class='bx bxl-facebook-circle text-3xl'></i>
+                        </a>
+                        <a href="#" target="_blank" class="text-gray-400 hover:text-black transform hover:scale-110 transition-all duration-300" title="Síguenos en TikTok">
+                            <i class='bx bxl-tiktok text-3xl'></i>
+                        </a>
+                    </div>
                 </div>
             </form>
         </div>
 
-        <div class="flex items-center justify-center text-sm text-white text-center bg-blue-600 w-full h-20 shadow-inner shadow-blue-700 border-t-2 border-x-2 border-white rounded-t-full">
+        <div class="flex items-center justify-center text-sm text-white text-center bg-blue-600 w-full h-10 shadow-inner shadow-blue-700 border-t-2 border-t-white rounded-t-full">
         </div>
 
     </div>

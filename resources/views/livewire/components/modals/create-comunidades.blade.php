@@ -1,5 +1,12 @@
 <div>
-    <div x-data="{ open: @entangle('abierto') }" x-show="open" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+    <div x-data="{ open: @entangle('abierto') }" 
+         x-show="open" 
+         @keydown.escape.window="open = false"
+         class="relative z-[60]" 
+         aria-labelledby="modal-title" 
+         role="dialog" 
+         aria-modal="true" 
+         style="display: none;">
         
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
 
@@ -13,7 +20,16 @@
                     
                     <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                         <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class='bx bx-buildings mr-2 text-teal-600'></i> Registrar Comunidad Rápida</h3>
-                        <button wire:click="$set('abierto', false)" class="text-gray-400 hover:text-red-500"><i class='bx bx-x text-2xl'></i></button>
+                        
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            
+                            <button wire:click="$set('abierto', false)" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                                <i class='bx bx-x text-2xl'></i>
+                            </button>
+                        </div>
                     </div>
                     
                     <div class="px-6 py-6 overflow-y-auto max-h-[70vh]">

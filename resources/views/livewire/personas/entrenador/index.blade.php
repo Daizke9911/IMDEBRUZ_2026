@@ -309,7 +309,7 @@
                                 </h3>
                                 <div class="mt-2">
                                     <p class="text-sm text-gray-500">
-                                        ¿Estás seguro de que deseas {{ $tipoModalRegenerar === 'crear' ? 'generar' : 'restaurar' }} las credenciales de acceso al sistema para este trabajador? 
+                                        ¿Estás seguro de que deseas {{ $tipoModalRegenerar === 'crear' ? 'generar' : 'restaurar' }} las credenciales de acceso al sistema para este entrenador? 
                                         <br><br> 
                                         <span class="font-medium text-blue-700 bg-blue-50 px-2 py-1 rounded-md inline-block">
                                             <i class='bx bx-info-circle mr-1'></i> Su contraseña temporal será su número de cédula.
@@ -337,6 +337,67 @@
 
             </div>
         </div>
+    </div>
+    
+    <style>
+        /* Animación pura en CSS para la barra de progreso */
+        .animate-consume {
+            animation: consume 8s linear forwards;
+        }
+        
+        @keyframes consume {
+            0% { width: 100%; }
+            100% { width: 0%; }
+        }
+    </style>
+
+    <div x-data="{
+            alertas: [],
+            agregarAlerta(mensaje, undo_id) {
+                const id = Date.now();
+                this.alertas.push({ id, mensaje, undo_id });
+                
+                // Auto-eliminar después de 8 segundos exactos (lo que dura la barra)
+                setTimeout(() => { this.eliminarAlerta(id) }, 8000);
+            },
+            eliminarAlerta(id) {
+                this.alertas = this.alertas.filter(a => a.id !== id);
+            }
+        }"
+        @entrenador-eliminado.window="agregarAlerta($event.detail.mensaje, $event.detail.undo_id)"
+        class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none">
+
+        <template x-for="alerta in alertas" :key="alerta.id">
+            <div x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-6"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-90"
+                class="relative overflow-hidden bg-emerald-500 border-emerald-700 text-slate-100 px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-4 pointer-events-auto min-w-[300px] max-w-md">
+                
+                <div class="absolute bottom-0 left-0 h-1.5 bg-slate-700 w-full">
+                    <div class="h-full bg-teal-400 animate-consume shadow-[0_0_10px_rgba(45,212,191,0.5)]"></div>
+                </div>
+
+                <div class="flex-shrink-0">
+                    <i class='bx bx-check-circle text-3xl text-slate-100'></i>
+                </div>
+
+                <div class="flex-1 flex flex-col pt-1 pb-2">
+                    <span class="font-medium text-white" x-text="alerta.mensaje"></span>
+                    
+                    <button @click="$wire.restaurarEntrenador(alerta.undo_id); eliminarAlerta(alerta.id)" 
+                            class="mt-2 w-fit text-xs font-bold uppercase tracking-widest text-slate-100 hover:text-teal-300 transition-colors flex items-center focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 focus:ring-offset-slate-800 rounded px-1 -ml-1">
+                        <i class='bx bx-undo mr-1.5 text-base'></i> Deshacer acción
+                    </button>
+                </div>
+
+                <button @click="eliminarAlerta(alerta.id)" class="text-slate-100/80 hover:text-white transition-colors self-start -mt-2 -mr-2 p-1 focus:outline-none">
+                    <i class='bx bx-x text-2xl'></i>
+                </button>
+            </div>
+        </template>
     </div>
 
 </div>

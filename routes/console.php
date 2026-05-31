@@ -9,13 +9,13 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+//PARA NO FUNDIR LA MEMORIA DEL SERVIDOR
 Schedule::call(function () {
-    $usuariosVencidos = User::where('created_at', '<', now()->subDays(2))
+    User::where('created_at', '<', now()->subDays(2))
         ->where('cambiar_contrasena', false)
-        ->get();
-
-    foreach ($usuariosVencidos as $usuario) {
-        $usuario->delete();
-    }
-
+        ->chunkById(100, function ($usuariosVencidos) {
+            foreach ($usuariosVencidos as $usuario) {
+                $usuario->delete();
+            }
+        });
 })->daily();

@@ -8,6 +8,7 @@ use App\Models\Parroquia;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\On;
 
 class Index extends Component
 {
@@ -15,6 +16,8 @@ class Index extends Component
 
     // Buscador y Paginación
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
 
     // Estado de la Interfaz
     public $modo = 'crear'; // Puede ser: 'crear', 'editar', 'ver'
@@ -49,6 +52,24 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function sortBy($field)
+    {
+        // Si hacemos clic en el mismo campo, invertimos la dirección
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // Si es un campo nuevo, ordenamos de forma ascendente por defecto
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
+    }
+
+    #[On('comunidad-creada')]
+    public function actualizarComunidad($id)
+    {
+        $this->comunidad_id = $id;
+        $this->searchComunidad = ''; 
+    }
     #[Computed]
     public function comunidades()
     {
@@ -157,47 +178,6 @@ class Index extends Component
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Instalación eliminada correctamente.');
     }
 
-    // --- MODAL DE CREACIÓN RÁPIDA DE COMUNIDAD ---
-    public function abrirModalComunidad()
-    {
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion', 'nueva_parroquia_id', 'nueva_comunidad_nombre', 'nueva_comunidad_descripcion', 'mostrarFormParroquia']);
-        $this->resetErrorBag();
-        $this->modalComunidad = true;
-    }
-
-    public function guardarParroquiaRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_nombre' => 'required|string|max:100|unique:parroquias,parroquia',
-            'nueva_parroquia_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $parroquia = Parroquia::create(['parroquia' => $this->nueva_parroquia_nombre, 'descripcion' => $this->nueva_parroquia_descripcion]);
-
-        $this->parroquias_collection = Parroquia::orderBy('parroquia', 'asc')->get();
-        $this->nueva_parroquia_id = $parroquia->id;
-        $this->mostrarFormParroquia = false;
-        $this->reset(['nueva_parroquia_nombre', 'nueva_parroquia_descripcion']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Parroquia creada y seleccionada.');
-    }
-
-    public function guardarComunidadRapida()
-    {
-        $this->validate([
-            'nueva_parroquia_id' => 'required|exists:parroquias,id',
-            'nueva_comunidad_nombre' => 'required|string|max:100|unique:comunidads,comunidad',
-            'nueva_comunidad_descripcion' => 'nullable|string|max:255',
-        ]);
-
-        $comunidad = Comunidad::create(['parroquia_id' => $this->nueva_parroquia_id, 'comunidad' => $this->nueva_comunidad_nombre, 'descripcion' => $this->nueva_comunidad_descripcion]);
-
-        $this->comunidad_id = $comunidad->id;
-        $this->searchComunidad = ''; 
-        $this->modalComunidad = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Comunidad registrada exitosamente.');
-    }
-
     public function render()
     {
         $instalaciones = Instalaciones::with('comunidad')
@@ -207,7 +187,7 @@ class Index extends Component
                     ->orWhereHas('comunidad', function ($q) {
                         $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->search) . '%']);
                     });
-            })->orderBy('id', 'desc')
+            })->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10)->onEachSide(-2);
 
         return view('livewire.actividades.instalaciones.index', compact('instalaciones'))

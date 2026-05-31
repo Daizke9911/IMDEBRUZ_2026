@@ -16,6 +16,9 @@ class IndexComunidad extends Component
     public $parroquias_collection;
     
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
+
     public $modoEdicion = false;
     public $modalEliminar = false;
     public $comunidadAEliminar = null;
@@ -29,6 +32,16 @@ class IndexComunidad extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
     }
 
     protected function reglas()
@@ -110,7 +123,7 @@ class IndexComunidad extends Component
                           $q->whereRaw('LOWER(parroquia) LIKE ?', ['%' . strtolower($this->search) . '%']);
                       });
             })
-            ->orderBy('id', 'desc')
+            ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(8)->onEachSide(-2);
     
         return view('livewire.actividades.ubicacion.index-comunidad', compact('comunidades'))->layout('layouts.app');

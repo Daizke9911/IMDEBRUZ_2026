@@ -39,13 +39,48 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold">Fecha de Visita</th>
-                        <th class="p-4 font-semibold">Club / Escuela</th>
-                        <th class="p-4 font-semibold">Comunidad</th>
-                        <th class="p-4 font-semibold">Inspeccionado por</th>
-                        <th class="p-4 font-semibold text-center">Acciones</th>
+                <thead class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                    <tr>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl text-left" wire:click="sortBy('fecha_visita')">
+                            <div class="flex items-center space-x-1">
+                                <span>Fecha de Visita</span>
+                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                    @if($sortField === 'fecha_visita')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold text-left">
+                            Club / Escuela
+                        </th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-left" wire:click="sortBy('comunidad')">
+                            <div class="flex items-center space-x-1">
+                                <span>Comunidad</span>
+                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                    @if($sortField === 'comunidad')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-left" wire:click="sortBy('visitador_nombre')">
+                            <div class="flex items-center space-x-1">
+                                <span>Inspeccionado por</span>
+                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                    @if($sortField === 'visitador_nombre')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold text-center rounded-tr-xl">Acciones</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

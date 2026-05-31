@@ -92,7 +92,6 @@ class Create extends Component
         $this->cargo_id = $id;
         $this->searchCargo = ''; 
     }
-
     #[Computed]
     public function cargosFiltrados()
     {

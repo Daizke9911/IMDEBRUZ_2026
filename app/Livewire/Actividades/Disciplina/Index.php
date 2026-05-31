@@ -14,6 +14,8 @@ class Index extends Component
 
     // Buscador y Paginación
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
 
     // Estado de la Interfaz (El cerebro de la pantalla dividida)
     public $modo = 'crear'; // Puede ser: 'crear', 'editar', 'ver'
@@ -28,6 +30,18 @@ class Index extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function sortBy($field)
+    {
+        // Si hacemos clic en el mismo campo, invertimos la dirección
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            // Si es un campo nuevo, ordenamos ascendente por defecto
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
     }
 
     // Reglas dinámicas (Ignoran el ID al editar)
@@ -127,7 +141,7 @@ class Index extends Component
         $disciplinas = Disciplina::when($this->search, function ($query) {
             $query->where('nombre_disciplina', 'like', '%' . $this->search . '%')
                 ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-        })->orderBy('id', 'desc')->paginate(10)->onEachSide(-2);
+        })->orderBy($this->sortField, $this->sortDirection)->paginate(10)->onEachSide(-2);
 
         return view('livewire.actividades.disciplina.index', compact('disciplinas'))
             ->layout('layouts.app');

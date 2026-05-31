@@ -12,7 +12,11 @@ class IndexParroquia extends Component
     use WithPagination;
 
     public $parroquia_id, $parroquia, $descripcion;
+
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'asc';
+
     public $modoEdicion = false;
     public $modalEliminar = false;
     public $parroquiaAEliminar = null;
@@ -21,6 +25,16 @@ class IndexParroquia extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
     }
 
     protected function reglas()
@@ -96,7 +110,7 @@ class IndexParroquia extends Component
             ->when($this->search, function ($query) {
                 $query->whereRaw('LOWER(parroquia) LIKE ?', ['%' . strtolower($this->search) . '%']);
             })
-            ->orderBy('id', 'asc')
+            ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(8)->onEachSide(-2);
     
         return view('livewire.actividades.ubicacion.index-parroquia', compact('parroquias'))->layout('layouts.app');

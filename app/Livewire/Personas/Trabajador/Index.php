@@ -4,6 +4,8 @@ namespace App\Livewire\Personas\Trabajador;
 
 use App\Models\Cargo;
 use App\Models\Persona;
+use App\Models\Telefono;
+use App\Models\Trabajador;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -127,7 +129,7 @@ class Index extends Component
 
             if ($persona->user->roles()->count() === 0) {
                 $persona->user->delete();
-                $persona->telefono->delete();
+                $persona->telefono()->delete();
                 $persona->delete();
                 $mensajeExito = 'Trabajador y todos sus accesos han sido eliminados por completo del sistema.';
             } else {
@@ -139,14 +141,44 @@ class Index extends Component
             $mensajeExito = 'El registro del trabajador ha sido eliminado del sistema.';
         }
 
-        $this->modalEliminar = false;
-        $this->trabajadorAEliminar = null;
-        $this->nombreTrabajadorAEliminar = null;
-        $this->mensajeModalEliminar = null;
-        $this->tipoModalEliminar = null;
-
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
+        $this->cerrarModalEliminar();
+        $this->dispatch('trabajador-eliminado', mensaje: $mensajeExito, undo_id: $persona->id);
     }
+
+    #[On('deshacer-eliminacion-trabajador')]
+    public function restaurarTrabajador($id)
+    {
+        $persona = Persona::withTrashed()->find($id);
+
+        if ($persona) {
+            // Restauramos la persona
+            $persona->restore();
+
+            // Restauramos sus relaciones básicas
+            if ($persona->trabajador()->withTrashed()->exists()) {
+                $persona->trabajador()->withTrashed()->restore();
+            }
+            if ($persona->telefono()->withTrashed()->exists()) {
+                $persona->telefono()->withTrashed()->restore();
+            }
+
+            // Restauramos el usuario y LE DEVOLVEMOS EL ROL
+            if ($persona->user()->withTrashed()->exists()) {
+                $user = $persona->user()->withTrashed()->first();
+                $user->restore();
+                
+                // Le reasignamos el rol que le habíamos quitado
+                if (!$user->hasRole('administrador')) {
+                    $user->assignRole('administrador');
+                }
+            }
+
+            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Se ha deshecho la acción y el trabajador ha sido restaurado exitosamente.');
+            
+            $this->resetPage();
+        }
+    }
+
     //FUNCION DE ELIMINACION SOLO DE CUENTA DE TRABAJADOR
     protected function eliminarCuenta()
     {
@@ -188,6 +220,16 @@ class Index extends Component
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
+
+    protected function cerrarModalEliminar()
+    {
+        $this->modalEliminar = false;
+        $this->trabajadorAEliminar = null;
+        $this->nombreTrabajadorAEliminar = null;
+        $this->mensajeModalEliminar = null;
+        $this->tipoModalEliminar = null;
+    }
+    
     //FUNCION DE REGENERACION DE ACCESO 
     protected function regenerarAcceso($personaId)
     {

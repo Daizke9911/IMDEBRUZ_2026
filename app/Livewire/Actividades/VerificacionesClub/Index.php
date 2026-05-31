@@ -12,6 +12,8 @@ class Index extends Component
     use WithPagination;
 
     public $search = '';
+    public $sortField = 'fecha_visita';
+    public $sortDirection = 'desc';
     
     // Variables para el Modal de Eliminación
     public $modalEliminar = false;
@@ -22,6 +24,16 @@ class Index extends Component
     public function updatedSearch()
     {
         $this->resetPage();
+    }
+
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortDirection = 'asc';
+            $this->sortField = $field;
+        }
     }
 
     public function generarPDF()
@@ -93,7 +105,7 @@ class Index extends Component
                       });
                 });
             })
-            ->orderBy('fecha_visita', 'desc')
+            ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10)->onEachSide(-2);
 
         return view('livewire.actividades.verificaciones-club.index', [

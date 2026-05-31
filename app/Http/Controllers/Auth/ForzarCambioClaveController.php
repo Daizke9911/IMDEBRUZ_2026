@@ -25,15 +25,19 @@ class ForzarCambioClaveController extends Controller
                 'required',
                 'string',
                 'confirmed',
-                Password::min(8)->letters()->numbers(),
-                Password::defaults(),
+                Password::min(8)        // Mínimo 8 caracteres
+                    ->letters()         // Debe contener al menos una letra
+                    ->mixedCase()       // Debe contener mayúsculas y minúsculas
+                    ->numbers()         // Debe contener al menos un número
+                    ->symbols(),        // Debe contener al menos un símbolo/carácter especial
                 'not_in:' . $user->persona->cedula
             ],
         ], [
             'password.not_in' => 'Por razones de seguridad, no puedes utilizar tu número de cédula como contraseña.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
         ]);
 
-        $user = Auth::user();
         $user->password = Hash::make($request->password);
         $user->cambiar_contrasena = true;
         $user->save();

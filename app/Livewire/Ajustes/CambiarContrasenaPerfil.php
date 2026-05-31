@@ -42,8 +42,18 @@ class CambiarContrasenaPerfil extends Component
         $this->validate([
             'password_nueva' => [
                 'required',
+                'string',
                 'confirmed',
-                Password::min(8)->letters()->numbers()
+                Password::min(8)        // Mínimo 8 caracteres
+                    ->letters()         // Debe contener al menos una letra
+                    ->mixedCase()       // Debe contener mayúsculas y minúsculas
+                    ->numbers()         // Debe contener al menos un número
+                    ->symbols(),        // Debe contener al menos un símbolo/carácter especial
+                    function ($attribute, $value, $fail) {
+                        if (Hash::check($value, Auth::user()->password)) {
+                            $fail('La nueva contraseña no puede ser igual a la contraseña actual.');
+                        }
+                    },
             ],
         ], [
             'password_nueva.confirmed' => 'Las nuevas contraseñas no coinciden.',

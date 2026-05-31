@@ -1,18 +1,20 @@
 <div class="max-w-7xl mx-auto">
     
-    {{-- PESTAÑAS DE NAVEGACIÓN --}}
-    <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
-        <a href="{{ route('actividades.comunidades.index') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-buildings mr-2 text-lg opacity-70'></i> Comunidades
-        </a>
-        <a href="{{ route('actividades.parroquias.index') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300" :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-            <i class='bx bx-map-alt mr-2 text-lg'></i> Parroquias
-        </a>
-    </div>
+    <div class="block md:flex md:justify-between">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-800">Administración de Parroquias</h2>
+            <p class="text-sm text-gray-500 mt-1">Gestiona las parroquias principales de la jurisdicción.</p>
+        </div>
 
-    <div class="mb-6">
-        <h2 class="text-2xl font-bold text-slate-800">Administración de Parroquias</h2>
-        <p class="text-sm text-gray-500 mt-1">Gestiona las parroquias principales de la jurisdicción.</p>
+        {{-- PESTAÑAS DE NAVEGACIÓN --}}
+        <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
+            <a href="{{ route('actividades.comunidades.index') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+                <i class='bx bx-buildings mr-2 text-lg opacity-70'></i> Comunidades
+            </a>
+            <a href="{{ route('actividades.parroquias.index') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300" :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
+                <i class='bx bx-map-alt mr-2 text-lg'></i> Parroquias
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -53,7 +55,35 @@
                 <div class="p-4 border-b border-gray-200"><x-text-input wire:model.live.debounce.300ms="search" type="text" class="w-full max-w-md text-sm" placeholder="Buscar parroquia..." /></div>
                 <div class="overflow-x-auto flex-1">
                     <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase"><th class="p-4">Parroquia</th><th class="p-4 text-center">Comunidades</th><th class="p-4 text-center">Acciones</th></thead>
+                        <thead class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-left" wire:click="sortBy('parroquia')">
+                                    <div class="flex items-center space-x-1">
+                                        <span>Parroquia</span>
+                                        <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                            @if($sortField === 'parroquia')
+                                                <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-sky-600'></i>
+                                            @else
+                                                <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                            @endif
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-center" wire:click="sortBy('comunidades_count')">
+                                    <div class="flex items-center justify-center space-x-1">
+                                        <span>Comunidades</span>
+                                        <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                            @if($sortField === 'comunidades_count')
+                                                <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-sky-600'></i>
+                                            @else
+                                                <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                            @endif
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="p-4 font-semibold text-center">Acciones</th>
+                            </tr>
+                        </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse($parroquias as $item)
                                 <tr class="hover:bg-slate-50 transition {{ $item->id === $parroquia_id ? 'bg-sky-50' : '' }}">
