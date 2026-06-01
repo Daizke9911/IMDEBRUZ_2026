@@ -37,40 +37,60 @@ class GestionFrases extends Component
     }
 
     public function save()
-{
-    // 1. Definimos las reglas de validación dinámicamente
-    $rules = [
-        'frase' => 'required|min:10|max:200',
-        'autor' => 'required|string|max:50',
-    ];
+    {
+        // 1. LIMPIEZA INICIAL: Limpiamos espacios rebeldes de una vez en las propiedades
+        $this->frase = trim($this->frase);
+        $this->autor = trim($this->autor);
+        if ($this->categoria_nueva_texto) {
+            $this->categoria_nueva_texto = trim($this->categoria_nueva_texto);
+        }
 
-    // 2. Si el modo "Nueva Categoría" está activo, validamos el texto
-    if ($this->nuevaCategoria) {
-        $rules['categoria_nueva_texto'] = 'required|min:3';
-    } else {
-        $rules['categoria'] = 'required';
+        // 2. Definimos las reglas de validación de formato dinámicamente
+        $rules = [
+            'frase' => 'required|min:10|max:200',
+            'autor' => 'required|string|max:50',
+        ];
+
+        // 3. Si el modo "Nueva Categoría" está activo, validamos el texto
+        if ($this->nuevaCategoria) {
+            $rules['categoria_nueva_texto'] = 'required|min:3';
+        } else {
+            $rules['categoria'] = 'required';
+        }
+      
+        // 4. Ejecutamos la validación de formato
+        $this->validate($rules);
+
+        // 5. VALIDACIÓN DE NEGOCIO: Evitar duplicados ignorando mayúsculas/minúsculas y espacios
+        if (empty($this->fraseId)) { 
+            // Usamos ILIKE para que "FRANCIS", "francis" y "Francis" sean tratados igual por Postgres
+            $existeDuplicado = \App\Models\FraseMotivacional::where('frase', 'ILIKE', $this->frase)
+                ->where('autor', 'ILIKE', $this->autor)
+                ->exists();
+
+            if ($existeDuplicado) {
+                $this->addError('frase', 'Esta frase motivacional ya se encuentra registrada para este autor.');
+                return; // Frena la ejecución de inmediato
+            }
+        }
+
+        // 6. Determinamos la categoría final
+        $categoriaFinal = $this->nuevaCategoria ? $this->categoria_nueva_texto : $this->categoria;
+
+        // 7. Guardamos de forma consistente (Ya va limpio sin espacios fantasmas)
+        FraseMotivacional::updateOrCreate(
+            ['id' => $this->fraseId],
+            [
+                'frase'     => $this->frase,
+                'autor'     => $this->autor,
+                'categoria' => $categoriaFinal,
+                'activa'    => true,
+            ]
+        );
+
+        $this->reset(['frase', 'autor', 'categoria', 'fraseId', 'nuevaCategoria', 'categoria_nueva_texto']);
+        session()->flash('message', '¡Operación realizada con éxito!');
     }
-
-    // 3. Ejecutamos la validación (Si falla, se detiene aquí y no guarda basura)
-    $this->validate($rules);
-
-    // 4. Determinamos la categoría final
-    $categoriaFinal = $this->nuevaCategoria ? $this->categoria_nueva_texto : $this->categoria;
-
-    // 5. Guardamos (Usamos las variables locales para asegurar que no vayan nulos)
-    FraseMotivacional::updateOrCreate(
-        ['id' => $this->fraseId],
-        [
-            'frase'     => $this->frase,
-            'autor'     => $this->autor,
-            'categoria' => $categoriaFinal,
-            'activa'    => true,
-        ]
-    );
-
-    $this->reset(['frase', 'autor', 'categoria', 'fraseId', 'nuevaCategoria', 'categoria_nueva_texto']);
-    session()->flash('message', '¡Operación realizada con éxito!');
-}
 
     public function edit($id)
     {

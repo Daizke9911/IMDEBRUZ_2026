@@ -16,6 +16,25 @@
         <form wire:submit="guardar" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
+                {{-- ── Asistente de Autocompletado: Reutilizar Plan Base ── --}}
+                <div class="col-span-1 md:col-span-2 bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl">
+                    <label class="block text-sm font-semibold text-indigo-900 flex items-center gap-1.5">
+
+                        Reutilizar Plan Base
+                    </label>
+                    <p class="text-xs text-indigo-700/80 mt-0.5 mb-2">
+                        Selecciona un modelo genérico para autocompletar el nombre y las observaciones del plan. Podrás
+                        editarlos libremente.
+                    </p>
+                    <select wire:change="reutilizarPlan($event.target.value)"
+                        class="block w-full rounded-md border-indigo-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm bg-white text-indigo-900 font-medium cursor-pointer transition">
+                        <option value="">-- Seleccione un plan genérico para precargar datos --</option>
+                        @foreach(\App\Livewire\PlanFisico\Create::$planesGenericos as $id => $plan)
+                            <option value="{{ $id }}">{{ $plan['titulo_plan'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 {{-- ── Nombre del Plan ── --}}
                 <div class="col-span-1 md:col-span-2">
                     <label class="block text-sm font-medium text-slate-700">
@@ -106,7 +125,8 @@
                 {{-- ── Separador: Temporalidad ── --}}
                 <div class="col-span-1 md:col-span-2 border-t border-gray-200 pt-4">
                     <h3 class="text-base font-bold text-slate-700">Temporalidad y Estado</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">La fecha de finalización debe ser posterior a la de inicio.</p>
+                    <p class="text-xs text-gray-400 mt-0.5">La fecha de finalización debe ser posterior a la de inicio.
+                    </p>
                 </div>
 
                 {{-- ── Fecha Inicio ── --}}
@@ -146,8 +166,7 @@
                 {{-- ── Observaciones ── --}}
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Observaciones</label>
-                    <textarea wire:model="observaciones" rows="2"
-                        placeholder="Notas adicionales sobre el plan..."
+                    <textarea wire:model="observaciones" rows="2" placeholder="Notas adicionales sobre el plan..."
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
                     @error('observaciones') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -170,29 +189,22 @@
     </div>
 
     {{-- ═══════════════════════════════════════════════════
-         MODAL: Atleta Rápido
-         Alpine.js (x-show + entangle) controla la visibilidad.
-         El modal SIEMPRE existe en el DOM, nunca se destruye.
+    MODAL: Atleta Rápido
+    Alpine.js (x-show + entangle) controla la visibilidad.
+    El modal SIEMPRE existe en el DOM, nunca se destruye.
     ═══════════════════════════════════════════════════ --}}
-    <div x-data="{ show: $wire.entangle('modalNuevoAtleta') }"
-         x-show="show"
-         x-cloak
-         class="fixed inset-0 z-50 flex items-center justify-center p-4"
-         style="display:none;">
+    <div x-data="{ show: $wire.entangle('modalNuevoAtleta') }" x-show="show" x-cloak
+        class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display:none;">
 
         {{-- Backdrop: cierra con Alpine, sin request --}}
-        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-             @click="show = false"></div>
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="show = false"></div>
 
         {{-- Card del modal con transición --}}
-        <div x-show="show"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-95"
-             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div x-show="show" x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
 
             <div class="flex items-center justify-between">
                 <div>
@@ -201,8 +213,7 @@
                         Se creará y seleccionará automáticamente en el formulario.
                     </p>
                 </div>
-                <button type="button" @click="show = false"
-                    class="text-gray-400 hover:text-gray-600 transition-colors">
+                <button type="button" @click="show = false" class="text-gray-400 hover:text-gray-600 transition-colors">
                     <i class='bx bx-x text-2xl'></i>
                 </button>
             </div>
@@ -212,8 +223,7 @@
                     <label class="block text-sm font-medium text-slate-700">
                         Nombre <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" wire:model="nuevo_atleta_nombre"
-                        placeholder="Ej: Carlos"
+                    <input type="text" wire:model="nuevo_atleta_nombre" placeholder="Ej: Carlos"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                     @error('nuevo_atleta_nombre')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -223,8 +233,7 @@
                     <label class="block text-sm font-medium text-slate-700">
                         Apellido <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" wire:model="nuevo_atleta_apellido"
-                        placeholder="Ej: González"
+                    <input type="text" wire:model="nuevo_atleta_apellido" placeholder="Ej: González"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                     @error('nuevo_atleta_apellido')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -234,9 +243,8 @@
                     <label class="block text-sm font-medium text-slate-700">
                         Cédula <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" wire:model="nuevo_atleta_cedula"
-                        inputmode="numeric" pattern="[0-9]*" maxlength="10"
-                        placeholder="Ej: 12345678"
+                    <input type="text" wire:model="nuevo_atleta_cedula" inputmode="numeric" pattern="[0-9]*"
+                        maxlength="10" placeholder="Ej: 12345678"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                     <p class="text-xs text-gray-400 mt-0.5">Solo números, entre 6 y 10 dígitos.</p>
                     @error('nuevo_atleta_cedula')
