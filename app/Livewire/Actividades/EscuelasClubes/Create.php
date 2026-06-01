@@ -17,7 +17,7 @@ class Create extends Component
 {
     use WithFileUploads;
 
- public $currentStep = 1;
+    public $currentStep = 1;
     public $totalSteps = 3;
 
     // --- PASO 1: CLASIFICACIÓN E IDENTIFICACIÓN ---

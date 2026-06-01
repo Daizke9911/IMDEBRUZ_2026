@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Components\Modals;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
 class ConfirmarSalida extends Component
 {
+    use ManejaUrlAnterior;
+
     public $abierto = false;
     public $rutaDestino = '';
 
@@ -19,7 +22,7 @@ class ConfirmarSalida extends Component
 
     public function confirmar()
     {
-        return $this->redirectRoute($this->rutaDestino, navigate: true);
+        return $this->volver();
     }
     
     public function render()

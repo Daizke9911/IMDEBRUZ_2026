@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Atleta;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Persona;
 use Livewire\Component;
 use Livewire\Attributes\On;
@@ -9,6 +10,8 @@ use Carbon\Carbon;
 
 class Show extends Component
 {
+    use ManejaUrlAnterior;
+
     public $atletaId;
 
     public function mount($id)

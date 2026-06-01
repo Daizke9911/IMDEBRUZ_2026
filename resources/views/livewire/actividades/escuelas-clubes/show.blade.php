@@ -2,9 +2,13 @@
     
     {{-- BOTONERA SUPERIOR --}}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <a href="{{ route('actividades.escuelas.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
-            <i class='bx bx-arrow-back mr-2'></i> Volver al Listado
-        </a>
+        {{-- Si hay una URL original válida, mostramos el botón --}}
+        @if($urlOriginal && $urlOriginal !== url()->current())
+            <button wire:click="volver" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <i class='bx bx-arrow-back mr-2 text-lg'></i>
+                Volver
+            </button>
+        @endif
         <div class="flex space-x-3">
             {{-- Dispara el Modal de Edición que inyectamos al final --}}
             <button type="button" x-data @click="$dispatch('editar-escuela', { id: {{ $escuela->id }} })" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg font-bold transition flex items-center shadow-sm text-sm">

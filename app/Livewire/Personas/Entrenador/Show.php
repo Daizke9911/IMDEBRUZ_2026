@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Personas\Entrenador;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Persona;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
 class Show extends Component
 {
+    use ManejaUrlAnterior;
+
     public $entrenadorId;
 
     public function mount($id)

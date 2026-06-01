@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Actividades\VerificacionesClub;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use Livewire\Component;
 use App\Models\ClubVerificacion;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -9,6 +10,8 @@ use Carbon\Carbon;
 
 class Show extends Component
 { 
+    use ManejaUrlAnterior;
+
     public $acta;
 
     public function mount($id)

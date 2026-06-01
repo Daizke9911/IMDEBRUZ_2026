@@ -2,13 +2,16 @@
 
 namespace App\Livewire\Actividades\EscuelasClubes;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Escuelas_Clubes;
 use Livewire\Component;
 use Livewire\Attributes\On;
 
 class Show extends Component
 {
-public $escuelaId;
+    use ManejaUrlAnterior;
+
+    public $escuelaId;
 
     public function mount($id)
     {

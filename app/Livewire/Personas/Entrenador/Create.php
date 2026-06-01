@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Entrenador;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Entrenador;
 use Livewire\Component;
 use Livewire\WithFileUploads;

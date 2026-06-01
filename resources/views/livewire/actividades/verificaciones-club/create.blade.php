@@ -5,9 +5,13 @@
             <h2 class="text-2xl font-bold text-slate-800">Registrar Acta de Verificación</h2>
             <p class="text-sm text-gray-500 mt-1">Transcripción de visita técnica o auditoría a clubes deportivos.</p>
         </div>
-        <a href="{{ route('actividades.verificaciones.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center" wire:navigate>
-            <i class='bx bx-arrow-back mr-1'></i> Volver a la lista
-        </a>
+        <button 
+            x-data 
+            @click="window.history.length > 2 ? window.history.back() : Livewire.navigate('{{ route('dashboard') }}')" 
+            class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+            <i class='bx bx-arrow-back mr-2 text-lg'></i>
+            Volver
+        </button>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">

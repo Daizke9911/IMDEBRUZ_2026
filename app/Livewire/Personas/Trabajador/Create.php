@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Trabajador;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Trabajador;
 use App\Models\Genero;
 use App\Models\Nacionalidad;

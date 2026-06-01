@@ -15,9 +15,13 @@
             <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm" wire:navigate>
                 <i class='bx bx-edit mr-2'></i> Editar Acta
             </a>
-            <a href="{{ route('actividades.verificaciones.index') }}" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm" wire:navigate>
-                <i class='bx bx-arrow-back mr-2'></i> Volver
-            </a>
+            <button 
+                x-data 
+                @click="window.history.length > 2 ? window.history.back() : Livewire.navigate('{{ route('dashboard') }}')" 
+                class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <i class='bx bx-arrow-back mr-2 text-lg'></i>
+                Volver
+            </button>
         </div>
     </div>
 

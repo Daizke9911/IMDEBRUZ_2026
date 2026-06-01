@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Actividades\VerificacionesClub;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use Livewire\Component;
 use App\Models\ClubVerificacion;
 use App\Models\Escuelas_Clubes;
@@ -10,6 +11,8 @@ use Carbon\Carbon;
 
 class Create extends Component
 {
+    use ManejaUrlAnterior;
+
     public $escuela_club_id;
     public $fecha_visita;
     public $comunidad;
@@ -51,7 +54,7 @@ class Create extends Component
         ]);
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acta de verificación registrada exitosamente.');
-        $this->redirectRoute('clubes.verificaciones.index', navigate: true);
+        $this->redirectRoute('actividades.verificaciones.index', navigate: true);
     }
 
     public function render()
