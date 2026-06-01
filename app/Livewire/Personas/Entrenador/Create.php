@@ -23,6 +23,7 @@ use Livewire\Attributes\Computed;
 class Create extends Component
 {
     use WithFileUploads;
+    use ManejaUrlAnterior;
 
     public $currentStep = 1;
     public $totalSteps = 2;
@@ -283,7 +284,7 @@ class Create extends Component
         if ($tieneDatos) {
             $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.entrenadores.index');
         } else {
-            $this->redirectRoute('personas.entrenadores.index', navigate: true);
+            $this->volver();
         }
     }
 

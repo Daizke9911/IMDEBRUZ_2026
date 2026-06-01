@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Atleta;
 
+use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Atleta;
 use App\Models\AtletaAcademia;
 use App\Models\AtletaMorfologico;
@@ -29,6 +30,7 @@ use Carbon\Carbon;
 class Create extends Component
 {
     use WithFileUploads;
+    use ManejaUrlAnterior;
 
     public $currentStep = 1;
     public $totalSteps = 5;
@@ -451,7 +453,7 @@ class Create extends Component
         if ($this->tipoRegistro !== null && $tieneDatos) {
             $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.atletas.index');
         } else {
-            $this->redirectRoute('personas.atletas.index', navigate: true);
+            $this->volver();
         }
     }
 

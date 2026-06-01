@@ -23,6 +23,7 @@ use Livewire\Attributes\On;
 class Create extends Component
 {
     use WithFileUploads;
+    use ManejaUrlAnterior;
     //datos de persona
     public $nacionalidad_id;
     public $cedula;
@@ -292,7 +293,7 @@ class Create extends Component
         if ($tieneDatos) {
             $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.trabajadores.index');
         } else {
-            $this->redirectRoute('personas.trabajadores.index', navigate: true);
+            $this->volver();
         }
     }
 
