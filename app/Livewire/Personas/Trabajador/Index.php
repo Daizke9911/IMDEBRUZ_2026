@@ -142,41 +142,7 @@ class Index extends Component
         }
 
         $this->cerrarModalEliminar();
-        $this->dispatch('trabajador-eliminado', mensaje: $mensajeExito, undo_id: $persona->id);
-    }
-
-    #[On('deshacer-eliminacion-trabajador')]
-    public function restaurarTrabajador($id)
-    {
-        $persona = Persona::withTrashed()->find($id);
-
-        if ($persona) {
-            // Restauramos la persona
-            $persona->restore();
-
-            // Restauramos sus relaciones básicas
-            if ($persona->trabajador()->withTrashed()->exists()) {
-                $persona->trabajador()->withTrashed()->restore();
-            }
-            if ($persona->telefono()->withTrashed()->exists()) {
-                $persona->telefono()->withTrashed()->restore();
-            }
-
-            // Restauramos el usuario y LE DEVOLVEMOS EL ROL
-            if ($persona->user()->withTrashed()->exists()) {
-                $user = $persona->user()->withTrashed()->first();
-                $user->restore();
-                
-                // Le reasignamos el rol que le habíamos quitado
-                if (!$user->hasRole('administrador')) {
-                    $user->assignRole('administrador');
-                }
-            }
-
-            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Se ha deshecho la acción y el trabajador ha sido restaurado exitosamente.');
-            
-            $this->resetPage();
-        }
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
     //FUNCION DE ELIMINACION SOLO DE CUENTA DE TRABAJADOR

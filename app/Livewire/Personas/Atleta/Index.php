@@ -115,41 +115,7 @@ class Index extends Component
         }
 
         $this->cerrarModalEliminar();
-        $this->dispatch('atleta-eliminado', mensaje: $mensajeExito, undo_id: $persona->id);
-    }
-
-    #[On('deshacer-eliminacion-atleta')]
-    public function restaurarAtleta($id)
-    {
-        $persona = Persona::withTrashed()->find($id);
-
-        if ($persona) {
-            // Restauramos la persona
-            $persona->restore();
-
-            // Restauramos sus relaciones básicas
-            if ($persona->atleta()->withTrashed()->exists()) {
-                $persona->atleta()->withTrashed()->restore();
-            }
-            if ($persona->telefono()->withTrashed()->exists()) {
-                $persona->telefono()->withTrashed()->restore();
-            }
-
-            // Restauramos el usuario y LE DEVOLVEMOS EL ROL
-            if ($persona->user()->withTrashed()->exists()) {
-                $user = $persona->user()->withTrashed()->first();
-                $user->restore();
-                
-                // º112Le reasignamos el rol que le habíamos quitado
-                if (!$user->hasRole('atleta')) {
-                    $user->assignRole('atleta');
-                }
-            }
-
-            $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Se ha deshecho la acción y el atleta ha sido restaurado exitosamente.');
-            
-            $this->resetPage();
-        }
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
     public function eliminarCuenta()

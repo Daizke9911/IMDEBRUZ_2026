@@ -370,7 +370,7 @@ class Edit extends Component
             $persona = Persona::findOrFail($this->personaId);
             
             if ($this->foto_perfil_nueva) {
-                $rutaFoto = $this->foto_perfil_nueva->store('perfiles/atletas', 'public');
+                $rutaFoto = $this->foto_perfil_nueva->store('fotos_perfil', 'public');
                 $persona->foto_perfil = $rutaFoto;
             }
 

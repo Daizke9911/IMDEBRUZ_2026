@@ -238,7 +238,7 @@ class Edit extends Component
         DB::transaction(function () use ($persona) {
             
             if ($this->foto_perfil_nueva) {
-                $rutaFoto = $this->foto_perfil_nueva->store('perfiles/trabajadores', 'public');
+                $rutaFoto = $this->foto_perfil_nueva->store('fotos_perfil', 'public');
                 $persona->foto_perfil = $rutaFoto;
             }
 

@@ -40,7 +40,8 @@ class Create extends Component
 
     // PASO 1
     public $nacionalidad_id, $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
-    public $genero_id, $prefijo_id, $telefono, $comunidad_id, $direccion, $foto_perfil;
+    public $genero_id, $prefijo_id, $telefono, $comunidad_id, $direccion;
+    public $foto_perfil, $foto_perfil_existente;
     public $personaExiste = false, $personaId = null;
 
     // PASO 2 (Modificado para múltiples disciplinas)
@@ -241,6 +242,7 @@ class Create extends Component
                 'telefono' => $telefonoPrincipal ? $telefonoPrincipal->numero : '', 
                 'comunidad_id' => $persona->comunidad_id,
                 'direccion' => $persona->direccion,
+                'foto_perfil_existente' => $persona->foto_perfil,
             ]);
 
             $this->searchComunidad = '';
@@ -273,7 +275,7 @@ class Create extends Component
 
         $camposAResetear = [
             'nombre', 'apellido', 'correo', 'fecha_nacimiento', 'genero_id', 
-            'comunidad_id', 'direccion', 'prefijo_id', 'telefono'
+            'comunidad_id', 'direccion', 'prefijo_id', 'telefono', 'foto_perfil', 'foto_perfil_existente'
         ];
 
         if ($resetCedula) {
@@ -469,7 +471,7 @@ class Create extends Component
         DB::transaction(function () {
             
             // 1. PERSONA DEL ATLETA Y TELÉFONO
-            $rutaFoto = $this->foto_perfil ? $this->foto_perfil->store('perfiles/atletas', 'public') : null;
+            $rutaFoto = $this->foto_perfil ? $this->foto_perfil->store('fotos_perfil', 'public') : null;
             
             $datosPersona = [
                 'nacionalidad_id' => $this->nacionalidad_id, 'cedula' => $this->cedula,

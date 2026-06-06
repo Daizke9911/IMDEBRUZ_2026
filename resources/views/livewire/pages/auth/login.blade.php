@@ -31,7 +31,7 @@ new #[Layout('layouts.guest')] class extends Component
         <div class="w-full h-10 bg-blue-600 border-b-2 border-white inser-shadow-xl inset-shadow-blue-500 shadow-blue-500 rounded-b-3xl lg:rounded-b-full flex flex-col items-center lg:items-start justify-center">
         </div>
 
-        <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-10 flex flex-col bg-gray-50 border-y-8 border-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
+        <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-5 flex flex-col bg-gray-50 border-y-8 border-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
             <div class="flex flex-col items-center mx-auto ">
                 <a href="{{ route('login') }}">
                     <img src="{{ asset('img/logo_recordato_imdebruz_azul.png') }}" alt="IMDEBRUZ Logo" class="flex h-24 mb-4 mx-auto px-2">

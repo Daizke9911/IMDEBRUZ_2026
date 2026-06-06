@@ -257,7 +257,7 @@ class Edit extends Component
             
             if ($this->foto_perfil_nueva) {
                 if ($persona->foto_perfil) Storage::disk('public')->delete($persona->foto_perfil);
-                $persona->foto_perfil = $this->foto_perfil_nueva->store('perfiles/entrenadores', 'public');
+                $persona->foto_perfil = $this->foto_perfil_nueva->store('fotos_perfil', 'public');
             }
 
             $persona->update([

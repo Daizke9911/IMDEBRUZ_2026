@@ -34,7 +34,7 @@ class Create extends Component
     public $genero_id;
     public $comunidad_id;
     public $direccion;
-    public $foto_perfil;
+    public $foto_perfil, $foto_perfil_existente;
     public $prefijo_id;
     public $telefono;
 
@@ -230,6 +230,7 @@ class Create extends Component
             $this->genero_id = $persona->genero_id;
             $this->comunidad_id = $persona->comunidad_id;
             $this->direccion = $persona->direccion;
+            $this->foto_perfil_existente = $persona->foto_perfil;
 
             $telefonos = $persona->telefono;
             if ($telefonos->isNotEmpty()) {
@@ -270,7 +271,7 @@ class Create extends Component
         $camposAResetear = [
             'nombre', 'apellido', 'correo', 
             'fecha_nacimiento', 'genero_id', 'comunidad_id','direccion',
-            'prefijo_id', 'telefono'
+            'prefijo_id', 'telefono', 'foto_perfil', 'foto_perfil_existente'
         ];
 
         if ($resetCedula) {
@@ -310,7 +311,7 @@ class Create extends Component
             
             $rutaFoto = null;
             if ($this->foto_perfil) {
-                $rutaFoto = $this->foto_perfil->store('perfiles/trabajadores', 'public');
+                $rutaFoto = $this->foto_perfil->store('fotos_perfil', 'public');
             }
 
             $datosPersona = [

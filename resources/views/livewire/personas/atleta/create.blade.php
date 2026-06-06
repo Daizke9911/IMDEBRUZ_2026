@@ -3,7 +3,6 @@
     {{-- CABECERA --}}
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <i class="bx bx-run text-6xl text-blue-400 bg-white rounded-full p-1 border-2 border-blue-500"></i>
             <div>
                 <h2 class="text-2xl font-bold text-slate-800">Registro de Atleta</h2>
                 <p class="text-sm text-gray-500 mt-1">Creación del expediente deportivo paso a paso.</p>
@@ -130,14 +129,29 @@
                                     <div class="col-span-1 md:col-span-2 mb-2">
                                         <x-input-label value="Foto de Perfil (Opcional)" />
                                         <div class="mt-2 flex items-center space-x-6">
+                                            
                                             <div class="shrink-0 h-24 w-24 bg-gray-100 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
-                                                @if ($foto_perfil) <img src="{{ $foto_perfil->temporaryUrl() }}" class="h-full w-full object-cover">
-                                                @else <i class='bx bx-user text-4xl text-gray-400'></i> @endif
+                                                @if ($foto_perfil)
+                                                    {{-- 1. Si el usuario seleccionó una foto NUEVA ahorita --}}
+                                                    <img src="{{ $foto_perfil->temporaryUrl() }}" class="h-full w-full object-cover">
+                                                @elseif ($foto_perfil_existente)
+                                                    {{-- 2. Si la persona YA EXISTE y tiene foto en BD --}}
+                                                    <img src="{{ Storage::url($foto_perfil_existente) }}" class="h-full w-full object-cover">
+                                                @else
+                                                    {{-- 3. Si no hay nada, muestra tu ícono por defecto --}}
+                                                    <i class='bx bx-user text-4xl text-gray-400'></i>
+                                                @endif
                                             </div>
+
                                             <div>
-                                                <input type="file" wire:model="foto_perfil" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer" />
+                                                <label class="block">
+                                                    <span class="sr-only">Elegir foto de perfil</span>
+                                                    <input type="file" wire:model="foto_perfil" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 transition-colors cursor-pointer" />
+                                                </label>
+                                                <p class="mt-1 text-xs text-gray-500">PNG, JPG o JPEG (Max. 2MB)</p>
                                                 <x-input-error :messages="$errors->get('foto_perfil')" class="mt-2" />
                                             </div>
+                                            
                                         </div>
                                     </div>
 
