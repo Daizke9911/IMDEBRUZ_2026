@@ -1,31 +1,19 @@
 <div>
     <div class="flex max-md:flex-col md:justify-between items-center mb-6">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Actas de Supervición</h2>
+            <h2 class="text-2xl font-bold text-slate-800">Actas de Supervisión</h2>
             <p class="text-sm text-gray-500 mt-1">Historial de inspecciones y visitas a clubes deportivos</p>
         </div>
         
         <div class="flex items-center space-x-3">
-            <div class="p-4 border-b border-gray-200">
-                <div class="flex items-center space-x-4">
-                    <div class="flex-1">
-                        <label for="search" class="sr-only">Buscar actas</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class='bx bx-search text-gray-400'></i>
-                            </div>
-                            <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar club, comunidad o auditor...">
-                        </div>
-                    </div>
-                    @if($search)
-                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                            <i class='bx bx-x mr-2'></i> Limpiar
-                        </button>
-                    @endif
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class='bx bx-search text-gray-400'></i>
                 </div>
+                <input wire:model.live.debounce.300ms="search" type="text" class="block w-64 pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar...">
             </div>
 
-            <button wire:click="generarPDF" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" title="Exportar lista actual" wire:loading.attr="disabled">
+            <button wire:click="generarPDF" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" wire:loading.attr="disabled">
                 <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl'></i>
                 <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl animate-spin'></i>
             </button>
@@ -41,10 +29,10 @@
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                     <tr>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl text-left" wire:click="sortBy('fecha_visita')">
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl" wire:click="sortBy('fecha_visita')">
                             <div class="flex items-center space-x-1">
                                 <span>Fecha de Visita</span>
-                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                <span class="text-gray-400 group-hover:text-gray-600">
                                     @if($sortField === 'fecha_visita')
                                         <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
                                     @else
@@ -53,13 +41,22 @@
                                 </span>
                             </div>
                         </th>
-                        <th class="p-4 font-semibold text-left">
-                            Club / Escuela
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('escuela_club_id')">
+                            <div class="flex items-center space-x-1">
+                                <span>Club / Escuela</span>
+                                <span class="text-gray-400 group-hover:text-gray-600">
+                                    @if($sortField === 'escuela_club_id')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
                         </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-left" wire:click="sortBy('comunidad')">
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('comunidad')">
                             <div class="flex items-center space-x-1">
                                 <span>Comunidad</span>
-                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                <span class="text-gray-400 group-hover:text-gray-600">
                                     @if($sortField === 'comunidad')
                                         <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
                                     @else
@@ -68,10 +65,22 @@
                                 </span>
                             </div>
                         </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group text-left" wire:click="sortBy('visitador_nombre')">
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplina_id')">
+                            <div class="flex items-center space-x-1">
+                                <span>Disciplina Verificada</span>
+                                <span class="text-gray-400 group-hover:text-gray-600">
+                                    @if($sortField === 'disciplina_id')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('visitador_nombre')">
                             <div class="flex items-center space-x-1">
                                 <span>Inspeccionado por</span>
-                                <span class="text-gray-400 group-hover:text-gray-600 transition-opacity">
+                                <span class="text-gray-400 group-hover:text-gray-600">
                                     @if($sortField === 'visitador_nombre')
                                         <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
                                     @else
@@ -80,13 +89,12 @@
                                 </span>
                             </div>
                         </th>
-                        <th class="p-4 font-semibold text-center rounded-tr-xl">Acciones</th>
+                        <th class="p-4 font-semibold text-center">Acciones</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse($verificaciones as $acta)
                         <tr class="hover:bg-slate-50 transition-colors">
-                            
                             <td class="p-4">
                                 <div class="flex items-center">
                                     <div class="h-8 w-8 rounded bg-teal-50 text-teal-600 flex items-center justify-center mr-3 border border-teal-100">
@@ -97,30 +105,27 @@
                                     </span>
                                 </div>
                             </td>
-                            
                             <td class="p-4 text-gray-900 font-bold">
-                                {{ $acta->escuelaClub->nombre_escuela ?? 'Club Eliminado/No encontrado' }}
+                                {{ $acta->escuelaClub->nombre_escuela ?? 'Club Eliminado' }}
                             </td>
-                            
-                            <td class="p-4 text-gray-600 font-medium">
-                                <i class='bx bx-map text-gray-400 mr-1'></i> {{ $acta->comunidad }}
+                            <td class="p-4 text-gray-600">
+                                <i class='bx bx-map text-gray-400 mr-1'></i> {{ $acta->comunidad->comunidad ?? 'N/A' }}
                             </td>
-                            
+                            <td class="p-4 text-gray-600">
+                                {{ $acta->disciplina->nombre_disciplina ?? 'No especificada' }}
+                            </td>
                             <td class="p-4 text-gray-600">
                                 {{ $acta->visitador_nombre }}
                             </td>
-                            
                             <td class="p-4">
                                 <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('actividades.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver Acta">
+                                    <a href="{{ route('actividades.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800" title="Ver Acta">
                                         <i class='bx bx-show text-xl'></i>
                                     </a>
-                                    
-                                    <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar Acta">
+                                    <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700" title="Editar Acta">
                                         <i class='bx bx-edit text-xl'></i>
                                     </a>
-                                    
-                                    <button wire:click="confirmarEliminacion({{ $acta->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1" title="Eliminar Acta">
+                                    <button wire:click="confirmarEliminacion({{ $acta->id }})" class="text-red-500 hover:text-red-700" title="Eliminar Acta">
                                         <i class='bx bx-trash text-xl'></i>
                                     </button>
                                 </div>
@@ -128,7 +133,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-12 text-center text-gray-500">
+                            <td colspan="6" class="p-12 text-center text-gray-500">
                                 <div class="flex flex-col items-center">
                                     <i class='bx bx-file-blank text-5xl mb-3 text-teal-200'></i>
                                     <p class="text-lg font-medium text-gray-700">No hay actas de verificación registradas</p>

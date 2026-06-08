@@ -14,7 +14,8 @@ class ClubVerificacion extends Model
     protected $fillable = [
         'escuela_club_id',
         'fecha_visita',
-        'comunidad',
+        'comunidad_id',
+        'disciplina_id',
         'observaciones',
         'visitador_nombre',
         'representante_club_nombre',
@@ -28,11 +29,25 @@ class ClubVerificacion extends Model
         ];
     }
 
+    // Relación con el club
     public function escuelaClub()
     {
         return $this->belongsTo(EscuelasClubes::class, 'escuela_club_id');
     }
 
+    // Relación con la comunidad
+    public function comunidad()
+    {
+        return $this->belongsTo(Comunidad::class, 'comunidad_id');
+    }
+
+    // Relación con la disciplina
+    public function disciplina()
+    {
+        return $this->belongsTo(Disciplina::class, 'disciplina_id');
+    }
+
+    // Relación con el usuario que registró
     public function registradoPor()
     {
         return $this->belongsTo(User::class, 'registrado_por_id');

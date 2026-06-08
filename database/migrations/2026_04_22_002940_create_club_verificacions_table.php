@@ -13,18 +13,14 @@ return new class extends Migration
     {
         Schema::create('club_verificacions', function (Blueprint $table) {
             $table->id();
-            
             $table->foreignId('escuela_club_id')->constrained('escuelas_clubes')->cascadeOnDelete();
-            
             $table->date('fecha_visita');
-            $table->string('comunidad');
+            $table->foreignId('comunidad_id')->nullable()->constrained('comunidads')->nullOnDelete();
+            $table->foreignId('disciplina_id')->nullable()->constrained('disciplinas')->nullOnDelete();
             $table->text('observaciones')->nullable();
-            
-            $table->string('visitador_nombre'); 
-            $table->string('representante_club_nombre')->nullable(); 
-            
+            $table->string('visitador_nombre');
+            $table->string('representante_club_nombre')->nullable();
             $table->foreignId('registrado_por_id')->nullable()->constrained('usuarios')->nullOnDelete();
-
             $table->softDeletes();
             $table->timestamps();
         });

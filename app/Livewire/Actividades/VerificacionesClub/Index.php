@@ -15,7 +15,6 @@ class Index extends Component
     public $sortField = 'fecha_visita';
     public $sortDirection = 'desc';
     
-    // Variables para el Modal de Eliminación
     public $modalEliminar = false;
     public $actaAEliminarId = null;
     public $nombreClubAEliminar = '';
@@ -38,18 +37,23 @@ class Index extends Component
 
     public function generarPDF()
     {
-        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona'])
+        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona', 'comunidad', 'disciplina'])
             ->when($this->search, function ($query) {
                 $termino = strtolower($this->search);
                 $query->where(function ($q) use ($termino) {
-                    $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
-                          $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
-                      });
+                    $q->whereHas('comunidad', function ($comQuery) use ($termino) {
+                        $comQuery->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%']);
+                    })
+                    ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
+                    ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
+                        $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
+                    })
+                    ->orWhereHas('disciplina', function ($discQuery) use ($termino) {
+                        $discQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
+                    });
                 });
             })
-            ->orderBy('fecha_visita', 'desc')
+            ->orderBy($this->sortField === 'comunidad' ? 'comunidad_id' : $this->sortField, $this->sortDirection)
             ->get();
 
         $pdf = Pdf::loadView('pdf.verificacionClubesPDFGeneral', [
@@ -65,11 +69,9 @@ class Index extends Component
     public function confirmarEliminacion($id)
     {
         $acta = ClubVerificacion::with('escuelaClub')->findOrFail($id);
-        
         $this->actaAEliminarId = $acta->id;
         $this->nombreClubAEliminar = $acta->escuelaClub->nombre_escuela ?? 'Club Desconocido';
         $this->fechaActaAEliminar = \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y');
-        
         $this->modalEliminar = true;
     }
 
@@ -77,9 +79,7 @@ class Index extends Component
     {
         $acta = ClubVerificacion::findOrFail($this->actaAEliminarId);
         $acta->delete();
-
         $this->cerrarModalEliminar();
-        
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'El acta de verificación ha sido eliminada del sistema.');
     }
 
@@ -93,19 +93,23 @@ class Index extends Component
 
     public function render()
     {
-        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona'])
+        $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona', 'comunidad', 'disciplina'])
             ->when($this->search, function ($query) {
                 $termino = strtolower($this->search);
-                
                 $query->where(function ($q) use ($termino) {
-                    $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
-                          $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
-                      });
+                    $q->whereHas('comunidad', function ($comQuery) use ($termino) {
+                        $comQuery->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%']);
+                    })
+                    ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
+                    ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
+                        $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
+                    })
+                    ->orWhereHas('disciplina', function ($discQuery) use ($termino) {
+                        $discQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
+                    });
                 });
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($this->sortField === 'comunidad' ? 'comunidad_id' : $this->sortField, $this->sortDirection)
             ->paginate(10)->onEachSide(-2);
 
         return view('livewire.actividades.verificaciones-club.index', [

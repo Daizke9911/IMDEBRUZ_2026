@@ -109,7 +109,7 @@
                 <tr>
                     <td>{{ \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y') }}</td>
                     <td><strong>{{ $acta->escuelaClub->nombre_escuela ?? 'Club Eliminado' }}</strong></td>
-                    <td>{{ $acta->comunidad }}</td>
+                    <td>{{ $acta->comunidad->comunidad ?? 'N/A' }}</td>
                     <td>{{ $acta->visitador_nombre }}</td>
                 </tr>
             @empty

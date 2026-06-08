@@ -22,14 +22,14 @@
             </div>
         </div>
 
-        {{-- FORMULARIO PRINCIPAL --}}
         <form wire:submit.prevent="confirmarActualizacion" class="p-8">
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
+                {{-- Club --}}
                 <div class="col-span-1 md:col-span-2">
                     <x-input-label value="Nombre del Club o Escuela Deportiva *" />
-                    <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         <option value="">Seleccione el club inspeccionado...</option>
                         @foreach($clubes_collection as $club)
                             <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option>
@@ -38,24 +38,50 @@
                     <x-input-error :messages="$errors->get('escuela_club_id')" class="mt-2" />
                 </div>
 
+                {{-- Fecha --}}
                 <div>
                     <x-input-label value="Fecha de Visita *" />
                     <x-text-input wire:model="fecha_visita" type="date" class="block mt-1 w-full" />
                     <x-input-error :messages="$errors->get('fecha_visita')" class="mt-2" />
                 </div>
 
+                {{-- Comunidad con botón añadir --}}
                 <div>
-                    <x-input-label value="Comunidad Visitada *" />
-                    <x-text-input wire:model="comunidad" type="text" class="block mt-1 w-full" />
-                    <x-input-error :messages="$errors->get('comunidad')" class="mt-2" />
+                    <div class="flex justify-between items-center mb-1">
+                        <x-input-label value="Comunidad Visitada *" class="mb-0" />
+                        <button type="button" x-data @click="$dispatch('abrir-modal-comunidad')" class="text-[11px] bg-teal-50 text-teal-700 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 font-bold transition flex items-center">
+                            <i class='bx bx-plus mr-1'></i> Añadir Comunidad
+                        </button>
+                    </div>
+                    <select wire:model="comunidad_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Seleccione una comunidad...</option>
+                        @foreach($comunidades_collection as $com)
+                            <option value="{{ $com->id }}">{{ $com->comunidad }} ({{ $com->parroquia->parroquia ?? 'Sin parroquia' }})</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                 </div>
 
+                {{-- Disciplina (filtrada por club) --}}
+                <div>
+                    <x-input-label value="Disciplina Verificada *" />
+                    <select wire:model="disciplina_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" @if(!$escuela_club_id) disabled @endif>
+                        <option value="">@if(!$escuela_club_id) Primero seleccione un club @else Seleccione disciplina... @endif</option>
+                        @foreach($disciplinas_disponibles as $disc)
+                            <option value="{{ $disc->id }}">{{ $disc->nombre_disciplina }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('disciplina_id')" class="mt-2" />
+                </div>
+
+                {{-- Observaciones --}}
                 <div class="col-span-1 md:col-span-2">
                     <x-input-label value="Observaciones / Novedades" />
                     <textarea wire:model="observaciones" rows="4" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
                     <x-input-error :messages="$errors->get('observaciones')" class="mt-2" />
                 </div>
 
+                {{-- Firmantes --}}
                 <div class="col-span-1 md:col-span-2 mt-4 pt-6 border-t border-gray-100">
                     <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4"><i class='bx bx-pen mr-1 text-blue-600'></i> Firmantes del Acta</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-5 rounded-xl border border-gray-100">
@@ -122,5 +148,8 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal para crear comunidades rápidas --}}
+    <livewire:components.modals.create-comunidades />
 
 </div>

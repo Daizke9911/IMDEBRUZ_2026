@@ -49,7 +49,15 @@
                         <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Comunidad Visitada</span>
                         <div class="flex items-center text-gray-900 font-medium">
                             <i class='bx bx-map text-teal-500 mr-2 text-lg'></i>
-                            {{ $acta->comunidad }}
+                            {{ $acta->comunidad->comunidad ?? 'Comunidad no registrada' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Disciplina Verificada</span>
+                        <div class="flex items-center text-gray-900 font-medium">
+                            <i class='bx bx-run text-teal-500 mr-2 text-lg'></i>
+                            {{ $acta->disciplina->nombre_disciplina ?? 'No especificada' }}
                         </div>
                     </div>
 

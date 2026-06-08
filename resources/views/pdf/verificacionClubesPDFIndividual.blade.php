@@ -10,7 +10,6 @@
             color: #000;
             margin: 20px;
         }
-        
         /* CABECERA CON LOGOS */
         .header-table {
             width: 100%;
@@ -78,7 +77,7 @@
         /* FIRMAS */
         .firmas-table {
             width: 100%;
-            margin-top: 60px;
+            margin-top: 150px;
         }
         .firmas-table td {
             text-align: center;
@@ -94,6 +93,13 @@
             font-weight: bold;
             font-size: 12px;
         }
+        .linea-observacion {
+            border-bottom: 1px solid #000;
+            padding: 4px 0;
+            min-height: 24px;
+            line-height: 1.4;
+            margin: 0;
+        }
     </style>
 </head>
 <body>
@@ -102,7 +108,6 @@
     <table class="header-table">
         <tr>
             <td width="20%">
-                {{-- Puedes sustituir este texto por un <img src="{{ public_path('ruta/logo1.png') }}"> --}}
                 <div style="font-weight: bold; font-size: 12px;">BRUZUAL<br>ALCALDIA BOLIVARIANA</div>
             </td>
             <td width="60%" class="header-text">
@@ -111,7 +116,6 @@
                 <p>CHIVACOA EDO- YARACUY</p>
             </td>
             <td width="20%">
-                {{-- Puedes sustituir este texto por un <img src="{{ public_path('ruta/logo2.png') }}"> --}}
                 <div style="font-weight: bold; font-size: 16px;">IMDEBRUZ</div>
             </td>
         </tr>
@@ -121,36 +125,65 @@
     <table class="title-table">
         <tr>
             <td class="col-acta">ACTA</td>
-            <td class="col-titulo">VERIFICACION DE CLUBES</td>
+            <td class="col-titulo">VERIFICACIÓN DE CLUBES</td>
         </tr>
     </table>
 
     {{-- CUERPO DEL ACTA --}}
     <div class="content">
+        @php
+            $club = $acta->escuelaClub;
+            $clubNombre = $club ? strtoupper($club->nombre_escuela) : 'CLUB NO REGISTRADO';
+            $clubDireccion = $club && $club->direccion ? strtoupper($club->direccion) : 'SIN DIRECCIÓN REGISTRADA';
+            $comunidadNombre = $acta->comunidad ? strtoupper($acta->comunidad->comunidad) : 'COMUNIDAD NO REGISTRADA';
+            $disciplinaNombre = $acta->disciplina ? strtoupper($acta->disciplina->nombre_disciplina) : 'DISCIPLINA NO ESPECIFICADA';
+        @endphp
+
         <p style="margin-bottom: 20px;">
-            <strong>Nombre del Club:</strong> <span class="linea" style="width: 75%;">{{ strtoupper($acta->escuelaClub->nombre_escuela ?? '_________________________________________') }}</span>
+            <strong>Nombre del Club:</strong>
+            <span class="linea" style="width: 75%;">{{ $clubNombre }}</span>
         </p>
 
         <p>
-            A los <span class="linea" style="width: 50px;">{{ $dia }}</span> días del mes de <span class="linea" style="width: 120px;">{{ strtoupper($mes) }}</span> del año <span class="linea" style="width: 60px;">{{ $anio }}</span> se realizó la visita al club <span class="linea" style="width: 250px;">{{ strtoupper($acta->escuelaClub->nombre_escuela ?? '_________________________') }}</span> que hace vida en la comunidad de: <span class="linea" style="width: 200px;">{{ strtoupper($acta->comunidad) }}</span> con dirección: <span class="linea" style="width: 100%;">{{ strtoupper($acta->escuelaClub->direccion ?? '____________________________________________________________________') }}</span> esto con motivo de verificar, corroborar su existencia y desarrollo de la practica deportiva en la disciplina deportiva de: <span class="linea" style="width: 300px;">{{ strtoupper($acta->escuelaClub->disciplina->nombre_disciplina ?? '_________________________') }}</span>.
+            A los <span class="linea" style="width: 50px;">{{ $dia }}</span> días del mes de
+            <span class="linea" style="width: 120px;">{{ strtoupper($mes) }}</span> del año
+            <span class="linea" style="width: 60px;">{{ $anio }}</span> se realizó la visita al club
+            <span class="linea" style="width: 250px;">{{ $clubNombre }}</span> que hace vida en la comunidad de:
+            <span class="linea" style="width: 200px;">{{ $comunidadNombre }}</span> con dirección:
+            <span class="linea" style="width: 100%;">{{ $clubDireccion }}</span>
+            esto con motivo de verificar, corroborar su existencia y desarrollo de la práctica deportiva en la disciplina deportiva de:
+            <span class="linea" style="width: 300px;">{{ $disciplinaNombre }}</span>.
         </p>
     </div>
 
     {{-- OBSERVACIONES --}}
     <div class="observaciones-container">
         <strong>OBSERVACIONES:</strong>
-        <div class="observaciones-box">
-            {{ $acta->observaciones ?? '' }}
+        <div style="margin-top: 5px;">
+            @php
+                // Separar el texto de observaciones en líneas (si es muy largo, se ajusta)
+                $observacionText = $acta->observaciones ?? '';
+                $lineas = explode("\n", $observacionText);
+                $numLineas = count($lineas);
+                // Aseguramos un mínimo de 4 líneas en total para que haya espacio suficiente
+                $lineasNecesarias = max(4, $numLineas);
+            @endphp
+
+            @for($i = 0; $i < $lineasNecesarias; $i++)
+                <div class="linea-observacion">
+                    @if($i < $numLineas)
+                        {{ $lineas[$i] }}
+                    @else
+                        &nbsp;
+                    @endif
+                </div>
+            @endfor
         </div>
-        @if(empty($acta->observaciones) || strlen($acta->observaciones) < 100)
-            <div class="linea-vacia"></div>
-            <div class="linea-vacia"></div>
-            <div class="linea-vacia"></div>
-        @endif
     </div>
 
     <div style="margin-top: 30px;">
-        <strong>VISITA REALIZADA POR:</strong> <span class="linea" style="width: 300px;">{{ strtoupper($acta->visitador_nombre) }}</span>
+        <strong>VISITA REALIZADA POR:</strong>
+        <span class="linea" style="width: 300px;">{{ strtoupper($acta->visitador_nombre) }}</span>
     </div>
 
     {{-- FIRMAS INFERIORES --}}
@@ -158,7 +191,7 @@
         <tr>
             <td>
                 <div class="linea-firma"></div>
-                <div class="firma-texto">Lcdo. Carlos Aguilar</div>
+                <div class="firma-texto">{{ $nombrePresidente }}</div>
                 <div class="firma-texto">PRESIDENTE IMDEBRUZ</div>
             </td>
             <td>
