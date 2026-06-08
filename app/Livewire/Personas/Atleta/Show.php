@@ -25,10 +25,9 @@ class Show extends Component
         $atleta = Persona::with([
                 'telefono.prefijo', 'nacionalidad', 'genero', 'comunidad.parroquia',
                 'atleta.disciplinas',
-                'atleta.escuelaClub',
+                'atleta.escuelasClubes',
                 'atleta.entrenadores.persona',
                 'atleta.academia',
-                'atleta.socioeconomico',
                 'atleta.representantes.persona.telefono.prefijo',
                 'atleta.morfologico',
                 'user' => function ($query) {

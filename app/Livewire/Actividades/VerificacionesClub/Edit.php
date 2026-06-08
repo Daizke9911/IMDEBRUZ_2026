@@ -4,7 +4,7 @@ namespace App\Livewire\Actividades\VerificacionesClub;
 
 use Livewire\Component;
 use App\Models\ClubVerificacion;
-use App\Models\Escuelas_Clubes;
+use App\Models\EscuelasClubes;
 
 class Edit extends Component
 {
@@ -26,7 +26,7 @@ class Edit extends Component
         $this->acta_id = $id;
         $acta = ClubVerificacion::findOrFail($id);
         
-        $this->clubes_collection = Escuelas_Clubes::orderBy('nombre_escuela', 'asc')->get();
+        $this->clubes_collection = EscuelasClubes::orderBy('nombre_escuela', 'asc')->get();
         
         $this->fill([
             'escuela_club_id' => $acta->escuela_club_id,

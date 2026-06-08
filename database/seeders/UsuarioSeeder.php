@@ -69,7 +69,7 @@ class UsuarioSeeder extends Seeder
                 'credenciales' => ['password' => '1234567', 'primera_sesion' => false, 'cambiar_contrasena' => false],
                 'rol' => 'atleta',
                 'perfil' => 'atleta',
-                'datos_perfil' => ['disciplina_ids' => [$disciplinaFutbolId, $disciplinaBasquetId], 'fecha_ingreso' => Carbon::now()->subYears(1)->format('Y-m-d')],
+                'datos_perfil' => ['disciplina_ids' => [$disciplinaFutbolId, $disciplinaBasquetId]],
             ],
             [
                 'persona' => ['nombre' => 'Usuario', 'apellido' => 'Cinco', 'cedula' => '87654321', 'nacionalidad_id' => 1, 'correo' => 'usuario5@example.com', 'fecha_nacimiento' => '1994-05-05', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Calle Cinco 5'],

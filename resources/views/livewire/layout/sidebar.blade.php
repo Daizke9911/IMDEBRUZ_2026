@@ -217,7 +217,7 @@
                         :class="{{ request()->routeIs('actividades.instalaciones.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
                         <i class='bx bx-building-house text-lg mr-2' 
                            :class="{{ request()->routeIs('actividades.instalaciones.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
-                        Instalaciones
+                        Instalaciones y Canchas
                     </a>
 
                     <a href="{{ route('actividades.comunidades.index') }}"

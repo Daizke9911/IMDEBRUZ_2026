@@ -167,6 +167,7 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         
+                        {{-- CLUB / ESCUELA (CORREGIDO PARA MANY-TO-MANY) --}}
                         <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl flex items-center justify-between transition-all hover:shadow-sm">
                             <div class="flex items-center">
                                 <div class="h-12 w-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 mr-4 shrink-0">
@@ -174,7 +175,16 @@
                                 </div>
                                 <div>
                                     <span class="block text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Escuela / Club</span>
-                                    <span class="text-gray-900 font-bold text-sm">{{ $atleta->atleta->escuelaClub->nombre_escuela ?? 'Atleta Independiente' }}</span>
+                                    @php
+                                        $clubes = $atleta->atleta->escuelasClubes ?? collect();
+                                    @endphp
+                                    @if($clubes instanceof \Illuminate\Support\Collection && $clubes->count() > 0)
+                                        <span class="text-gray-900 font-bold text-sm">
+                                            {{ $clubes->pluck('nombre_escuela')->implode(', ') }}
+                                        </span>
+                                    @else
+                                        <span class="text-gray-900 font-bold text-sm">Atleta Independiente</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -185,7 +195,6 @@
                             <div class="space-y-2">
                                 @forelse($atleta->atleta->entrenadores as $entrenador)
                                     <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-blue-100 shadow-sm transition-all hover:border-blue-200">
-                                        
                                         <div class="flex items-center">
                                             <div class="h-8 w-8 rounded-full bg-gray-200 overflow-hidden mr-3 shrink-0 border border-gray-100">
                                                 @if($entrenador->persona->foto_perfil)
@@ -199,7 +208,6 @@
                                                 <p class="text-[10px] font-semibold text-blue-600 uppercase">{{ $entrenador->pivot->rol ?? 'Entrenador' }}</p>
                                             </div>
                                         </div>
-
                                     </div>
                                 @empty
                                     <p class="text-sm text-gray-500 italic">No tiene entrenadores asignados.</p>
@@ -266,7 +274,6 @@
                                     <div>
                                         <p class="font-bold text-gray-800">{{ $representante->persona->nombre }} {{ $representante->persona->apellido }}</p>
                                         
-                                        {{-- EXTRACCIÓN SEGURA DEL TELÉFONO DEL REPRESENTANTE --}}
                                         @php
                                             $telRep = $representante->persona->telefono instanceof \Illuminate\Support\Collection ? $representante->persona->telefono->first() : $representante->persona->telefono;
                                         @endphp
@@ -315,6 +322,7 @@
 
             </div>
         </div>
-    <livewire:personas.atleta.edit />
     </div>
+    
+    <livewire:personas.atleta.edit />
 </div>

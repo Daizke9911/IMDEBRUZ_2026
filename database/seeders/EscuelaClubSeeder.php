@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Escuelas_Clubes;
+use App\Models\EscuelasClubes;
 use App\Models\ClubVerificacion;
 use App\Models\Entrenador;
 use App\Models\Disciplina;
@@ -73,7 +73,7 @@ class EscuelaClubSeeder extends Seeder
 
         // Crear escuelas y sus verificaciones
         foreach ($escuelasData as $escuelaData) {
-            $escuela = Escuelas_Clubes::create($escuelaData);
+            $escuela = EscuelasClubes::create($escuelaData);
 
             // Crear 3 verificaciones por escuela
             for ($i = 1; $i <= 3; $i++) {

@@ -36,7 +36,7 @@
     </div>
 
     {{-- CONTENEDOR DEL FORMULARIO --}}
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden" x-data="{ tipoOrg: @entangle('tipo') }">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-6 sm:p-8">
             
             {{-- PASO 1: IDENTIFICACIÓN --}}
@@ -53,56 +53,69 @@
                             <div class="flex-1">
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Logo o Escudo Institucional</label>
                                 <input type="file" wire:model="logo_url" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer" />
-                                @error('logo_url') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                                <x-input-error :messages="$errors->get('logo_url')" class="mt-1" />
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700">Tipo de Organización *</label>
-                            <select wire:model.live="tipo" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                                <option value="club">Club Deportivo</option>
-                                <option value="escuela_deportiva">Escuela de Iniciación Deportiva</option>
-                                <option value="institucion_educativa">Institución Educativa (Colegio/Liceo)</option>
-                                <option value="empresa">Empresa / Corporación</option>
-                                <option value="organizacion_comunal">Organización Comunal</option>
-                                <option value="otro">Otro</option>
-                            </select>
-                            @error('tipo') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        <div class="col-span-1">
+                            <x-input-label for="tipo_organizacion_id" value="Tipo de Organización *" />
+                            <div class="mt-2 relative">
+                                <select wire:model="tipo_organizacion_id" id="tipo_organizacion_id" class="block w-full rounded-lg border-gray-300 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-700 shadow-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-colors">
+                                    <option value="">Seleccione el tipo...</option>
+                                    @foreach($tipos_organizacion_collection as $tipoOrg)
+                                        <option value="{{ $tipoOrg->id }}">{{ $tipoOrg->nombre }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <x-input-error :messages="$errors->get('tipo_organizacion_id')" class="mt-2" />
                         </div>
 
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700">Sector *</label>
-                            <select wire:model="sector" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                                <option value="publico">Público (Dependencia del Estado)</option>
-                                <option value="privado">Privado</option>
-                                <option value="mixto">Mixto / Subvencionado</option>
-                            </select>
-                            @error('sector') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                        <div class="col-span-1">
+                            <x-input-label for="naturaleza_juridica_id" value="Naturaleza Jurídica / Sector *" />
+                            <div class="mt-2 relative">
+                                <select wire:model="naturaleza_juridica_id" id="naturaleza_juridica_id" class="block w-full rounded-lg border-gray-300 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-700 shadow-sm focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-colors">
+                                    <option value="">Seleccione el sector legal...</option>
+                                    @foreach($naturalezas_juridicas_collection as $naturaleza)
+                                        <option value="{{ $naturaleza->id }}">{{ $naturaleza->nombre }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <x-input-error :messages="$errors->get('naturaleza_juridica_id')" class="mt-2" />
                         </div>
 
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-medium text-slate-700">Nombre Oficial de la Organización *</label>
                             <input type="text" wire:model="nombre_escuela" placeholder="Ej: Escuela de Béisbol Los Tigres" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                            @error('nombre_escuela') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            <x-input-error :messages="$errors->get('nombre_escuela')" class="mt-1" />
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-slate-700">
-                                <span x-text="tipoOrg === 'institucion_educativa' ? 'Código DEA (Opcional)' : 'RIF (Opcional)'"></span>
+                                Identificador Legal (RIF / Código DEA) - Opcional
                             </label>
                             <input type="text" wire:model="identificador_legal" placeholder="Ej: J-12345678-9" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                            @error('identificador_legal') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            <x-input-error :messages="$errors->get('identificador_legal')" class="mt-1" />
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-slate-700">Fecha de Fundación</label>
                             <input type="date" wire:model="fecha_fundacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                            @error('fecha_fundacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            <x-input-error :messages="$errors->get('fecha_fundacion')" class="mt-1" />
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" wire:model="club_legal" class="rounded border-gray-300 text-teal-600 focus:ring-teal-500 w-5 h-5">
+                                <span class="text-sm font-medium text-slate-700">¿Posee personalidad jurídica legalmente constituida?</span>
+                            </label>
+                            <p class="text-xs text-slate-500 mt-1">Marcar si el club o institución está registrado legalmente (RIF, acta constitutiva, etc.)</p>
+                            <x-input-error :messages="$errors->get('club_legal')" class="mt-1" />
                         </div>
 
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-medium text-slate-700">Descripción / Reseña (Opcional)</label>
                             <textarea wire:model="descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" placeholder="Breve reseña..."></textarea>
+                            <x-input-error :messages="$errors->get('descripcion')" class="mt-1" />
                         </div>
                     </div>
                 </div>
@@ -117,7 +130,7 @@
                         <div class="col-span-1 md:col-span-2">
                             <div class="flex justify-between items-center mb-1">
                                 <label class="block text-sm font-medium text-slate-700">Instalación Deportiva Base</label>
-                                <button type="button" wire:click="abrirModalInstalacion" class="text-[11px] bg-sky-50 text-sky-700 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 font-bold transition flex items-center">
+                                <button type="button" x-data @click="$dispatch('abrir-modal-instalacion')" class="text-[11px] bg-sky-50 text-sky-700 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 font-bold transition flex items-center">
                                     <i class='bx bx-plus mr-1'></i> Nueva Instalación
                                 </button>
                             </div>
@@ -133,23 +146,25 @@
                                     @endforeach
                                 </select>
                             </div>
-                            @error('instalacion_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            <x-input-error :messages="$errors->get('instalacion_id')" class="mt-1" />
                             <p class="text-[10px] text-slate-500 mt-1">Vincular una instalación asignará automáticamente la Comunidad y Parroquia a la organización.</p>
                         </div>
 
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-sm font-medium text-slate-700 mb-1">Dirección / Oficina Administrativa (Opcional)</label>
                             <input type="text" wire:model="direccion" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" placeholder="Especificar oficina o si es diferente a la instalación..." />
-                            @error('direccion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                            <x-input-error :messages="$errors->get('direccion')" class="mt-1" />
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-slate-700">Teléfono Institucional</label>
                             <input type="text" wire:model="telefono_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" placeholder="Ej: 0414-1234567">
+                            <x-input-error :messages="$errors->get('telefono_contacto')" class="mt-1" />
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-700">Correo Electrónico Institucional</label>
                             <input type="email" wire:model="correo_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" placeholder="Ej: contacto@escuela.edu.ve">
+                            <x-input-error :messages="$errors->get('correo_contacto')" class="mt-1" />
                         </div>
                     </div>
                 </div>
@@ -161,23 +176,59 @@
                     <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2"><i class='bx bx-football mr-2 text-teal-600'></i>3. Perfil Deportivo y Equipo Técnico</h3>
                     <div class="grid grid-cols-1 gap-6">
                         
-                        {{-- MULTIPLES DISCIPLINAS --}}
+                        {{-- MULTIPLES DISCIPLINAS (estilo chips) --}}
                         <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <label class="block text-sm font-bold text-slate-800 mb-3 uppercase tracking-wider">Disciplinas que se imparten</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                @foreach($disciplinas_collection as $disc) 
-                                    <label class="inline-flex items-center cursor-pointer hover:bg-white p-2 rounded-md transition-colors border border-transparent hover:border-slate-200 shadow-sm">
-                                        <input type="checkbox" wire:model="disciplinas_club" value="{{ $disc->id }}" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-5 h-5">
-                                        <span class="ml-3 text-sm text-slate-700 font-medium">{{ strtoupper($disc->nombre_disciplina) }}</span>
-                                    </label>
-                                @endforeach
+                            <div class="flex justify-between items-center mb-3">
+                                <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider">Disciplinas que se imparten *</label>
+                                <button type="button" wire:click="$dispatch('abrir-modal-disciplina')" class="text-[11px] bg-teal-100 text-teal-700 hover:bg-teal-200 px-2 py-1 rounded border border-teal-200 font-bold transition flex items-center">
+                                    <i class='bx bx-plus mr-1'></i> Nueva Disciplina
+                                </button>
                             </div>
-                            @error('disciplinas_club') <span class="text-red-500 text-xs mt-2 block">{{ $message }}</span> @enderror
+                            
+                            {{-- Etiquetas Seleccionadas --}}
+                            <div class="flex flex-wrap gap-2 mb-4 min-h-[40px] p-2 bg-white rounded-md border border-dashed border-gray-300 items-center">
+                                @forelse($disciplinas_club as $disc_id)
+                                    @php $disciplinaObj = $disciplinas_collection->firstWhere('id', $disc_id); @endphp
+                                    @if($disciplinaObj)
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm">
+                                            {{ strtoupper($disciplinaObj->nombre_disciplina) }}
+                                            <button type="button" wire:click="removerDisciplina({{ $disc_id }})" class="ml-2 inline-flex items-center justify-center w-4 h-4 rounded-full text-teal-400 hover:text-white hover:bg-teal-600 transition-colors focus:outline-none">
+                                                <i class='bx bx-x text-lg'></i>
+                                            </button>
+                                        </span>
+                                    @endif
+                                @empty
+                                    <span class="text-sm text-gray-400 italic px-2">No se han seleccionado disciplinas...</span>
+                                @endforelse
+                            </div>
+
+                            {{-- Select con Buscador --}}
+                            <div class="border border-slate-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
+                                <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
+                                    <i class='bx bx-search text-slate-400 text-lg'></i>
+                                    <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
+                                </div>
+                                <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                    <option value="">Seleccione para añadir a la lista...</option>
+                                    @foreach($this->disciplinasFiltradas as $disc) 
+                                        <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_club)) disabled @endif>
+                                            {{ strtoupper($disc->nombre_disciplina) }} @if(in_array($disc->id, $disciplinas_club)) (Ya seleccionada) @endif
+                                        </option> 
+                                    @endforeach
+                                </select>
+                            </div>
+                            <x-input-error :messages="$errors->get('disciplinas_club')" class="mt-2" />
                         </div>
 
                         {{-- ENCARGADO PRINCIPAL --}}
                         <div class="p-4 rounded-lg border border-sky-100 bg-sky-50">
-                            <label class="block text-sm font-bold text-sky-800 mb-1">Director General / Encargado Principal (Dueño)</label>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-bold text-sky-800">Director General / Encargado Principal (Dueño)</label>
+                                <button type="button" x-data @click="$dispatch('abrir-modal-entrenador')" 
+                                        class="text-[11px] bg-sky-100 text-sky-700 hover:bg-sky-200 px-2 py-0.5 rounded border border-sky-200 font-bold transition flex items-center">
+                                    <i class='bx bx-plus mr-1'></i> Nuevo Entrenador
+                                </button>
+                            </div>
                             <p class="text-xs text-sky-600 mb-3">La persona legal o administrativamente responsable de la institución.</p>
                             <select wire:model="encargado_id" class="block w-full md:w-1/2 rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm bg-white">
                                 <option value="">Sin asignar / No registrado en sistema</option>
@@ -185,6 +236,7 @@
                                     <option value="{{ $entrenador->id }}">{{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}</option>
                                 @endforeach
                             </select>
+                            <x-input-error :messages="$errors->get('encargado_id')" class="mt-1" />
                         </div>
 
                         {{-- MÚLTIPLES ENTRENADORES DINÁMICOS --}}
@@ -192,7 +244,7 @@
                             <div class="flex justify-between items-center mb-3 mt-2">
                                 <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider">Cuerpo Técnico / Entrenadores</label>
                                 <button type="button" wire:click="addEntrenador" class="text-xs bg-teal-100 text-teal-700 px-3 py-1.5 rounded-lg hover:bg-teal-200 font-bold transition flex items-center">
-                                    <i class='bx bx-plus mr-1'></i> Añadir Entrenador
+                                    <i class='bx bx-plus mr-1'></i> Añadir Fila
                                 </button>
                             </div>
                             
@@ -211,9 +263,12 @@
                                         <label class="block text-xs text-slate-500 mb-1">Cargo / Rol</label>
                                         <input type="text" wire:model="entrenadores_club.{{ $index }}.rol" placeholder="Ej: Prep. Físico, Asistente..." class="w-full rounded-md border-slate-300 text-sm focus:border-teal-500" />
                                     </div>
+                                    <x-input-error :messages="$errors->get('entrenadores_club.'.$index.'.rol')" class="mt-1" />
                                     <div class="sm:pt-5 flex justify-end">
                                         <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-400 hover:text-red-600 transition-colors p-2" title="Remover de la lista">
                                             <i class='bx bx-trash text-xl'></i>
+                                        </button>
+
                                     </div>
                                 </div>
                             @endforeach
@@ -249,60 +304,7 @@
         </div>
     </div>
 
-    {{-- MODAL DE CREACIÓN RÁPIDA DE INSTALACIÓN --}}
-    <div x-data="{ open: @entangle('modalInstalacion') }" x-show="open" class="relative z-50" style="display: none;">
-        <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
-        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-xl border border-sky-100">
-                    
-                    <div class="bg-sky-50 px-6 py-4 border-b border-sky-200 flex justify-between items-center">
-                        <h3 class="text-lg font-bold text-sky-900 flex items-center"><i class='bx bx-map-pin mr-2 text-sky-600'></i> Registrar Instalación Rápida</h3>
-                        <button wire:click="$set('modalInstalacion', false)" class="text-sky-400 hover:text-red-500"><i class='bx bx-x text-2xl'></i></button>
-                    </div>
-                    
-                    <div class="px-6 py-6 overflow-y-auto max-h-[70vh]">
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700">Nombre de la Instalación *</label>
-                                <input type="text" wire:model="nueva_instalacion_nombre" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Ej: Cancha Múltiple La Paz" />
-                                @error('nueva_instalacion_nombre') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700">Comunidad Perteneciente *</label>
-                                <select wire:model="nueva_instalacion_comunidad_id" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm">
-                                    <option value="">Seleccione una comunidad...</option>
-                                    @foreach($comunidades_collection as $com)
-                                        <option value="{{ $com->id }}">{{ $com->comunidad }}</option>
-                                    @endforeach
-                                </select>
-                                @error('nueva_instalacion_comunidad_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700">Dirección Específica</label>
-                                <input type="text" wire:model="nueva_instalacion_direccion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Opcional..." />
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700">Descripción / Detalles</label>
-                                <textarea wire:model="nueva_instalacion_descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-sky-500 sm:text-sm" placeholder="Condiciones, tipo de suelo, etc..."></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end space-x-3">
-                        <button type="button" wire:click="$set('modalInstalacion', false)" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg font-medium transition text-sm">
-                            Cancelar
-                        </button>
-                        <button type="button" wire:click="guardarInstalacionRapida" class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm transition text-sm" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="guardarInstalacionRapida"><i class='bx bx-check mr-1'></i> Crear Instalación</span>
-                            <span wire:loading wire:target="guardarInstalacionRapida"><i class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {{-- MODAL EXTERNO PARA CREAR INSTALACIONES --}}
+    <livewire:components.modals.create-instalaciones />
+    <livewire:components.modals.create-entrenadores />
 </div>

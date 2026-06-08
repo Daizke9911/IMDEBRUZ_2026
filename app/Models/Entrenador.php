@@ -40,13 +40,13 @@ class Entrenador extends Model
 
     public function lugaresDeTrabajo()
     {
-        return $this->belongsToMany(Escuelas_Clubes::class, 'entrenador_escuela_club', 'entrenador_id', 'escuela_club_id')
+        return $this->belongsToMany(EscuelasClubes::class, 'entrenador_escuela_club', 'entrenador_id', 'escuela_club_id')
                     ->withPivot('rol')
                     ->withTimestamps();
     }
     
     public function institucionesDirigidas()
     {
-        return $this->hasMany(Escuelas_Clubes::class, 'encargado_id');
+        return $this->hasMany(EscuelasClubes::class, 'encargado_id');
     }
 }

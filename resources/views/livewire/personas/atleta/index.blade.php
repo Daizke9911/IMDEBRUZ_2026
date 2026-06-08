@@ -59,6 +59,18 @@
                             </span>
                         </div>
                     </th>
+                    <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('edad')">  <!-- NUEVA COLUMNA -->
+                        <div class="flex items-center space-x-1">
+                            <span>Edad</span>
+                            <span class="text-gray-400 group-hover:text-gray-600">
+                                @if($sortField === 'edad')
+                                    <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base'></i>
+                                @else
+                                    <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                @endif
+                            </span>
+                        </div>
+                    </th>
                     <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplinas')">
                         <div class="flex items-center space-x-1">
                             <span>Disciplina</span>
@@ -97,6 +109,10 @@
                         
                         <td class="p-4 text-gray-900 font-medium">
                             {{ $atleta->nombre }} {{ $atleta->apellido }}
+                        </td>
+
+                        <td class="p-4 text-gray-600">
+                            {{ $atleta->edad }} años
                         </td>
                         
                         <td class="p-4 text-gray-600">
@@ -217,7 +233,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="p-12 text-center text-gray-500">
+                        <td colspan="6" class="p-12 text-center text-gray-500">
                             <div class="flex flex-col items-center">
                                 <i class='bx bx-group text-5xl mb-3 text-teal-200'></i>
                                 <p class="text-lg font-medium text-gray-700">No hay atletas registrados</p>

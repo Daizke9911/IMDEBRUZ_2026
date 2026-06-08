@@ -21,22 +21,55 @@
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <i class='bx bx-search text-slate-400'></i>
                 </div>
-                <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" placeholder="Buscar por nombre, RIF/Código o tipo...">
+                <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" placeholder="Buscar por nombre, RIF/Código, tipo de organización o sector...">
             </div>
             <div wire:loading wire:target="search" class="ml-3 text-teal-600">
                 <i class='bx bx-loader-alt animate-spin text-xl'></i>
             </div>
         </div>
 
-        {{-- TABLA --}}
+        {{-- TABLA CON ORDENAMIENTO --}}
         <div class="overflow-x-auto flex-1">
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-100 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
                     <tr>
-                        <th class="px-6 py-4">Institución / Organización</th>
-                        <th class="px-6 py-4">Clasificación</th>
-                        <th class="px-6 py-4">Director / Encargado</th>
-                        <th class="px-6 py-4 text-center">Atletas</th>
+                        <th class="px-6 py-4 font-semibold cursor-pointer hover:bg-slate-200 transition-colors group" wire:click="sortBy('nombre_escuela')">
+                            <div class="flex items-center space-x-1">
+                                <span>Institución / Organización</span>
+                                <span class="text-slate-400 group-hover:text-slate-600 transition-opacity">
+                                    @if($sortField === 'nombre_escuela')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-blue-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-4 font-semibold">Clasificación</th>
+                        <th class="px-6 py-4 font-semibold cursor-pointer hover:bg-slate-200 transition-colors group" wire:click="sortBy('encargado_id')">
+                            <div class="flex items-center space-x-1">
+                                <span>Director / Encargado</span>
+                                <span class="text-slate-400 group-hover:text-slate-600 transition-opacity">
+                                    @if($sortField === 'encargado_id')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-blue-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-4 font-semibold text-center cursor-pointer hover:bg-slate-200 transition-colors group" wire:click="sortBy('atletas_count')">
+                            <div class="flex items-center justify-center space-x-1">
+                                <span>Atletas</span>
+                                <span class="text-slate-400 group-hover:text-slate-600 transition-opacity">
+                                    @if($sortField === 'atletas_count')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-blue-600'></i>
+                                    @else
+                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
                         <th class="px-6 py-4 text-center">Acciones</th>
                     </tr>
                 </thead>
@@ -67,19 +100,38 @@
                                 </div>
                             </td>
 
-                            {{-- CLASIFICACIÓN (TIPO Y SECTOR) --}}
+                            {{-- CLASIFICACIÓN --}}
                             <td class="px-6 py-4">
                                 <div class="flex flex-col space-y-1 items-start">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                                        {{ str_replace('_', ' ', $escuela->tipo) }}
+                                        {{ $escuela->tipoOrganizacion->nombre ?? 'No definido' }}
                                     </span>
                                     
-                                    @if($escuela->sector === 'publico')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Sector Público</span>
-                                    @elseif($escuela->sector === 'privado')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">Sector Privado</span>
+                                    @if($escuela->naturalezaJuridica)
+                                        @php $sector = strtolower($escuela->naturalezaJuridica->nombre); @endphp
+                                        @if($sector === 'público' || $sector === 'publico')
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Sector Público
+                                            </span>
+                                        @elseif($sector === 'privado')
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                Sector Privado
+                                            </span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                                Mixto / Otro
+                                            </span>
+                                        @endif
                                     @else
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">Mixto / Otro</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-500 border border-gray-200">
+                                            Sector no definido
+                                        </span>
+                                    @endif
+
+                                    @if($escuela->club_legal == '1')
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Con personalidad jurídica
+                                        </span>
                                     @endif
                                 </div>
                             </td>
@@ -95,7 +147,7 @@
                                 @endif
                             </td>
 
-                            {{-- ATLETAS (Contador) --}}
+                            {{-- ATLETAS --}}
                             <td class="px-6 py-4 text-center">
                                 <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border {{ $escuela->atletas_count > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-500 border-slate-200' }}">
                                     {{ $escuela->atletas_count }}

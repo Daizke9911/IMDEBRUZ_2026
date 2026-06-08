@@ -2,16 +2,17 @@
 
 namespace App\Livewire\Actividades\EscuelasClubes;
 
-use App\Models\Escuelas_Clubes;
-use App\Models\Comunidad;
-use App\Models\Parroquia;
+use App\Models\EscuelasClubes;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\Instalaciones;
+use App\Models\NaturalezaJuridica;
+use App\Models\TipoOrganizacion;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 
 class Create extends Component
 {
@@ -21,44 +22,43 @@ class Create extends Component
     public $totalSteps = 3;
 
     // --- PASO 1: CLASIFICACIÓN E IDENTIFICACIÓN ---
-    public $tipo = 'club';
-    public $sector = 'publico';
+    public $clubId;
     public $nombre_escuela;
     public $identificador_legal;
+    public $tipo_organizacion_id;
+    public $naturaleza_juridica_id;
     public $descripcion;
     public $fecha_fundacion;
+    public $club_legal = false;
     public $logo_url;
-
+    public $encargado_id;
     // --- PASO 2: UBICACIÓN Y CONTACTO ---
-    public $instalacion_id; // <-- CAMBIO APLICADO
+    public $instalacion_id;
     public $direccion;
     public $telefono_contacto;
     public $correo_contacto;
 
     // --- PASO 3: PERFIL DEPORTIVO (Múltiples) ---
-    public $encargado_id; // Director General
-    public $disciplinas_club = []; // Arreglo para Checkboxes
-    public $entrenadores_club = []; // Arreglo dinámico para múltiples entrenadores
+    public $disciplinas_club = [];
+    public $entrenadores_club = [];
+    public $searchDisciplina = '';
+    public $disciplina_seleccionada = '';
 
     // --- COLECCIONES ---
     public $disciplinas_collection = [];
     public $entrenadores_collection = [];
+    public $tipos_organizacion_collection = [];
+    public $naturalezas_juridicas_collection = [];
 
     // --- VARIABLES MODAL INSTALACIÓN RÁPIDA ---
     public $searchInstalacion = '';
-    public $modalInstalacion = false;
-    public $comunidades_collection = []; // Para el select dentro del modal
-    public $nueva_instalacion_nombre = '';
-    public $nueva_instalacion_comunidad_id = '';
-    public $nueva_instalacion_direccion = '';
-    public $nueva_instalacion_descripcion = '';
 
     public function mount()
     {
         $this->disciplinas_collection = Disciplina::orderBy('nombre_disciplina', 'asc')->get();
         $this->entrenadores_collection = Entrenador::with(['persona', 'disciplina'])->get();
-        
-        // Iniciamos con un entrenador vacío por defecto
+        $this->tipos_organizacion_collection = TipoOrganizacion::orderBy('nombre', 'asc')->get();
+        $this->naturalezas_juridicas_collection = NaturalezaJuridica::orderBy('nombre', 'asc')->get();
         $this->entrenadores_club = [['entrenador_id' => '', 'rol' => 'Entrenador Principal']];
     }
 
@@ -69,6 +69,58 @@ class Create extends Component
         return Instalaciones::with('comunidad.parroquia')->when($this->searchInstalacion, function($query) {
             $query->whereRaw('LOWER(nombre_instalacion) LIKE ?', ['%' . strtolower($this->searchInstalacion) . '%']);
         })->orderBy('nombre_instalacion', 'asc')->get();
+    }
+
+    #[On('instalacion-creada')]
+    public function instalacionCreada($id)
+    {
+        $this->instalacion_id = $id;
+        $this->searchInstalacion = '';
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Instalación seleccionada automáticamente.');
+    }
+
+    #[On('entrenador-creado')]
+    public function entrenadorCreado($id)
+    {
+        // Refrescar la colección de entrenadores para que aparezca en el select
+        $this->entrenadores_collection = Entrenador::with(['persona', 'disciplina'])->get();
+        // Seleccionar automáticamente el nuevo entrenador como encargado
+        $this->encargado_id = $id;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Entrenador registrado y seleccionado como encargado.');
+    }
+
+    #[On('disciplina-creada')]
+    public function actualizarDisciplina($id)
+    {
+        $this->searchDisciplina = '';
+        if (!in_array($id, $this->disciplinas_club)) {
+            $this->disciplinas_club[] = $id;
+        }
+        $this->disciplina_seleccionada = '';
+    }
+
+    #[Computed]
+    public function disciplinasFiltradas()
+    {
+        return Disciplina::when($this->searchDisciplina, function($query) {
+            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
+        })->orderBy('nombre_disciplina', 'asc')->get();
+    }
+
+    public function updatedDisciplinaSeleccionada($value)
+    {
+        if (!empty($value) && !in_array($value, $this->disciplinas_club)) {
+            $this->disciplinas_club[] = (int) $value;
+        }
+        $this->disciplina_seleccionada = '';
+    }
+
+    public function removerDisciplina($id)
+    {
+        $this->disciplinas_club = array_filter($this->disciplinas_club, function($val) use ($id) {
+            return $val != $id;
+        });
+        $this->disciplinas_club = array_values($this->disciplinas_club);
     }
 
     // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
@@ -100,12 +152,13 @@ class Create extends Component
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'tipo' => 'required|in:escuela_deportiva,club,institucion_educativa,empresa,organizacion_comunal,otro',
-                'sector' => 'required|in:publico,privado,mixto',
+                'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
+                'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
                 'nombre_escuela' => 'required|string|max:255',
                 'identificador_legal' => 'nullable|string|max:50',
                 'descripcion' => 'nullable|string|max:500',
                 'fecha_fundacion' => 'nullable|date|before_or_equal:today',
+                'club_legal' => 'nullable|boolean',
                 'logo_url' => 'nullable|image|max:2048',
             ]);
         } elseif ($this->currentStep === 2) {
@@ -117,8 +170,8 @@ class Create extends Component
             ]);
         } elseif ($this->currentStep === 3) {
             $this->validate([
-                'encargado_id' => 'nullable|exists:entrenadors,id',
-                'disciplinas_club' => 'nullable|array',
+                'encargado_id' => 'required|exists:entrenadors,id',
+                'disciplinas_club' => 'required|array|min:1',
                 'disciplinas_club.*' => 'exists:disciplinas,id',
                 'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id',
                 'entrenadores_club.*.rol' => 'nullable|string|max:100',
@@ -128,81 +181,76 @@ class Create extends Component
 
     public function guardar()
     {
-        $this->validateStep();
-
-        DB::transaction(function () {
-            $rutaLogo = null;
-            if ($this->logo_url) {
-                $rutaLogo = $this->logo_url->store('logos/instituciones', 'public');
-            }
-
-            // 1. Crear el Club/Institución
-            $club = Escuelas_Clubes::create([
-                'tipo' => $this->tipo,
-                'sector' => $this->sector,
-                'nombre_escuela' => $this->nombre_escuela,
-                'identificador_legal' => $this->identificador_legal,
-                'descripcion' => $this->descripcion,
-                'instalacion_id' => $this->instalacion_id ?: null, // <-- GUARDADO ACTUALIZADO
-                'direccion' => $this->direccion,
-                'telefono_contacto' => $this->telefono_contacto,
-                'correo_contacto' => $this->correo_contacto,
-                'fecha_fundacion' => $this->fecha_fundacion,
-                'encargado_id' => $this->encargado_id ?: null,
-                'logo_url' => $rutaLogo,
-                'estatus' => 'activo'
-            ]);
-
-            // 2. Sincronizar Múltiples Disciplinas (Tabla Pivote)
-            if (!empty($this->disciplinas_club)) {
-                $club->disciplinas()->sync($this->disciplinas_club);
-            }
-
-            // 3. Sincronizar Múltiples Entrenadores con su Rol (Tabla Pivote)
-            $entrenadoresSync = [];
-            foreach ($this->entrenadores_club as $ent) {
-                if (!empty($ent['entrenador_id'])) {
-                    $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Entrenador'];
-                }
-            }
-            if (count($entrenadoresSync) > 0) {
-                $club->entrenadores()->sync($entrenadoresSync);
-            }
-        });
-
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Institución / Club registrado exitosamente.');
-        $this->redirectRoute('actividades.escuelas.index', navigate: true);
-    }
-
-    // --- MÉTODOS DEL MODAL DE INSTALACIÓN RÁPIDA ---
-    public function abrirModalInstalacion()
-    {
-        $this->comunidades_collection = Comunidad::orderBy('comunidad', 'asc')->get();
-        $this->reset(['nueva_instalacion_nombre', 'nueva_instalacion_comunidad_id', 'nueva_instalacion_direccion', 'nueva_instalacion_descripcion']);
-        $this->resetErrorBag();
-        $this->modalInstalacion = true;
-    }
-
-    public function guardarInstalacionRapida()
-    {
+        // 1. Validaciones actualizadas con las llaves foráneas correctas
         $this->validate([
-            'nueva_instalacion_nombre' => 'required|string|max:255',
-            'nueva_instalacion_comunidad_id' => 'required|exists:comunidads,id',
-            'nueva_instalacion_direccion' => 'nullable|string|max:255',
-            'nueva_instalacion_descripcion' => 'nullable|string',
+            'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
+            'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
+            'nombre_escuela' => 'required|string|max:255',
+            'identificador_legal' => 'nullable|string|max:50',
+            'fecha_fundacion' => 'nullable|date',
+            'instalacion_id' => 'nullable|exists:instalaciones,id',
+            'direccion' => 'nullable|string|max:255',
+            'telefono_contacto' => 'nullable|string|max:20',
+            'correo_contacto' => 'nullable|email|max:255',
+            'encargado_id' => 'required|exists:entrenadors,id',
+            'club_legal' => 'nullable|boolean',
+            'logo_url' => 'nullable|image|max:2048',
+            'disciplinas_club' => 'required|array|min:1', 
+            'disciplinas_club.*' => 'exists:disciplinas,id',
+            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            'entrenadores_club.*.rol' => 'nullable|string|max:100',
         ]);
 
-        $instalacion = Instalaciones::create([
-            'nombre_instalacion' => $this->nueva_instalacion_nombre,
-            'comunidad_id' => $this->nueva_instalacion_comunidad_id,
-            'direccion' => $this->nueva_instalacion_direccion,
-            'descripcion' => $this->nueva_instalacion_descripcion,
-        ]);
+        try {
+            DB::transaction(function () {
+                
+                $rutaLogo = null;
+                if ($this->logo_url) {
+                    $rutaLogo = $this->logo_url->store('logos_clubes', 'public');
+                }
 
-        $this->instalacion_id = $instalacion->id;
-        $this->searchInstalacion = ''; 
-        $this->modalInstalacion = false;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Instalación registrada y autoseleccionada.');
+                // 3. Crear el registro insertando los IDs dinámicos de la BD
+                $club = EscuelasClubes::create([
+                    'tipo_organizacion_id' => $this->tipo_organizacion_id,
+                    'naturaleza_juridica_id' => $this->naturaleza_juridica_id,
+                    'nombre_escuela' => $this->nombre_escuela,
+                    'identificador_legal' => $this->identificador_legal,
+                    'descripcion' => $this->descripcion,
+                    'instalacion_id' => $this->instalacion_id,
+                    'direccion' => $this->direccion,
+                    'telefono_contacto' => $this->telefono_contacto,
+                    'correo_contacto' => $this->correo_contacto,
+                    'logo_url' => $rutaLogo,
+                    'fecha_fundacion' => $this->fecha_fundacion,
+                    'encargado_id' => $this->encargado_id,
+                    'club_legal' => $this->club_legal ? '1' : '0',
+                    'estatus' => 'activo',
+                ]);
+
+                $this->clubId = $club->id;
+
+                // 4. Relaciones Muchos a Muchos (Se mantienen idénticas)
+                if (!empty($this->disciplinas_club)) {
+                    $club->disciplinas()->attach($this->disciplinas_club);
+                }
+
+                foreach ($this->entrenadores_club as $entrenador) {
+                    if (!empty($entrenador['entrenador_id'])) {
+                        $club->entrenadores()->attach($entrenador['entrenador_id'], ['rol' => $entrenador['rol']]);
+                    }
+                }
+            });
+
+            session()->flash('status', 'Institución/Club registrado exitosamente con su clasificación legal.');
+            return $this->redirectRoute('actividades.escuelas.show', $this->clubId, navigate: true);
+            
+        }catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Error al registrar la institución/club: ' . $e->getMessage());
+            return;
+        }
+
+        session()->flash('status', 'Institución/Club registrado exitosamente con su clasificación legal.');
+        return $this->redirectRoute('actividades.escuelas.index', navigate: true);
     }
 
     public function render()

@@ -6,16 +6,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Escuelas_Clubes extends Model
+class EscuelasClubes extends Model
 {
     use HasFactory, SoftDeletes;
 
-    // Le indicamos explícitamente la tabla por si el plural de Laravel se confunde
     protected $table = 'escuelas_clubes';
 
     protected $fillable = [
-        'tipo', 
-        'sector', 
+        'tipo_organizacion_id', 
+        'naturaleza_juridica_id',
         'nombre_escuela', 
         'identificador_legal', 
         'descripcion', 
@@ -23,9 +22,9 @@ class Escuelas_Clubes extends Model
         'direccion', 
         'telefono_contacto', 
         'correo_contacto', 
+        'club_legal',
         'logo_url', 
         'fecha_fundacion', 
-        'disciplina_id', 
         'encargado_id', 
         'estatus'
     ];
@@ -35,9 +34,14 @@ class Escuelas_Clubes extends Model
         return $this->belongsTo(Instalaciones::class);
     }
 
-    public function disciplinaPrincipal()
+    public function tipoOrganizacion()
     {
-        return $this->belongsTo(Disciplina::class, 'disciplina_id');
+        return $this->belongsTo(TipoOrganizacion::class, 'tipo_organizacion_id');
+    }
+
+    public function naturalezaJuridica()
+    {
+        return $this->belongsTo(NaturalezaJuridica::class, 'naturaleza_juridica_id');
     }
 
     public function encargado()
@@ -61,6 +65,7 @@ class Escuelas_Clubes extends Model
     
     public function atletas()
     {
-        return $this->hasMany(Atleta::class, 'escuela_club_id');
+        return $this->belongsToMany(Atleta::class, 'atleta_escuelas_clubes', 'escuela_club_id', 'atleta_id')
+                    ->withTimestamps();
     }
 }

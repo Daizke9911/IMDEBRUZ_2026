@@ -39,10 +39,17 @@
                                             <option value="{{ $nac->id }}">{{ strtoupper($nac->nombre_nacionalidad) }}</option> 
                                         @endforeach
                                     </select>
-                                    <input type="text" wire:model="cedula" class="rounded-l-none block w-full border-gray-300 focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: 12345678" />
+                                    <input type="text" wire:model.live.debounce.500ms="cedula" class="rounded-l-none block w-full border-gray-300 focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: 12345678" />
                                 </div>
                                 @error('cedula') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 @error('nacionalidad_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                                
+                                {{-- Mensaje de persona encontrada --}}
+                                @if($persona_encontrada && !$errors->has('cedula'))
+                                    <div class="text-green-600 text-xs mt-1 flex items-center">
+                                        <i class='bx bx-check-circle mr-1'></i> Persona encontrada - Datos autocompletados.
+                                    </div>
+                                @endif
                             </div>
 
                             <div>
@@ -97,4 +104,5 @@
             </div>
         </div>
     </div>
+    <livewire:components.modals.create-disciplinas />
 </div>

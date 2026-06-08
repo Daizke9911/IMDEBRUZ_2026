@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Actividades\EscuelasClubes;
 
-use App\Models\Escuelas_Clubes;
+use App\Models\EscuelasClubes;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
@@ -12,6 +12,8 @@ class Index extends Component
     use WithPagination;
 
     public $search = '';
+    public $sortField = 'id';
+    public $sortDirection = 'desc';
 
     // Modal de Eliminación
     public $modalEliminar = false;
@@ -23,7 +25,17 @@ class Index extends Component
         $this->resetPage();
     }
 
-    // Escucha el evento cuando el modal de Edición termina de guardar
+    public function sortBy($field)
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortField = $field;
+            $this->sortDirection = 'asc';
+        }
+        $this->resetPage();
+    }
+
     #[On('escuela-actualizada')]
     public function renderizarTabla()
     {
@@ -32,9 +44,8 @@ class Index extends Component
 
     public function confirmarEliminacion($id)
     {
-        $escuela = Escuelas_Clubes::withCount('atletas')->findOrFail($id);
+        $escuela = EscuelasClubes::withCount('atletas')->findOrFail($id);
 
-        // Validación de Integridad (Evita borrar escuelas con atletas)
         if ($escuela->atletas_count > 0) {
             $this->dispatch('mostrar-alerta', tipo: 'warning', mensaje: "No puedes eliminar esta institución porque tiene {$escuela->atletas_count} atleta(s) inscrito(s).");
             return;
@@ -47,7 +58,7 @@ class Index extends Component
 
     public function eliminar()
     {
-        $escuela = Escuelas_Clubes::findOrFail($this->escuelaAEliminar);
+        $escuela = EscuelasClubes::findOrFail($this->escuelaAEliminar);
         $escuela->delete();
 
         $this->modalEliminar = false;
@@ -58,15 +69,25 @@ class Index extends Component
 
     public function render()
     {
-        $escuelas = Escuelas_Clubes::with(['encargado.persona', 'instalacion'])
+        $escuelas = EscuelasClubes::with([
+                'tipoOrganizacion',
+                'naturalezaJuridica',
+                'encargado.persona',
+                'instalacion'
+            ])
             ->withCount('atletas')
             ->when($this->search, function ($query) {
                 $termino = strtolower($this->search);
                 $query->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%'])
                       ->orWhereRaw('LOWER(identificador_legal) LIKE ?', ['%' . $termino . '%'])
-                      ->orWhereRaw('LOWER(tipo) LIKE ?', ['%' . $termino . '%']);
+                      ->orWhereHas('tipoOrganizacion', function ($q) use ($termino) {
+                          $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                      })
+                      ->orWhereHas('naturalezaJuridica', function ($q) use ($termino) {
+                          $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                      });
             })
-            ->orderBy('id', 'desc')
+            ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(10);
             
         return view('livewire.actividades.escuelas-clubes.index', compact('escuelas'))

@@ -11,9 +11,7 @@ class Atleta extends Model
 
     protected $fillable = [
         'persona_id',
-        'escuela_club_id',
         'observaciones',
-        'fecha_ingreso',
     ];
 
     public function persona()
@@ -24,6 +22,7 @@ class Atleta extends Model
     public function entrenadores()
     {
         return $this->belongsToMany(Entrenador::class, 'atleta_entrenadors')
+                    ->withPivot('rol')
                     ->withTimestamps();
     }
 
@@ -40,14 +39,10 @@ class Atleta extends Model
                     ->withTimestamps();
     }
 
-    public function escuelaClub()
+    public function escuelasClubes()
     {
-        return $this->belongsTo(Escuelas_Clubes::class, 'escuela_club_id');
-    }
-
-    public function socioeconomico()
-    {
-        return $this->hasOne(AtletaSocioEconomico::class);
+        return $this->belongsToMany(EscuelasClubes::class, 'atleta_escuelas_clubes', 'atleta_id', 'escuela_club_id')
+                    ->withTimestamps();
     }
 
     public function academia()

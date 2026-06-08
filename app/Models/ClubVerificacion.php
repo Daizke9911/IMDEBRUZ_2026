@@ -30,7 +30,7 @@ class ClubVerificacion extends Model
 
     public function escuelaClub()
     {
-        return $this->belongsTo(Escuelas_Clubes::class, 'escuela_club_id');
+        return $this->belongsTo(EscuelasClubes::class, 'escuela_club_id');
     }
 
     public function registradoPor()

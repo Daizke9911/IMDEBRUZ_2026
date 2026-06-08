@@ -14,10 +14,8 @@ return new class extends Migration
         Schema::create('atletas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('persona_id')->constrained('personas')->cascadeOnUpdate()->cascadeOnDelete();
-            $table->foreignId('escuela_club_id')->nullable()->constrained('escuelas_clubes')->nullOnDelete();
 
             $table->text('observaciones')->nullable();
-            $table->date('fecha_ingreso')->nullable();
 
             $table->softDeletes();
             $table->timestamps();

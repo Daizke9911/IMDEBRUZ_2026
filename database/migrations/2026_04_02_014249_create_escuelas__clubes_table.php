@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('escuelas_clubes', function (Blueprint $table) {
             $table->id();
             
-            $table->enum('tipo', ['escuela_deportiva', 'club', 'institucion_educativa', 'empresa', 'organizacion_comunal', 'otro'])->default('club');
-            $table->enum('sector', ['publico', 'privado', 'mixto'])->default('publico');
+            $table->foreignId('tipo_organizacion_id')->nullable()->constrained('tipo_organizacions')->onUpdate('cascade')->nullOnDelete();
+            $table->foreignId('naturaleza_juridica_id')->nullable()->constrained('naturaleza_juridicas')->onUpdate('cascade')->nullOnDelete();
             
             $table->string('nombre_escuela');
             $table->string('identificador_legal')->nullable()->comment('RIF o Código DEA');
@@ -26,8 +26,9 @@ return new class extends Migration
             $table->string('logo_url')->nullable();
             $table->date('fecha_fundacion')->nullable();
             
-            $table->foreignId('disciplina_id')->nullable()->constrained('disciplinas')->onUpdate('cascade')->nullOnDelete();
             $table->foreignId('encargado_id')->nullable()->constrained('entrenadors')->onUpdate('cascade')->nullOnDelete();
+
+            $table->string('club_legal')->nullable()->default(false)->comment('Indica si el club tiene personalidad jurídica legalmente constituida');
 
             $table->enum('estatus', ['activo', 'inactivo', 'suspendido'])->default('activo');
             

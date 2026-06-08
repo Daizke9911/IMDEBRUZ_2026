@@ -6,7 +6,6 @@ use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Atleta;
 use App\Models\AtletaAcademia;
 use App\Models\AtletaMorfologico;
-use App\Models\AtletaSocioEconomico;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +19,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
-use App\Models\Escuelas_Clubes;
+use App\Models\EscuelasClubes;
 use App\Models\Representante;
 use App\Models\Comunidad;
 use Livewire\Attributes\On;
@@ -44,20 +43,18 @@ class Create extends Component
     public $foto_perfil, $foto_perfil_existente;
     public $personaExiste = false, $personaId = null;
 
-    // PASO 2 (Modificado para múltiples disciplinas)
-    public $disciplinas_atleta = []; // Ahora es un Array
+    // PASO 2
+    public $disciplinas_atleta = [];
     public $escuela_club_id, $observaciones;
-    public $entrenadores_atleta = []; 
+    public $entrenadores_atleta = [];
 
     // PASO 3
     public $omitir_academia = false;
     public $nivel_academico, $nombre_institucion, $grado, $turno, $maestro_guia;
 
-    // PASO 4
+    // PASO 4 (Solo representantes)
     public $omitir_socioeconomico = false;
     public $representantes_atleta = [];
-    public $numero_hermanos = 0, $condicion_vivienda, $material_vivienda;
-    public $ingreso_familiar_mensual, $numero_automoviles = 0;
 
     // PASO 5
     public $omitir_morfologia = false;
@@ -67,13 +64,15 @@ class Create extends Component
     public $crearUsuario = false;
     public $searchComunidad = '';
     public $searchDisciplina = '';
-    public $disciplina_seleccionada = ''; // Para el select dinámico
+    public $disciplina_seleccionada = '';
 
     public $mostrarFormulario = false;
     public $rolesExistentes = [];
     public $mensajeBusqueda = '';
     public $tipoMensaje = '';
     public $tipoRegistro = null;
+    public $disciplinas_del_club = [];
+    public $disciplinas_ids_del_club = [];
 
     public function mount()
     {
@@ -88,15 +87,32 @@ class Create extends Component
         $this->genero_collection = Genero::all();
         $this->prefijo_collection = Prefijo::all();
         $this->disciplina_collection = Disciplina::all();
-        $this->escuela_club_collection = Escuelas_Clubes::all();
+        $this->escuela_club_collection = EscuelasClubes::all();
         $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
+    }
+
+    public function updatedEscuelaClubId($value)
+    {
+        if ($value) {
+            $club = EscuelasClubes::with('disciplinas')->find($value);
+            if ($club && $club->disciplinas->count()) {
+                $this->disciplinas_del_club = $club->disciplinas->pluck('nombre_disciplina')->toArray();
+                $this->disciplinas_ids_del_club = $club->disciplinas->pluck('id')->toArray();
+            } else {
+                $this->disciplinas_del_club = [];
+                $this->disciplinas_ids_del_club = [];
+            }
+        } else {
+            $this->disciplinas_del_club = [];
+            $this->disciplinas_ids_del_club = [];
+        }
     }
 
     #[On('comunidad-creada')]
     public function actualizarComunidad($id)
     {
         $this->comunidad_id = $id;
-        $this->searchComunidad = ''; 
+        $this->searchComunidad = '';
     }
 
     #[Computed]
@@ -110,7 +126,7 @@ class Create extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = ''; 
+        $this->searchDisciplina = '';
         if (!in_array($id, $this->disciplinas_atleta)) {
             $this->disciplinas_atleta[] = $id;
         }
@@ -128,10 +144,8 @@ class Create extends Component
     #[On('entrenador-creado')]
     public function agregarNuevoEntrenador($id)
     {
-        // 1. Recargamos la colección de entrenadores desde la base de datos
         $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
-        
-        // 2. Si el primer slot de entrenador está vacío, lo llenamos. Si no, agregamos un nuevo slot.
+
         $slotVacioIndex = null;
         foreach ($this->entrenadores_atleta as $index => $ent) {
             if (empty($ent['entrenador_id'])) {
@@ -147,7 +161,7 @@ class Create extends Component
             $this->entrenadores_atleta[] = ['entrenador_id' => (string) $id, 'rol' => 'Principal'];
         }
     }
-    //funciones para agregar y quitar disciplinas
+
     public function updatedDisciplinaSeleccionada($value)
     {
         if (!empty($value) && !in_array($value, $this->disciplinas_atleta)) {
@@ -164,7 +178,6 @@ class Create extends Component
         $this->disciplinas_atleta = array_values($this->disciplinas_atleta);
     }
 
-    // --- PROPIEDADES COMPUTADAS ---
     public function getEsMayorDeEdadProperty()
     {
         if (!$this->fecha_nacimiento) return false;
@@ -179,13 +192,9 @@ class Create extends Component
 
     public function setTipoRegistro($tipo)
     {
-        // 1. Primero limpiamos todo (esto apaga el formulario por defecto)
-        $this->resetPersonaData(true); 
-        
-        // 2. Luego establecemos el tipo
+        $this->resetPersonaData(true);
         $this->tipoRegistro = $tipo;
-        
-        // 3. Y finalmente, si es no_cedulado, encendemos el formulario a la fuerza
+
         if ($tipo === 'no_cedulado') {
             $this->mostrarFormulario = true;
             $this->tipoMensaje = 'info';
@@ -232,14 +241,14 @@ class Create extends Component
             $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
 
             $this->fill([
-                'nacionalidad_id' => $persona->nacionalidad_id, 
+                'nacionalidad_id' => $persona->nacionalidad_id,
                 'nombre' => $persona->nombre,
-                'apellido' => $persona->apellido, 
+                'apellido' => $persona->apellido,
                 'correo' => $persona->correo,
                 'fecha_nacimiento' => $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null,
-                'genero_id' => $persona->genero_id, 
+                'genero_id' => $persona->genero_id,
                 'prefijo_id' => $telefonoPrincipal ? $telefonoPrincipal->prefijo_id : '',
-                'telefono' => $telefonoPrincipal ? $telefonoPrincipal->numero : '', 
+                'telefono' => $telefonoPrincipal ? $telefonoPrincipal->numero : '',
                 'comunidad_id' => $persona->comunidad_id,
                 'direccion' => $persona->direccion,
                 'foto_perfil_existente' => $persona->foto_perfil,
@@ -258,7 +267,6 @@ class Create extends Component
                 $this->mensajeBusqueda .= ' Esta persona ya tiene un perfil activo como: ' . implode(' y ', $this->rolesExistentes) . '.';
             }
             $this->mostrarFormulario = true;
-
         } else {
             $this->resetPersonaData(false);
             $this->tipoMensaje = 'success';
@@ -274,7 +282,7 @@ class Create extends Component
         $this->rolesExistentes = [];
 
         $camposAResetear = [
-            'nombre', 'apellido', 'correo', 'fecha_nacimiento', 'genero_id', 
+            'nombre', 'apellido', 'correo', 'fecha_nacimiento', 'genero_id',
             'comunidad_id', 'direccion', 'prefijo_id', 'telefono', 'foto_perfil', 'foto_perfil_existente'
         ];
 
@@ -289,8 +297,13 @@ class Create extends Component
     }
 
     // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
-    public function addEntrenador() { $this->entrenadores_atleta[] = ['entrenador_id' => '', 'rol' => '']; }
-    public function removeEntrenador($index) {
+    public function addEntrenador()
+    {
+        $this->entrenadores_atleta[] = ['entrenador_id' => '', 'rol' => ''];
+    }
+
+    public function removeEntrenador($index)
+    {
         unset($this->entrenadores_atleta[$index]);
         $this->entrenadores_atleta = array_values($this->entrenadores_atleta);
     }
@@ -300,7 +313,7 @@ class Create extends Component
     {
         $this->representantes_atleta[] = [
             'nacionalidad_id' => '', 'cedula' => '', 'nombre' => '', 'apellido' => '',
-            'prefijo_id' => '', 'telefono' => '', 'parentesco' => '', 
+            'prefijo_id' => '', 'telefono' => '', 'parentesco' => '',
             'profesion_oficio' => '', 'es_representante_legal' => false,
             'personaExiste' => false, 'personaId' => null
         ];
@@ -315,7 +328,7 @@ class Create extends Component
     public function buscarRepresentante($index)
     {
         $cedulaRep = $this->representantes_atleta[$index]['cedula'] ?? '';
-        
+
         if (!empty($cedulaRep) && !empty($this->cedula) && $cedulaRep === $this->cedula) {
             $this->addError("representantes_atleta.{$index}.cedula", 'Error lógico: El atleta no puede ser su propio representante.');
             $this->limpiarDatosRepresentante($index);
@@ -328,7 +341,7 @@ class Create extends Component
         }
 
         $persona = Persona::with('telefono')->where('cedula', $cedulaRep)->first();
-        
+
         if ($persona) {
             $telefonoRep = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
 
@@ -374,12 +387,12 @@ class Create extends Component
         if ($this->currentStep === 3) $this->omitir_academia = true;
         if ($this->currentStep === 4) $this->omitir_socioeconomico = true;
         if ($this->currentStep === 5) $this->omitir_morfologia = true;
-        
+
         $this->resetErrorBag();
         if ($this->currentStep < $this->totalSteps) {
             $this->currentStep++;
         } else {
-            $this->guardar(); 
+            $this->guardar();
         }
     }
 
@@ -389,7 +402,7 @@ class Create extends Component
             $this->validate([
                 'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidads,id' : 'nullable|exists:nacionalidads,id',
                 'cedula' => $this->tipoRegistro === 'cedulado' ? ['required', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()] : 'nullable',
-                'nombre' => 'required|string|max:100', 
+                'nombre' => 'required|string|max:100',
                 'apellido' => 'required|string|max:100',
                 'fecha_nacimiento' => 'required|date|before:today',
                 'genero_id' => 'nullable|exists:generos,id',
@@ -399,29 +412,30 @@ class Create extends Component
                 'direccion' => 'nullable|string|max:150',
                 'foto_perfil' => 'nullable|image|max:2048',
             ]);
-        }
-        elseif ($this->currentStep === 2) {
+        } elseif ($this->currentStep === 2) {
             $this->validate([
-                'disciplinas_atleta' => 'required|array|min:1', // Obligatorio elegir al menos 1
+                'disciplinas_atleta' => 'required|array|min:1',
                 'disciplinas_atleta.*' => 'exists:disciplinas,id',
                 'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
             ], [
                 'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.'
             ]);
-        } 
-        elseif ($this->currentStep === 3) {
+        } elseif ($this->currentStep === 3) {
             $this->omitir_academia = false;
             $this->validate([
-                'nombre_institucion' => 'required|string|max:100', 'nivel_academico' => 'required|string|max:30',
+                'nombre_institucion' => 'required|string|max:100',
+                'nivel_academico' => 'required|string|max:30',
             ]);
-        } 
-        elseif ($this->currentStep === 4) {
-            if (!$this->es_mayor_de_edad) { $this->omitir_socioeconomico = false; }
-            
-            $reglas = ['condicion_vivienda' => 'nullable|string|max:100'];
+        } elseif ($this->currentStep === 4) {
+            if (!$this->es_mayor_de_edad) {
+                $this->omitir_socioeconomico = false;
+            }
+
+            $reglas = [];
             foreach ($this->representantes_atleta as $index => $rep) {
                 $reglas["representantes_atleta.{$index}.cedula"] = [
-                    'nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
+                    'nullable', 'numeric', 'digits_between:6,11',
+                    Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
                     function ($attribute, $value, $fail) {
                         if (!empty($value) && $value === $this->cedula) {
                             $fail('El atleta no puede ser registrado como su propio representante.');
@@ -432,13 +446,13 @@ class Create extends Component
                 $reglas["representantes_atleta.{$index}.apellido"] = 'required|string|max:100';
                 $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:50';
             }
-            
+
             $this->validate($reglas);
-        } 
-        elseif ($this->currentStep === 5) {
+        } elseif ($this->currentStep === 5) {
             $this->omitir_morfologia = false;
             $this->validate([
-                'peso' => 'nullable|numeric', 'estatura' => 'nullable|numeric',
+                'peso' => 'nullable|numeric',
+                'estatura' => 'nullable|numeric',
                 'especificacion_alergia' => 'required_if:alergico_medicamentos,true',
             ]);
         }
@@ -446,10 +460,10 @@ class Create extends Component
 
     public function verificarSalida()
     {
-        $tieneDatos = $this->currentStep > 1 || 
-                      !empty($this->cedula) || 
-                      !empty($this->nombre) || 
-                      !empty($this->apellido) || 
+        $tieneDatos = $this->currentStep > 1 ||
+                      !empty($this->cedula) ||
+                      !empty($this->nombre) ||
+                      !empty($this->apellido) ||
                       !empty($this->fecha_nacimiento);
 
         if ($this->tipoRegistro !== null && $tieneDatos) {
@@ -469,18 +483,21 @@ class Create extends Component
         $this->validateStep();
 
         DB::transaction(function () {
-            
             // 1. PERSONA DEL ATLETA Y TELÉFONO
             $rutaFoto = $this->foto_perfil ? $this->foto_perfil->store('fotos_perfil', 'public') : null;
-            
+
             $datosPersona = [
-                'nacionalidad_id' => $this->nacionalidad_id, 'cedula' => $this->cedula,
-                'nombre' => $this->nombre, 'apellido' => $this->apellido,
-                'correo' => $this->correo, 'fecha_nacimiento' => $this->fecha_nacimiento,
+                'nacionalidad_id' => $this->nacionalidad_id,
+                'cedula' => $this->cedula,
+                'nombre' => $this->nombre,
+                'apellido' => $this->apellido,
+                'correo' => $this->correo,
+                'fecha_nacimiento' => $this->fecha_nacimiento,
                 'genero_id' => $this->genero_id,
-                'comunidad_id' => $this->comunidad_id, 'direccion' => $this->direccion,
+                'comunidad_id' => $this->comunidad_id,
+                'direccion' => $this->direccion,
             ];
-            
+
             if ($rutaFoto) $datosPersona['foto_perfil'] = $rutaFoto;
 
             if ($this->personaExiste) {
@@ -493,7 +510,7 @@ class Create extends Component
             // Guardar Teléfono del Atleta
             if (!empty($this->telefono) && !empty($this->prefijo_id)) {
                 $personaAtleta->telefono()->updateOrCreate(
-                    ['persona_id' => $personaAtleta->id], 
+                    ['persona_id' => $personaAtleta->id],
                     ['prefijo_id' => $this->prefijo_id, 'numero' => $this->telefono]
                 );
             } elseif (empty($this->telefono) && empty($this->prefijo_id)) {
@@ -502,24 +519,23 @@ class Create extends Component
 
             // 2. CUENTA DE USUARIO
             if ($this->crearUsuario && $this->tiene_edad_para_cuenta && !empty($this->cedula)) {
-                
                 $user = User::withTrashed()->where('persona_id', $personaAtleta->id)->first();
-                
+
                 if (!$user) {
                     $user = User::create([
-                        'persona_id' => $personaAtleta->id, 
+                        'persona_id' => $personaAtleta->id,
                         'password' => Hash::make($this->cedula),
-                        'primera_sesion' => false, 
-                        'cambiar_contrasena' => false, 
+                        'primera_sesion' => false,
+                        'cambiar_contrasena' => false,
                     ]);
                 } elseif ($user->trashed()) {
-                    $user->restore(); 
+                    $user->restore();
                     $user->update([
-                        'password' => Hash::make($this->cedula), 
+                        'password' => Hash::make($this->cedula),
                         'cambiar_contrasena' => false
                     ]);
                 }
-                
+
                 if (!$user->hasRole('atleta')) {
                     $user->assignRole('atleta');
                 }
@@ -528,39 +544,45 @@ class Create extends Component
             // 3. ATLETA, MÚLTIPLES DISCIPLINAS Y ENTRENADORES
             $atleta = Atleta::create([
                 'persona_id' => $personaAtleta->id,
-                'escuela_club_id' => $this->escuela_club_id ?: null, 
                 'observaciones' => $this->observaciones,
             ]);
 
-            // Sincronizar las disciplinas en la tabla pivote
+            if ($this->escuela_club_id) {
+                $atleta->escuelasClubes()->sync([$this->escuela_club_id]);
+            }
+
+            // Sincronizar disciplinas
             $atleta->disciplinas()->sync($this->disciplinas_atleta);
 
-            // Sincronizar Entrenadores
+            // Sincronizar entrenadores
             $entrenadoresSync = [];
             foreach ($this->entrenadores_atleta as $ent) {
                 if (!empty($ent['entrenador_id'])) {
                     $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Principal'];
                 }
             }
-            if(count($entrenadoresSync) > 0) $atleta->entrenadores()->sync($entrenadoresSync);
+            if (count($entrenadoresSync) > 0) $atleta->entrenadores()->sync($entrenadoresSync);
 
             // 4. ACADEMIA
             if (!$this->omitir_academia) {
                 AtletaAcademia::create([
-                    'atleta_id' => $atleta->id, 'nivel_academico' => $this->nivel_academico,
-                    'nombre_institucion' => $this->nombre_institucion, 'grado' => $this->grado,
-                    'turno' => $this->turno, 'maestro_guia' => $this->maestro_guia,
+                    'atleta_id' => $atleta->id,
+                    'nivel_academico' => $this->nivel_academico,
+                    'nombre_institucion' => $this->nombre_institucion,
+                    'grado' => $this->grado,
+                    'turno' => $this->turno,
+                    'maestro_guia' => $this->maestro_guia,
                 ]);
             }
 
-            // 5. MÚLTIPLES REPRESENTANTES Y SUS TELÉFONOS
+            // 5. REPRESENTANTES (solo socioeconómico se ha eliminado)
             if (!$this->omitir_socioeconomico) {
-                
                 foreach ($this->representantes_atleta as $repInput) {
-                    
                     $datosRep = [
-                        'nacionalidad_id' => $repInput['nacionalidad_id'], 'cedula' => $repInput['cedula'],
-                        'nombre' => $repInput['nombre'], 'apellido' => $repInput['apellido'],
+                        'nacionalidad_id' => $repInput['nacionalidad_id'],
+                        'cedula' => $repInput['cedula'],
+                        'nombre' => $repInput['nombre'],
+                        'apellido' => $repInput['apellido'],
                     ];
 
                     if ($repInput['personaExiste']) {
@@ -570,10 +592,10 @@ class Create extends Component
                         $repPersona = Persona::create($datosRep);
                     }
 
-                    // Guardar teléfono del Representante
+                    // Teléfono del representante
                     if (!empty($repInput['telefono']) && !empty($repInput['prefijo_id'])) {
                         $repPersona->telefono()->updateOrCreate(
-                            ['persona_id' => $repPersona->id], 
+                            ['persona_id' => $repPersona->id],
                             ['prefijo_id' => $repInput['prefijo_id'], 'numero' => $repInput['telefono']]
                         );
                     }
@@ -592,11 +614,16 @@ class Create extends Component
 
             // 6. MORFOLOGÍA
             if (!$this->omitir_morfologia) {
-                AtletaMorfologico::create([ 
-                    'atleta_id' => $atleta->id, 'estatura' => $this->estatura, 'peso' => $this->peso,
-                    'talla_zapato' => $this->talla_zapato, 'talla_mono' => $this->talla_mono,
-                    'talla_franela' => $this->talla_franela, 'talla_short' => $this->talla_short,
-                    'talla_chaqueta' => $this->talla_chaqueta, 'alergico_medicamentos' => $this->alergico_medicamentos,
+                AtletaMorfologico::create([
+                    'atleta_id' => $atleta->id,
+                    'estatura' => $this->estatura,
+                    'peso' => $this->peso,
+                    'talla_zapato' => $this->talla_zapato,
+                    'talla_mono' => $this->talla_mono,
+                    'talla_franela' => $this->talla_franela,
+                    'talla_short' => $this->talla_short,
+                    'talla_chaqueta' => $this->talla_chaqueta,
+                    'alergico_medicamentos' => $this->alergico_medicamentos,
                     'especificacion_alergia' => $this->alergico_medicamentos ? $this->especificacion_alergia : null,
                 ]);
             }

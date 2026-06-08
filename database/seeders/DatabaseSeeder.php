@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call(ParroquiaSeeder::class);
         $this->call(ComunidadesSeeder::class);
+        $this->call(InstalacionesSeeder::class);
+        $this->call(NaturalezaJuridicaSeeder::class);
+        $this->call(TipoOrganizacionSeeder::class);
         $this->call(CargoSeeder::class);
         $this->call(GeneroSeeder::class);
         $this->call(NacionalidadSeeder::class);

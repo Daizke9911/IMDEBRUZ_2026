@@ -1,12 +1,12 @@
 <div>
     <div x-data="{ open: @entangle('abierto') }" 
-         x-show="open" 
-         @keydown.escape.window="open = false"
-         class="relative z-[60]" 
-         aria-labelledby="modal-title" 
-         role="dialog" 
-         aria-modal="true" 
-         style="display: none;">
+        x-show="open" 
+        @keydown.escape.window="open = false"
+        class="relative z-[80]"
+        aria-labelledby="modal-title" 
+        role="dialog" 
+        aria-modal="true" 
+        style="display: none;">
         
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
 

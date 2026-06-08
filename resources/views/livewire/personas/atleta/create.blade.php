@@ -132,13 +132,10 @@
                                             
                                             <div class="shrink-0 h-24 w-24 bg-gray-100 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden">
                                                 @if ($foto_perfil)
-                                                    {{-- 1. Si el usuario seleccionó una foto NUEVA ahorita --}}
                                                     <img src="{{ $foto_perfil->temporaryUrl() }}" class="h-full w-full object-cover">
                                                 @elseif ($foto_perfil_existente)
-                                                    {{-- 2. Si la persona YA EXISTE y tiene foto en BD --}}
                                                     <img src="{{ Storage::url($foto_perfil_existente) }}" class="h-full w-full object-cover">
                                                 @else
-                                                    {{-- 3. Si no hay nada, muestra tu ícono por defecto --}}
                                                     <i class='bx bx-user text-4xl text-gray-400'></i>
                                                 @endif
                                             </div>
@@ -240,7 +237,7 @@
                                             @forelse($disciplinas_atleta as $disc_id)
                                                 @php $disciplinaObj = $disciplina_collection->firstWhere('id', $disc_id); @endphp
                                                 @if($disciplinaObj)
-                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm animate-fade-in-up">
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm">
                                                         {{ strtoupper($disciplinaObj->nombre_disciplina) }}
                                                         <button type="button" wire:click="removerDisciplina({{ $disc_id }})" class="ml-2 inline-flex items-center justify-center w-4 h-4 rounded-full text-teal-400 hover:text-white hover:bg-teal-600 transition-colors focus:outline-none">
                                                             <i class='bx bx-x text-lg'></i>
@@ -273,10 +270,30 @@
                                     {{-- CLUB --}}
                                     <div>
                                         <x-input-label value="Escuela o Club" />
-                                        <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                        <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                             <option value="">Atleta Independiente / Sin Club</option>
-                                            @foreach($escuela_club_collection as $club) <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> @endforeach
+                                            @foreach($escuela_club_collection as $club) 
+                                                <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> 
+                                            @endforeach
                                         </select>
+                                        
+                                        {{-- Mostrar disciplinas del club seleccionado --}}
+                                        @if(!empty($disciplinas_del_club))
+                                            <div class="mt-2">
+                                                <span class="text-xs font-semibold text-gray-600">Disciplinas que imparte este club:</span>
+                                                <div class="flex flex-wrap gap-1 mt-1">
+                                                    @foreach($disciplinas_del_club as $disciplinaNombre)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                                                            {{ strtoupper($disciplinaNombre) }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @elseif($escuela_club_id && empty($disciplinas_del_club))
+                                            <div class="mt-2 text-xs text-amber-600">
+                                                <i class='bx bx-info-circle mr-1'></i> Este club no tiene disciplinas registradas aún.
+                                            </div>
+                                        @endif
                                     </div>
 
                                     {{-- ENTRENADORES --}}
@@ -349,11 +366,11 @@
                             </div>
                         @endif
 
-                        {{-- ==================== PASO 4: SOCIOECONÓMICO ==================== --}}
+                        {{-- ==================== PASO 4: SOCIOECONÓMICO (Solo representantes) ==================== --}}
                         @if($currentStep == 4)
                             <div x-data x-transition.opacity>
                                 <div class="flex justify-between items-center border-b pb-2 mb-4">
-                                    <h3 class="text-lg font-bold text-gray-800"><i class='bx bx-home-heart mr-2 text-teal-600'></i>4. Socio-Económico y Familiares</h3>
+                                    <h3 class="text-lg font-bold text-gray-800"><i class='bx bx-group mr-2 text-teal-600'></i>4. Grupo Familiar / Representantes</h3>
                                     @if(!$this->es_mayor_de_edad)
                                         <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-1 rounded border border-amber-200">Obligatorio: Menor de Edad</span>
                                     @endif
@@ -362,7 +379,7 @@
                                 {{-- GESTOR DE REPRESENTANTES --}}
                                 <div class="mb-6">
                                     <div class="flex justify-between items-center mb-3">
-                                        <h4 class="font-semibold text-sky-800 text-sm uppercase">Grupo Familiar / Representantes</h4>
+                                        <h4 class="font-semibold text-sky-800 text-sm uppercase">Representantes / Familiares</h4>
                                         <button type="button" wire:click="addRepresentante" class="text-xs bg-sky-100 text-sky-700 px-3 py-1.5 rounded-lg hover:bg-sky-200 transition font-medium flex items-center">
                                             <i class='bx bx-plus mr-1'></i> Añadir Familiar
                                         </button>
@@ -408,29 +425,6 @@
                                         </div>
                                     @endforeach
                                 </div>
-
-                                <h4 class="font-semibold text-gray-700 mb-3 text-sm uppercase border-t pt-4">Entorno Socio-Económico</h4>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <x-input-label value="Condición de Vivienda *" />
-                                        <select wire:model="condicion_vivienda" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                            <option value="">Seleccione...</option>
-                                            <option value="Propia">Propia</option><option value="Alquilada">Alquilada</option>
-                                            <option value="Prestada">Prestada</option><option value="Otro">Otro</option>
-                                        </select>
-                                        <x-input-error :messages="$errors->get('condicion_vivienda')" class="mt-2" />
-                                    </div>
-                                    <div>
-                                        <x-input-label value="Material de Vivienda" />
-                                        <select wire:model="material_vivienda" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                            <option value="">Seleccione...</option>
-                                            <option value="Concreto/Ladrillo/Tabique">Concreto / Ladrillo</option>
-                                            <option value="Madera/Lámina/Otros">Madera / Zinc / Otros</option>
-                                        </select>
-                                    </div>
-                                    <div><x-input-label value="Ingreso Familiar Estimado (Bs)" /><x-text-input wire:model="ingreso_familiar_mensual" type="number" step="0.01" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Número de Hermanos" /><x-text-input wire:model="numero_hermanos" type="number" class="block mt-1 w-full" /></div>
-                                </div>
                             </div>
                         @endif
 
@@ -440,12 +434,34 @@
                                 <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-body mr-2 text-teal-600'></i>5. Morfología y Tallas</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     
-                                    <div><x-input-label value="Estatura (Mts)" /><x-text-input wire:model="estatura" type="number" step="0.01" placeholder="Ej: 1.75" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Peso (Kg)" /><x-text-input wire:model="peso" type="number" step="0.1" placeholder="Ej: 65.5" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Talla de Zapato" /><x-text-input wire:model="talla_zapato" type="text" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Talla Franela" /><x-text-input wire:model="talla_franela" type="text" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Talla Short" /><x-text-input wire:model="talla_short" type="text" class="block mt-1 w-full" /></div>
-                                    <div><x-input-label value="Talla Mono" /><x-text-input wire:model="talla_mono" type="text" class="block mt-1 w-full" /></div>
+                                    <div>
+                                        <x-input-label value="Estatura (Mts)" />
+                                        <x-text-input wire:model="estatura" type="number" step="0.01" placeholder="Ej: 1.75" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Peso (Kg)" />
+                                        <x-text-input wire:model="peso" type="number" step="0.1" placeholder="Ej: 65.5" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Talla de Zapato" />
+                                        <x-text-input wire:model="talla_zapato" type="text" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Talla Franela" />
+                                        <x-text-input wire:model="talla_franela" type="text" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Talla Short" />
+                                        <x-text-input wire:model="talla_short" type="text" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Talla Mono" />
+                                        <x-text-input wire:model="talla_mono" type="text" class="block mt-1 w-full" />
+                                    </div>
+                                    <div>
+                                        <x-input-label value="Talla Chaqueta" />
+                                        <x-text-input wire:model="talla_chaqueta" type="text" class="block mt-1 w-full" />
+                                    </div>
                                     
                                     <div class="col-span-1 md:col-span-3 bg-red-50 p-4 rounded-lg mt-2">
                                         <label class="flex items-center font-bold text-red-700 cursor-pointer">

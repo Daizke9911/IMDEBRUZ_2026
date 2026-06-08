@@ -2,7 +2,6 @@
     
     {{-- BOTONERA SUPERIOR --}}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {{-- Si hay una URL original válida, mostramos el botón --}}
         @if($urlOriginal && $urlOriginal !== url()->current())
             <button wire:click="volver" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
                 <i class='bx bx-arrow-back mr-2 text-lg'></i>
@@ -10,7 +9,6 @@
             </button>
         @endif
         <div class="flex space-x-3">
-            {{-- Dispara el Modal de Edición que inyectamos al final --}}
             <button type="button" x-data @click="$dispatch('editar-escuela', { id: {{ $escuela->id }} })" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg font-bold transition flex items-center shadow-sm text-sm">
                 <i class='bx bx-edit-alt mr-2'></i> Editar Institución
             </button>
@@ -39,16 +37,45 @@
             <div>
                 <h1 class="text-3xl font-bold text-slate-900">{{ $escuela->nombre_escuela }}</h1>
                 <div class="mt-2 flex flex-wrap gap-2">
+                    {{-- Tipo de Organización --}}
                     <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
-                        <i class='bx bx-category mr-1'></i> {{ str_replace('_', ' ', $escuela->tipo) }}
+                        <i class='bx bx-category mr-1'></i> {{ $escuela->tipoOrganizacion->nombre ?? 'No definido' }}
                     </span>
-                    @if($escuela->sector === 'publico')
-                        <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200"><i class='bx bx-building-house mr-1'></i> Sector Público</span>
-                    @elseif($escuela->sector === 'privado')
-                        <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200"><i class='bx bx-building mr-1'></i> Sector Privado</span>
+                    
+                    {{-- Naturaleza Jurídica / Sector --}}
+                    @if($escuela->naturalezaJuridica)
+                        @php $sector = strtolower($escuela->naturalezaJuridica->nombre); @endphp
+                        @if($sector === 'público' || $sector === 'publico')
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                                <i class='bx bx-building-house mr-1'></i> Sector Público
+                            </span>
+                        @elseif($sector === 'privado')
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                <i class='bx bx-building mr-1'></i> Sector Privado
+                            </span>
+                        @else
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                <i class='bx bx-buildings mr-1'></i> Mixto / Otro
+                            </span>
+                        @endif
                     @else
-                        <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200"><i class='bx bx-buildings mr-1'></i> Mixto</span>
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                            <i class='bx bx-question-mark mr-1'></i> Sector no definido
+                        </span>
                     @endif
+
+                    {{-- Club Legal --}}
+                    @if($escuela->club_legal == '1')
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i class='bx bx-check-shield mr-1'></i> Personalidad Jurídica
+                        </span>
+                    @else
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                            <i class='bx bx-file mr-1'></i> Sin registro legal
+                        </span>
+                    @endif
+
+                    {{-- Atletas --}}
                     <span class="px-3 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                         <i class='bx bx-group mr-1'></i> {{ $escuela->atletas_count }} Atletas Inscritos
                     </span>
@@ -70,6 +97,18 @@
                 <h3 class="text-sm font-bold text-teal-600 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Información Legal</h3>
                 <ul class="space-y-4">
                     <li>
+                        <span class="block text-xs text-slate-500 font-medium">Tipo de Organización</span>
+                        <span class="block text-sm font-bold text-slate-800">{{ $escuela->tipoOrganizacion->nombre ?? 'N/A' }}</span>
+                    </li>
+                    <li>
+                        <span class="block text-xs text-slate-500 font-medium">Naturaleza Jurídica / Sector</span>
+                        <span class="block text-sm font-bold text-slate-800">{{ $escuela->naturalezaJuridica->nombre ?? 'N/A' }}</span>
+                    </li>
+                    <li>
+                        <span class="block text-xs text-slate-500 font-medium">Personalidad Jurídica</span>
+                        <span class="block text-sm font-bold text-slate-800">{{ $escuela->club_legal == '1' ? 'Sí, legalmente constituido' : 'No registrado legalmente' }}</span>
+                    </li>
+                    <li>
                         <span class="block text-xs text-slate-500 font-medium">Identificador (RIF / Código DEA)</span>
                         <span class="block text-sm font-bold text-slate-800">{{ $escuela->identificador_legal ?: 'No registrado' }}</span>
                     </li>
@@ -88,16 +127,13 @@
                     <li class="flex items-start">
                         <i class='bx bx-map-pin text-lg text-slate-400 mr-3 mt-0.5'></i>
                         <div>
-                            {{-- MODIFICADO PARA MOSTRAR INSTALACIÓN -> COMUNIDAD --}}
                             <span class="block font-bold text-slate-800">{{ $escuela->instalacion->nombre_instalacion ?? 'Instalación no asignada' }}</span>
-                            
                             @if($escuela->instalacion)
                                 <span class="block text-slate-500 text-xs">
                                     {{ $escuela->instalacion->comunidad->comunidad ?? 'Comunidad N/A' }} 
                                     ({{ $escuela->instalacion->comunidad->parroquia->parroquia ?? 'Parroquia N/A' }})
                                 </span>
                             @endif
-
                             @if($escuela->direccion)
                                 <span class="block text-slate-600 mt-1 italic text-xs">{{ $escuela->direccion }}</span>
                             @endif
@@ -192,6 +228,134 @@
                 @endif
             </div>
 
+        </div>
+    </div>
+
+    {{-- LISTADO DE ATLETAS INSCRITOS --}}
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-6">
+        <div class="px-6 py-4 border-b border-slate-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h3 class="text-sm font-bold text-teal-600 uppercase tracking-wider">
+                Atletas Inscritos ({{ $escuela->atletas_count }})
+            </h3>
+            
+            <div class="flex flex-wrap gap-3">
+                {{-- Buscador --}}
+                <div class="relative">
+                    <i class='bx bx-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400'></i>
+                    <input wire:model.live.debounce.300ms="searchAtleta" 
+                        type="text" 
+                        placeholder="Buscar por nombre, apellido o cédula..." 
+                        class="pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-64 focus:ring-teal-500 focus:border-teal-500">
+                </div>
+
+                {{-- Filtro por disciplina --}}
+                <select wire:model.live="disciplinaFiltro" 
+                        class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:ring-teal-500">
+                    <option value="">Todas las disciplinas</option>
+                    @foreach($todasDisciplinas as $disciplina)
+                        <option value="{{ $disciplina->id }}">{{ $disciplina->nombre_disciplina }}</option>
+                    @endforeach
+                </select>
+
+                {{-- Checkbox para mostrar solo atletas con disciplinas no cubiertas --}}
+                <label class="inline-flex items-center text-sm text-slate-600">
+                    <input type="checkbox" 
+                        wire:model.live="mostrarSoloNoCubiertas" 
+                        class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 mr-2">
+                    Mostrar solo atletas con disciplinas NO cubiertas
+                </label>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-100 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                    <tr>
+                        <th class="px-6 py-3 cursor-pointer hover:bg-slate-200 transition-colors group text-left" wire:click="sortBy('nombre')">
+                            <div class="flex items-center space-x-1">
+                                <span>Nombre</span>
+                                <span class="text-slate-400 group-hover:text-slate-600">
+                                    @if($sortField === 'nombre')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-3 cursor-pointer hover:bg-slate-200 transition-colors group text-left" wire:click="sortBy('apellido')">
+                            <div class="flex items-center space-x-1">
+                                <span>Apellido</span>
+                                <span class="text-slate-400 group-hover:text-slate-600">
+                                    @if($sortField === 'apellido')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-3 cursor-pointer hover:bg-slate-200 transition-colors group text-left" wire:click="sortBy('cedula')">
+                            <div class="flex items-center space-x-1">
+                                <span>Cédula</span>
+                                <span class="text-slate-400 group-hover:text-slate-600">
+                                    @if($sortField === 'cedula')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-3 cursor-pointer hover:bg-slate-200 transition-colors group text-left" wire:click="sortBy('edad')">
+                            <div class="flex items-center space-x-1">
+                                <span>Edad</span>
+                                <span class="text-slate-400 group-hover:text-slate-600">
+                                    @if($sortField === 'edad')
+                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-teal-600'></i>
+                                    @else
+                                        <i class='bx bx-sort'></i>
+                                    @endif
+                                </span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-3">Disciplinas</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-slate-100">
+                    @forelse($atletas as $atleta)
+                        <tr class="hover:bg-slate-50 transition-colors {{ $atleta->disciplinas_no_cubiertas ? 'bg-red-50' : '' }}">
+                            <td class="px-6 py-4 text-sm font-medium text-slate-800">{{ $atleta->persona->nombre }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-700">{{ $atleta->persona->apellido }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-700">{{ $atleta->persona->cedula ?? 'N/A' }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-700">{{ $atleta->edad }} años</td>
+                            <td class="px-6 py-4 text-sm">
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach($atleta->disciplinas as $disc)
+                                        @php $cubierta = in_array($disc->id, $disciplinasClub); @endphp
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $cubierta ? 'bg-teal-100 text-teal-800' : 'bg-red-100 text-red-800' }} border {{ $cubierta ? 'border-teal-200' : 'border-red-200' }}">
+                                            {{ $disc->nombre_disciplina }}
+                                            @if(!$cubierta)
+                                                <i class='bx bx-error-circle ml-1 text-red-500' title="Disciplina no ofrecida por el club"></i>
+                                            @endif
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-slate-500">
+                                No se encontraron atletas inscritos en este club.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200">
+            {{ $atletas->links() }}
         </div>
     </div>
 

@@ -5,7 +5,7 @@ namespace App\Livewire\Actividades\VerificacionesClub;
 use App\Livewire\Utils\ManejaUrlAnterior;
 use Livewire\Component;
 use App\Models\ClubVerificacion;
-use App\Models\Escuelas_Clubes;
+use App\Models\EscuelasClubes;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
@@ -24,7 +24,7 @@ class Create extends Component
 
     public function mount()
     {
-        $this->clubes_collection = Escuelas_Clubes::orderBy('nombre_escuela', 'asc')->get();
+        $this->clubes_collection = EscuelasClubes::orderBy('nombre_escuela', 'asc')->get();
         
         $this->fecha_visita = Carbon::now()->format('Y-m-d');
         if(Auth::check() && Auth::user()->persona) {

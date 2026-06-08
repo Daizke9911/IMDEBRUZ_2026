@@ -119,13 +119,13 @@
                         </div>
                     @endif
 
-                    {{-- PASO 2: DEPORTIVOS --}}
+                    {{-- PASO 2: DEPORTIVOS (con disciplinas del club) --}}
                     @if($currentStep == 2)
                         <div x-data x-transition.opacity>
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-run mr-2 text-teal-600'></i>Datos Deportivos</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 
-                                {{-- DISCIPLINAS (Pills / Etiquetas) --}}
+                                {{-- DISCIPLINAS (igual que en create) --}}
                                 <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
                                     <div class="flex justify-between items-center mb-3">
                                         <x-input-label value="Disciplinas Deportivas del Atleta *" class="mb-0 text-base" />
@@ -134,12 +134,11 @@
                                         </button>
                                     </div>
                                     
-                                    {{-- Contenedor de Etiquetas (Pills) Seleccionadas --}}
                                     <div class="flex flex-wrap gap-2 mb-4 min-h-[40px] p-2 bg-white rounded-md border border-dashed border-gray-300 items-center">
                                         @forelse($disciplinas_atleta as $disc_id)
                                             @php $disciplinaObj = $disciplina_collection->firstWhere('id', $disc_id); @endphp
                                             @if($disciplinaObj)
-                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm animate-fade-in-up">
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-teal-100 text-teal-800 border border-teal-200 shadow-sm">
                                                     {{ strtoupper($disciplinaObj->nombre_disciplina) }}
                                                     <button type="button" wire:click="removerDisciplina({{ $disc_id }})" class="ml-2 inline-flex items-center justify-center w-4 h-4 rounded-full text-teal-400 hover:text-white hover:bg-teal-600 transition-colors focus:outline-none">
                                                         <i class='bx bx-x text-lg'></i>
@@ -151,7 +150,6 @@
                                         @endforelse
                                     </div>
 
-                                    {{-- Select con Buscador --}}
                                     <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
                                         <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
                                             <i class='bx bx-search text-gray-400 text-lg'></i>
@@ -169,13 +167,32 @@
                                     <x-input-error :messages="$errors->get('disciplinas_atleta')" class="mt-3" />
                                 </div>
 
-                                {{-- CLUB --}}
+                                {{-- CLUB con disciplinas asociadas --}}
                                 <div>
                                     <x-input-label value="Escuela o Club" />
-                                    <select wire:model="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                    <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                         <option value="">Atleta Independiente / Sin Club</option>
-                                        @foreach($escuela_club_collection as $club) <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> @endforeach
+                                        @foreach($escuela_club_collection as $club) 
+                                            <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> 
+                                        @endforeach
                                     </select>
+                                    
+                                    @if(!empty($disciplinas_del_club))
+                                        <div class="mt-2">
+                                            <span class="text-xs font-semibold text-gray-600">Disciplinas que imparte este club:</span>
+                                            <div class="flex flex-wrap gap-1 mt-1">
+                                                @foreach($disciplinas_del_club as $disciplinaNombre)
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                                                        {{ strtoupper($disciplinaNombre) }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @elseif($escuela_club_id && empty($disciplinas_del_club))
+                                        <div class="mt-2 text-xs text-amber-600">
+                                            <i class='bx bx-info-circle mr-1'></i> Este club no tiene disciplinas registradas aún.
+                                        </div>
+                                    @endif
                                 </div>
 
                                 {{-- ENTRENADORES --}}
@@ -227,46 +244,50 @@
                         </div>
                     @endif
 
-                    {{-- PASO 4: SOCIO-ECONÓMICO --}}
+                    {{-- PASO 4: REPRESENTANTES (se eliminó el bloque de entorno socioeconómico) --}}
                     @if($currentStep == 4)
                         <div x-data x-transition.opacity>
-                            <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-home-heart mr-2 text-teal-600'></i>Socio-Económico y Familiares</h4>
+                            <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-group mr-2 text-teal-600'></i>Familiares y Representantes</h4>
                             
                             <div class="mb-6">
                                 <div class="flex justify-between items-center mb-3">
                                     <h5 class="font-semibold text-sky-800 text-sm uppercase">Grupo Familiar</h5>
-                                    <button type="button" wire:click="addRepresentante" class="text-xs bg-sky-100 text-sky-700 px-3 py-1.5 rounded-lg hover:bg-sky-200 transition font-medium flex items-center"><i class='bx bx-plus mr-1'></i> Añadir Familiar</button>
+                                    <button type="button" wire:click="addRepresentante" class="text-xs bg-sky-100 text-sky-700 px-3 py-1.5 rounded-lg hover:bg-sky-200 transition font-medium flex items-center">
+                                        <i class='bx bx-plus mr-1'></i> Añadir Familiar
+                                    </button>
                                 </div>
                                 @foreach($representantes_atleta as $index => $rep)
                                     <div class="bg-sky-50 p-4 rounded-lg border border-sky-100 mb-4 relative">
-                                        @if(count($representantes_atleta) > 1) <button type="button" wire:click="removeRepresentante({{ $index }})" class="absolute top-4 right-4 text-red-400 hover:text-red-600"><i class='bx bx-x-circle text-xl'></i></button> @endif
+                                        @if(count($representantes_atleta) > 1)
+                                            <button type="button" wire:click="removeRepresentante({{ $index }})" class="absolute top-4 right-4 text-red-400 hover:text-red-600"><i class='bx bx-x-circle text-xl'></i></button>
+                                        @endif
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div class="col-span-1 md:col-span-2">
                                                 <x-input-label value="Cédula" />
-                                                <div class="flex mt-1"><select wire:model="representantes_atleta.{{ $index }}.nacionalidad_id" class="rounded-l-md border-gray-300 bg-white"><option value="">Nac.</option>@foreach($nacionalidad_collection as $nac) <option value="{{ $nac->id }}">{{ strtoupper($nac->nombre_nacionalidad) }}</option> @endforeach</select><x-text-input wire:model.blur="representantes_atleta.{{ $index }}.cedula" wire:change="buscarRepresentante({{ $index }})" type="text" class="rounded-l-none block w-full bg-white" placeholder="Ej: 12345678" /></div>
+                                                <div class="flex mt-1">
+                                                    <select wire:model="representantes_atleta.{{ $index }}.nacionalidad_id" class="rounded-l-md border-gray-300 bg-white"><option value="">Nac.</option>@foreach($nacionalidad_collection as $nac) <option value="{{ $nac->id }}">{{ strtoupper($nac->nombre_nacionalidad) }}</option> @endforeach</select>
+                                                    <x-text-input wire:model.blur="representantes_atleta.{{ $index }}.cedula" wire:change="buscarRepresentante({{ $index }})" type="text" class="rounded-l-none block w-full bg-white" placeholder="Ej: 12345678" />
+                                                </div>
                                                 <x-input-error :messages="$errors->get('representantes_atleta.'.$index.'.cedula')" class="mt-2" />
                                             </div>
                                             <div><x-input-label value="Nombres" /><x-text-input wire:model="representantes_atleta.{{ $index }}.nombre" type="text" class="block mt-1 w-full bg-white" /></div>
                                             <div><x-input-label value="Apellidos" /><x-text-input wire:model="representantes_atleta.{{ $index }}.apellido" type="text" class="block mt-1 w-full bg-white" /></div>
                                             <div><x-input-label value="Parentesco" /><x-text-input wire:model="representantes_atleta.{{ $index }}.parentesco" type="text" class="block mt-1 w-full bg-white" /></div>
                                             <div><x-input-label value="Profesión u Oficio" /><x-text-input wire:model="representantes_atleta.{{ $index }}.profesion_oficio" type="text" class="block mt-1 w-full bg-white" /></div>
-                                            <div class="col-span-1 md:col-span-2"><label class="flex items-center text-sm font-medium text-gray-700 cursor-pointer"><input type="checkbox" wire:model="representantes_atleta.{{ $index }}.es_representante_legal" class="rounded border-gray-300 text-teal-600 w-4 h-4 mr-2">Es Representante Legal</label></div>
+                                            <div class="col-span-1 md:col-span-2">
+                                                <label class="flex items-center text-sm font-medium text-gray-700 cursor-pointer">
+                                                    <input type="checkbox" wire:model="representantes_atleta.{{ $index }}.es_representante_legal" class="rounded border-gray-300 text-teal-600 w-4 h-4 mr-2">
+                                                    Es Representante Legal
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
-
-                            <h5 class="font-semibold text-gray-700 mb-3 text-sm uppercase border-t pt-4">Entorno</h5>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div><x-input-label value="Condición de Vivienda" /><select wire:model="condicion_vivienda" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Seleccione...</option><option value="Propia">Propia</option><option value="Alquilada">Alquilada</option><option value="Prestada">Prestada</option><option value="Otro">Otro</option></select></div>
-                                <div><x-input-label value="Material de Vivienda" /><select wire:model="material_vivienda" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Seleccione...</option><option value="Concreto/Ladrillo/Tabique">Concreto / Ladrillo</option><option value="Madera/Lámina/Otros">Madera / Zinc / Otros</option></select></div>
-                                <div><x-input-label value="Ingreso Familiar (Bs)" /><x-text-input wire:model="ingreso_familiar_mensual" type="number" step="0.01" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Número de Hermanos" /><x-text-input wire:model="numero_hermanos" type="number" class="block mt-1 w-full" /></div>
-                            </div>
                         </div>
                     @endif
 
-                    {{-- PASO 5: MORFOLOGÍA --}}
+                    {{-- PASO 5: MORFOLOGÍA (sin cambios, ya tiene talla_chaqueta) --}}
                     @if($currentStep == 5)
                         <div x-data x-transition.opacity>
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-body mr-2 text-teal-600'></i>Morfología y Tallas</h4>
@@ -277,11 +298,19 @@
                                 <div><x-input-label value="Talla Franela" /><x-text-input wire:model="talla_franela" type="text" class="block mt-1 w-full" /></div>
                                 <div><x-input-label value="Talla Short" /><x-text-input wire:model="talla_short" type="text" class="block mt-1 w-full" /></div>
                                 <div><x-input-label value="Talla Mono" /><x-text-input wire:model="talla_mono" type="text" class="block mt-1 w-full" /></div>
+                                <div><x-input-label value="Talla Chaqueta" /><x-text-input wire:model="talla_chaqueta" type="text" class="block mt-1 w-full" /></div>
                                 
                                 <div class="col-span-1 md:col-span-3 bg-red-50 p-4 rounded-lg mt-2">
-                                    <label class="flex items-center font-bold text-red-700 cursor-pointer"><input type="checkbox" wire:model.live="alergico_medicamentos" class="rounded border-red-300 text-red-600 w-5 h-5 mr-3">¿Es alérgico a algún medicamento?</label>
+                                    <label class="flex items-center font-bold text-red-700 cursor-pointer">
+                                        <input type="checkbox" wire:model.live="alergico_medicamentos" class="rounded border-red-300 text-red-600 w-5 h-5 mr-3">
+                                        ¿Es alérgico a algún medicamento?
+                                    </label>
                                     @if($alergico_medicamentos)
-                                        <div class="mt-3"><x-input-label value="Especifique las alergias *" /><x-text-input wire:model="especificacion_alergia" type="text" class="block mt-1 w-full border-red-300 focus:border-red-500" /><x-input-error :messages="$errors->get('especificacion_alergia')" class="mt-2" /></div>
+                                        <div class="mt-3">
+                                            <x-input-label value="Especifique las alergias *" />
+                                            <x-text-input wire:model="especificacion_alergia" type="text" class="block mt-1 w-full border-red-300 focus:border-red-500" />
+                                            <x-input-error :messages="$errors->get('especificacion_alergia')" class="mt-2" />
+                                        </div>
                                     @endif
                                 </div>
                             </div>

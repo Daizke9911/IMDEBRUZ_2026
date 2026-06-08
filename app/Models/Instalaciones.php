@@ -15,7 +15,7 @@ class Instalaciones extends Model
 
     public function escuelasClubes()
     {
-        return $this->hasMany(Escuelas_Clubes::class, 'instalacion_id');
+        return $this->hasMany(EscuelasClubes::class, 'instalacion_id');
     }
     
     public function comunidad()

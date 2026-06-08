@@ -23,6 +23,8 @@ class CreateEntrenadores extends Component
     
     public $searchDisciplina = '';
     public $nacionalidad_collection = [];
+    
+    public $persona_encontrada = false; // Nuevo: indica si la cédula existe
 
     public function mount()
     {
@@ -32,7 +34,7 @@ class CreateEntrenadores extends Component
     #[On('abrir-modal-entrenador')]
     public function abrir()
     {
-        $this->reset(['nacionalidad_id', 'cedula', 'nombre', 'apellido', 'disciplina_id', 'searchDisciplina']);
+        $this->reset(['nacionalidad_id', 'cedula', 'nombre', 'apellido', 'disciplina_id', 'searchDisciplina', 'persona_encontrada']);
         $this->resetErrorBag();
         $this->abierto = true;
     }
@@ -53,11 +55,46 @@ class CreateEntrenadores extends Component
         })->orderBy('nombre_disciplina', 'asc')->get();
     }
 
+    // Método que se ejecuta cada vez que cambia la cédula
+    public function updatedCedula()
+    {
+        if (strlen($this->cedula) >= 6) {
+            $this->buscarPersona();
+        } else {
+            $this->persona_encontrada = false;
+            $this->nombre = '';
+            $this->apellido = '';
+        }
+    }
+
+    public function buscarPersona()
+    {
+        $persona = Persona::where('cedula', $this->cedula)->first();
+        if ($persona) {
+            $this->nombre = $persona->nombre;
+            $this->apellido = $persona->apellido;
+            $this->nacionalidad_id = $persona->nacionalidad_id ?? '';
+            $this->persona_encontrada = true;
+            
+            // Opcional: Verificar si ya es entrenador
+            $yaEsEntrenador = Entrenador::where('persona_id', $persona->id)->exists();
+            if ($yaEsEntrenador) {
+                $this->dispatch('mostrar-alerta', tipo: 'warning', mensaje: 'Esta persona ya está registrada como entrenador. Si continúa, se creará un duplicado (no recomendado).');
+            }
+        } else {
+            $this->persona_encontrada = false;
+            $this->nombre = '';
+            $this->apellido = '';
+            // No limpiamos nacionalidad para que el usuario pueda seleccionarla
+        }
+    }
+
     public function guardar()
     {
+        // Validación de campos
         $this->validate([
             'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => 'required|numeric|digits_between:6,11|unique:personas,cedula',
+            'cedula' => 'required|numeric|digits_between:6,11',
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
             'disciplina_id' => 'required|exists:disciplinas,id',
@@ -65,6 +102,13 @@ class CreateEntrenadores extends Component
             'cedula.unique' => 'Esta cédula ya está registrada. Si la persona existe, búsquela desde el módulo principal de Entrenadores.',
             'disciplina_id.required' => 'Debe asignarle una disciplina al entrenador.'
         ]);
+
+        // Validar unicidad de cédula en la tabla personas
+        $existePersona = Persona::where('cedula', $this->cedula)->exists();
+        if ($existePersona) {
+            $this->addError('cedula', 'Ya existe una persona con esta cédula.');
+            return;
+        }
 
         DB::transaction(function () {
             $persona = Persona::create([
@@ -79,7 +123,6 @@ class CreateEntrenadores extends Component
                 'disciplina_id' => $this->disciplina_id,
             ]);
 
-            // Despacha evento al componente padre (Atletas) con el nuevo ID
             $this->dispatch('entrenador-creado', id: $entrenador->id);
         });
 

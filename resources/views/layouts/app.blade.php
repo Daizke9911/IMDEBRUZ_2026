@@ -57,5 +57,7 @@
         <x-alertas-tostadas />
         <x-pantalla-carga />
 
+    @include('components.scripts') {{--Script para hacer scroll automaticamente al campo que fallo validaciones--}}
+    @stack('scripts-personalizados') {{----Espacio para scripts personalizados en cada vista--}}
     </body>
 </html>
