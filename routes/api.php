@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Personas\AtletaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -27,8 +28,15 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
     //RUTAS PARA LOS ENTRENADORES
     Route::middleware(['role:entrenador'])->group(function () {
-
-        //
+        //RUTAS PARA LOS ATLETAS
+        Route::get('atletas', [AtletaController::class, 'index']);
+        Route::get('atletas/{id}', [AtletaController::class, 'show']);
+        Route::post('/atletas', [AtletaController::class, 'store']);
+        Route::put('atletas/{id}', [AtletaController::class, 'update']);
+        Route::apiResource('atletas', AtletaController::class)->only(['destroy']);
+        Route::post('atletas/{id}/revocar-acceso', [AtletaController::class, 'revocarAcceso']);
+        Route::post('atletas/{id}/regenerar-acceso', [AtletaController::class, 'regenerarAcceso']);
+        
 
     });
 

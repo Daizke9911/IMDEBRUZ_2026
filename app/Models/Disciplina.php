@@ -13,6 +13,14 @@ class Disciplina extends Model
         'nombre_disciplina',
         'descripcion',
     ];
+    
+    //ucfirst() convierte el primer carácter a mayúscula.
+    //strtolower() convierte el resto a minúsculas (para evitar mayúsculas intermedias no deseadas).
+    //trim() elimina espacios sobrantes al inicio y final.
+    public function setNombreDisciplinaAttribute($value)
+    {
+        $this->attributes['nombre_disciplina'] = ucfirst(strtolower(trim($value)));
+    }
 
     public function entrenador()
     {

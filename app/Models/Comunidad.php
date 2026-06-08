@@ -12,6 +12,16 @@ class Comunidad extends Model
         'parroquia_id'
     ];
 
+    public function setComunidadAttribute($value)
+    {
+        $this->attributes['comunidad'] = mb_strtoupper(trim($value), 'UTF-8');
+    }
+
+    public function getComunidadAttribute($value)
+    {
+        return mb_strtoupper($value, 'UTF-8');
+    }
+
     public function parroquia()
     {
         return $this->belongsTo(Parroquia::class);

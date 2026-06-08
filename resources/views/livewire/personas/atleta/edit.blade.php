@@ -257,7 +257,7 @@
                                     </button>
                                 </div>
                                 @foreach($representantes_atleta as $index => $rep)
-                                    <div class="bg-sky-50 p-4 rounded-lg border border-sky-100 mb-4 relative">
+                                    <div wire:key="rep-form-{{ $index }}" class="bg-sky-50 p-4 rounded-lg border border-sky-100 mb-4 relative">
                                         @if(count($representantes_atleta) > 1)
                                             <button type="button" wire:click="removeRepresentante({{ $index }})" class="absolute top-4 right-4 text-red-400 hover:text-red-600"><i class='bx bx-x-circle text-xl'></i></button>
                                         @endif
@@ -287,18 +287,55 @@
                         </div>
                     @endif
 
-                    {{-- PASO 5: MORFOLOGÍA (sin cambios, ya tiene talla_chaqueta) --}}
+                    {{-- PASO 5: MORFOLOGÍA --}}
                     @if($currentStep == 5)
                         <div x-data x-transition.opacity>
-                            <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-body mr-2 text-teal-600'></i>Morfología y Tallas</h4>
+                            <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">
+                                <i class='bx bx-body mr-2 text-teal-600'></i>Morfología y Tallas
+                            </h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                                <div><x-input-label value="Estatura (Mts)" /><x-text-input wire:model="estatura" type="number" step="0.01" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Peso (Kg)" /><x-text-input wire:model="peso" type="number" step="0.1" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Talla Zapato" /><x-text-input wire:model="talla_zapato" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Talla Franela" /><x-text-input wire:model="talla_franela" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Talla Short" /><x-text-input wire:model="talla_short" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Talla Mono" /><x-text-input wire:model="talla_mono" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Talla Chaqueta" /><x-text-input wire:model="talla_chaqueta" type="text" class="block mt-1 w-full" /></div>
+                                
+                                <div>
+                                    <x-input-label value="Estatura (Mts)" />
+                                    <x-text-input wire:model="estatura" type="number" step="0.01" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('estatura')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Peso (Kg)" />
+                                    <x-text-input wire:model="peso" type="number" step="0.1" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('peso')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Talla Zapato" />
+                                    <x-text-input wire:model="talla_zapato" type="text" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('talla_zapato')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Talla Franela" />
+                                    <x-text-input wire:model="talla_franela" type="text" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('talla_franela')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Talla Short" />
+                                    <x-text-input wire:model="talla_short" type="text" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('talla_short')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Talla Mono" />
+                                    <x-text-input wire:model="talla_mono" type="text" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('talla_mono')" class="mt-2" />
+                                </div>
+
+                                <div>
+                                    <x-input-label value="Talla Chaqueta" />
+                                    <x-text-input wire:model="talla_chaqueta" type="text" class="block mt-1 w-full" />
+                                    <x-input-error :messages="$errors->get('talla_chaqueta')" class="mt-2" />
+                                </div>
                                 
                                 <div class="col-span-1 md:col-span-3 bg-red-50 p-4 rounded-lg mt-2">
                                     <label class="flex items-center font-bold text-red-700 cursor-pointer">
@@ -307,7 +344,7 @@
                                     </label>
                                     @if($alergico_medicamentos)
                                         <div class="mt-3">
-                                            <x-input-label value="Especifique las alergias *" />
+                                            <x-input-label value="Especifique las allergies *" />
                                             <x-text-input wire:model="especificacion_alergia" type="text" class="block mt-1 w-full border-red-300 focus:border-red-500" />
                                             <x-input-error :messages="$errors->get('especificacion_alergia')" class="mt-2" />
                                         </div>
@@ -319,7 +356,6 @@
 
                 </div>
 
-                {{-- FOOTER / BOTONERA --}}
                 {{-- FOOTER / BOTONERA --}}
                 <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-between shrink-0">
                     <div>

@@ -4,6 +4,7 @@ namespace App\Livewire\Personas\Atleta;
 
 use App\Models\Persona;
 use App\Models\User;
+use App\Services\Personas\AtletaService;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
@@ -14,6 +15,8 @@ use Carbon\Carbon;
 class Index extends Component
 {
     use WithPagination;
+    
+    protected $atletaService;
 
     public $modalEliminar = false;
     public $atletaAEliminar = null;
@@ -30,6 +33,11 @@ class Index extends Component
     public $sortField = 'id';
     public $sortDirection = 'desc';
     public $filtroEstatus = '';
+
+    public function boot(AtletaService $atletaService)
+    {
+        $this->atletaService = $atletaService;
+    }
 
     #[On('atleta-actualizado')]
     public function recargarTabla()
@@ -244,106 +252,13 @@ class Index extends Component
 
     public function render()
     {
-        $query = Persona::with([
-                'telefono.prefijo',
-                'nacionalidad',
-                'genero',
-                'atleta.disciplinas',
-                'user' => function ($query) {
-                    $query->withTrashed();
-                }
-            ])
-            ->has('atleta');
-
-        // BÚSQUEDA (agrupada correctamente)
-        if ($this->search) {
-            $termino = $this->search; // No convertimos a minúsculas, usaremos ILIKE que es case-insensitive
-            $query->where(function ($q) use ($termino) {
-                // Usamos ILIKE para PostgreSQL (case-insensitive)
-                $q->where('nombre', 'ILIKE', "%{$termino}%")
-                ->orWhere('apellido', 'ILIKE', "%{$termino}%")
-                ->orWhere('cedula', 'ILIKE', "%{$termino}%")
-                ->orWhereHas('atleta.disciplinas', function ($disciplinaQuery) use ($termino) {
-                    $disciplinaQuery->where('nombre_disciplina', 'ILIKE', "%{$termino}%");
-                });
-            });
-        }
-
-        // ORDENAMIENTO PARA CAMPOS DE LA TABLA PERSONAS (EXCEPTO 'edad' Y 'disciplinas')
-        if ($this->sortField !== 'disciplinas' && $this->sortField !== 'edad') {
-            $query->orderBy($this->sortField, $this->sortDirection);
-        } elseif ($this->sortField === 'disciplinas') {
-            // Orden por conteo de disciplinas
-            $query->orderBy(
-                \Illuminate\Support\Facades\DB::table('disciplina_atletas')
-                    ->join('atletas', 'disciplina_atletas.atleta_id', '=', 'atletas.id')
-                    ->whereColumn('atletas.persona_id', 'personas.id')
-                    ->selectRaw('count(*)'),
-                $this->sortDirection
-            );
-        }
-
-        // OBTENER LOS RESULTADOS (AÚN SIN ORDENAR POR EDAD)
-        $atletas = $query->get();
-
-        // TRANSFORMAR: CALCULAR EDAD, ESTADOS, ETC.
-        $atletas->transform(function ($persona) {
-            $edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;
-            $persona->es_mayor_12 = $edad > 12;
-            $persona->edad = $edad;
-            $user = $persona->user;
-
-            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('atleta');
-            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
-            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
-            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
-
-            $telefonoPrincipal = $persona->telefono->first();
-            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
-                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero
-                : 'No registrado';
-
-            return $persona;
-        });
-
-        // ORDENAMIENTO POR EDAD (sobre la colección, después de tener el atributo 'edad')
-        if ($this->sortField === 'edad') {
-            $atletas = $this->sortDirection === 'asc'
-                ? $atletas->sortBy('edad')
-                : $atletas->sortByDesc('edad');
-            // Resetear índices después de sortBy para que la paginación funcione bien
-            $atletas = $atletas->values();
-        }
-
-        // FILTRO POR ESTATUS (se aplica después del ordenamiento)
-        if ($this->filtroEstatus !== '') {
-            $atletas = $atletas->filter(function ($persona) {
-                // Solo mayores de 12 años tienen estatus definido
-                if (!$persona->es_mayor_12) return false;
-
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
-                return true;
-            });
-            // Opcional: si después de filtrar necesitas reordenar por edad nuevamente,
-            // pero ya está ordenado, así que no hace falta.
-        }
-
-        // PAGINACIÓN MANUAL
-        $paginaActual = $this->getPage();
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
-            $atletas->forPage($paginaActual, 10),
-            $atletas->count(),
-            10,
-            $paginaActual,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
-        $paginator->onEachSide(-2);
-
-        return view('livewire.personas.atleta.index', [
-            'atletas' => $paginator
-        ])->layout('layouts.app');
+        $filtros = [
+            'search' => $this->search,
+            'sortField' => $this->sortField,
+            'sortDirection' => $this->sortDirection,
+            'estatus' => $this->filtroEstatus,
+        ];
+        $atletas = $this->atletaService->listarAtletas($filtros);
+        return view('livewire.personas.atleta.index', compact('atletas'))->layout('layouts.app');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Personas\Atleta;
 
+use App\Services\Personas\AtletaService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,8 @@ class Edit extends Component
 {
     use WithFileUploads;
 
+    protected $atletaService;
+    
     public $abierto = false;
     public $currentStep = 1;
     public $totalSteps = 5;
@@ -57,6 +60,11 @@ class Edit extends Component
     public $searchComunidad = '';
     public $searchDisciplina = '';
     public $disciplina_seleccionada = '';
+
+    public function boot(AtletaService $atletaService)
+    {
+        $this->atletaService = $atletaService;
+    }
 
     public function mount()
     {
@@ -282,13 +290,17 @@ class Edit extends Component
             'parentesco' => '', 'es_representante_legal' => false,
         ];
     }
-    public function removeRepresentante($index) { unset($this->representantes_atleta[$index]); $this->representantes_atleta = array_values($this->representantes_atleta); }
+    public function removeRepresentante($index) 
+    { 
+        unset($this->representantes_atleta[$index]); 
+        $this->representantes_atleta = array_values($this->representantes_atleta); 
+    }
 
     public function buscarRepresentante($index)
     {
         $cedulaRep = $this->representantes_atleta[$index]['cedula'] ?? '';
         
-        if (!empty($cedulaRep) && !empty($this->cedula) && $cedulaRep === $this->cedula) {
+        if (!empty($cedulaRep) && !empty($this->cedula) && $cedulaRep == $this->cedula) {
             $this->addError("representantes_atleta.{$index}.cedula", 'El atleta no puede ser su propio representante.');
             return;
         }
@@ -314,7 +326,7 @@ class Edit extends Component
     // --- NAVEGACIÓN ---
     public function nextStep()
     {
-        $this->validateStep();
+        $this->validateAllSteps();
         if ($this->currentStep < $this->totalSteps) $this->currentStep++;
     }
 
@@ -325,58 +337,58 @@ class Edit extends Component
     }
 
     // --- VALIDACIÓN ---
-    public function validateStep()
+    public function validateAllSteps()
     {
-        if ($this->currentStep === 1) {
-            $this->validate([
-                'nacionalidad_id' => 'required',
-                'cedula' => ['nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
-                'nombre' => 'required|string|max:100',
-                'apellido' => 'required|string|max:100',
-                'fecha_nacimiento' => 'required|date|before:today',
-                'genero_id' => 'nullable|exists:generos,id',
-                'prefijo_id' => 'nullable|exists:prefijos,id',
-                'telefono' => 'nullable|numeric|digits_between:6,8',
-                'comunidad_id' => 'nullable|exists:comunidads,id',
-                'direccion' => 'nullable|string|max:150',
-                'foto_perfil_nueva' => 'nullable|image|max:2048',
-            ]);
-        } elseif ($this->currentStep === 2) {
-            $this->validate([
-                'disciplinas_atleta' => 'required|array|min:1',
-                'disciplinas_atleta.*' => 'exists:disciplinas,id',
-                'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
-            ], [
-                'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.'
-            ]);
-        } elseif ($this->currentStep === 3) {
-            $this->validate([
-                'nombre_institucion' => 'nullable|string|max:100',
-                'nivel_academico' => 'nullable|string|max:30',
-            ]);
-        } elseif ($this->currentStep === 4) {
-            $reglas = [];
-            foreach ($this->representantes_atleta as $index => $rep) {
-                if (!empty($rep['nombre'])) {
-                    $reglas["representantes_atleta.{$index}.cedula"] = [
-                        'nullable', 'numeric', 'digits_between:6,11',
-                        Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
-                        function ($attribute, $value, $fail) {
-                            if (!empty($value) && $value === $this->cedula) {
-                                $fail('El atleta no puede ser registrado como su propio representante.');
-                            }
+        $reglas = [
+            'nacionalidad_id' => 'required',
+            'cedula' => ['nullable', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
+            'nombre' => 'required|string|max:100',
+            'apellido' => 'required|string|max:100',
+            'fecha_nacimiento' => 'required|date|before:today',
+            'genero_id' => 'nullable|exists:generos,id',
+            'prefijo_id' => 'nullable|exists:prefijos,id',
+            'telefono' => 'nullable|numeric|digits_between:6,8',
+            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'direccion' => 'nullable|string|max:150',
+            'foto_perfil_nueva' => 'nullable|image|max:2048',
+
+            'disciplinas_atleta' => 'required|array|min:1',
+            'disciplinas_atleta.*' => 'exists:disciplinas,id',
+            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+
+            'nombre_institucion' => 'nullable|string|max:100',
+            'nivel_academico' => 'nullable|string|max:30',
+
+            'estatura' => 'nullable|numeric|min:0.5|max:300',
+            'peso'     => 'nullable|numeric|min:0|max:300',
+            'talla_zapato'   => 'nullable|string|max:10',
+            'talla_mono'     => 'nullable|string|max:10',
+            'talla_franela'  => 'nullable|string|max:10',
+            'talla_short'    => 'nullable|string|max:10',
+            'talla_chaqueta' => 'nullable|string|max:10',
+            'especificacion_alergia' => 'nullable|string|max:255',
+        ];
+
+        // Iteramos los representantes para validar cada uno dinámicamente
+        foreach ($this->representantes_atleta as $index => $rep) {
+            if (!empty($rep['nombre'])) {
+                $reglas["representantes_atleta.{$index}.cedula"] = [
+                    'nullable', 'numeric', 'digits_between:6,11',
+                    Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
+                    function ($attribute, $value, $fail) {
+                        if (!empty($value) && $value == $this->cedula) {
+                            $fail('El atleta no puede ser registrado como su propio representante.');
                         }
-                    ];
-                    $reglas["representantes_atleta.{$index}.nombre"] = 'required|string|max:100';
-                    $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:100';
-                }
+                    }
+                ];
+                $reglas["representantes_atleta.{$index}.nombre"] = 'required|string|max:100';
+                $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:100';
             }
-            $this->validate($reglas);
-        } elseif ($this->currentStep === 5) {
-            $this->validate([
-                'especificacion_alergia' => 'required_if:alergico_medicamentos,true',
-            ]);
         }
+
+        $this->validate($reglas, [
+            'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.'
+        ]);
     }
 
     public function actualizar()
@@ -386,139 +398,16 @@ class Edit extends Component
 
     protected function update()
     {
-        $this->validateStep();
+        $this->validateAllSteps();
 
-        DB::transaction(function () {
-            $persona = Persona::findOrFail($this->personaId);
-            
-            if ($this->foto_perfil_nueva) {
-                $rutaFoto = $this->foto_perfil_nueva->store('fotos_perfil', 'public');
-                $persona->foto_perfil = $rutaFoto;
-            }
-
-            // 1. Actualizar Datos Básicos
-            $persona->update([
-                'nacionalidad_id' => $this->nacionalidad_id,
-                'cedula' => $this->cedula,
-                'nombre' => $this->nombre,
-                'apellido' => $this->apellido,
-                'correo' => $this->correo,
-                'fecha_nacimiento' => $this->fecha_nacimiento,
-                'genero_id' => $this->genero_id,
-                'comunidad_id' => $this->comunidad_id,
-                'direccion' => $this->direccion,
-            ]);
-
-            // Guardar teléfono del atleta
-            if (!empty($this->telefono) && !empty($this->prefijo_id)) {
-                $persona->telefono()->updateOrCreate(
-                    ['persona_id' => $persona->id],
-                    ['prefijo_id' => $this->prefijo_id, 'numero' => $this->telefono]
-                );
-            } elseif (empty($this->telefono) && empty($this->prefijo_id)) {
-                $persona->telefono()->delete();
-            }
-
-            // 2. Atleta y disciplinas / entrenadores
-            $persona->atleta->update([
-                'observaciones' => $this->observaciones,
-            ]);
-            // Sincronizar
-            if ($this->escuela_club_id) {
-                $persona->atleta->escuelasClubes()->sync([$this->escuela_club_id]);
-            } else {
-                $persona->atleta->escuelasClubes()->sync([]);
-            }
-
-            $persona->atleta->disciplinas()->sync($this->disciplinas_atleta);
-
-            $entrenadoresSync = [];
-            foreach ($this->entrenadores_atleta as $ent) {
-                if (!empty($ent['entrenador_id'])) {
-                    $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Principal'];
-                }
-            }
-            $persona->atleta->entrenadores()->sync($entrenadoresSync);
-
-            // 3. Academia
-            if ($this->nivel_academico) {
-                $persona->atleta->academia()->updateOrCreate(
-                    ['atleta_id' => $persona->atleta->id],
-                    [
-                        'nivel_academico' => $this->nivel_academico,
-                        'nombre_institucion' => $this->nombre_institucion,
-                        'grado' => $this->grado,
-                        'turno' => $this->turno,
-                        'maestro_guia' => $this->maestro_guia,
-                    ]
-                );
-            } else {
-                $persona->atleta->academia()->delete();
-            }
-
-            // 4. Representantes (solo familiares)
-            $representantesSync = [];
-            foreach ($this->representantes_atleta as $repInput) {
-                if (!empty($repInput['nombre'])) {
-                    $repPersona = $repInput['personaExiste']
-                        ? Persona::findOrFail($repInput['personaId'])->tap(function ($p) use ($repInput) {
-                            $p->update([
-                                'nacionalidad_id' => $repInput['nacionalidad_id'],
-                                'cedula' => $repInput['cedula'],
-                                'nombre' => $repInput['nombre'],
-                                'apellido' => $repInput['apellido'],
-                            ]);
-                        })
-                        : Persona::create([
-                            'nacionalidad_id' => $repInput['nacionalidad_id'],
-                            'cedula' => $repInput['cedula'],
-                            'nombre' => $repInput['nombre'],
-                            'apellido' => $repInput['apellido'],
-                        ]);
-
-                    // Teléfono del representante
-                    if (!empty($repInput['telefono']) && !empty($repInput['prefijo_id'])) {
-                        $repPersona->telefono()->updateOrCreate(
-                            ['persona_id' => $repPersona->id],
-                            ['prefijo_id' => $repInput['prefijo_id'], 'numero' => $repInput['telefono']]
-                        );
-                    } elseif (empty($repInput['telefono']) && empty($repInput['prefijo_id'])) {
-                        $repPersona->telefono()->delete();
-                    }
-
-                    $representante = Representante::firstOrCreate(
-                        ['persona_id' => $repPersona->id],
-                        ['profesion_oficio' => $repInput['profesion_oficio']]
-                    );
-
-                    $representantesSync[$representante->id] = [
-                        'parentesco' => $repInput['parentesco'],
-                        'es_representante_legal' => $repInput['es_representante_legal'] ? true : false,
-                    ];
-                }
-            }
-            $persona->atleta->representantes()->sync($representantesSync);
-
-            // 5. Morfología
-            $persona->atleta->morfologico()->updateOrCreate(
-                ['atleta_id' => $persona->atleta->id],
-                [
-                    'estatura' => $this->estatura,
-                    'peso' => $this->peso,
-                    'talla_zapato' => $this->talla_zapato,
-                    'talla_mono' => $this->talla_mono,
-                    'talla_franela' => $this->talla_franela,
-                    'talla_short' => $this->talla_short,
-                    'talla_chaqueta' => $this->talla_chaqueta,
-                    'alergico_medicamentos' => $this->alergico_medicamentos,
-                    'especificacion_alergia' => $this->alergico_medicamentos ? $this->especificacion_alergia : null,
-                ]
-            );
-        });
-
-        $this->abierto = false;
-        $this->dispatch('atleta-actualizado');
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Expediente del atleta actualizado correctamente.');
+        try {
+            $this->atletaService->actualizarAtleta($this->personaId, $this->all());
+            $this->abierto = false;
+            $this->dispatch('atleta-actualizado');
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Expediente del atleta actualizado correctamente.');
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Error: ' . $e->getMessage());
+        }
     }
 
     public function render()

@@ -3,16 +3,21 @@
 namespace App\Livewire\Personas\Atleta;
 
 use App\Livewire\Utils\ManejaUrlAnterior;
-use App\Models\Persona;
+use App\Services\Personas\AtletaService;
 use Livewire\Component;
 use Livewire\Attributes\On;
-use Carbon\Carbon;
 
 class Show extends Component
 {
     use ManejaUrlAnterior;
 
+    protected $atletaService;
     public $atletaId;
+
+    public function boot(AtletaService $atletaService)
+    {
+        $this->atletaService = $atletaService;
+    }
 
     public function mount($id)
     {
@@ -22,39 +27,7 @@ class Show extends Component
     #[On('atleta-actualizado')]
     public function render()
     {
-        $atleta = Persona::with([
-                'telefono.prefijo', 'nacionalidad', 'genero', 'comunidad.parroquia',
-                'atleta.disciplinas',
-                'atleta.escuelasClubes',
-                'atleta.entrenadores.persona',
-                'atleta.academia',
-                'atleta.representantes.persona.telefono.prefijo',
-                'atleta.morfologico',
-                'user' => function ($query) {
-                    $query->withTrashed();
-                }
-            ])
-            ->whereHas('atleta')
-            ->findOrFail($this->atletaId);
-
-        $edad = $atleta->fecha_nacimiento ? Carbon::parse($atleta->fecha_nacimiento)->age : 0;
-        $atleta->es_mayor_12 = $edad > 12;
-        $atleta->edad = $edad;
-
-        $user = $atleta->user;
-        $atleta->sin_cuenta = $user === null;
-        $atleta->cuenta_suspendida = $user && $user->trashed();
-        $atleta->sin_rol_atleta = $user && !$user->trashed() && !$user->hasRole('atleta');
-        $atleta->primer_inicio = $user && !$user->trashed() && $user->hasRole('atleta') && !$user->cambiar_contrasena;
-
-        $telefonoPrincipal = $atleta->telefono instanceof \Illuminate\Support\Collection ? $atleta->telefono->first() : $atleta->telefono;
-            
-        $atleta->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
-            ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
-            : 'No registrado';
-
-        return view('livewire.personas.atleta.show', [
-            'atleta' => $atleta
-        ])->layout('layouts.app');
+        $atleta = $this->atletaService->obtenerAtleta($this->atletaId);
+        return view('livewire.personas.atleta.show', compact('atleta'))->layout('layouts.app');
     }
 }

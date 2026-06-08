@@ -17,23 +17,23 @@ class DisciplinaSeeder extends Seeder
     {
         Disciplina::insert([
             [
-                'nombre_disciplina' => 'futbol',
+                'nombre_disciplina' => 'Futbol',
                 'descripcion' => 'Deporte de equipo jugado con un balón en una cancha rectangular con porterías.',
             ],
             [
-                'nombre_disciplina' => 'beisbol',
+                'nombre_disciplina' => 'Beisbol',
                 'descripcion' => 'Deporte de bate y pelota en el que dos equipos se alternan en ataque y defensa.',
             ],
             [
-                'nombre_disciplina' => 'basquet',
+                'nombre_disciplina' => 'Basquet',
                 'descripcion' => 'Deporte de equipo donde el objetivo es encestar el balón en un aro elevado.',
             ],
             [
-                'nombre_disciplina' => 'ajedrez',
+                'nombre_disciplina' => 'Ajedrez',
                 'descripcion' => 'Juego de estrategia sobre un tablero de 64 casillas entre dos jugadores.',
             ],
             [
-                'nombre_disciplina' => 'badminton',
+                'nombre_disciplina' => 'Badminton',
                 'descripcion' => 'Deporte de raqueta en el que se golpea un volante por encima de una red.',
             ],
         ]);

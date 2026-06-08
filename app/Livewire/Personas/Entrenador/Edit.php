@@ -148,7 +148,7 @@ class Edit extends Component
     // --- NAVEGACIÓN ---
     public function nextStep()
     {
-        $this->validateStep();
+        $this->validateAllSteps();
         if ($this->currentStep < $this->totalSteps) $this->currentStep++;
     }
 
@@ -214,31 +214,26 @@ class Edit extends Component
         ];
     }
 
-    public function validateStep()
+    public function validateAllSteps()
     {
-        if ($this->currentStep === 1) {
-            $this->validate([
-                'nacionalidad_id' => 'required|exists:nacionalidads,id',
-                'cedula' => ['required', 'numeric', 'digits_between:7,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
-                'nombre' => 'required|string|max:100',
-                'apellido' => 'required|string|max:100',
-                'correo' => ['nullable', 'email', Rule::unique('personas', 'correo')->ignore($this->personaId)->withoutTrashed()],
-                'fecha_nacimiento' => 'nullable|date|before:today',
-                'genero_id' => 'nullable|exists:generos,id',
-                'prefijo_id' => 'nullable|exists:prefijos,id',
-                'telefono' => 'nullable|numeric|digits_between:6,8',
-                'comunidad_id' => 'nullable|exists:comunidads,id',
-                'direccion' => 'nullable|string|max:150',
-                'foto_perfil_nueva' => 'nullable|image|max:2048',
-            ]);
-        } elseif ($this->currentStep === 2) {
-            $this->validate([
-                'disciplina_id' => 'required|exists:disciplinas,id',
-                'experiencia_anios' => 'nullable|numeric|min:0|max:100',
-                'fecha_ingreso_entrenador' => 'nullable|date|before_or_equal:today',
-                'certificaciones' => 'nullable|string',
-            ]);
-        }
+        $this->validate([
+            'nacionalidad_id' => 'required|exists:nacionalidads,id',
+            'cedula' => ['required', 'numeric', 'digits_between:7,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
+            'nombre' => 'required|string|max:100',
+            'apellido' => 'required|string|max:100',
+            'correo' => ['nullable', 'email', Rule::unique('personas', 'correo')->ignore($this->personaId)->withoutTrashed()],
+            'fecha_nacimiento' => 'nullable|date|before:today',
+            'genero_id' => 'nullable|exists:generos,id',
+            'prefijo_id' => 'nullable|exists:prefijos,id',
+            'telefono' => 'nullable|numeric|digits_between:6,8',
+            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'direccion' => 'nullable|string|max:150',
+            'foto_perfil_nueva' => 'nullable|image|max:2048',
+            'disciplina_id' => 'required|exists:disciplinas,id',
+            'experiencia_anios' => 'nullable|numeric|min:0|max:100',
+            'fecha_ingreso_entrenador' => 'nullable|date|before_or_equal:today',
+            'certificaciones' => 'nullable|string',
+        ]);
     }
     
     public function actualizar()
@@ -248,7 +243,7 @@ class Edit extends Component
 
     protected function update()
     {
-        $this->validateStep();
+        $this->validateAllSteps();
 
         $persona = Persona::with(['user', 'entrenador'])->findOrFail($this->personaId);
         $cedulaCambiada = $persona->cedula !== $this->cedula;
