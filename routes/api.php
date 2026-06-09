@@ -15,6 +15,8 @@ Route::prefix('v1')->group(function () {
 //RUTAS PROTEGIDAS
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
+    Route::post('/logout', [AuthController::class, 'logout']);
+
     //RUTA PARA LOS DATOS DE USUARIO AL INICIAR SESION
     Route::get('/user', function (Request $request) {
         $user = $request->user()->load('persona');
