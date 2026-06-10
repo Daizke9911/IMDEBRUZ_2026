@@ -1,0 +1,34 @@
+@props(['routePrefix', 'icon', 'label'])
+
+@php
+    $isActive = request()->is($routePrefix . '*') || request()->routeIs($routePrefix . '.*');
+@endphp
+
+<div x-data="{ open: false }" class="space-y-1 relative">
+    
+    <button @click="open = ! open" @click.outside="open = false" 
+        class="flex items-center justify-between px-2 py-3 w-full rounded-lg transition-colors group"
+        :class="(open || {{ $isActive ? 'true' : 'false' }}) ? temas[tema].bgThre + ' ' + temas[tema].text + ' shadow-inner' : 'text-gray-600 hover:bg-white'">
+        
+        <div class="flex items-center">
+            <i class='bx {{ $icon }} text-xl mr-3 transition-opacity group-hover:opacity-80' 
+               :class="(open || {{ $isActive ? 'true' : 'false' }}) ? temas[tema].text : 'text-gray-500'"></i>
+            <span class="font-medium">{{ $label }}</span>
+        </div>
+        
+        <i class='bx bx-chevron-down text-xl transition-transform duration-200' 
+           :class="open ? 'rotate-180 md:-rotate-90 ' + temas[tema].text : 'text-gray-400'"></i>
+    </button>
+
+    <div x-show="open" 
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 -translate-y-2 md:translate-y-0 md:-translate-x-4"
+        x-transition:enter-end="opacity-100 translate-y-0 md:translate-x-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0 md:translate-x-0"
+        x-transition:leave-end="opacity-0 -translate-y-2 md:translate-y-0 md:-translate-x-4"
+        class="z-50 space-y-1 w-full md:w-48 bg-white rounded-lg shadow-sm md:shadow-lg relative md:absolute md:top-0 md:left-full mt-1 md:mt-0 ml-2 md:ml-3 border-l-2 border-gray-200" 
+        style="display: none;">
+        {{ $slot }}
+    </div>
+</div>
