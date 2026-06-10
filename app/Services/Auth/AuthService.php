@@ -11,7 +11,7 @@ class AuthService
     /**
      * Validar credenciales (genérico, lanza excepción con clave 'cedula')
      */
-    public function validarCredenciales(string $cedula, string $password): Persona
+    protected function validarCredenciales(string $cedula, string $password): Persona
     {
         $persona = Persona::where('cedula', $cedula)->with('user.roles')->first();
 
@@ -24,13 +24,13 @@ class AuthService
         return $persona;
     }
 
-    public function tieneAccesoWeb(Persona $persona): bool
+    protected function tieneAccesoWeb(Persona $persona): bool
     {
         $user = $persona->user;
         return $persona->trabajador || ($user && $user->hasRole(['administrador', 'super_administrador']));
     }
 
-    public function tieneAccesoMovil(Persona $persona): bool
+    protected function tieneAccesoMovil(Persona $persona): bool
     {
         $user = $persona->user;
         return $user && $user->hasRole(['atleta', 'entrenador']);

@@ -104,6 +104,10 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('registros/comunidades',\App\Livewire\Actividades\Ubicacion\IndexComunidad::class)
         ->name('actividades.comunidades.index');
 
+    //RUTAS DE AUDITORIA//////////////////////////
+    Route::get('exportar_importar_base_de_datos',\App\Livewire\Auditoria\ExpImpBd::class)
+        ->name('auditoria.expimpbd.index');
+
 });
 
 require __DIR__.'/auth.php';

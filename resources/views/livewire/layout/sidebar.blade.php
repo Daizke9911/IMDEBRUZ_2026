@@ -229,8 +229,52 @@
                     </a>
                 </div>
             </div>
-        </div>
 
+            {{-- Menú desplegable: Auditoria --}}
+            <div x-data="{ open: false }" class="space-y-1 relative">
+                <button @click="open = ! open" @click.outside="open = false" 
+                    class="flex items-center justify-between px-2 py-3 w-full rounded-lg transition-colors group"
+                    :class="{{ request()->is('auditoria.*') || request()->routeIs('auditoria.*') ? 'true' : 'false' }} ? temas[tema].bgThre + ' ' + temas[tema].text + ' shadow-inner' : (open ? 'bg-white shadow-sm ' + temas[tema].text : 'text-gray-600 hover:bg-white')">
+                    
+                    <div class="flex items-center">
+                                <i class='bx bx-shield text-xl mr-3 transition-opacity group-hover:opacity-80' 
+                                    :class="{{ request()->is('auditoria.*') || request()->routeIs('auditoria.*') ? 'true' : 'false' }} || open ? temas[tema].text : 'text-gray-500'"></i>
+                        <span class="font-medium">Auditoria</span>
+                    </div>
+
+                    <i class='bx bx-chevron-down text-xl transition-transform duration-200' 
+                       :class="open ? 'rotate-180 md:-rotate-90 ' + temas[tema].text : 'text-gray-400'"></i>
+                </button>
+
+                <div x-show="open" 
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 -translate-y-2 md:translate-y-0 md:-translate-x-4"
+                    x-transition:enter-end="opacity-100 translate-y-0 md:translate-x-0"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100 translate-y-0 md:translate-x-0"
+                    x-transition:leave-end="opacity-0 -translate-y-2 md:translate-y-0 md:-translate-x-4"
+                    class="z-50 space-y-1 w-full md:w-48 bg-white rounded-lg shadow-sm md:shadow-lg relative md:absolute md:top-0 md:left-full mt-1 md:mt-0 ml-2 md:ml-3 border-l-2 border-gray-200" 
+                    style="display: none;">
+                    
+                    <a href="{{ route('auditoria.expimpbd.index') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg transition-colors"
+                        :class="{{ request()->routeIs('auditoria.expimpbd.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
+                                <i class='bx bx-cloud-upload text-lg mr-2' 
+                                    :class="{{ request()->routeIs('auditoria.expimpbd.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
+                        Exportar / Importar Base de Datos
+                    </a>
+
+                    <a href="{{ route('actividades.verificaciones.index') }}"
+                        class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg transition-colors"
+                        :class="{{ request()->routeIs('actividades.verificaciones.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
+                                <i class='bx bx-history text-lg mr-2' 
+                                    :class="{{ request()->routeIs('actividades.verificaciones.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
+                        Registros de Acciones
+                    </a>
+                </div>
+            </div>
+
+        </div>
         <div :class="temas[tema].bgTwo">
             <div class="p-2 mb-4 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
             :class="temas[tema].bg">
