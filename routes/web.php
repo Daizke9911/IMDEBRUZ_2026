@@ -105,8 +105,12 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('actividades.comunidades.index');
 
     //RUTAS DE AUDITORIA//////////////////////////
+    //Exportar e Importar Base de Datos
     Route::get('exportar_importar_base_de_datos',\App\Livewire\Auditoria\ExpImpBd::class)
         ->name('auditoria.expimpbd.index');
+    //Resgitros de las Acciones Ejecutadas en el Sistema
+    Route::get('registros_de_acciones',\App\Livewire\Auditoria\RegistrosAcciones::class)
+        ->name('auditoria.registrosacciones.index');
 
 });
 

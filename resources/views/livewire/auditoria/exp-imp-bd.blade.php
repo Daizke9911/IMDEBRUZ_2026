@@ -119,7 +119,7 @@
                                 <input type="file" x-ref="fileInput" wire:model="importFile" accept=".sql,.json" class="hidden">
                             </label>
                             
-                            <p class="text-xs text-gray-400 mt-6 mt-4">Formatos soportados: .SQL, .JSON (Máx. 100MB)</p>
+                            <p class="text-xs text-gray-400 mt-4">Formatos soportados: .SQL, .JSON (Máx. 100MB)</p>
                         </div>
                         @error('importFile')
                             <p class="text-red-500 text-sm mt-3 text-center font-medium">{{ $message }}</p>

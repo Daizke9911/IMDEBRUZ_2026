@@ -264,11 +264,11 @@
                         Exportar / Importar Base de Datos
                     </a>
 
-                    <a href="{{ route('actividades.verificaciones.index') }}"
+                    <a href="{{ route('auditoria.registrosacciones.index') }}"
                         class="cursor-pointer flex items-center px-2 py-2 w-full text-sm rounded-lg transition-colors"
-                        :class="{{ request()->routeIs('actividades.verificaciones.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
+                        :class="{{ request()->routeIs('auditoria.registrosacciones.index') ? 'true' : 'false' }} ? temas[tema].bgTwo + ' ' + temas[tema].text : 'text-gray-600 hover:bg-gray-50'">
                                 <i class='bx bx-history text-lg mr-2' 
-                                    :class="{{ request()->routeIs('actividades.verificaciones.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
+                                    :class="{{ request()->routeIs('auditoria.registrosacciones.index') ? 'true' : 'false' }} ? temas[tema].text : 'text-gray-400'"></i>
                         Registros de Acciones
                     </a>
                 </div>

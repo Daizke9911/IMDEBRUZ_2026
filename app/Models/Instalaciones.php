@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Instalaciones extends Model
+class Instalaciones extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
     protected $fillable = [
         'nombre_instalacion',
         'descripcion',

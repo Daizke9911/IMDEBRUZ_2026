@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class AtletaMorfologico extends Model
+class AtletaMorfologico extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
     protected $fillable = [
         'atleta_id',
         'estatura',

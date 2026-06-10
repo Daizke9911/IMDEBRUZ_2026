@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class NaturalezaJuridica extends Model
+class NaturalezaJuridica extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
     protected $table = 'naturaleza_juridicas';
 
     protected $fillable = [

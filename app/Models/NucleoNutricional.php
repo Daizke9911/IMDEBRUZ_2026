@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class NucleoNutricional extends Model
+class NucleoNutricional extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
     use SoftDeletes;
+    use \OwenIt\Auditing\Auditable;
 
     protected $table = 'nucleo_nutricionals';
 
