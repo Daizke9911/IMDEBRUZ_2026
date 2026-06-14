@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Actividades\Disciplina;
 
-use App\Models\Disciplina;
+use App\Services\Registros\DisciplinaServices;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
@@ -12,20 +12,23 @@ class Index extends Component
 {
     use WithPagination;
 
-    // Buscador y Paginación
     public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'desc';
-
-    // Estado de la Interfaz (El cerebro de la pantalla dividida)
-    public $modo = 'crear'; // Puede ser: 'crear', 'editar', 'ver'
+    public $modo = 'crear';
     public $modalEliminar = false;
 
-    // Datos del Formulario
     public $disciplina_id;
     public $nombre_disciplina;
     public $descripcion;
     public $disciplinaAEliminar;
+
+    protected $disciplinaService;
+
+    public function boot(DisciplinaServices $disciplinaService)
+    {
+        $this->disciplinaService = $disciplinaService;
+    }
 
     public function updatedSearch()
     {
@@ -34,17 +37,14 @@ class Index extends Component
 
     public function sortBy($field)
     {
-        // Si hacemos clic en el mismo campo, invertimos la dirección
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
-            // Si es un campo nuevo, ordenamos ascendente por defecto
             $this->sortDirection = 'asc';
             $this->sortField = $field;
         }
     }
 
-    // Reglas dinámicas (Ignoran el ID al editar)
     public function rules()
     {
         return [
@@ -58,67 +58,54 @@ class Index extends Component
         ];
     }
 
-    // --- ACCIONES DE CREAR ---
     public function guardar()
     {
         $this->validate();
-
-        Disciplina::create([
-            'nombre_disciplina' => Str::lower($this->nombre_disciplina),
+        $this->disciplinaService->crearDisciplina([
+            'nombre_disciplina' => $this->nombre_disciplina,
             'descripcion' => $this->descripcion,
         ]);
-
         $this->cancelar();
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Disciplina creada correctamente.');
     }
 
-    // --- ACCIONES DE EDITAR ---
     public function editar($id)
     {
         $this->resetValidation();
-        $disciplina = Disciplina::findOrFail($id);
+        $disciplina = $this->disciplinaService->obtenerDisciplina($id);
         $this->disciplina_id = $disciplina->id;
         $this->nombre_disciplina = $disciplina->nombre_disciplina;
         $this->descripcion = $disciplina->descripcion;
-        
-        $this->modo = 'editar'; // Cambia el panel izquierdo
+        $this->modo = 'editar';
     }
 
     public function actualizar()
     {
         $this->validate();
-
-        $disciplina = Disciplina::findOrFail($this->disciplina_id);
-        $disciplina->update([
-            'nombre_disciplina' => Str::lower($this->nombre_disciplina),
+        $this->disciplinaService->actualizarDisciplina($this->disciplina_id, [
+            'nombre_disciplina' => $this->nombre_disciplina,
             'descripcion' => $this->descripcion,
         ]);
-
         $this->cancelar();
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Disciplina actualizada correctamente.');
     }
 
-    // --- ACCIONES DE VER ---
     public function ver($id)
     {
         $this->resetValidation();
-        $disciplina = Disciplina::findOrFail($id);
+        $disciplina = $this->disciplinaService->obtenerDisciplina($id);
         $this->nombre_disciplina = $disciplina->nombre_disciplina;
         $this->descripcion = $disciplina->descripcion;
-        
-        $this->modo = 'ver'; // Cambia el panel izquierdo a solo lectura
+        $this->modo = 'ver';
     }
 
-    // --- UTILIDADES ---
     public function cancelar()
     {
-        // Limpia el formulario y vuelve al estado original
         $this->reset(['disciplina_id', 'nombre_disciplina', 'descripcion']);
         $this->resetValidation();
         $this->modo = 'crear';
     }
 
-    // --- ACCIONES DE ELIMINAR ---
     public function confirmarEliminacion($id)
     {
         $this->disciplinaAEliminar = $id;
@@ -127,23 +114,22 @@ class Index extends Component
 
     public function eliminar()
     {
-        Disciplina::findOrFail($this->disciplinaAEliminar)->delete();
-        
+        $this->disciplinaService->eliminarDisciplina($this->disciplinaAEliminar);
         $this->modalEliminar = false;
         $this->disciplinaAEliminar = null;
-        $this->cancelar(); // Por si estaba viendo/editando la disciplina borrada
-        
+        $this->cancelar();
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Disciplina eliminada correctamente.');
     }
 
     public function render()
     {
-        $disciplinas = Disciplina::when($this->search, function ($query) {
-            $query->where('nombre_disciplina', 'like', '%' . $this->search . '%')
-                ->orWhere('descripcion', 'like', '%' . $this->search . '%');
-        })->orderBy($this->sortField, $this->sortDirection)->paginate(10)->onEachSide(-2);
-
-        return view('livewire.actividades.disciplina.index', compact('disciplinas'))
-            ->layout('layouts.app');
+        $filtros = [
+            'search' => $this->search,
+            'sortField' => $this->sortField,
+            'sortDirection' => $this->sortDirection,
+            'perPage' => 10,
+        ];
+        $disciplinas = $this->disciplinaService->listarDisciplinas($filtros);
+        return view('livewire.actividades.disciplina.index', compact('disciplinas'))->layout('layouts.app');
     }
 }

@@ -52,7 +52,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS COMPARTIDAS ENTRENADOR / ATLETA
     Route::middleware(['role:entrenador|atleta'])->group(function () {  
 
-        Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store']);
+        Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store'])
+            ->middleware('idempotent');
         
     });
 });
