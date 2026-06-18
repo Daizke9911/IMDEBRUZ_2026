@@ -1,4 +1,4 @@
-<div class="max-w-7xl mx-auto">
+<div x-data="{ showHelp: false }" class="max-w-7xl mx-auto">
     
     <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
         <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
@@ -15,167 +15,249 @@
         </a>
     </div>
 
-    <div class="mb-6">
-        <h2 class="text-2xl font-bold text-slate-800">Administración de Cargos</h2>
-        <p class="text-sm text-gray-500 mt-1">Gestiona los puestos de trabajo disponibles para el personal directivo y administrativo.</p>
+    <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Administración de Cargos</h2>
+            <p class="text-sm text-gray-500 mt-1">Gestiona los puestos de trabajo disponibles para el personal directivo y administrativo.</p>
+        </div>
     </div>
 
     {{-- LAYOUT DIVIDIDO --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-lg:min-h-screen">
         
-        {{-- COLUMNA IZQUIERDA: FORMULARIO --}}
         <div class="col-span-1">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden sticky top-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-6">
                 
-                <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex items-center transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10'">
-                    <i class='bx {{ $modoEdicion ? 'bx-edit' : 'bx-plus-circle' }} text-2xl mr-2 transition-colors duration-300' :class="temas[tema].text"></i>
-                    <h3 class="text-lg font-bold text-gray-800">{{ $modoEdicion ? 'Editar Cargo' : 'Registrar Nuevo Cargo' }}</h3>
+                {{-- CABECERA DEL FORMULARIO --}}
+                <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex items-center transition-colors duration-300">
+                    <div class="h-8 w-8 rounded-lg flex items-center justify-center mr-3 border {{ $modoEdicion ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-teal-50 text-teal-600 border-teal-100' }}">
+                        <i class='bx {{ $modoEdicion ? 'bx-edit' : 'bx-plus' }} text-xl'></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">{{ $modoEdicion ? 'Editar Cargo' : 'Nuevo Cargo' }}</h3>
                 </div>
 
-                <form wire:submit.prevent="guardar" class="p-6 space-y-5">
+                <form wire:submit.prevent="guardar" class="p-6 space-y-4">
                     
                     <div>
-                        <x-input-label value="Nombre del Cargo *" />
-                        <x-text-input wire:model="nombre_cargo" type="text" class="block mt-1 w-full" placeholder="Ej: Coordinador Deportivo" />
-                        <x-input-error :messages="$errors->get('nombre_cargo')" class="mt-2" />
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre del Cargo *</label>
+                        <input type="text" wire:model="nombre_cargo" class="block w-full rounded-lg border-slate-300 shadow-sm sm:text-sm bg-gray-50 focus:bg-white transition-colors {{ $modoEdicion ? 'focus:border-blue-500 focus:ring-blue-500' : 'focus:border-teal-500 focus:ring-teal-500' }}" placeholder="Ej: Coordinador Deportivo">
+                        @error('nombre_cargo') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
+                        
                         @if($modoEdicion && $cargo_id == 1)
-                            <p class="text-[10px] text-amber-600 mt-1 font-bold"><i class='bx bx-info-circle'></i> Estás editando el cargo principal.</p>
+                            <div class="mt-2 flex items-start gap-1 p-2 bg-blue-50 border border-blue-100 rounded-lg">
+                                <i class='bx bx-info-circle text-blue-600 mt-0.5'></i>
+                                <p class="text-[11px] text-blue-800 font-medium leading-tight">Estás editando el cargo principal. Su nombre puede cambiar, pero no puede ser eliminado.</p>
+                            </div>
                         @endif
                     </div>
 
                     <div>
-                        <x-input-label value="Descripción (Opcional)" />
-                        <textarea wire:model="descripcion" rows="3" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Breve descripción de las funciones..."></textarea>
-                        <x-input-error :messages="$errors->get('descripcion')" class="mt-2" />
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Descripción (Opcional)</label>
+                        <textarea wire:model="descripcion" rows="3" class="block w-full rounded-lg border-slate-300 shadow-sm sm:text-sm bg-gray-50 focus:bg-white transition-colors {{ $modoEdicion ? 'focus:border-blue-500 focus:ring-blue-500' : 'focus:border-teal-500 focus:ring-teal-500' }}" placeholder="Breve descripción de las funciones..."></textarea>
+                        @error('descripcion') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
                     </div>
 
                     <div class="pt-2 flex flex-col space-y-3">
-                        <button type="submit" class="w-full text-white px-4 py-2.5 rounded-lg font-bold transition flex items-center justify-center shadow-sm duration-300" :class="temas[tema].bg + ' hover:opacity-90'" wire:loading.attr="disabled" wire:target="guardar">
-                            <span wire:loading.remove wire:target="guardar">
-                                <i class='bx bx-save mr-2'></i> {{ $modoEdicion ? 'Guardar Cambios' : 'Registrar Cargo' }}
-                            </span>
-                            <span wire:loading wire:target="guardar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Procesando...</span>
-                        </button>
-                        
-                        @if($modoEdicion)
-                            <button type="button" wire:click="cancelarEdicion" class="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium transition text-sm">
-                                Cancelar Edición
+                        @if(!$modoEdicion)
+                            <button type="submit" class="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors" wire:loading.attr="disabled" wire:target="guardar">
+                                <span wire:loading.remove wire:target="guardar"><i class='bx bx-save mr-2 text-lg'></i> Registrar Cargo</span>
+                                <span wire:loading wire:target="guardar"><i class='bx bx-loader-alt animate-spin mr-2 text-lg'></i> Procesando...</span>
                             </button>
+                        @else
+                            <div class="flex space-x-3 mt-2">
+                                <button type="button" wire:click="cancelarEdicion" class="w-1/2 flex justify-center items-center py-2 px-4 border border-slate-300 rounded-lg shadow-sm text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="w-1/2 flex justify-center items-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 transition-colors" wire:loading.attr="disabled" wire:target="guardar">
+                                    <span wire:loading.remove wire:target="guardar"><i class='bx bx-check mr-1 text-lg'></i> Actualizar</span>
+                                    <span wire:loading wire:target="guardar"><i class='bx bx-loader-alt animate-spin text-lg'></i></span>
+                                </button>
+                            </div>
                         @endif
                     </div>
                 </form>
             </div>
         </div>
 
-        {{-- COLUMNA DERECHA: TABLA Y BUSCADOR --}}
-        <div class="col-span-1 lg:col-span-2">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
-                
-                <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="relative flex-1 max-w-md">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class='bx bx-search text-gray-400'></i>
-                        </div>
-                        <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500" placeholder="Buscar cargo...">
+        <div class="col-span-1 lg:col-span-2 flex flex-col">
+            
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4 flex items-center">
+                <div class="flex-1 relative max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class='bx bx-search text-slate-400'></i>
                     </div>
+                    <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors" placeholder="Buscar cargo...">
                 </div>
+                {{-- BOTÓN DE AYUDA --}}
+                <button @click="showHelp = true" class=" ml-2 flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                    <i class='bx bx-info-circle text-xl'></i>
+                </button>
+            </div>
 
-                <div class="overflow-x-auto flex-1">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                                <th class="p-4 font-semibold">Cargo</th>
-                                <th class="p-4 font-semibold text-center">Trabajadores</th>
-                                <th class="p-4 font-semibold text-center">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse($cargos as $cargo)
-                                <tr class="hover:bg-slate-50 transition-colors {{ $cargo->id === $cargo_id ? 'bg-sky-50' : '' }}">
-                                    
-                                    <td class="p-4">
-                                        <div class="font-bold text-gray-800 flex items-center">
-                                            @if($cargo->id == 1)
-                                                <i class='bx bxs-star text-amber-500 mr-1' title="Cargo Principal"></i>
-                                            @endif
-                                            {{ ucfirst($cargo->nombre_cargo) }}
-                                        </div>
-                                        @if($cargo->descripcion)
-                                            <div class="text-xs text-gray-500 mt-1 truncate max-w-xs" title="{{ $cargo->descripcion }}">{{ $cargo->descripcion }}</div>
-                                        @endif
-                                    </td>
-                                    
-                                    <td class="p-4 text-center">
-                                        <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border {{ $cargo->trabajadores_count > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-gray-100 text-gray-500 border-gray-200' }}">
-                                            {{ $cargo->trabajadores_count }}
-                                        </span>
-                                    </td>
-                                    
-                                    <td class="p-4 text-center whitespace-nowrap">
-                                        
-                                        @if($cargo->id !== 1)
-                                            <button wire:click="editar({{ $cargo->id }})" class="text-blue-500 hover:text-blue-700 transition-colors p-1 ml-2" title="Editar Cargo">
-                                                <i class='bx bx-edit text-xl'></i>
-                                            </button>
-                                            <button wire:click="confirmarEliminacion({{ $cargo->id }})" class="text-red-500 hover:text-red-700 transition-colors p-1 ml-2" title="Eliminar Cargo">
-                                                <i class='bx bx-trash text-xl'></i>
-                                            </button>
-                                        @else
-                                            <button disabled class="text-gray-300 p-1 ml-2 cursor-not-allowed" title="El cargo principal no puede ser eliminado">
-                                                <i class='bx bx-edit text-xl'></i>
-                                            </button>
-                                            <button disabled class="text-gray-300 p-1 ml-2 cursor-not-allowed" title="El cargo principal no puede ser eliminado">
-                                                <i class='bx bx-trash text-xl'></i>
-                                            </button>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="p-8 text-center text-gray-500">
-                                        <i class='bx bx-briefcase text-4xl mb-2 text-gray-300'></i>
-                                        <p>No se encontraron cargos registrados.</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                
-                @if($cargos->hasPages())
-                    <div class="p-4 border-t border-gray-100 bg-gray-50">
-                        {{ $cargos->links() }}
-                    </div>
-                @endif
+            <div class="flex-1">
+                <x-tabla>
+                    <x-slot name="head">
+                        <x-tabla.heading class="rounded-tl-xl w-1/2">
+                            Cargo
+                        </x-tabla.heading>
+                        
+                        <x-tabla.heading class="text-center">
+                            Trabajadores
+                        </x-tabla.heading>
+                        
+                        <x-tabla.heading class="text-center rounded-tr-xl">
+                            Acciones
+                        </x-tabla.heading>
+                    </x-slot>
+
+                    @forelse($cargos as $cargo)
+                        <x-tabla.row class="{{ $cargo->id === $cargo_id && $modoEdicion ? 'bg-blue-50/50' : '' }}">
+                            
+                            <x-tabla.cell mobileLabel="Cargo">
+                                <div class="font-bold text-gray-800 flex items-center">
+                                    @if($cargo->id == 1)
+                                        <i class='bx bxs-star text-blue-500 mr-1.5' title="Cargo Principal"></i>
+                                    @endif
+                                    {{ ucfirst($cargo->nombre_cargo) }}
+                                </div>
+                                @if($cargo->descripcion)
+                                    <div class="text-xs text-gray-500 mt-1 truncate max-w-xs" title="{{ $cargo->descripcion }}">{{ $cargo->descripcion }}</div>
+                                @endif
+                            </x-tabla.cell>
+                            
+                            <x-tabla.cell mobileLabel="Trabajadores" class="md:text-center">
+                                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-bold border {{ $cargo->trabajadores_count > 0 ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-500 border-slate-200' }}">
+                                    {{ $cargo->trabajadores_count }}
+                                </span>
+                            </x-tabla.cell>
+                            
+                            <x-tabla.cell mobileLabel="Acciones" isActions>
+                                <div class="flex items-center justify-end md:justify-center space-x-2">
+                                    @if($cargo->id !== 1)
+                                        <button wire:click="editar({{ $cargo->id }})" class="text-blue-500 hover:text-blue-700 transition-colors p-1.5 bg-white md:bg-transparent rounded-md shadow-sm md:shadow-none border border-gray-200 md:border-transparent" title="Editar Cargo">
+                                            <i class='bx bx-edit-alt text-xl'></i>
+                                        </button>
+                                        <button wire:click="confirmarEliminacion({{ $cargo->id }})" class="text-red-600 hover:bg-red-50 transition-colors p-1.5 bg-white md:bg-transparent rounded-md shadow-sm md:shadow-none border border-gray-200 md:border-transparent" title="Eliminar Cargo">
+                                            <i class='bx bx-trash text-xl'></i>
+                                        </button>
+                                    @else
+                                        <button wire:click="editar({{ $cargo->id }})" class="text-blue-500 hover:text-blue-700 transition-colors p-1.5 bg-white md:bg-transparent rounded-md shadow-sm md:shadow-none border border-gray-200 md:border-transparent" title="Editar Nombre del Cargo Principal">
+                                            <i class='bx bx-edit-alt text-xl'></i>
+                                        </button>
+                                        <button disabled class="text-slate-300 p-1.5 bg-white md:bg-transparent rounded-md shadow-sm md:shadow-none border border-gray-100 md:border-transparent cursor-not-allowed" title="El cargo principal no puede ser eliminado">
+                                            <i class='bx bx-trash text-xl'></i>
+                                        </button>
+                                    @endif
+                                </div>
+                            </x-tabla.cell>
+
+                        </x-tabla.row>
+                    @empty
+                        <x-tabla.row>
+                            {{-- FIX COLSPAN PARA 3 COLUMNAS --}}
+                            <td colspan="3" class="p-12 block md:table-cell text-center text-slate-500 border-none bg-white">
+                                <div class="flex flex-col items-center justify-center w-full">
+                                    <div class="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 border border-slate-100">
+                                        <i class='bx bx-briefcase text-4xl text-slate-300'></i>
+                                    </div>
+                                    <p class="text-lg font-medium text-slate-600">No hay cargos registrados</p>
+                                    <p class="text-sm mt-1">Usa el panel lateral para registrar el primer cargo administrativo.</p>
+                                </div>
+                            </td>
+                        </x-tabla.row>
+                    @endforelse
+
+                    @if($cargos->hasPages())
+                        <x-slot name="pagination">
+                            {{ $cargos->links() }}
+                        </x-slot>
+                    @endif
+                </x-tabla>
             </div>
         </div>
 
     </div>
 
-    {{-- MODAL DE ELIMINACIÓN --}}
-    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" style="display: none;">
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+        <div x-show="showHelp" x-transition.opacity @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm"></div>
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div x-show="showHelp" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-xl border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-teal-100 p-2 rounded-lg">
+                                <i class='bx bx-info-circle text-2xl text-teal-600'></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Guía de Cargos</h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto space-y-5">
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Este módulo te permite crear y administrar el catálogo de <strong>Puestos de Trabajo</strong> de IMDEBRUZ. Estos cargos se asignan posteriormente en el módulo de "Trabajadores".
+                        </p>
+
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <h4 class="font-bold text-blue-800 flex items-center mb-2">
+                                <i class='bx bxs-star text-blue-500 mr-2'></i> El Cargo Principal
+                            </h4>
+                            <p class="text-sm text-blue-700">
+                                Verás que uno de los cargos tiene una <strong>estrella amarilla</strong>. Este es el Cargo Principal del sistema (por lo general, el Administrador o Director). Por seguridad, <strong>este cargo puede ser renombrado, pero jamás eliminado</strong>.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-slate-800 flex items-center mb-2">
+                                <i class='bx bx-group text-slate-500 mr-2'></i> Conteo de Trabajadores
+                            </h4>
+                            <p class="text-sm text-gray-600">
+                                La columna "Trabajadores" te muestra cuántas personas están activamente ocupando ese puesto. Al igual que en otros módulos, <strong>no podrás eliminar un cargo si actualmente hay trabajadores asignados a él</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end border-t border-gray-100">
+                        <button @click="showHelp = false" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">Entendido</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (Livewire + Alpine) --}}
+    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-[70]" style="display: none;">
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-gray-100">
+                <div x-show="open" x-transition class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-100">
                     <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                         <div class="sm:flex sm:items-start">
-                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <div class="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
                                 <i class='bx bx-trash text-2xl text-red-600'></i>
                             </div>
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold leading-6 text-gray-900">Eliminar Cargo</h3>
+                                <h3 class="text-lg font-bold leading-6 text-slate-900">Eliminar Cargo</h3>
                                 <div class="mt-2">
-                                    <p class="text-sm text-gray-500">¿Estás seguro de que deseas eliminar el cargo <span class="font-bold text-gray-800">"{{ $nombreCargoAEliminar }}"</span>? Esta acción no se puede deshacer.</p>
+                                    <p class="text-sm text-slate-500">¿Estás seguro de que deseas eliminar el cargo <span class="font-bold text-slate-800">"{{ $nombreCargoAEliminar }}"</span>? <span class="font-bold text-red-600">Esta acción no se puede deshacer</span>.</p>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                        <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors">
-                            Sí, eliminar
+                    <div class="bg-slate-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-slate-100">
+                        <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="eliminar">Sí, eliminar</span>
+                            <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
                         </button>
-                        <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                        <button wire:click="$set('modalEliminar', false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:mt-0 sm:w-auto transition-colors">
                             Cancelar
                         </button>
                     </div>
