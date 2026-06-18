@@ -1,177 +1,246 @@
-<div>
-    <div class="flex max-md:flex-col md:justify-between items-center mb-6">
+<div x-data="{ showHelp: false }">
+    
+    <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Actas de Supervisión</h2>
             <p class="text-sm text-gray-500 mt-1">Historial de inspecciones y visitas a clubes deportivos</p>
         </div>
         
-        <div class="flex items-center space-x-3">
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class='bx bx-search text-gray-400'></i>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            
+            <div class="p-0 lg:p-4 lg:border-b border-gray-200 w-full sm:w-auto">
+                <div class="flex items-center space-x-2 w-full">
+                    <div class="flex-1 w-full relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class='bx bx-search text-gray-400'></i>
+                        </div>
+                        <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por escuela, comunidad...">
+                    </div>
+                    @if($search)
+                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors">
+                            <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                        </button>
+                    @endif
                 </div>
-                <input wire:model.live.debounce.300ms="search" type="text" class="block w-64 pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar...">
             </div>
 
-            <button wire:click="generarPDF" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" wire:loading.attr="disabled">
-                <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl'></i>
-                <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl animate-spin'></i>
-            </button>
+            <div class="flex flex-wrap items-center gap-2 justify-stretch sm:justify-end">
+                
+                {{-- BOTÓN PDF --}}
+                <button wire:click="generarPDF" class="flex-1 sm:flex-none bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium group" wire:loading.attr="disabled" title="Exportar a PDF">
+                    <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl sm:mr-2 group-hover:scale-110 transition-transform'></i>
+                    <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl sm:mr-2 animate-spin'></i>
+                    <span class="hidden sm:inline">Reporte</span>
+                </button>
 
-            <a href="{{ route('actividades.verificaciones.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm" wire:navigate>
-                <i class='bx bx-plus text-xl md:mr-2'></i> <p class="max-md:hidden">Registrar Acta</p>
-            </a>
+                {{-- BOTÓN NUEVO --}}
+                <a href="{{ route('actividades.verificaciones.create') }}" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium" wire:navigate>
+                    <i class='bx bx-plus text-xl mr-2'></i>
+                    <span class="whitespace-nowrap">Registrar Acta</span>
+                </a>
+
+                {{-- BOTÓN DE AYUDA --}}
+                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                    <i class='bx bx-info-circle text-xl'></i>
+                </button>
+            </div>
         </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                    <tr>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group rounded-tl-xl" wire:click="sortBy('fecha_visita')">
-                            <div class="flex items-center space-x-1">
-                                <span>Fecha de Visita</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'fecha_visita')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('escuela_club_id')">
-                            <div class="flex items-center space-x-1">
-                                <span>Club / Escuela</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'escuela_club_id')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('comunidad')">
-                            <div class="flex items-center space-x-1">
-                                <span>Comunidad</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'comunidad')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('disciplina_id')">
-                            <div class="flex items-center space-x-1">
-                                <span>Disciplina Verificada</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'disciplina_id')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold cursor-pointer hover:bg-slate-100 transition-colors group" wire:click="sortBy('visitador_nombre')">
-                            <div class="flex items-center space-x-1">
-                                <span>Inspeccionado por</span>
-                                <span class="text-gray-400 group-hover:text-gray-600">
-                                    @if($sortField === 'visitador_nombre')
-                                        <i class='bx {{ $sortDirection === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down' }} text-base text-teal-600'></i>
-                                    @else
-                                        <i class='bx bx-sort text-base opacity-50 group-hover:opacity-100'></i>
-                                    @endif
-                                </span>
-                            </div>
-                        </th>
-                        <th class="p-4 font-semibold text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($verificaciones as $acta)
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="p-4">
-                                <div class="flex items-center">
-                                    <div class="h-8 w-8 rounded bg-teal-50 text-teal-600 flex items-center justify-center mr-3 border border-teal-100">
-                                        <i class='bx bx-calendar text-lg'></i>
-                                    </div>
-                                    <span class="text-gray-900 font-medium">
-                                        {{ \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y') }}
-                                    </span>
-                                </div>
-                            </td>
-                            <td class="p-4 text-gray-900 font-bold">
-                                {{ $acta->escuelaClub->nombre_escuela ?? 'Club Eliminado' }}
-                            </td>
-                            <td class="p-4 text-gray-600">
-                                <i class='bx bx-map text-gray-400 mr-1'></i> {{ $acta->comunidad->comunidad ?? 'N/A' }}
-                            </td>
-                            <td class="p-4 text-gray-600">
-                                {{ $acta->disciplina->nombre_disciplina ?? 'No especificada' }}
-                            </td>
-                            <td class="p-4 text-gray-600">
-                                {{ $acta->visitador_nombre }}
-                            </td>
-                            <td class="p-4">
-                                <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('actividades.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800" title="Ver Acta">
-                                        <i class='bx bx-show text-xl'></i>
-                                    </a>
-                                    <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700" title="Editar Acta">
-                                        <i class='bx bx-edit text-xl'></i>
-                                    </a>
-                                    <button wire:click="confirmarEliminacion({{ $acta->id }})" class="text-red-500 hover:text-red-700" title="Eliminar Acta">
-                                        <i class='bx bx-trash text-xl'></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="p-12 text-center text-gray-500">
-                                <div class="flex flex-col items-center">
-                                    <i class='bx bx-file-blank text-5xl mb-3 text-teal-200'></i>
-                                    <p class="text-lg font-medium text-gray-700">No hay actas de verificación registradas</p>
-                                    <p class="text-sm mt-1">Haz clic en "Registrar Acta" para iniciar una nueva inspección.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        
+    <x-tabla>
+        <x-slot name="head">
+            <x-tabla.heading sortable wire:click="sortBy('fecha_visita')" :direction="$sortField === 'fecha_visita' ? $sortDirection : null" class="rounded-tl-xl">
+                Fecha de Visita
+            </x-tabla.heading>
+            
+            <x-tabla.heading sortable wire:click="sortBy('escuela_club_id')" :direction="$sortField === 'escuela_club_id' ? $sortDirection : null">
+                Club / Escuela
+            </x-tabla.heading>
+            
+            <x-tabla.heading sortable wire:click="sortBy('comunidad')" :direction="$sortField === 'comunidad' ? $sortDirection : null">
+                Comunidad
+            </x-tabla.heading>
+            
+            <x-tabla.heading sortable wire:click="sortBy('disciplina_id')" :direction="$sortField === 'disciplina_id' ? $sortDirection : null">
+                Disciplina Verificada
+            </x-tabla.heading>
+            
+            <x-tabla.heading sortable wire:click="sortBy('visitador_nombre')" :direction="$sortField === 'visitador_nombre' ? $sortDirection : null">
+                Inspeccionado por
+            </x-tabla.heading>
+
+            <x-tabla.heading class="text-center rounded-tr-xl">
+                Acciones
+            </x-tabla.heading>
+        </x-slot>
+
+        @forelse($verificaciones as $acta)
+            <x-tabla.row>
+                
+                <x-tabla.cell mobileLabel="Fecha de Visita">
+                    <div class="flex justify-end lg:justify-start items-center">
+                        <div class="h-8 w-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mr-3 border border-teal-100 shrink-0">
+                            <i class='bx bx-calendar text-lg'></i>
+                        </div>
+                        <span class="text-gray-900 font-medium">
+                            {{ \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y') }}
+                        </span>
+                    </div>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Club / Escuela">
+                    <span class="text-gray-900 font-bold">{{ $acta->escuelaClub->nombre_escuela ?? 'Club Eliminado' }}</span>
+                </x-tabla.cell>
+
+                <x-tabla.cell mobileLabel="Comunidad">
+                    <div class="flex items-center justify-end lg:justify-start text-gray-600">
+                        <i class='bx bx-map text-gray-400 mr-1.5'></i> 
+                        <span class="truncate max-w-[150px] lg:max-w-none">{{ $acta->comunidad->comunidad ?? 'N/A' }}</span>
+                    </div>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Disciplina">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                        {{ $acta->disciplina->nombre_disciplina ?? 'No especificada' }}
+                    </span>
+                </x-tabla.cell>
+
+                <x-tabla.cell mobileLabel="Inspeccionado por">
+                    <span class="text-gray-600 font-medium">{{ $acta->visitador_nombre }}</span>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Acciones" isActions>
+                    <div class="flex items-center justify-end lg:justify-center space-x-2">
+                        <a href="{{ route('actividades.verificaciones.show', $acta->id) }}" wire:navigate class="text-slate-500 hover:text-slate-800 transition-colors p-1.5 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent" title="Ver Acta Completa">
+                            <i class='bx bx-show text-xl'></i>
+                        </a>
+                        <a href="{{ route('actividades.verificaciones.edit', $acta->id) }}" wire:navigate class="text-blue-500 hover:text-blue-700 transition-colors p-1.5 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent" title="Editar Acta">
+                            <i class='bx bx-edit text-xl'></i>
+                        </a>
+                        <button wire:click="confirmarEliminacion({{ $acta->id }})" class="text-red-600 hover:bg-red-50 transition-colors p-1.5 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent" title="Eliminar Acta">
+                            <i class='bx bx-trash text-xl'></i>
+                        </button>
+                    </div>
+                </x-tabla.cell>
+
+            </x-tabla.row>
+        @empty
+            <x-tabla.row>
+                {{-- COLSPAN 6 CON TD NATIVO --}}
+                <td colspan="6" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
+                    <div class="flex flex-col items-center justify-center w-full">
+                        <i class='bx bx-file-blank text-5xl mb-3 text-teal-200'></i>
+                        <p class="text-lg font-medium text-gray-700">No hay actas de verificación registradas</p>
+                        <p class="text-sm mt-1">Haz clic en "Registrar Acta" para iniciar una nueva inspección.</p>
+                    </div>
+                </td>
+            </x-tabla.row>
+        @endforelse
+
         @if($verificaciones->hasPages())
-            <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <x-slot name="pagination">
                 {{ $verificaciones->links() }}
-            </div>
+            </x-slot>
         @endif
+    </x-tabla>
+
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+        <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-teal-100 p-2 rounded-lg">
+                                <i class='bx bx-info-circle text-2xl text-teal-600'></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Guía del Módulo de Actas</h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
+                        <div class="space-y-6">
+                            <section>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                    <i class='bx bx-check-shield text-teal-500'></i> Propósito del Módulo
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Este módulo actúa como una bitácora técnica. Permite al personal de <strong>IMDEBRUZ</strong> llevar un control detallado de las visitas de inspección realizadas a las diferentes escuelas deportivas, validando qué disciplinas están activas en qué comunidades.
+                                </p>
+                            </section>
+
+                            <section class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <h4 class="font-bold text-slate-800 mb-3">Herramientas Especiales</h4>
+                                <div class="grid gap-4">
+                                    <div class="flex gap-3">
+                                        <div class="shrink-0">
+                                            <div class="h-8 w-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center border border-red-200">
+                                                <i class='bx bxs-file-pdf text-lg'></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">Exportación a PDF</h5>
+                                            <p class="text-xs text-gray-600 mt-1">
+                                                Puedes generar un reporte oficial descargable haciendo clic en el botón <strong>"Reporte"</strong> superior. Si utilizas la barra de búsqueda (por ejemplo, buscando una escuela específica), el PDF se generará únicamente con esos resultados filtrados.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3 mt-2">
+                                        <div class="shrink-0">
+                                            <div class="h-8 w-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center border border-blue-200">
+                                                <i class='bx bx-show text-lg'></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">Visualización de Evidencia</h5>
+                                            <p class="text-xs text-gray-600 mt-1">
+                                                Haciendo clic en el ícono del "ojo" en la columna de acciones, podrás ver el detalle completo del acta, incluyendo observaciones técnicas y evidencias anexas recabadas durante la visita.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end border-t border-gray-100">
+                        <button @click="showHelp = false" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">
+                            Entendido
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- MODAL DE ELIMINACIÓN --}}
-    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-[70]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm transition-opacity"></div>
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-gray-100">
+                <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-100">
                     <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                         <div class="sm:flex sm:items-start">
                             <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                                <i class='bx bx-error text-2xl text-red-600'></i>
+                                <i class='bx bx-trash text-2xl text-red-600'></i>
                             </div>
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">
+                                <h3 class="text-lg font-bold leading-6 text-slate-900" id="modal-title">
                                     Eliminar Acta de Verificación
                                 </h3>
                                 <div class="mt-2">
-                                    <p class="text-sm text-gray-500">
-                                        ¿Estás seguro de que deseas eliminar el acta del club <b>{{ $nombreClubAEliminar }}</b> con fecha <b>{{ $fechaActaAEliminar }}</b>? 
+                                    <p class="text-sm text-slate-500">
+                                        ¿Estás seguro de que deseas eliminar el acta del club <span class="font-bold text-slate-800">"{{ $nombreClubAEliminar }}"</span> con fecha <b>{{ $fechaActaAEliminar }}</b>? 
                                         <br><br> 
                                         <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
                                     </p>
@@ -179,12 +248,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                    <div class="bg-slate-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-slate-100">
                         <button wire:click="eliminar" type="button" class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors" wire:loading.attr="disabled">
-                            <span wire:loading.remove wire:target="eliminar">Eliminar Acta</span>
+                            <span wire:loading.remove wire:target="eliminar">Sí, eliminar</span>
                             <span wire:loading wire:target="eliminar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
                         </button>
-                        <button wire:click="cerrarModalEliminar" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                        <button wire:click="cerrarModalEliminar" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:mt-0 sm:w-auto transition-colors">
                             Cancelar
                         </button>
                     </div>

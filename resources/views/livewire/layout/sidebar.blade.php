@@ -1,8 +1,8 @@
 <aside
-    class="fixed inset-y-0 left-0 z-50 w-64 md:w-72 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 w-64 md:w-72 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0 flex flex-col h-screen"
     :class="`${temas[tema].bg} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`">
-    <!-- Header (logo) -->
-    <div :class="temas[tema].bgTwo">
+    
+    <div :class="temas[tema].bgTwo" class="shrink-0">
         <div class="p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
             :class="temas[tema].bg">
             <div class="flex items-center justify-center h-24 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
@@ -14,9 +14,10 @@
         </div>
     </div>
 
-    <nav class="flex flex-col h-[calc(100vh-6rem)]">
-        <div class="overflow-y-auto overflow-x-hidden md:overflow-visible p-4 flex-1 border-l-8 space-y-1"
-            :class="temas[tema].bgTwo + ' ' + temas[tema].border">
+    <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
+        
+        <div class="overflow-y-auto overflow-x-hidden pb-20 p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
+            :class="temas[tema].border">
             
             {{-- Dashboard --}}
             <x-sidebar.menu-button route="dashboard" icon="bx-grid-alt" :active="request()->is('dashboard')">
@@ -96,14 +97,14 @@
             </x-sidebar.submenu>
         </div>
 
-        <!-- Footer decorativo -->
-        <div :class="temas[tema].bgTwo">
-            <div class="p-2 mb-4 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+        <div class="shrink-0">
+            <div class="p-2 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
                 :class="temas[tema].bg">
                 <div class="max-md:hidden shadow-xl px-4 py-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
                     :class="temas[tema].bgDark">
                 </div>
             </div>
         </div>
+        
     </nav>
 </aside>

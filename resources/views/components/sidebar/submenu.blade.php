@@ -4,9 +4,26 @@
     $isActive = request()->is($routePrefix . '*') || request()->routeIs($routePrefix . '.*');
 @endphp
 
-<div x-data="{ open: false }" class="space-y-1 relative">
+<div x-data="{ 
+        open: false, 
+        topOffset: 0,
+        isMobile: window.innerWidth < 768,
+        updatePosition() {
+            // Validamos si es móvil antes de calcular coordenadas
+            this.isMobile = window.innerWidth < 768;
+            if (!this.isMobile) {
+                this.topOffset = $refs.btn.getBoundingClientRect().top;
+            }
+        }
+     }" 
+     @resize.window="isMobile = window.innerWidth < 768"
+     @wheel.window="!isMobile && (open = false)"
+     @touchmove.window="!isMobile && (open = false)"
+     @click.outside="open = false"
+     class="space-y-1 relative">
     
-    <button @click="open = ! open" @click.outside="open = false" 
+    <button x-ref="btn" 
+        @click="updatePosition(); open = ! open" 
         class="flex items-center justify-between px-2 py-3 w-full rounded-lg transition-colors group"
         :class="(open || {{ $isActive ? 'true' : 'false' }}) ? temas[tema].bgThre + ' ' + temas[tema].text + ' shadow-inner' : 'text-gray-600 hover:bg-white'">
         
@@ -17,7 +34,7 @@
         </div>
         
         <i class='bx bx-chevron-down text-xl transition-transform duration-200' 
-           :class="open ? 'rotate-180 md:-rotate-90 ' + temas[tema].text : 'text-gray-400'"></i>
+           :class="open ? ('rotate-180 md:-rotate-90 ' + temas[tema].text) : 'text-gray-400'"></i>
     </button>
 
     <div x-show="open" 
@@ -27,7 +44,10 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 translate-y-0 md:translate-x-0"
         x-transition:leave-end="opacity-0 -translate-y-2 md:translate-y-0 md:-translate-x-4"
-        class="z-50 space-y-1 w-full md:w-48 bg-white rounded-lg shadow-sm md:shadow-lg relative md:absolute md:top-0 md:left-full mt-1 md:mt-0 ml-2 md:ml-3 border-l-2 border-gray-200" 
+        class="z-50 space-y-1 w-full bg-white rounded-lg shadow-sm mt-1 ml-2 border-l-2 border-gray-200 p-2
+               md:fixed md:z-[100] md:w-48 md:shadow-lg md:border md:border-gray-200 md:ml-3 md:left-72 md:mt-0" 
+        :class="!sidebarOpen ? 'max-md:hidden' : ''"
+        x-bind:style="!isMobile ? { top: topOffset + 'px' } : {}"
         style="display: none;">
         {{ $slot }}
     </div>

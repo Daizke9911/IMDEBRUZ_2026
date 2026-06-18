@@ -35,208 +35,238 @@
         </div>
     </div>
 
-    {{-- CONTENEDOR DE LA TABLA --}}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-24">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold rounded-tl-xl">Fecha y Hora</th>
-                        <th class="p-4 font-semibold">Usuario Responsable</th>
-                        
-                        {{-- FILTRO POR MÓDULO --}}
-                        <th class="p-2 font-semibold min-w-[160px]">
-                            <select wire:model.live="filtroModulo" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
-                                <option value="">Todos los Módulos</option>
-                                <option value="Atleta">Atleta</option>
-                                <option value="Persona">Persona</option>
-                                <option value="Trabajador">Trabajador</option>
-                                <option value="User">Usuario / Acceso</option>
-                                <option value="Entrenador">Entrenador</option>
-                                <option value="Representante">Representante</option>
-                                <option value="Disciplina">Disciplina</option>
-                            </select>
-                        </th>
-                        
-                        {{-- FILTRO POR TIPO DE EVENTO --}}
-                        <th class="p-2 font-semibold min-w-[150px]">
-                            <select wire:model.live="filtroEvento" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
-                                <option value="">Todas las Acciones</option>
-                                <option value="created">Creaciones</option>
-                                <option value="updated">Actualizaciones</option>
-                                <option value="deleted">Eliminaciones</option>
-                                <option value="restored">Restauraciones</option>
-                            </select>
-                        </th>
-                        
-                        <th class="p-4 font-semibold text-center rounded-tr-xl">Detalles</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 bg-white">
-                    @forelse($auditorias ?? [] as $audit)
-                        <tr class="hover:bg-slate-50 transition-colors" x-data="{ verDetalles: false }">
-                            
-                            <td class="p-4 text-gray-600 font-medium whitespace-nowrap text-sm">
-                                <i class='bx bx-calendar text-gray-400 mr-1'></i> {{ $audit->created_at->format('d/m/Y') }}
-                                <span class="text-gray-400 mx-1">|</span>
-                                <i class='bx bx-time text-gray-400 mr-1'></i> {{ $audit->created_at->format('h:i A') }}
-                            </td>
-                            
-                            <td class="p-4 text-gray-900 text-sm">
-                                <div class="flex items-center space-x-2">
-                                    <div class="h-8 w-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shrink-0">
-                                        @if($audit->user && $audit->user->persona)
-                                            {{ substr($audit->user->persona->nombre, 0, 1) }}{{ substr($audit->user->persona->apellido, 0, 1) }}
-                                        @else
-                                            <i class='bx bx-bot'></i>
-                                        @endif
-                                    </div>
-                                    <div class="font-medium">
-                                        @if($audit->user && $audit->user->persona)
-                                            {{ $audit->user->persona->nombre }} {{ $audit->user->persona->apellido }}
-                                        @else
-                                            Sistema / Anónimo
-                                        @endif
-                                    </div>
-                                </div>
-                            </td>
+    {{-- FILTROS MÓVILES (Visibles solo en pantallas pequeñas porque la cabecera de la tabla se oculta) --}}
+    <div class="block md:hidden mb-4 space-y-3">
+        <select wire:model.live="filtroModulo" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
+            <option value="">Todos los Módulos</option>
+            <option value="Atleta">Atleta</option>
+            <option value="Persona">Persona</option>
+            <option value="Trabajador">Trabajador</option>
+            <option value="User">Usuario / Acceso</option>
+            <option value="Entrenador">Entrenador</option>
+            <option value="Representante">Representante</option>
+            <option value="Disciplina">Disciplina</option>
+        </select>
+        
+        <select wire:model.live="filtroEvento" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
+            <option value="">Todas las Acciones</option>
+            <option value="created">Creaciones</option>
+            <option value="updated">Actualizaciones</option>
+            <option value="deleted">Eliminaciones</option>
+            <option value="restored">Restauraciones</option>
+        </select>
+    </div>
 
-                            <td class="p-4 text-gray-600 text-sm">
-                                <span class="font-semibold text-slate-700">{{ class_basename($audit->auditable_type) }}</span> 
-                                <span class="text-xs text-gray-400 ml-1">(ID: {{ $audit->auditable_id }})</span>
-                            </td>
-                            
-                            <td class="p-4">
-                                @if($audit->event === 'created')
-                                    <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                        <i class='bx bx-plus-circle mr-1'></i> Creación
-                                    </div>
-                                @elseif($audit->event === 'updated')
-                                    <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                                        <i class='bx bx-edit-alt mr-1'></i> Actualización
-                                    </div>
-                                @elseif($audit->event === 'deleted')
-                                    <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
-                                        <i class='bx bx-trash mr-1'></i> Eliminación
-                                    </div>
-                                @elseif($audit->event === 'restored')
-                                    <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                                        <i class='bx bx-reset mr-1'></i> Restauración
-                                    </div>
-                                @else
-                                    <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200">
-                                        <i class='bx bx-cog mr-1'></i> {{ ucfirst($audit->event) }}
-                                    </div>
-                                @endif
-                            </td>
-                            
-                            <td class="p-4 text-center">
-                                <button @click="verDetalles = true" class="text-teal-600 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
-                                    <i class='bx bx-search-alt mr-1'></i> Ver Registro
-                                </button>
+    {{-- CONTENEDOR DE LA TABLA COMPONENETIZADA --}}
+    <x-tabla>
+        <x-slot name="head">
+            <x-tabla.heading class="rounded-tl-xl">
+                Fecha y Hora
+            </x-tabla.heading>
+            
+            <x-tabla.heading>
+                Usuario Responsable
+            </x-tabla.heading>
+            
+            {{-- FILTRO POR MÓDULO (Escritorio) --}}
+            <x-tabla.heading class="min-w-[160px] !p-2">
+                <select wire:model.live="filtroModulo" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
+                    <option value="">Todos los Módulos</option>
+                    <option value="Atleta">Atleta</option>
+                    <option value="Persona">Persona</option>
+                    <option value="Trabajador">Trabajador</option>
+                    <option value="User">Usuario / Acceso</option>
+                    <option value="Entrenador">Entrenador</option>
+                    <option value="Representante">Representante</option>
+                    <option value="Disciplina">Disciplina</option>
+                </select>
+            </x-tabla.heading>
+            
+            {{-- FILTRO POR TIPO DE EVENTO (Escritorio) --}}
+            <x-tabla.heading class="min-w-[150px] !p-2">
+                <select wire:model.live="filtroEvento" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
+                    <option value="">Todas las Acciones</option>
+                    <option value="created">Creaciones</option>
+                    <option value="updated">Actualizaciones</option>
+                    <option value="deleted">Eliminaciones</option>
+                    <option value="restored">Restauraciones</option>
+                </select>
+            </x-tabla.heading>
+            
+            <x-tabla.heading class="text-center rounded-tr-xl">
+                Detalles
+            </x-tabla.heading>
+        </x-slot>
 
-                                {{-- MODAL INDIVIDUAL POR CADA REGISTRO DE AUDITORÍA --}}
-                                <div x-show="verDetalles" @keydown.escape.window="verDetalles = false" class="relative z-50 text-left" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
-                                    <div x-show="verDetalles" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
-                                    <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-                                        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                                            <div x-show="verDetalles" 
-                                                 x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-                                                 x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-                                                 @click.outside="verDetalles = false"
-                                                 class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-gray-100">
-                                                
-                                                <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                                                    <div class="flex items-center">
-                                                        <div class="mx-auto flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-teal-100 sm:mx-0 sm:h-10 sm:w-10 mr-4">
-                                                            <i class='bx bx-history text-xl text-teal-600'></i>
-                                                        </div>
-                                                        <div>
-                                                            <h3 class="text-lg font-bold text-gray-900">Detalles de la Acción</h3>
-                                                            <p class="text-xs text-gray-500">Registro ID: {{ $audit->id }} | Dirección IP: {{ $audit->ip_address }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="flex items-center gap-3">
-                                                        <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
-                                                            ESC
-                                                        </span>
-                                                        <button @click="verDetalles = false" class="text-gray-400 hover:text-red-500 transition-colors">
-                                                            <i class='bx bx-x text-3xl'></i>
-                                                        </button>
-                                                    </div>
+        @forelse($auditorias ?? [] as $audit)
+            {{-- Le inyectamos el x-data al componente row --}}
+            <x-tabla.row x-data="{ verDetalles: false }">
+                
+                <x-tabla.cell mobileLabel="Fecha y Hora">
+                    <div class="text-gray-600 font-medium text-sm md:whitespace-nowrap flex justify-end md:justify-start items-center">
+                        <i class='bx bx-calendar text-gray-400 mr-1'></i> {{ $audit->created_at->format('d/m/Y') }}
+                        <span class="text-gray-400 mx-1">|</span>
+                        <i class='bx bx-time text-gray-400 mr-1'></i> {{ $audit->created_at->format('h:i A') }}
+                    </div>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Usuario Responsable">
+                    <div class="flex items-center justify-end md:justify-start space-x-2 text-gray-900 text-sm">
+                        <div class="h-8 w-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shrink-0">
+                            @if($audit->user && $audit->user->persona)
+                                {{ substr($audit->user->persona->nombre, 0, 1) }}{{ substr($audit->user->persona->apellido, 0, 1) }}
+                            @else
+                                <i class='bx bx-bot'></i>
+                            @endif
+                        </div>
+                        <div class="font-medium text-right md:text-left">
+                            @if($audit->user && $audit->user->persona)
+                                {{ $audit->user->persona->nombre }} {{ $audit->user->persona->apellido }}
+                            @else
+                                Sistema / Anónimo
+                            @endif
+                        </div>
+                    </div>
+                </x-tabla.cell>
+
+                <x-tabla.cell mobileLabel="Módulo Afectado">
+                    <div class="text-gray-600 text-sm text-right md:text-left">
+                        <span class="font-semibold text-slate-700">{{ class_basename($audit->auditable_type) }}</span> 
+                        <span class="text-xs text-gray-400 ml-1 block md:inline">(ID: {{ $audit->auditable_id }})</span>
+                    </div>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Tipo de Acción">
+                    <div class="flex justify-end md:justify-start">
+                        @if($audit->event === 'created')
+                            <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                <i class='bx bx-plus-circle mr-1'></i> Creación
+                            </div>
+                        @elseif($audit->event === 'updated')
+                            <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                                <i class='bx bx-edit-alt mr-1'></i> Actualización
+                            </div>
+                        @elseif($audit->event === 'deleted')
+                            <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 border border-red-200">
+                                <i class='bx bx-trash mr-1'></i> Eliminación
+                            </div>
+                        @elseif($audit->event === 'restored')
+                            <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                <i class='bx bx-reset mr-1'></i> Restauración
+                            </div>
+                        @else
+                            <div class="inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 border border-gray-200">
+                                <i class='bx bx-cog mr-1'></i> {{ ucfirst($audit->event) }}
+                            </div>
+                        @endif
+                    </div>
+                </x-tabla.cell>
+                
+                <x-tabla.cell mobileLabel="Detalles" isActions>
+                    <div class="flex items-center justify-end md:justify-center">
+                        <button @click="verDetalles = true" class="text-teal-600 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border border-teal-100">
+                            <i class='bx bx-search-alt mr-1'></i> Ver
+                        </button>
+                    </div>
+
+                    {{-- MODAL INDIVIDUAL POR CADA REGISTRO DE AUDITORÍA --}}
+                    <div x-show="verDetalles" @keydown.escape.window="verDetalles = false" class="relative z-50 text-left" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+                        <div x-show="verDetalles" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+                        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+                            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                                <div x-show="verDetalles" 
+                                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                                     @click.outside="verDetalles = false"
+                                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-3xl border border-gray-100">
+                                    
+                                    <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="mx-auto flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-teal-100 sm:mx-0 sm:h-10 sm:w-10 mr-4">
+                                                <i class='bx bx-history text-xl text-teal-600'></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="text-lg font-bold text-gray-900">Detalles de la Acción</h3>
+                                                <p class="text-xs text-gray-500">Registro ID: {{ $audit->id }} | Dirección IP: {{ $audit->ip_address }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                                ESC
+                                            </span>
+                                            <button @click="verDetalles = false" class="text-gray-400 hover:text-red-500 transition-colors">
+                                                <i class='bx bx-x text-3xl'></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-white px-6 py-5">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                                <div class="bg-red-50 px-4 py-2 border-b border-red-100">
+                                                    <h4 class="text-xs font-bold text-red-800 uppercase tracking-wider"><i class='bx bx-minus-circle mr-1'></i> Valores Anteriores</h4>
                                                 </div>
-                                                
-                                                <div class="bg-white px-6 py-5">
-                                                    <div class="grid grid-cols-2 gap-6">
-                                                        <div class="border border-gray-200 rounded-xl overflow-hidden">
-                                                            <div class="bg-red-50 px-4 py-2 border-b border-red-100">
-                                                                <h4 class="text-xs font-bold text-red-800 uppercase tracking-wider"><i class='bx bx-minus-circle mr-1'></i> Valores Anteriores</h4>
-                                                            </div>
-                                                            <div class="p-4 bg-gray-50/50 min-h-[150px] max-h-[300px] overflow-y-auto">
-                                                                @forelse($audit->old_values as $key => $value)
-                                                                    <div class="mb-2 last:mb-0">
-                                                                        <span class="block text-[10px] font-bold text-gray-500 uppercase">{{ $key }}</span>
-                                                                        <span class="block text-sm text-gray-800 break-words bg-white px-2 py-1 rounded border border-gray-100 mt-0.5">{{ is_array($value) ? json_encode($value) : ($value ?? 'N/A') }}</span>
-                                                                    </div>
-                                                                @empty
-                                                                    <p class="text-sm text-gray-400 italic text-center mt-10">No hay datos previos (Registro nuevo).</p>
-                                                                @endforelse
-                                                            </div>
+                                                <div class="p-4 bg-gray-50/50 min-h-[150px] max-h-[300px] overflow-y-auto">
+                                                    @forelse($audit->old_values as $key => $value)
+                                                        <div class="mb-2 last:mb-0">
+                                                            <span class="block text-[10px] font-bold text-gray-500 uppercase">{{ $key }}</span>
+                                                            <span class="block text-sm text-gray-800 break-words bg-white px-2 py-1 rounded border border-gray-100 mt-0.5">{{ is_array($value) ? json_encode($value) : ($value ?? 'N/A') }}</span>
                                                         </div>
-
-                                                        <div class="border border-gray-200 rounded-xl overflow-hidden">
-                                                            <div class="bg-emerald-50 px-4 py-2 border-b border-emerald-100">
-                                                                <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider"><i class='bx bx-plus-circle mr-1'></i> Valores Nuevos</h4>
-                                                            </div>
-                                                            <div class="p-4 bg-gray-50/50 min-h-[150px] max-h-[300px] overflow-y-auto">
-                                                                @forelse($audit->new_values as $key => $value)
-                                                                    <div class="mb-2 last:mb-0">
-                                                                        <span class="block text-[10px] font-bold text-gray-500 uppercase">{{ $key }}</span>
-                                                                        <span class="block text-sm text-gray-800 break-words bg-white px-2 py-1 rounded border border-gray-100 mt-0.5">{{ is_array($value) ? json_encode($value) : ($value ?? 'N/A') }}</span>
-                                                                    </div>
-                                                                @empty
-                                                                    <p class="text-sm text-gray-400 italic text-center mt-10">No hay datos nuevos (Registro eliminado).</p>
-                                                                @endforelse
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                    @empty
+                                                        <p class="text-sm text-gray-400 italic text-center mt-10">No hay datos previos (Registro nuevo).</p>
+                                                    @endforelse
                                                 </div>
-                                                
-                                                <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                                                    <button @click="verDetalles = false" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
-                                                        Cerrar Ventana
-                                                    </button>
+                                            </div>
+
+                                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                                <div class="bg-emerald-50 px-4 py-2 border-b border-emerald-100">
+                                                    <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider"><i class='bx bx-plus-circle mr-1'></i> Valores Nuevos</h4>
+                                                </div>
+                                                <div class="p-4 bg-gray-50/50 min-h-[150px] max-h-[300px] overflow-y-auto">
+                                                    @forelse($audit->new_values as $key => $value)
+                                                        <div class="mb-2 last:mb-0">
+                                                            <span class="block text-[10px] font-bold text-gray-500 uppercase">{{ $key }}</span>
+                                                            <span class="block text-sm text-gray-800 break-words bg-white px-2 py-1 rounded border border-gray-100 mt-0.5">{{ is_array($value) ? json_encode($value) : ($value ?? 'N/A') }}</span>
+                                                        </div>
+                                                    @empty
+                                                        <p class="text-sm text-gray-400 italic text-center mt-10">No hay datos nuevos (Registro eliminado).</p>
+                                                    @endforelse
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
+                                    
+                                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                                        <button @click="verDetalles = false" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                                            Cerrar Ventana
+                                        </button>
+                                    </div>
                                 </div>
-                                {{-- FIN DEL MODAL INDIVIDUAL --}}
+                            </div>
+                        </div>
+                    </div>
+                    {{-- FIN DEL MODAL INDIVIDUAL --}}
 
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="p-12 text-center text-gray-500">
-                                <div class="flex flex-col items-center">
-                                    <i class='bx bx-history text-5xl mb-3 text-teal-200'></i>
-                                    <p class="text-lg font-medium text-gray-700">No hay registros de auditoría</p>
-                                    <p class="text-sm mt-1">El historial de modificaciones está vacío o no coincide con los filtros aplicados.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        
-        {{-- PAGINACIÓN --}}
+                </x-tabla.cell>
+            </x-tabla.row>
+        @empty
+            <x-tabla.row>
+                <td colspan="5" class="p-12 block md:table-cell text-center text-gray-500 border-none">
+                    <div class="flex flex-col items-center">
+                        <i class='bx bx-history text-5xl mb-3 text-teal-200'></i>
+                        <p class="text-lg font-medium text-gray-700">No hay registros de auditoría</p>
+                        <p class="text-sm mt-1">El historial de modificaciones está vacío o no coincide con los filtros aplicados.</p>
+                    </div>
+                </td>
+            </x-tabla.row>
+        @endforelse
+
         @if(isset($auditorias) && $auditorias->hasPages())
-            <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl">
+            <x-slot name="pagination">
                 {{ $auditorias->links() }}
-            </div>
+            </x-slot>
         @endif
-    </div>
+    </x-tabla>
 
     {{-- MODAL GLOBAL INFORMATIVO / GUÍA DEL MÓDULO PARA NUEVOS USUARIOS --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-50 text-left" aria-labelledby="modal-title-help" role="dialog" aria-modal="true" style="display: none;">
