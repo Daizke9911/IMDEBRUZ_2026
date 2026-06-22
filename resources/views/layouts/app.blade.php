@@ -11,6 +11,10 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <style>
+            [x-cloak] { display: none !important; }
+        </style>
     </head>
 
     <body class="text-gray-900 font-sans antialiased"
@@ -46,7 +50,7 @@
                 {{--PARTE SUPERIOR--}}
                 <livewire:layout.header />
 
-                <main class="flex-1 overflow-y-auto m-2 p-4 md:p-8 lg:p-12 rounded-3xl shadow-inner"
+                <main id="contenedor-principal" class="flex-1 overflow-y-auto m-2 p-4 md:p-8 lg:p-12 rounded-3xl shadow-inner"
                 :class="temas[tema].bgThre">
                     {{ $slot }}
                 </main>
@@ -56,6 +60,7 @@
 
         <x-alertas-tostadas />
         <x-pantalla-carga />
+        <x-scroll-to-top />
 
     @include('components.scripts') {{--Script para hacer scroll automaticamente al campo que fallo validaciones--}}
     @stack('scripts-personalizados') {{----Espacio para scripts personalizados en cada vista--}}
