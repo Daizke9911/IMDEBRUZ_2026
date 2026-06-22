@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use App\Models\EscuelasClubes;
 use App\Models\Persona;
 use App\Models\Atleta;
+use App\Models\Disciplina;
 
 class EscuelasClubesAtletasSeeder extends Seeder
 {
@@ -27,6 +28,9 @@ class EscuelasClubesAtletasSeeder extends Seeder
                 ]);
             }
 
+            // Obtener ids de disciplinas disponibles
+            $disciplinaIds = Disciplina::pluck('id')->toArray();
+
             // Crear 10 atletas (persona + atleta) y vincularlos a un club aleatorio
             for ($j = 1; $j <= 10; $j++) {
                 $persona = Persona::create([
@@ -44,6 +48,12 @@ class EscuelasClubesAtletasSeeder extends Seeder
                 // Vincular con un club aleatorio
                 $randomClub = $clubs[array_rand($clubs)];
                 $atleta->escuelasClubes()->attach($randomClub->id);
+
+                // Asignar una disciplina aleatoria al atleta (si existen disciplinas)
+                if (!empty($disciplinaIds)) {
+                    $randomDisciplinaId = $disciplinaIds[array_rand($disciplinaIds)];
+                    $atleta->disciplinas()->attach($randomDisciplinaId);
+                }
             }
         });
     }

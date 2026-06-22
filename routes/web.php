@@ -46,17 +46,29 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('logros/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
         ->name('motivacion.frases.index');
 
+    //RUTAS DE AGENDA DEPORTIVA//////////////////////////
+    //Agenda Anual
+    Route::get('agenda-deportiva/agenda-anual', \App\Livewire\AgendaDeportiva\AgendaAnual\Index::class)
+        ->name('agenda-deportiva.agenda-anual.index');
+    Route::get('agenda-deportiva/agenda-anual/create', \App\Livewire\AgendaDeportiva\AgendaAnual\Create::class)
+        ->name('agenda-deportiva.agenda-anual.create');
+    /*Route::get('agenda-deportiva/agenda-anual/{id}', \App\Livewire\AgendaDeportiva\AgendaAnual\Show::class)
+        ->name('agenda-deportiva.agenda-anual.show');*/
+    //Anuncion
+    Route::get('agenda-deportiva/anuncios', \App\Livewire\AgendaDeportiva\Anuncio\Index::class)
+        ->name('agenda-deportiva.anuncio.index');                                                                                          
+
     //RUTAS DE PERSONAS//////////////////////////
     //Trabajadores
     Route::get('personas/trabajadores',\App\Livewire\Personas\Trabajador\Index::class)
         ->name('personas.trabajadores.index');
     Route::get('personas/trabajadores/create',\App\Livewire\Personas\Trabajador\Create::class)
         ->name('personas.trabajadores.create');
+    Route::get('personas/trabajadores/{id}', \App\Livewire\Personas\Trabajador\Show::class)
+        ->name('personas.trabajadores.show');
     //Cargos
     Route::get('personas/trabajadores/cargos', \App\Livewire\Personas\Trabajador\Cargo\Index::class)
         ->name('personas.trabajadores.cargos.index');
-    Route::get('personas/trabajadores/{id}', \App\Livewire\Personas\Trabajador\Show::class)
-        ->name('personas.trabajadores.show');
     //Entrenadores
     Route::get('personas/entrenadores',\App\Livewire\Personas\Entrenador\Index::class)
         ->name('personas.entrenadores.index');

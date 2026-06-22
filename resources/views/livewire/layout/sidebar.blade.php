@@ -19,14 +19,25 @@
         <div class="overflow-y-auto overflow-x-hidden pb-20 p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
             :class="temas[tema].border">
             
-            {{-- Dashboard --}}
-            <x-sidebar.menu-button route="dashboard" icon="bx-grid-alt" :active="request()->is('dashboard')">
-                Dashboard
+            {{-- Pantalla Principal --}}
+            <x-sidebar.menu-button route="dashboard" icon="bx-home" :active="request()->is('dashboard')">
+                Pantalla Principal
             </x-sidebar.menu-button>
 
+            {{--GESTIÓN DEPORTIVA////////////////////////////--}}
             <div class="pt-4 pb-2">
-                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
+                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Deportiva</p>
             </div>
+
+            {{-- Agenda Deportiva --}}
+            <x-sidebar.submenu routePrefix="agenda-deportiva" icon="bx-calendar" label="Agenda Deportiva">
+                <x-sidebar.submenu-item route="agenda-deportiva.agenda-anual.index" icon="bx-calendar-check">
+                    Agenda Anual
+                </x-sidebar.submenu-item>
+                <x-sidebar.submenu-item route="agenda-deportiva.anuncio.index" icon="bx-bell">
+                    Anuncios
+                </x-sidebar.submenu-item>
+            </x-sidebar.submenu>
 
             {{-- Núcleo Nutricional --}}
             <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
@@ -53,6 +64,11 @@
                     Logros de Atletas
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
+
+            {{--ADMINISTRACIÓN////////////////////////////--}}
+            <div class="pt-4 pb-2">
+                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
+            </div>
 
             {{-- Personas --}}
             <x-sidebar.submenu routePrefix="personas" icon="bx-user" label="Personas">

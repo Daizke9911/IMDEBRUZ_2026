@@ -4,19 +4,27 @@ use App\Livewire\Forms\LoginForm;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use Illuminate\Validation\ValidationException;
 
 new #[Layout('layouts.guest')] class extends Component
 {
     public LoginForm $form;
+    
+    // Contador para forzar el refresco del componente flotante en cada clic fallido
+    public int $errorCount = 0;
 
     /**
      * Handle an incoming authentication request.
      */
     public function login(): void
     {
-        $this->validate();
-
-        $this->form->authenticate();
+        try {
+            $this->validate();
+            $this->form->authenticate();
+        } catch (ValidationException $e) {
+            $this->errorCount++;
+            throw $e;
+        }
 
         Session::regenerate();
 
@@ -24,7 +32,40 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="flex min-h-screen w-full overflow-hidden bg-gradient-to-r from-blue-400 to-blue-200">
+<div class="flex min-h-screen w-full overflow-hidden bg-gradient-to-r from-blue-400 to-blue-200 relative">
+
+    {{-- ALERTA FLOTANTE DE ERRORES (MINIMALISTA) --}}
+    @if ($errors->any())
+        <div x-data="{ show: true }" 
+             x-show="show" 
+             x-init="setTimeout(() => show = false, 5000)"
+             x-transition:enter="transform ease-out duration-300 transition"
+             x-transition:enter-start="-translate-y-10 opacity-0 scale-95"
+             x-transition:enter-end="translate-y-0 opacity-100 scale-100"
+             x-transition:leave="transform ease-in duration-200 transition"
+             x-transition:leave-start="translate-y-0 opacity-100 scale-100"
+             x-transition:leave-end="-translate-y-10 opacity-0 scale-95"
+             class="fixed top-8 left-1/2 transform -translate-x-1/2 z-[100] w-full max-w-sm px-4"
+             wire:key="errors-alert-{{ $errorCount }}">
+            
+            <div class="flex items-center gap-3 p-3 px-4 bg-white/95 backdrop-blur-sm border border-red-100 rounded-2xl shadow-xl shadow-blue-900/10">
+                <div class="flex-shrink-0 flex items-center justify-center bg-red-50 text-red-500 rounded-full p-1.5">
+                    <i class='bx bx-info-circle text-lg'></i>
+                </div>
+                <div class="flex-1 text-sm text-gray-600 font-medium tracking-wide">
+                    @foreach ($errors->all() as $error)
+                        <p class="mb-0.5 last:mb-0">{{ $error }}</p>
+                    @endforeach
+                </div>
+                <div class="flex-shrink-0 pl-2">
+                    <button @click="show = false" class="flex text-gray-300 hover:text-gray-600 transition-colors rounded-full p-1 hover:bg-gray-100">
+                        <i class='bx bx-x text-lg'></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+    {{-- FIN ALERTA FLOTANTE --}}
 
     <div class="flex flex-col justify-between h-screen w-full lg:w-[45%] transition-all duration-700 ease-in-out overflow-auto">
         
@@ -50,8 +91,6 @@ new #[Layout('layouts.guest')] class extends Component
                         peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
                         Cédula de Identidad
                     </label>
-                    
-                    <x-input-error :messages="$errors->get('form.cedula')" class="mt-2" />
                 </div>
 
                 <div class="relative mt-5">
@@ -69,8 +108,6 @@ new #[Layout('layouts.guest')] class extends Component
                         peer-focus:-translate-y-3 peer-focus:scale-75 peer-focus:text-blue-600">
                         Contraseña
                     </label>
-
-                    <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
                 </div>
 
                 <div class="block mt-5">

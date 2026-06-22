@@ -55,4 +55,11 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasOne(AtletaMorfologico::class);
     }
+
+    public function actividades()
+    {
+        return $this->belongsToMany(Actividad::class, 'actividad_atleta')
+                    ->withPivot('estatus', 'nota_asistencia')
+                    ->withTimestamps();
+    }
 }

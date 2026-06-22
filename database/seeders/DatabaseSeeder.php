@@ -23,21 +23,25 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $this->call(ParroquiaSeeder::class);
-        $this->call(ComunidadesSeeder::class);
-        $this->call(InstalacionesSeeder::class);
-        $this->call(NaturalezaJuridicaSeeder::class);
-        $this->call(TipoOrganizacionSeeder::class);
-        $this->call(CargoSeeder::class);
-        $this->call(GeneroSeeder::class);
-        $this->call(NacionalidadSeeder::class);
-        $this->call(PrefijoSeeder::class);
-        $this->call(DisciplinaSeeder::class);
-        $this->call(RoleSeeder::class);
-        $this->call(UsuarioSeeder::class);
-        $this->call(PreguntasSeguridadSeeder::class);
-        $this->call(PlanFisicoPermissionsSeeder::class);
-        $this->call(NucleoNutricionalPermissionsSeeder::class);
-        $this->call(EscuelasClubesAtletasSeeder::class);
+        $this->call([
+            ParroquiaSeeder::class,
+            ComunidadesSeeder::class,
+            InstalacionesSeeder::class,
+            NaturalezaJuridicaSeeder::class,
+            TipoOrganizacionSeeder::class,
+            CargoSeeder::class,
+            GeneroSeeder::class,
+            NacionalidadSeeder::class,
+            PrefijoSeeder::class,
+            DisciplinaSeeder::class,
+            RoleSeeder::class,
+            UsuarioSeeder::class,
+            PreguntasSeguridadSeeder::class,
+            PlanFisicoPermissionsSeeder::class,
+            NucleoNutricionalPermissionsSeeder::class,
+            EscuelasClubesAtletasSeeder::class,
+            ActividadNomenclaturaSeeder::class,
+            AgendaDeportivaSeeder::class,
+        ]);
     }
 }

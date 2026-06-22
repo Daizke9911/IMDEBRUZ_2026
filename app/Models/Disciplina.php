@@ -40,4 +40,10 @@ class Disciplina extends Model implements \OwenIt\Auditing\Contracts\Auditable
                     ->withPivot('categoria_edades')
                     ->withTimestamps();
     }
+
+    public function actividades()
+    {
+        return $this->belongsToMany(Actividad::class, 'actividad_disciplina')
+                    ->withTimestamps();
+    }
 }
