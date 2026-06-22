@@ -1,4 +1,4 @@
-<div class="lg:overflow-x-auto bg-transparent lg:bg-white lg:rounded-xl lg:shadow-sm lg:border lg:border-gray-200 mb-24">
+<div class="bg-transparent lg:bg-white lg:rounded-xl lg:shadow-sm lg:border lg:border-gray-200 mb-24">
     <table class="w-full text-left border-collapse block lg:table">
         <thead class="hidden lg:table-header-group">
             <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">

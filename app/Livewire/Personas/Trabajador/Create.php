@@ -203,7 +203,7 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::with(['trabajador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with(['trabajador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';

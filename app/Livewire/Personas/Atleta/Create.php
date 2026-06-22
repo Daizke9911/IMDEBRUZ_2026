@@ -229,7 +229,7 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::with(['atleta', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with(['atleta', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';
@@ -348,7 +348,7 @@ class Create extends Component
             return;
         }
 
-        $persona = Persona::with('telefono')->where('cedula', $cedulaRep)->first();
+        $persona = Persona::withTrashed()->with('telefono')->where('cedula', $cedulaRep)->first();
 
         if ($persona) {
             $telefonoRep = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
@@ -404,6 +404,108 @@ class Create extends Component
         } else {
             $this->guardar();
         }
+    }
+
+    public function messages()
+    {
+        return [
+            // ========== PASO 1 ==========
+            'nacionalidad_id.required' => 'La nacionalidad es obligatoria cuando el tipo de registro es "cedulado".',
+            'nacionalidad_id.exists' => 'La nacionalidad seleccionada no es válida.',
+
+            'cedula.required' => 'La cédula es obligatoria cuando el tipo de registro es "cedulado".',
+            'cedula.numeric' => 'La cédula debe ser un valor numérico.',
+            'cedula.digits_between' => 'La cédula debe tener entre 6 y 11 dígitos.',
+            'cedula.unique' => 'Esta cédula ya está registrada en el sistema.',
+
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.string' => 'El nombre debe ser una cadena de texto.',
+            'nombre.max' => 'El nombre no puede tener más de 100 caracteres.',
+
+            'apellido.required' => 'El apellido es obligatorio.',
+            'apellido.string' => 'El apellido debe ser una cadena de texto.',
+            'apellido.max' => 'El apellido no puede tener más de 100 caracteres.',
+
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fecha_nacimiento.date' => 'La fecha de nacimiento debe ser una fecha válida.',
+            'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
+
+            'genero_id.exists' => 'El género seleccionado no es válido.',
+
+            'prefijo_id.exists' => 'El prefijo seleccionado no es válido.',
+
+            'telefono.numeric' => 'El teléfono debe ser un valor numérico.',
+            'telefono.digits_between' => 'El teléfono debe tener entre 6 y 8 dígitos.',
+
+            'comunidad_id.exists' => 'La comunidad seleccionada no es válida.',
+
+            'direccion.string' => 'La dirección debe ser una cadena de texto.',
+            'direccion.max' => 'La dirección no puede tener más de 150 caracteres.',
+
+            'foto_perfil.image' => 'El archivo debe ser una imagen (jpg, jpeg, png, bmp, gif, svg, o webp).',
+            'foto_perfil.max' => 'La imagen de perfil no puede superar los 2 MB.',
+
+            // ========== PASO 2 ==========
+            'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.',
+            'disciplinas_atleta.array' => 'El campo disciplinas debe ser un arreglo.',
+            'disciplinas_atleta.min' => 'Debe seleccionar al menos una disciplina.',
+            'disciplinas_atleta.*.exists' => 'Una de las disciplinas seleccionadas no es válida.',
+
+            'entrenadores_atleta.*.entrenador_id.exists' => 'El entrenador seleccionado no es válido.',
+
+            // ========== PASO 3 ==========
+            'nombre_institucion.required' => 'El nombre de la institución educativa es obligatorio.',
+            'nombre_institucion.string' => 'El nombre de la institución debe ser una cadena de texto.',
+            'nombre_institucion.max' => 'El nombre de la institución no puede tener más de 100 caracteres.',
+
+            'nivel_academico.required' => 'El nivel académico es obligatorio.',
+            'nivel_academico.string' => 'El nivel académico debe ser una cadena de texto.',
+            'nivel_academico.max' => 'El nivel académico no puede tener más de 30 caracteres.',
+
+            // ========== PASO 4 (REPRESENTANTES) ==========
+            'representantes_atleta.*.cedula.numeric' => 'La cédula del representante debe ser un valor numérico.',
+            'representantes_atleta.*.cedula.digits_between' => 'La cédula del representante debe tener entre 6 y 11 dígitos.',
+            'representantes_atleta.*.cedula.unique' => 'Esa cédula de representante ya está registrada en el sistema.',
+        
+            'representantes_atleta.*.nombre.required' => 'El nombre del representante es obligatorio.',
+            'representantes_atleta.*.nombre.string' => 'El nombre del representante debe ser una cadena de texto.',
+            'representantes_atleta.*.nombre.max' => 'El nombre del representante no puede tener más de 100 caracteres.',
+
+            'representantes_atleta.*.apellido.required' => 'El apellido del representante es obligatorio.',
+            'representantes_atleta.*.apellido.string' => 'El apellido del representante debe ser una cadena de texto.',
+            'representantes_atleta.*.apellido.max' => 'El apellido del representante no puede tener más de 100 caracteres.',
+
+            'representantes_atleta.*.parentesco.required' => 'El parentesco del representante es obligatorio.',
+            'representantes_atleta.*.parentesco.string' => 'El parentesco debe ser una cadena de texto.',
+            'representantes_atleta.*.parentesco.max' => 'El parentesco no puede tener más de 50 caracteres.',
+
+            // ========== PASO 5 (MORFOLOGÍA) ==========
+            'estatura.numeric' => 'La estatura debe ser un valor numérico.',
+            'estatura.min' => 'La estatura debe ser al menos 0.5 metros.',
+            'estatura.max' => 'La estatura no puede superar los 3.0 metros.',
+
+            'peso.numeric' => 'El peso debe ser un valor numérico.',
+            'peso.min' => 'El peso debe ser al menos 0 kg.',
+            'peso.max' => 'El peso no puede superar los 300 kg.',
+
+            'talla_zapato.string' => 'La talla de zapato debe ser una cadena de texto.',
+            'talla_zapato.max' => 'La talla de zapato no puede tener más de 10 caracteres.',
+
+            'talla_mono.string' => 'La talla de mono debe ser una cadena de texto.',
+            'talla_mono.max' => 'La talla de mono no puede tener más de 10 caracteres.',
+
+            'talla_franela.string' => 'La talla de franela debe ser una cadena de texto.',
+            'talla_franela.max' => 'La talla de franela no puede tener más de 10 caracteres.',
+
+            'talla_short.string' => 'La talla de short debe ser una cadena de texto.',
+            'talla_short.max' => 'La talla de short no puede tener más de 10 caracteres.',
+
+            'talla_chaqueta.string' => 'La talla de chaqueta debe ser una cadena de texto.',
+            'talla_chaqueta.max' => 'La talla de chaqueta no puede tener más de 10 caracteres.',
+
+            'especificacion_alergia.string' => 'La especificación de alergia debe ser una cadena de texto.',
+            'especificacion_alergia.max' => 'La especificación de alergia no puede tener más de 255 caracteres.',
+        ];
     }
 
     public function validateAllSteps()
@@ -466,7 +568,7 @@ class Create extends Component
         ]);
     }
 
-        public function validateStep()
+    public function validateStep()
     {
         if ($this->currentStep === 1) {
             $this->validate([

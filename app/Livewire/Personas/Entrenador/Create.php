@@ -98,7 +98,7 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::with(['entrenador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with(['entrenador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';
@@ -272,6 +272,8 @@ class Create extends Component
             
             // Accesos
             'crearUsuario.boolean' => 'El valor para crear usuario no es válido.',
+            
+            'certificaciones.string' => 'Las certificaciones deben ser un texto válido.',
         ];
     }
 
