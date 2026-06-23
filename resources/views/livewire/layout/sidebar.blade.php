@@ -2,16 +2,26 @@
     class="fixed inset-y-0 left-0 z-50 w-64 md:w-72 shadow-inner-xl transform transition-transform duration-300 ease-in-out md:translate-x-0 flex flex-col h-screen"
     :class="`${temas[tema].bg} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`">
     
-    <div :class="temas[tema].bgTwo" class="shrink-0">
+    <div :class="temas[tema].bgTwo" class="shrink-0 relative">
+
         <div class="p-2 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-48px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
             :class="temas[tema].bg">
             <div class="flex items-center justify-center h-24 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
                 :class="temas[tema].bgDark">
-                <a href="{{ route('dashboard') }}" class="mr-6 mb-2">
+                
+                <a href="{{ route('dashboard') }}" class="mr-10 md:mr-6 mb-2">
                     <img src="{{ asset('img/logo_blanco.png') }}" alt="IMDEBRUZ Logo" class="w-48 h-auto">
                 </a>
+                
             </div>
         </div>
+
+        <button 
+            @click="sidebarOpen = false" 
+            class="md:hidden absolute top-16 right-2 flex items-center justify-center w-8 h-8  p-4 rounded-xl text-white hover:text-white transition-colors duration-200 focus:outline-none"
+            aria-label="Cerrar menú" :class="temas[tema].bg">
+            <i class='bx bx-menu text-3xl  rounded-full'></i> 
+        </button>
     </div>
 
     <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">

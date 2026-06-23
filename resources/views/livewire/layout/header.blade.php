@@ -65,13 +65,14 @@ new class extends Component
         <i class='bx bx-menu text-3xl'></i>
     </button>
 
-    <div class="max-md:hidden max-md:pl-14 w-full h-full flex">
-        <div class="absolute ml-52 pb-2 pr-2 w-96 h-5 md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+    <div class="relative max-md:hidden max-md:pl-14 w-full h-full flex">
+    
+        <div class="absolute left-52 pb-2 pr-2 w-[100%] max-w-[calc(100%-12rem)] h-5 md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
         :class="temas[tema].bg + ' ' + temas[tema].maxBg"></div>
 
-        <div class="pb-2 pr-2 w-72 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+        <div class="pb-2 pr-2 w-80 h-full md:[clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-55px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
         :class="temas[tema].bg + ' ' + temas[tema].maxBg">
-            <h1 class="text-xl font-semibold text-gray-500 bg-white/90 shadow-xl h-full flex items-center pl-3 pr-20 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(0%),calc(100%-50px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
+            <h1 class="text-xl font-semibold text-gray-500 bg-white/90 shadow-xl h-full w-72 flex items-center pl-3 pr-20 [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-33px),calc(100%-32px)_100%,20px_100%,0_calc(100%-0px),0_20px)]">
                 {{ Str::before(Auth::user()->persona->nombre, ' ') }} {{ Str::before(Auth::user()->persona->apellido, ' ') }}
             </h1>
         </div>
