@@ -16,7 +16,7 @@
 
     <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
         
-        <div class="overflow-y-auto overflow-x-hidden p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
+        <div class="overflow-y-auto overflow-x-hidden max-md:pb-20 p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
             :class="temas[tema].border">
             
             {{-- Pantalla Principal --}}
@@ -66,7 +66,7 @@
             </x-sidebar.submenu>
 
             {{-- Estadísticas Deportivas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-line-chart">
+            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-food-menu">
                 Estadísticas Deportivas
             </x-sidebar.menu-button>
 
@@ -118,7 +118,7 @@
             </x-sidebar.submenu>
 
             {{-- Estadísticas Administrativas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
+            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-food-menu">
                 Estadísticas Administrativa
             </x-sidebar.menu-button>
         </div>
