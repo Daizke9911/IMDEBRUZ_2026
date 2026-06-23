@@ -33,14 +33,14 @@
         <button @click="activeTab = 'trabajadores'"
             class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
             :class="activeTab === 'trabajadores' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
-            <i class='bx bx-group mr-2 text-lg'></i> Trabajadores
+            <i class='bx bx-user-circle mr-2 text-lg'></i> Trabajadores
         </button>
 
         <!-- Pestaña: Entrenadores -->
         <button @click="activeTab = 'entrenadores'"
             class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
             :class="activeTab === 'entrenadores' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
-            <i class='bx bx-run mr-2 text-lg'></i> Entrenadores
+            <i class='bx bx-stopwatch mr-2 text-lg'></i> Entrenadores
         </button>
 
         <!-- Pestaña: Atletas -->
