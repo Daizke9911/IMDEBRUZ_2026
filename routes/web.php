@@ -98,6 +98,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
 
     //RUTAS DE ACTIVIDADES//////////////////////////
     //Escuelas y clubes
+    Route::get('registros/escuelas/estadisticas', \App\Livewire\Actividades\EscuelasClubes\Estadisticas::class)
+        ->name('actividades.escuelas.estadisticas');
     Route::get('registros/escuelas', \App\Livewire\Actividades\EscuelasClubes\Index::class)
         ->name('actividades.escuelas.index');
     Route::get('registros/escuelas/create', \App\Livewire\Actividades\EscuelasClubes\Create::class)

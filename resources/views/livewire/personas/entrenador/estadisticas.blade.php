@@ -1,5 +1,5 @@
 <div x-data="{ showHelp: false }">
-    <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
+    <div class="flex flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-6 border border-gray-200 shadow-sm">
         <a href="{{ route('personas.entrenadores.index') }}" wire:navigate 
         class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
             <i class='bx bx-group mr-2 text-lg'></i> Entrenadores

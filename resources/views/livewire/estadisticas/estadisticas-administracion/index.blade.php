@@ -50,6 +50,13 @@
             <i class='bx bx-run mr-2 text-lg'></i> Atletas
         </button>
 
+        <!-- Pestaña: Escuela/Clubes -->
+        <button @click="activeTab = 'escuelas/clubes'"
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+            :class="activeTab === 'escuelas/clubes' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-group mr-2 text-lg'></i> Escuelas/Clubes
+        </button>
+
     </div>
 
     <!-- CONTENEDORES -->
@@ -79,6 +86,15 @@
          x-transition:enter-end="opacity-100 transform translate-y-0">
          
         <livewire:estadisticas.estadisticas-administracion.atletas />
+    </div>
+
+    <!-- Bloque Escuelas/Clubes -->
+    <div x-show="activeTab === 'escuelas/clubes'" style="display: none;"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-4"
+         x-transition:enter-end="opacity-100 transform translate-y-0">
+         
+        <livewire:estadisticas.estadisticas-administracion.escuelas />
     </div>
 
 </div>
