@@ -20,7 +20,7 @@
     {{-- CABECERA DE BIENVENIDA --}}
     <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between">
         <div>
-            <h2 class="text-3xl font-bold text-slate-800">Bienvenido, {{ Auth::user()->persona->nombre }}</h2>
+            <h2 class="text-3xl font-bold text-slate-800">Bienvenido, {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}</h2>
             <p class="text-sm text-gray-500 mt-1">Este es el resumen general de tu gestión en IMDEBRUZ.</p>
         </div>
         <div class="mt-4 md:mt-0 text-sm font-medium text-gray-500 flex items-center">

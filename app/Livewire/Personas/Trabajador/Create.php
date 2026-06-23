@@ -12,6 +12,9 @@ use App\Models\User;
 use App\Models\Cargo;
 use App\Models\Comunidad;
 use App\Models\Parroquia;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\Hash;
 use Livewire\WithFileUploads;
@@ -203,7 +206,12 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::withTrashed()->with(['trabajador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with([
+            'trabajador', 
+            'telefono' => fn($query) => $query->withTrashed(),
+            'user.roles'])
+            ->where('cedula', $this->cedula)
+            ->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';
@@ -232,10 +240,13 @@ class Create extends Component
             $this->direccion = $persona->direccion;
             $this->foto_perfil_existente = $persona->foto_perfil;
 
-            $telefonos = $persona->telefono;
-            if ($telefonos->isNotEmpty()) {
-                $this->prefijo_id = $telefonos->first()->prefijo_id;
-                $this->telefono = $telefonos->first()->numero;
+            $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection 
+                ? $persona->telefono->first() 
+                : $persona->telefono;
+
+            if ($telefonoPrincipal) {
+                $this->prefijo_id = $telefonoPrincipal->prefijo_id;
+                $this->telefono = $telefonoPrincipal->numero;
             }
 
             // Validar si tiene otros roles (Atleta / Entrenador)
@@ -331,9 +342,11 @@ class Create extends Component
             }
 
             if ($this->personaExiste) {
-                $persona = Persona::findOrFail($this->personaId);
+                $persona = Persona::withTrashed()->findOrFail($this->personaId);
+                if ($persona->trashed()) {
+                    $persona->restore();
+                }
                 $persona->update($datosPersona);
-                
                 $persona->telefono()->delete();
             } else {
                 $persona = Persona::create($datosPersona);
@@ -369,6 +382,20 @@ class Create extends Component
             ]);
 
         });
+
+        $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+        $workerName = $persona->nombre ?? 'un trabajador';
+
+        // Disparar difusión a los super administradores (si el propio usuario en sesion es super_admin no recibira nada)
+        NotificationService::notifyAdmins(
+            title: 'Registro de Trabajador', 
+            detailedMessage: "{$actorName} registró a {$workerName} en el sistema.", // Lo ven los Super Admins
+        );
+        // Notificación normal para el usuario en sesion
+        Auth::user()->notify(new SystemAlert(
+            '¡Registro Exitoso!', 
+            'Se ha creado exitosamente el nuevo trabajador.'
+        ));
 
         $mensaje = $this->crearUsuario 
             ? 'Trabajador registrado. Se le ha creado acceso al sistema (Clave: Cédula).' 

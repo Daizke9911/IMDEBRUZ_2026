@@ -229,7 +229,12 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::withTrashed()->with(['atleta', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with([
+            'atleta', 
+            'telefono' => fn($query) => $query->withTrashed(), 
+            'user.roles'])
+            ->where('cedula', $this->cedula)
+            ->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';
@@ -246,7 +251,14 @@ class Create extends Component
             $this->personaExiste = true;
             $this->personaId = $persona->id;
 
-            $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;
+            $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection 
+                ? $persona->telefono->first() 
+                : $persona->telefono;
+
+            if ($telefonoPrincipal) {
+                $this->prefijo_id = $telefonoPrincipal->prefijo_id;
+                $this->telefono = $telefonoPrincipal->numero;
+            }
 
             $this->fill([
                 'nacionalidad_id' => $persona->nacionalidad_id,
@@ -348,7 +360,10 @@ class Create extends Component
             return;
         }
 
-        $persona = Persona::withTrashed()->with('telefono')->where('cedula', $cedulaRep)->first();
+        $persona = Persona::withTrashed()
+            ->with(['telefono' => fn($query) => $query->withTrashed()])
+            ->where('cedula', $cedulaRep)
+            ->first();
 
         if ($persona) {
             $telefonoRep = $persona->telefono instanceof \Illuminate\Support\Collection ? $persona->telefono->first() : $persona->telefono;

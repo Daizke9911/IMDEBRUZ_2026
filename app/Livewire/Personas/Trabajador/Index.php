@@ -8,6 +8,8 @@ use App\Models\Telefono;
 use App\Models\Trabajador;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -141,6 +143,19 @@ class Index extends Component
             $mensajeExito = 'El registro del trabajador ha sido eliminado del sistema.';
         }
 
+        $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+        $workerName = $persona->nombre ?? 'un trabajador';
+
+        NotificationService::notifyAdmins(
+            title: 'Trabajador Eliminado', 
+            detailedMessage: "Actor:{$actorName}. Trabajador:{$workerName}. {$mensajeExito}",
+        );
+
+        Auth::user()->notify(new SystemAlert(
+            '¡Trabajador Eliminado!', 
+            $mensajeExito
+        ));
+
         $this->cerrarModalEliminar();
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
@@ -184,6 +199,19 @@ class Index extends Component
         $this->mensajeModalEliminar = null;
         $this->tipoModalEliminar = null;
 
+        $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+        $workerName = $persona->nombre ?? 'un trabajador';
+
+        NotificationService::notifyAdmins(
+            title: 'Cuenta de Trabajador Desabilitada', 
+            detailedMessage: "{$actorName} desabilito cuenta de trabajador a {$workerName} en el sistema.",
+        );
+
+        Auth::user()->notify(new SystemAlert(
+            '¡Acceso Desabilitado!', 
+            'El acceso se le ha desabilitado al trabajador.'
+        ));
+
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
@@ -214,6 +242,19 @@ class Index extends Component
 
             $user->assignRole('administrador');
 
+            $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+            $workerName = $persona->nombre ?? 'un trabajador';
+
+            NotificationService::notifyAdmins(
+                title: 'Cuenta de Trabajador Habilitada', 
+                detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+            );
+
+            Auth::user()->notify(new SystemAlert(
+                '¡Acceso Habilitado!', 
+                'Acceso creado exitosamente. La contraseña temporal es la cédula del trabajador.'
+            ));
+
             $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso creado exitosamente. La contraseña temporal es la cédula del trabajador.');
             return;
         } 
@@ -238,6 +279,19 @@ class Index extends Component
                 $user->assignRole('administrador');
             }
 
+            $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+            $workerName = $persona->nombre ?? 'un trabajador';
+
+            NotificationService::notifyAdmins(
+                title: 'Cuenta de Trabajador Habilitada', 
+                detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+            );
+
+            Auth::user()->notify(new SystemAlert(
+                '¡Acceso Habilitado!', 
+                $mensaje
+            ));
+
             $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensaje);
             return;
         }
@@ -250,12 +304,48 @@ class Index extends Component
             if ($user->hasAnyRole(['entrenador', 'atleta'])) {
                 
                 if ($user->cambiar_contrasena) {
+                    $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+                    $workerName = $persona->nombre ?? 'un trabajador';
+
+                    NotificationService::notifyAdmins(
+                        title: 'Cuenta de Trabajador Habilitada', 
+                        detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+                    );
+
+                    Auth::user()->notify(new SystemAlert(
+                        '¡Acceso Habilitado!', 
+                        'Acceso administrativo otorgado. Mantendrá su misma contraseña.'
+                    ));
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. Mantendrá su misma contraseña.');
                 } else {
+                    $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+                    $workerName = $persona->nombre ?? 'un trabajador';
+
+                    NotificationService::notifyAdmins(
+                        title: 'Cuenta de Trabajador Habilitada', 
+                        detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+                    );
+
+                    Auth::user()->notify(new SystemAlert(
+                        '¡Acceso Habilitado!', 
+                        'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.'
+                    ));
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
                 }
                 
             } else {
+                $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+                $workerName = $persona->nombre ?? 'un trabajador';
+
+                NotificationService::notifyAdmins(
+                    title: 'Cuenta de Trabajador Habilitada', 
+                    detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+                );
+
+                Auth::user()->notify(new SystemAlert(
+                    '¡Acceso Habilitado!', 
+                    'Se le ha otorgado el rol de administrador a este trabajador.'
+                ));
                 $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de administrador a este trabajador.');
             }
             

@@ -36,6 +36,12 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('nucleo-nutricional.edit');
     Route::get('nucleo-nutricional/{id}', \App\Livewire\NucleoNutricional\Show::class)
         ->name('nucleo-nutricional.show');
+
+    //ESTADISTICAS
+    Route::get('estadisticas-gestion-deportiva', \App\Livewire\Estadisticas\EstadisticasGestionDeportiva\Index::class)
+        ->name('estadisticas.estadisticas-gestion-deportiva.index');
+    Route::get('estadisticas-administracion', \App\Livewire\Estadisticas\EstadisticasAdministracion\Index::class)
+        ->name('estadisticas.estadisticas-administracion.index');
         
     
     //RUTAS DE MOTIVACIONES//////////////////////////

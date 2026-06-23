@@ -361,12 +361,19 @@ class AtletaService
 
                     // Buscar por cédula primero
                     if (!empty($repInput['cedula'])) {
-                        $repPersona = Persona::where('cedula', $repInput['cedula'])->first();
+                        $repPersona = Persona::withTrashed()->where('cedula', $repInput['cedula'])->first();
                     }
-                    // Si no, por ID de persona (si se pasó)
+                    // Si no, por ID de persona (incluyendo eliminados)
                     if (!$repPersona && !empty($repInput['personaId'])) {
-                        $repPersona = Persona::find($repInput['personaId']);
+                        $repPersona = Persona::withTrashed()->find($repInput['personaId']);
                     }
+
+                    if (!$repPersona) {
+                        $repPersona = new Persona();
+                    } elseif ($repPersona->trashed()) {
+                        $repPersona->restore();
+                    }
+
                     if (!$repPersona) {
                         $repPersona = new Persona();
                     }
@@ -484,7 +491,10 @@ class AtletaService
         // Si existe persona_id (desde Livewire) o personaId, actualizamos
         $personaId = $data['persona_id'] ?? null;
         if ($personaId) {
-            $persona = Persona::findOrFail($personaId);
+            $persona = Persona::withTrashed()->findOrFail($personaId);
+            if ($persona->trashed()) {
+                $persona->restore();
+            }
             $persona->update($datosPersona);
             return $persona;
         }
@@ -549,7 +559,10 @@ class AtletaService
         // Soporta tanto 'personaId' (desde Livewire) como 'persona_id'
         $personaId = $repInput['persona_id'] ?? $repInput['personaId'] ?? null;
         if ($personaId) {
-            $persona = Persona::findOrFail($personaId);
+            $persona = Persona::withTrashed()->findOrFail($personaId);
+            if ($persona->trashed()) {
+                $persona->restore();
+            }
             $persona->update($datosRep);
             return $persona;
         }

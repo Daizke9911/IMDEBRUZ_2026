@@ -32,7 +32,7 @@
           }"
           @tema-actualizado.window="tema = $event.detail.color">
 
-        <div x-data="{ sidebarOpen: false }" class="flex h-screen overflow-hidden"
+        <div x-data="{ sidebarOpen: false }" class="flex h-screen w-screen overflow-hidden"
         :class="temas[tema].bgTwo">
 
             <div x-show="sidebarOpen" @click="sidebarOpen = false"

@@ -98,7 +98,12 @@ class Create extends Component
             'cedula' => 'required|numeric|digits_between:6,11'
         ]);
 
-        $persona = Persona::withTrashed()->with(['entrenador', 'telefono', 'user.roles'])->where('cedula', $this->cedula)->first();
+        $persona = Persona::withTrashed()->with([
+            'entrenador', 
+            'telefono' => fn($query) => $query->withTrashed(), 
+            'user.roles'])
+            ->where('cedula', $this->cedula)
+            ->first();
 
         $this->rolesExistentes = [];
         $this->mensajeBusqueda = '';
@@ -127,10 +132,13 @@ class Create extends Component
 
             $this->searchComunidad = '';
 
-            $telefonos = $persona->telefono;
-            if ($telefonos->isNotEmpty()) {
-                $this->prefijo_id = $telefonos->first()->prefijo_id;
-                $this->telefono = $telefonos->first()->numero;
+            $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection 
+                ? $persona->telefono->first() 
+                : $persona->telefono;
+
+            if ($telefonoPrincipal) {
+                $this->prefijo_id = $telefonoPrincipal->prefijo_id;
+                $this->telefono = $telefonoPrincipal->numero;
             }
 
             // Validar roles existentes
@@ -334,9 +342,12 @@ class Create extends Component
             if ($rutaFoto) $datosPersona['foto_perfil'] = $rutaFoto;
 
             if ($this->personaExiste) {
-                $persona = Persona::findOrFail($this->personaId);
+                $persona = Persona::withTrashed()->findOrFail($this->personaId);
+                if ($persona->trashed()) {
+                    $persona->restore();
+                }
                 $persona->update($datosPersona);
-                $persona->telefono()->delete(); 
+                $persona->telefono()->delete();
             } else {
                 $persona = Persona::create($datosPersona);
             }

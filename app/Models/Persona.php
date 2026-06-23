@@ -31,6 +31,19 @@ class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
         ];
     }
 
+    //ucfirst() convierte el primer carácter a mayúscula.
+    //strtolower() convierte el resto a minúsculas (para evitar mayúsculas intermedias no deseadas).
+    //trim() elimina espacios sobrantes al inicio y final.
+    public function setNombreAttribute($value)
+    {
+        $this->attributes['nombre'] = ucfirst(strtolower(trim($value)));
+    }
+
+    public function setApellidoAttribute($value)
+    {
+        $this->attributes['apellido'] = ucfirst(strtolower(trim($value)));
+    }
+
     public function user()
     {
         return $this->hasOne(User::class);

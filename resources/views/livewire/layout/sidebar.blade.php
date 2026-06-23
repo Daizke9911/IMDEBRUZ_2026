@@ -16,16 +16,16 @@
 
     <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
         
-        <div class="overflow-y-auto overflow-x-hidden pb-20 p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
+        <div class="overflow-y-auto overflow-x-hidden p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
             :class="temas[tema].border">
             
             {{-- Pantalla Principal --}}
             <x-sidebar.menu-button route="dashboard" icon="bx-home" :active="request()->is('dashboard')">
-                Pantalla Principal
+                Inicio
             </x-sidebar.menu-button>
 
             {{--GESTIÓN DEPORTIVA////////////////////////////--}}
-            <div class="pt-4 pb-2">
+            <div class="pt-4">
                 <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Deportiva</p>
             </div>
 
@@ -65,8 +65,13 @@
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
 
+            {{-- Estadísticas Deportivas --}}
+            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-line-chart">
+                Estadísticas Deportivas
+            </x-sidebar.menu-button>
+
             {{--ADMINISTRACIÓN////////////////////////////--}}
-            <div class="pt-4 pb-2">
+            <div class="pt-4">
                 <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
             </div>
 
@@ -111,6 +116,11 @@
                     Registros de Acciones
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
+
+            {{-- Estadísticas Administrativas --}}
+            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
+                Estadísticas Administrativa
+            </x-sidebar.menu-button>
         </div>
 
         <div class="shrink-0">
