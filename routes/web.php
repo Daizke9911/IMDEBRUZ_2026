@@ -65,17 +65,21 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('agenda-deportiva.anuncio.index');                                                                                          
 
     //RUTAS DE PERSONAS//////////////////////////
+    //Cargos
+    Route::get('personas/trabajadores/cargos', \App\Livewire\Personas\Trabajador\Cargo\Index::class)
+        ->name('personas.trabajadores.cargos.index');
     //Trabajadores
+    Route::get('personas/trabajadores/estadisticas', \App\Livewire\Personas\Trabajador\Estadisticas::class)
+        ->name('personas.trabajadores.estadisticas');
     Route::get('personas/trabajadores',\App\Livewire\Personas\Trabajador\Index::class)
         ->name('personas.trabajadores.index');
     Route::get('personas/trabajadores/create',\App\Livewire\Personas\Trabajador\Create::class)
         ->name('personas.trabajadores.create');
     Route::get('personas/trabajadores/{id}', \App\Livewire\Personas\Trabajador\Show::class)
         ->name('personas.trabajadores.show');
-    //Cargos
-    Route::get('personas/trabajadores/cargos', \App\Livewire\Personas\Trabajador\Cargo\Index::class)
-        ->name('personas.trabajadores.cargos.index');
     //Entrenadores
+    Route::get('personas/entrenadores/estadisticas', \App\Livewire\Personas\Entrenador\Estadisticas::class)
+        ->name('personas.entrenadores.estadisticas');
     Route::get('personas/entrenadores',\App\Livewire\Personas\Entrenador\Index::class)
         ->name('personas.entrenadores.index');
     Route::get('personas/entrenadores/create',\App\Livewire\Personas\Entrenador\Create::class)
@@ -83,6 +87,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('personas/entrenadores/{id}', \App\Livewire\Personas\Entrenador\Show::class)
         ->name('personas.entrenadores.show');
     //Atletas
+    Route::get('personas/atletas/estadisticas', \App\Livewire\Personas\Atleta\Estadisticas::class)
+        ->name('personas.atletas.estadisticas');
     Route::get('personas/atletas',\App\Livewire\Personas\Atleta\Index::class)
         ->name('personas.atletas.index');
     Route::get('personas/atletas/create',\App\Livewire\Personas\Atleta\Create::class)

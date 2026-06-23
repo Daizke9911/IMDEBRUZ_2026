@@ -10,6 +10,11 @@
         class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
             <i class='bx bx-briefcase mr-2 text-lg opacity-70'></i> Cargos
         </a>
+        
+        <a href="{{ route('personas.trabajadores.estadisticas') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+            <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
+        </a>
     </div>
 
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">

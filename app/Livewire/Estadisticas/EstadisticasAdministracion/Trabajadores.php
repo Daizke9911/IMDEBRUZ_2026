@@ -4,14 +4,29 @@ namespace App\Livewire\Estadisticas\EstadisticasAdministracion;
 
 use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Illuminate\Support\Carbon;
+use OwenIt\Auditing\Models\Audit;
 use App\Models\Trabajador;
 use App\Models\Cargo;
 use App\Models\Genero;
 
 class Trabajadores extends Component
-{// Esta propiedad define dónde se está renderizando el componente.
-    // Por defecto será 'modulo', pero la cambiaremos a 'global' cuando se necesite.
+{
     public string $context = 'modulo'; 
+
+    public string $rangoTiempo = 'siempre';
+
+    #[Computed]
+    public function topTrabajadoresActivos()
+    {
+        return Audit::selectRaw('user_type, user_id, count(*) as total_acciones')
+            ->whereNotNull('user_id')
+            ->with(['user.persona.trabajador.cargo'])
+            ->groupBy('user_type', 'user_id')
+            ->orderByDesc('total_acciones')
+            ->take(5)
+            ->get();
+    }
 
     #[Computed]
     public function totalTrabajadores()
@@ -23,7 +38,7 @@ class Trabajadores extends Component
     public function porCargo()
     {
         return Cargo::withCount('trabajadores')
-            ->has('trabajadores') // Filtra correctamente donde la relación exista (es decir, count > 0)
+            ->has('trabajadores')
             ->orderByDesc('trabajadores_count')
             ->get();
     }
@@ -35,7 +50,7 @@ class Trabajadores extends Component
             $query->has('trabajador');
         }])
         ->whereHas('personas', function ($query) {
-            $query->has('trabajador'); // Filtra géneros que tengan personas que a su vez sean trabajadores
+            $query->has('trabajador');
         })
         ->get();
     }
@@ -43,14 +58,70 @@ class Trabajadores extends Component
     #[Computed]
     public function chartDataCargos()
     {
-        // Reutilizamos la consulta optimizada que ya hicimos
         $cargos = $this->porCargo(); 
 
         return [
-            // Extraemos solo los nombres de los cargos
             'labels' => $cargos->pluck('nombre_cargo')->toArray(), 
-            // Extraemos solo la cantidad de trabajadores
             'data'   => $cargos->pluck('trabajadores_count')->toArray(),
+        ];
+    }
+
+    public function updatedRangoTiempo()
+    {
+        $this->dispatch('actualizar-linea', data: $this->chartDataTimeline);
+    }
+
+    #[Computed]
+    public function chartDataTimeline()
+    {
+        $query = Trabajador::query();
+        
+        // Variables por defecto (para 'siempre' u opciones largas)
+        $tipoGrafico = 'line';
+        $trunc = 'month';
+        $formatoFecha = 'M Y'; // Ej: Jun 2026
+
+        switch ($this->rangoTiempo) {
+            case 'hoy':
+                $query->whereDate('created_at', now()->toDateString());
+                $trunc = 'hour'; // Agrupamos por hora en PostgreSQL
+                $formatoFecha = 'h:i A'; // Ej: 02:00 PM
+                $tipoGrafico = 'bar'; // Cambiamos a gráfico de barras
+                break;
+                
+            case 'esta_semana':
+                $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                $trunc = 'day'; // Agrupamos por día
+                $formatoFecha = 'd M';
+                break;
+                
+            case 'este_mes':
+                $query->whereMonth('created_at', now()->month)
+                      ->whereYear('created_at', now()->year);
+                $trunc = 'day';
+                $formatoFecha = 'd M';
+                break;
+                
+            case 'este_anio':
+                $query->whereYear('created_at', now()->year);
+                break;
+                
+            case 'ultimos_6_meses':
+                $query->where('created_at', '>=', now()->subMonths(6));
+                break;
+        }
+
+        $historico = $query->selectRaw("DATE_TRUNC('{$trunc}', created_at) as fecha_agrupada, count(*) as total")
+            ->groupByRaw("DATE_TRUNC('{$trunc}', created_at)")
+            ->orderBy('fecha_agrupada', 'asc')
+            ->get();
+
+        return [
+            'labels' => $historico->map(function ($item) use ($formatoFecha) {
+                return Carbon::parse($item->fecha_agrupada)->translatedFormat($formatoFecha);
+            })->toArray(),
+            'data'   => $historico->pluck('total')->toArray(),
+            'type'   => $tipoGrafico
         ];
     }
 

@@ -76,7 +76,7 @@
             </x-sidebar.submenu>
 
             {{-- Estadísticas Deportivas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-food-menu">
+            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
                 Estadísticas Deportivas
             </x-sidebar.menu-button>
 
@@ -128,7 +128,7 @@
             </x-sidebar.submenu>
 
             {{-- Estadísticas Administrativas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-food-menu">
+            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
                 Estadísticas Administrativa
             </x-sidebar.menu-button>
         </div>

@@ -42,6 +42,8 @@ class DatabaseSeeder extends Seeder
             EscuelasClubesAtletasSeeder::class,
             ActividadNomenclaturaSeeder::class,
             AgendaDeportivaSeeder::class,
+            EntrenadorPruebaSeeder::class,
+            AtletaPruebaSeeder::class,
         ]);
     }
 }

@@ -1,4 +1,17 @@
-<div x-data="{ showHelp: false }"> {{-- Envolvemos en Alpine para el modal de ayuda --}}
+<div x-data="{ showHelp: false }">
+
+    <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
+        <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
+        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
+            <i class='bx bx-group mr-2 text-lg'></i> Entrenadores
+        </a>
+        
+        <a href="{{ route('personas.entrenadores.estadisticas') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+            <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
+        </a>
+    </div>
     
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>

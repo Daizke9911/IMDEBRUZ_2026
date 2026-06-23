@@ -16,7 +16,7 @@
             }
         }
      }" 
-     class="fixed bottom-8 right-8 z-50">
+     class="fixed bottom-8 right-8 z-49">
     
     <button x-cloak 
             x-show="show" 
