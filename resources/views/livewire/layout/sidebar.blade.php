@@ -49,16 +49,6 @@
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
 
-            {{-- Núcleo Nutricional --}}
-            <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
-                Núcleo Nutricional
-            </x-sidebar.menu-button>
-
-            {{-- Planes Físicos --}}
-            <x-sidebar.menu-button route="planes-fisicos.index" icon="bx-dumbbell">
-                Planes Físicos
-            </x-sidebar.menu-button>
-
             {{-- Logros y Motivación (submenú) --}}
             <x-sidebar.submenu routePrefix="motivacion" icon="bx-trophy" label="Logros y Motivación">
                 <x-sidebar.submenu-item route="motivacion.nucleo-motivacional.index" icon="bx-heart" activeRoute="motivacion.nucleo-motivacional.index">
@@ -74,6 +64,16 @@
                     Logros de Atletas
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
+
+            {{-- Núcleo Nutricional --}}
+            <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
+                Núcleo Nutricional
+            </x-sidebar.menu-button>
+
+            {{-- Planes Físicos --}}
+            <x-sidebar.menu-button route="planes-fisicos.index" icon="bx-dumbbell">
+                Planes Físicos
+            </x-sidebar.menu-button>
 
             {{-- Estadísticas Deportivas --}}
             <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
