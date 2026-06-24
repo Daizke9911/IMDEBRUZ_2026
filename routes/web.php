@@ -20,7 +20,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //PLANES FISICOS
     Route::get('planes-fisicos', \App\Livewire\PlanFisico\Index::class)
         ->name('planes-fisicos.index');
-    Route::get('planes-fisicos/create', \App\Livewire\PlanFisico\Create::class)
+    Route::get('planes-fisicos/formulario', \App\Livewire\PlanFisico\Create::class)
         ->name('planes-fisicos.create');
     Route::get('planes-fisicos/{id}/edit', \App\Livewire\PlanFisico\Edit::class)
         ->name('planes-fisicos.edit');
@@ -30,7 +30,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //NUCLEO NUTRICIONAL
     Route::get('nucleo-nutricional', \App\Livewire\NucleoNutricional\Index::class)
         ->name('nucleo-nutricional.index');
-    Route::get('nucleo-nutricional/create', \App\Livewire\NucleoNutricional\Create::class)
+    Route::get('nucleo-nutricional/formulario', \App\Livewire\NucleoNutricional\Create::class)
         ->name('nucleo-nutricional.create');
     Route::get('nucleo-nutricional/{id}/edit', \App\Livewire\NucleoNutricional\Edit::class)
         ->name('nucleo-nutricional.edit');
@@ -56,13 +56,15 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //Agenda Anual
     Route::get('agenda-deportiva/agenda-anual', \App\Livewire\AgendaDeportiva\AgendaAnual\Index::class)
         ->name('agenda-deportiva.agenda-anual.index');
-    Route::get('agenda-deportiva/agenda-anual/create', \App\Livewire\AgendaDeportiva\AgendaAnual\Create::class)
+    Route::get('agenda-deportiva/agenda-anual/formulario', \App\Livewire\AgendaDeportiva\AgendaAnual\Create::class)
         ->name('agenda-deportiva.agenda-anual.create');
     /*Route::get('agenda-deportiva/agenda-anual/{id}', \App\Livewire\AgendaDeportiva\AgendaAnual\Show::class)
         ->name('agenda-deportiva.agenda-anual.show');*/
     //Anuncion
     Route::get('agenda-deportiva/anuncios', \App\Livewire\AgendaDeportiva\Anuncio\Index::class)
-        ->name('agenda-deportiva.anuncio.index');                                                                                          
+        ->name('agenda-deportiva.anuncio.index');  
+    Route::get('agenda-deportiva/anuncios/formulario', \App\Livewire\AgendaDeportiva\Anuncio\Create::class)
+        ->name('agenda-deportiva.anuncio.create');                                                                                         
 
     //RUTAS DE PERSONAS//////////////////////////
     //Cargos
@@ -73,7 +75,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.trabajadores.estadisticas');
     Route::get('personas/trabajadores',\App\Livewire\Personas\Trabajador\Index::class)
         ->name('personas.trabajadores.index');
-    Route::get('personas/trabajadores/create',\App\Livewire\Personas\Trabajador\Create::class)
+    Route::get('personas/trabajadores/formulario',\App\Livewire\Personas\Trabajador\Create::class)
         ->name('personas.trabajadores.create');
     Route::get('personas/trabajadores/{id}', \App\Livewire\Personas\Trabajador\Show::class)
         ->name('personas.trabajadores.show');
@@ -82,7 +84,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.entrenadores.estadisticas');
     Route::get('personas/entrenadores',\App\Livewire\Personas\Entrenador\Index::class)
         ->name('personas.entrenadores.index');
-    Route::get('personas/entrenadores/create',\App\Livewire\Personas\Entrenador\Create::class)
+    Route::get('personas/entrenadores/formulario',\App\Livewire\Personas\Entrenador\Create::class)
         ->name('personas.entrenadores.create');
     Route::get('personas/entrenadores/{id}', \App\Livewire\Personas\Entrenador\Show::class)
         ->name('personas.entrenadores.show');
@@ -91,7 +93,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('personas.atletas.estadisticas');
     Route::get('personas/atletas',\App\Livewire\Personas\Atleta\Index::class)
         ->name('personas.atletas.index');
-    Route::get('personas/atletas/create',\App\Livewire\Personas\Atleta\Create::class)
+    Route::get('personas/atletas/formulario',\App\Livewire\Personas\Atleta\Create::class)
         ->name('personas.atletas.create');
     Route::get('personas/atletas/{id}', \App\Livewire\Personas\Atleta\Show::class)
         ->name('personas.atletas.show');
@@ -102,7 +104,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('actividades.escuelas.estadisticas');
     Route::get('registros/escuelas', \App\Livewire\Actividades\EscuelasClubes\Index::class)
         ->name('actividades.escuelas.index');
-    Route::get('registros/escuelas/create', \App\Livewire\Actividades\EscuelasClubes\Create::class)
+    Route::get('registros/escuelas/formulario', \App\Livewire\Actividades\EscuelasClubes\Create::class)
         ->name('actividades.escuelas.create');
     Route::get('registros/escuelas/{id}/edit', \App\Livewire\Actividades\EscuelasClubes\Edit::class)
         ->name('actividades.escuelas.edit');
@@ -117,7 +119,7 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //Superviciones de clubes
     Route::get('registros/verificaciones', \App\Livewire\Actividades\VerificacionesClub\Index::class)
         ->name('actividades.verificaciones.index');
-    Route::get('registros/verificaciones/create', \App\Livewire\Actividades\VerificacionesClub\Create::class)
+    Route::get('registros/verificaciones/formulario', \App\Livewire\Actividades\VerificacionesClub\Create::class)
         ->name('actividades.verificaciones.create');
     Route::get('registros/verificaciones/{id}/edit', \App\Livewire\Actividades\VerificacionesClub\Edit::class)
         ->name('actividades.verificaciones.edit');

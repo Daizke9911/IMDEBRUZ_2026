@@ -8,6 +8,7 @@ use App\Models\Atleta;
 use App\Models\Entrenador;
 use App\Models\Trabajador;
 use App\Models\Disciplina;
+use App\Models\Anuncio;
 
 class Dashboard extends Component
 {
@@ -19,6 +20,7 @@ class Dashboard extends Component
     public $totalDisciplinas = 0;
 
     public $ultimosAtletas;
+    public $anunciosActivos;
 
     public function mount()
     {
@@ -34,9 +36,17 @@ class Dashboard extends Component
         $this->totalDisciplinas = Disciplina::count();
 
         $this->ultimosAtletas = Atleta::with(['persona', 'disciplinas'])
-                                      ->latest()
-                                      ->take(5)
-                                      ->get();
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $this->anunciosActivos = Anuncio::where('esta_activo', true)
+            ->where(function ($query) {
+                $query->whereNull('expira_el')
+                      ->orWhere('expira_el', '>=', now());
+            })
+            ->latest()
+            ->get();
     }
 
     public function render()

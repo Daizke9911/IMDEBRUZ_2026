@@ -117,6 +117,110 @@
 
     </div>
 
+     {{-- ==========================================
+         CARRUSEL DE ANUNCIOS (HERO SLIDER)
+         ========================================== --}}
+    @if($anunciosActivos->count() > 0)
+        <div x-data="{ 
+                mostrarCarrusel: true, 
+                activo: 0, 
+                total: {{ $anunciosActivos->count() }}, 
+                temporizador: null 
+             }"
+             x-show="mostrarCarrusel"
+             x-init="if(total > 1) { temporizador = setInterval(() => { activo = (activo + 1) % total }, 10000) }"
+             @mouseenter="clearInterval(temporizador)"
+             @mouseleave="if(total > 1) { temporizador = setInterval(() => { activo = (activo + 1) % total }, 10000) }"
+             class="mb-8 w-full h-[350px] sm:h-[400px] relative rounded-3xl overflow-hidden shadow-2xl group">
+             
+            <button @click="mostrarCarrusel = false" class="absolute top-4 right-4 z-50 bg-black/20 hover:bg-black/50 text-white rounded-full p-2 backdrop-blur-md transition-colors" title="Ocultar anuncios">
+                <i class='bx bx-x text-2xl'></i>
+            </button>
+
+            @foreach($anunciosActivos as $index => $anuncio)
+                <div x-show="activo === {{ $index }}"
+                     x-transition:enter="transition ease-out duration-1000 transform"
+                     x-transition:enter-start="opacity-0 scale-105"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-700 absolute inset-0"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     class="absolute inset-0 w-full h-full text-white">
+
+                    @if($anuncio->ruta_imagen)
+                        <img src="{{ Storage::url($anuncio->ruta_imagen) }}" alt="Fondo del anuncio" class="absolute inset-0 w-full h-full object-cover z-0">
+                        <div class="absolute inset-0 bg-black/60 z-0"></div>
+                    @else
+                        @php
+                            $colorFondo = match($anuncio->tipo) {
+                                'info' => 'bg-gradient-to-br from-blue-700 to-blue-900',
+                                'advertencia' => 'bg-gradient-to-br from-amber-500 to-orange-700',
+                                'exito' => 'bg-gradient-to-br from-emerald-600 to-teal-900',
+                                default => 'bg-gray-800'
+                            };
+                        @endphp
+                        <div class="absolute inset-0 {{ $colorFondo }} z-0"></div>
+                        <div class="absolute inset-0 bg-black/10 z-0 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] opacity-20"></div>
+                    @endif
+
+                    <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 text-center sm:px-16">
+                        
+                        <div class="mb-4 transform transition-all duration-700 delay-100" x-show="activo === {{ $index }}" x-transition:enter-start="-translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
+                            @if($anuncio->tipo === 'info')
+                                <span class="bg-blue-500/80 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-blue-400/50 shadow-lg">
+                                    <i class='bx bx-info-circle mr-1'></i> Información
+                                </span>
+                            @elseif($anuncio->tipo === 'advertencia')
+                                <span class="bg-amber-500/80 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-amber-400/50 shadow-lg">
+                                    <i class='bx bx-error mr-1'></i> Advertencia
+                                </span>
+                            @elseif($anuncio->tipo === 'exito')
+                                <span class="bg-emerald-500/80 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-emerald-400/50 shadow-lg">
+                                    <i class='bx bx-check-shield mr-1'></i> Éxito
+                                </span>
+                            @endif
+                        </div>
+
+                        <h3 class="text-3xl sm:text-5xl font-extrabold mb-4 drop-shadow-xl max-w-4xl line-clamp-2 transform transition-all duration-700 delay-200" x-show="activo === {{ $index }}" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
+                            {{ $anuncio->titulo }}
+                        </h3>
+                        
+                        <p class="text-sm sm:text-lg font-medium max-w-3xl drop-shadow-md line-clamp-3 text-gray-200 mb-8 transform transition-all duration-700 delay-300" x-show="activo === {{ $index }}" x-transition:enter-start="translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100">
+                            {{ $anuncio->descripcion }}
+                        </p>
+
+                        @if($anuncio->url_accion)
+                            <div class="transform transition-all duration-700 delay-500" x-show="activo === {{ $index }}" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
+                                <a href="{{ $anuncio->url_accion }}" target="_blank" class="bg-white text-gray-900 hover:bg-gray-100 px-8 py-3 rounded-xl font-bold transition-transform duration-300 hover:scale-105 shadow-xl flex items-center">
+                                    Conocer más detalles <i class='bx bx-right-arrow-alt ml-2 text-2xl'></i>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+
+            <div x-show="total > 1" class="absolute bottom-5 left-0 right-0 z-30 flex justify-center space-x-3">
+                @foreach($anunciosActivos as $index => $anuncio)
+                    <button @click="activo = {{ $index }}; clearInterval(temporizador); temporizador = setInterval(() => { activo = (activo + 1) % total }, 5000)"
+                            class="w-2.5 h-2.5 rounded-full transition-all duration-300 shadow-sm"
+                            :class="activo === {{ $index }} ? 'bg-white scale-150' : 'bg-white/40 hover:bg-white/70'">
+                    </button>
+                @endforeach
+            </div>
+
+            <button x-show="total > 1" @click="activo = (activo === 0) ? total - 1 : activo - 1; clearInterval(temporizador); temporizador = setInterval(() => { activo = (activo + 1) % total }, 5000)" 
+                    class="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-black/20 hover:bg-black/40 text-white rounded-full p-2 backdrop-blur-md transition-all hidden sm:block opacity-0 group-hover:opacity-100">
+                <i class='bx bx-chevron-left text-4xl'></i>
+            </button>
+            
+            <button x-show="total > 1" @click="activo = (activo + 1) % total; clearInterval(temporizador); temporizador = setInterval(() => { activo = (activo + 1) % total }, 5000)" 
+                    class="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-black/20 hover:bg-black/40 text-white rounded-full p-2 backdrop-blur-md transition-all hidden sm:block opacity-0 group-hover:opacity-100">
+                <i class='bx bx-chevron-right text-4xl'></i>
+            </button>
+        </div>
+    @endif
+
     {{-- SECCIÓN INFERIOR: ACCESOS DIRECTOS Y TABLA DE RECIENTES --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
