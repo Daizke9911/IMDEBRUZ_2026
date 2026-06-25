@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->integer('anio')->unique(); 
             $table->string('estatus', 20)->default('Borrador'); // 'Borrador', 'Activa', 'Cerrada'
+
             $table->timestamps();
         });
     }

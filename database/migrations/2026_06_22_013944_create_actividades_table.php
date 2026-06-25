@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('estatus_verificacion', 30)->default('Programada'); // 'Programada', 'En Ejecución', 'Verificada', 'Suspendida'
             $table->text('notas_verificacion')->nullable(); 
             
+            $table->softDeletes();
             $table->timestamps();
         });
     }

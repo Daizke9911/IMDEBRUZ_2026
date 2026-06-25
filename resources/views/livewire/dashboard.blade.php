@@ -118,7 +118,7 @@
     </div>
 
      {{-- ==========================================
-         CARRUSEL DE ANUNCIOS (HERO SLIDER)
+         CARRUSEL DE ANUNCIOS
          ========================================== --}}
     @if($anunciosActivos->count() > 0)
         <div x-data="{ 
@@ -221,6 +221,93 @@
         </div>
     @endif
 
+    {{-- ==========================================
+         PRÓXIMOS EVENTOS DEPORTIVOS
+         ========================================== --}}
+    <div class="mb-8">
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <i class='bx bx-calendar-star text-blue-600'></i> Próximos Eventos Deportivos
+            </h3>
+            <a href="{{ route('agenda-deportiva.agenda-anual.index') }}" wire:navigate class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 transition-colors">
+                Ver Agendas <i class='bx bx-right-arrow-alt'></i>
+            </a>
+        </div>
+
+        @if($proximasActividades->isEmpty())
+            <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                    <i class='bx bx-calendar-x text-4xl text-gray-300'></i>
+                </div>
+                <h4 class="text-lg font-bold text-gray-700">No hay eventos próximos</h4>
+                <p class="text-sm text-gray-500 mt-1">Actualmente no hay actividades planificadas para los próximos días.</p>
+            </div>
+        @else
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                @foreach($proximasActividades as $actividad)
+                    <div class="bg-white border {{ $actividad->padre ? 'border-sky-100 hover:border-sky-300' : 'border-gray-200 hover:border-blue-300' }} rounded-2xl p-4 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col h-full group cursor-default">
+                        
+                        <!-- Línea decorativa superior -->
+                        <div class="absolute top-0 left-0 w-full h-1 {{ $actividad->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
+
+                        <div class="flex items-start justify-between mb-3 mt-1">
+                            <!-- Cajita de Fecha -->
+                            <div class="bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5 text-center shadow-inner">
+                                <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">
+                                    {{ $actividad->fecha_inicio->translatedFormat('M') }}
+                                </span>
+                                <span class="block text-2xl font-black {{ $actividad->padre ? 'text-sky-600' : 'text-blue-600' }} leading-none">
+                                    {{ $actividad->fecha_inicio->format('d') }}
+                                </span>
+                            </div>
+                            
+                            <!-- Nomenclatura -->
+                            @if($actividad->nomenclatura)
+                                <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded border shadow-sm"
+                                      style="background-color: {{ $actividad->nomenclatura->color_hex }}15; border-color: {{ $actividad->nomenclatura->color_hex }}40; color: {{ $actividad->nomenclatura->color_hex }};">
+                                    {{ $actividad->nomenclatura->codigo }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <!-- Contenido -->
+                        <div class="flex-grow mb-2">
+                            @if($actividad->padre)
+                                <p class="text-[10px] font-bold text-sky-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
+                                    <i class='bx bx-subdirectory-right text-sm'></i> Fase
+                                </p>
+                            @else
+                                <p class="text-[10px] font-bold text-blue-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
+                                    <i class='bx bx-star text-sm'></i> Evento
+                                </p>
+                            @endif
+                            <h4 class="font-bold text-gray-800 text-sm leading-tight line-clamp-2 group-hover:text-blue-700 transition-colors" title="{{ $actividad->titulo }}">
+                                {{ $actividad->titulo }}
+                            </h4>
+                        </div>
+
+                        <!-- Pie de la tarjeta -->
+                        <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-gray-500 flex items-center gap-1">
+                                <i class='bx bx-time text-gray-400'></i> 
+                                @if($actividad->fecha_inicio->isToday())
+                                    <span class="text-emerald-600">¡Hoy!</span>
+                                @else
+                                    Falta {{ \Carbon\Carbon::today()->diffInDays($actividad->fecha_inicio) }} días
+                                @endif
+                            </span>
+                            
+                            <!-- ETIQUETA DE AGENDA A LA DERECHA -->
+                            <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 border border-slate-100">
+                                <i class='bx bx-folder-open'></i> Plan {{ $actividad->agendaAnual->anio }}
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     {{-- SECCIÓN INFERIOR: ACCESOS DIRECTOS Y TABLA DE RECIENTES --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
@@ -257,15 +344,60 @@
         {{-- Tabla de Atletas Recientes --}}
         <div class="col-span-1 lg:col-span-2">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-full flex flex-col">
-                <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center justify-between bg-white">
                     <h3 class="text-lg font-bold text-gray-800">Últimos Atletas Inscritos</h3>
-                    <div class="p-1 rounded-full bg-blue-50 text-blue-600 transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
+                    <div class="p-1.5 sm:p-1 rounded-full bg-blue-50 text-blue-600 transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-10 ' + temas[tema].text">
                         <i class='bx bx-time text-xl'></i>
                     </div>
                 </div>
                 
                 <div class="overflow-x-auto flex-1">
-                    <table class="w-full text-sm text-left text-gray-600">
+                    
+                    {{-- VISTA MÓVIL: Tarjetas (Solo visible en pantallas pequeñas) --}}
+                    <div class="block sm:hidden divide-y divide-gray-100">
+                        @forelse($ultimosAtletas as $atleta)
+                            <div class="p-4 hover:bg-gray-50/50 transition-colors">
+                                <div class="flex items-center mb-3">
+                                    @if($atleta->persona->foto_perfil)
+                                        <img class="h-10 w-10 rounded-full object-cover mr-3 border border-gray-200 shadow-sm" src="{{ asset('storage/' . $atleta->persona->foto_perfil) }}" alt="">
+                                    @else
+                                        <div class="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center mr-3 border border-gray-200 text-gray-400 shadow-sm">
+                                            <i class='bx bx-user text-lg'></i>
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <div class="font-bold text-gray-800 text-sm leading-tight">{{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}</div>
+                                        <div class="text-[11px] text-gray-500 mt-0.5 font-medium flex items-center gap-1">
+                                            <i class='bx bx-id-card'></i> CI: {{ $atleta->persona->cedula ?? 'N/A' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
+                                    <div>
+                                        @if($atleta->disciplinas->count() > 0)
+                                            <span class="inline-flex items-center px-2 py-1 rounded text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200 uppercase tracking-wider">
+                                                {{ $atleta->disciplinas->first()->nombre_disciplina }}
+                                            </span>
+                                        @else
+                                            <span class="text-gray-400 italic text-[10px] bg-gray-50 px-2 py-1 rounded border border-gray-100">Sin disciplina</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[10px] font-semibold text-gray-400 flex items-center gap-1 uppercase tracking-wider">
+                                        <i class='bx bx-time-five text-sm'></i> {{ $atleta->created_at->diffForHumans() }}
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="p-8 text-center text-gray-500 italic">
+                                <i class='bx bx-ghost text-4xl text-gray-300 mb-2'></i><br>
+                                <span class="text-sm font-medium">No hay atletas registrados aún.</span>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    {{-- VISTA ESCRITORIO: Tabla (Oculta en móviles, visible desde tablets en adelante) --}}
+                    <table class="hidden sm:table w-full text-sm text-left text-gray-600">
                         <thead class="text-xs text-gray-500 uppercase bg-gray-50/50">
                             <tr>
                                 <th scope="col" class="px-6 py-3 font-bold tracking-wider">Atleta</th>
@@ -300,8 +432,8 @@
                                             <span class="text-gray-400 italic text-xs">-</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-3 whitespace-nowrap text-xs font-medium text-gray-500">
-                                        {{ $atleta->created_at->diffForHumans() }}
+                                    <td class="px-6 py-3 whitespace-nowrap text-xs font-medium text-gray-500 flex items-center gap-1.5 mt-2">
+                                        <i class='bx bx-time text-gray-400'></i> {{ $atleta->created_at->diffForHumans() }}
                                     </td>
                                 </tr>
                             @empty

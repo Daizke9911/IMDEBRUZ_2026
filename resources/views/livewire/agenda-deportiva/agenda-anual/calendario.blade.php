@@ -1,0 +1,354 @@
+<div class="pb-10" x-data="{ showHelp: false }">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <div>
+            <button onclick="window.history.back()" class="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-semibold mb-2 transition-colors focus:outline-none">
+                <i class='bx bx-left-arrow-alt text-lg'></i> Volver a Agendas
+            </button>
+            <h2 class="text-3xl font-extrabold text-slate-800 flex items-center gap-2">
+                <i class='bx bx-calendar text-blue-600'></i>
+                Calendario Anual {{ $agenda->anio }}
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">Vista panorámica de todas las actividades planificadas para el año.</p>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold {{ $agenda->estatus === 'Publicada' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                <i class='bx {{ $agenda->estatus === 'Publicada' ? 'bx-check-circle' : 'bx-pencil' }}'></i> 
+                {{ $agenda->estatus }}
+            </span>
+
+            {{-- BOTÓN REUTILIZAR --}}
+            <button wire:click="confirmarReutilizacion" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors focus:outline-none">
+                <i class='bx bx-copy-alt text-xl'></i>
+                <span class="hidden sm:inline">Clonar Plan</span>
+            </button>
+
+            {{-- BOTÓN DE AYUDA --}}
+            <button @click="showHelp = true" class="flex items-center justify-center h-10 w-10 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-blue-600 hover:border-blue-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                <i class='bx bx-help-circle text-2xl'></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- CALENDARIO DE MESES -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        
+        @foreach($this->meses as $mes)
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm relative z-10 hover:z-50 hover:shadow-xl transition-all duration-300">
+                
+                <div class="bg-slate-50 border-b border-gray-100 px-4 py-3 text-center rounded-t-xl">
+                    <h3 class="font-bold text-gray-800 uppercase tracking-widest text-sm">{{ $mes['nombre'] }}</h3>
+                </div>
+                
+                <div class="p-4">
+                    <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                        <div class="text-[10px] font-bold text-gray-400">L</div>
+                        <div class="text-[10px] font-bold text-gray-400">M</div>
+                        <div class="text-[10px] font-bold text-gray-400">M</div>
+                        <div class="text-[10px] font-bold text-gray-400">J</div>
+                        <div class="text-[10px] font-bold text-gray-400">V</div>
+                        <div class="text-[10px] font-bold text-gray-400">S</div>
+                        <div class="text-[10px] font-bold text-red-400">D</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-7 gap-y-2 gap-x-1 text-center">
+                        
+                        @for($i = 0; $i < $mes['offset']; $i++)
+                            <div class="p-1"></div>
+                        @endfor
+
+                        @for($dia = 1; $dia <= $mes['dias']; $dia++)
+                            @php
+                                $fechaStr = sprintf('%04d-%02d-%02d', $agenda->anio, $mes['numero'], $dia);
+                                $acts = $actividadesPorDia[$fechaStr] ?? [];
+                                $hasActs = count($acts) > 0;
+                            @endphp
+                            
+                            <div class="relative group">
+                                <div class="w-7 h-7 mx-auto flex items-center justify-center rounded-full text-xs transition-all
+                                    {{ $hasActs ? 'bg-blue-50 text-blue-800 font-bold cursor-default ring-1 ring-blue-200' : 'text-gray-600 hover:bg-gray-100 cursor-default' }}">
+                                    {{ $dia }}
+                                </div>
+                                
+                                @if($hasActs)
+                                    <div class="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 flex gap-0.5 pointer-events-none">
+                                        @foreach(array_slice($acts, 0, 3) as $act)
+                                            <div class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $act['color'] }}"></div>
+                                        @endforeach
+                                        @if(count($acts) > 3)
+                                            <div class="w-1.5 h-1.5 rounded-full bg-gray-400"></div>
+                                        @endif
+                                    </div>
+
+                                    <div class="opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 bg-gray-900 text-white text-xs rounded-lg p-2 z-[60] shadow-xl transition-all duration-200">
+                                        <div class="font-bold border-b border-gray-700 pb-1 mb-1">{{ $dia }} de {{ $mes['nombre'] }}</div>
+                                        <ul class="space-y-1.5 text-left">
+                                            @foreach($acts as $act)
+                                                <li>
+                                                    <button type="button" 
+                                                            wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act['id'] }} })"
+                                                            class="flex items-start gap-1.5 w-full text-left hover:text-blue-300 transition-colors">
+                                                        <span class="w-2 h-2 rounded-full flex-shrink-0 mt-0.5" style="background-color: {{ $act['color'] }}"></span>
+                                                        <span class="leading-tight">{{ $act['titulo'] }}</span>
+                                                    </button>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                        <div class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    <!-- LÍNEA DE TIEMPO (TIMELINE) -->
+    <div class="mt-12 bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 border-b border-gray-100 pb-4 gap-4">
+            <div>
+                <h3 class="font-extrabold text-gray-800 text-xl flex items-center gap-2">
+                    <i class='bx bx-list-ul text-blue-600'></i> Agenda Detallada
+                </h3>
+                <p class="text-sm text-gray-500 mt-1">Todas las actividades ordenadas cronológicamente.</p>
+            </div>
+            <div class="bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 border border-blue-100 shadow-sm w-fit">
+                <i class='bx bx-bar-chart-alt-2'></i> {{ $actividades->count() }} Eventos Registrados
+            </div>
+        </div>
+        
+        @if($actividades->isEmpty())
+            <div class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <i class='bx bx-calendar-x text-4xl text-gray-400'></i>
+                </div>
+                <h4 class="text-lg font-bold text-gray-700">No hay actividades</h4>
+                <p class="text-gray-500 font-medium text-sm mt-1">Aún no se han planificado eventos para esta agenda.</p>
+            </div>
+        @else
+            <div class="relative border-l-2 border-gray-200 ml-3 sm:ml-6 space-y-6 sm:space-y-8 pb-4">
+                
+                @foreach($actividades as $act)
+                    <div class="relative pl-6 sm:pl-8 group">
+                        <div class="absolute -left-[11px] top-4 w-5 h-5 rounded-full border-4 border-white shadow-sm transition-transform duration-300 group-hover:scale-125 {{ $act->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
+                        
+                        <div class="bg-white border {{ $act->padre ? 'border-sky-100 bg-sky-50/20' : 'border-gray-200 hover:border-blue-200' }} rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-4 sm:items-center">
+                            
+                            <div class="flex-shrink-0 flex flex-row sm:flex-col items-center sm:justify-center bg-gray-50 border border-gray-100 rounded-lg px-4 py-2 sm:w-24 sm:h-24 shadow-inner">
+                                @if($act->fecha_inicio)
+                                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest sm:mb-1 mr-3 sm:mr-0">
+                                        {{ $act->fecha_inicio->translatedFormat('M') }}
+                                    </span>
+                                    <span class="text-3xl font-black {{ $act->padre ? 'text-sky-600' : 'text-blue-600' }} leading-none">
+                                        {{ $act->fecha_inicio->format('d') }}
+                                    </span>
+                                @else
+                                    <i class='bx bx-time-five text-3xl text-gray-300'></i>
+                                    <span class="text-[10px] uppercase font-bold text-gray-400 mt-2 text-center leading-tight">Por<br>definir</span>
+                                @endif
+                            </div>
+
+                            <div class="flex-grow">
+                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2">
+                                    <div>
+                                        @if($act->padre)
+                                            <div class="text-[11px] font-bold text-sky-600 mb-1.5 flex items-center gap-1 uppercase tracking-wider">
+                                                <i class='bx bx-subdirectory-right text-base'></i> Fase de: {{ $act->padre->titulo }}
+                                            </div>
+                                        @endif
+                                        
+                                        <h4 class="text-lg font-bold text-gray-800 leading-tight group-hover:text-blue-600 transition-colors">
+                                            {{ $act->titulo }}
+                                        </h4>
+                                    </div>
+
+                                    <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
+                                            class="hidden sm:flex items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-blue-100">
+                                        <i class='bx bx-show text-lg'></i> Detalles
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2 mt-3.5">
+                                    @if($act->nomenclatura)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-sm" 
+                                              style="background-color: {{ $act->nomenclatura->color_hex }}15; border-color: {{ $act->nomenclatura->color_hex }}40; color: {{ $act->nomenclatura->color_hex }};">
+                                            <i class='bx bx-purchase-tag'></i> {{ $act->nomenclatura->descripcion }}
+                                        </span>
+                                    @endif
+
+                                    @if($act->requiere_asistencia)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+                                            <i class='bx bx-check-shield text-sm'></i> Asistencia
+                                        </span>
+                                    @endif
+                                    
+                                    @if($act->fecha_fin && $act->fecha_fin->ne($act->fecha_inicio))
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-gray-50 text-gray-600 border border-gray-200 shadow-sm">
+                                            <i class='bx bx-calendar-check text-sm text-gray-400'></i> 
+                                            Hasta el {{ $act->fecha_fin->format('d/m') }}
+                                        </span>
+                                    @endif
+                                </div>
+                                
+                                <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
+                                        class="sm:hidden mt-4 w-full flex justify-center items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-lg transition-colors border border-blue-100">
+                                    <i class='bx bx-show text-lg'></i> Ver Detalles
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+                
+            </div>
+        @endif
+    </div>
+    
+    <livewire:agenda-deportiva.agenda-anual.show-actividad />
+
+    <!-- MODAL DE AYUDA -->
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false"
+         class="relative z-[150]" 
+         aria-labelledby="modal-title" role="dialog" aria-modal="true" 
+         style="display: none;">
+        
+        <div x-show="showHelp" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             @click="showHelp = false"
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div x-show="showHelp" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-blue-100 p-2 rounded-lg flex items-center justify-center">
+                                <i class='bx bx-help-circle text-2xl text-blue-600'></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Guía de Uso: Calendario Anual</h3>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
+                        <div class="space-y-6">
+                            
+                            <section>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                    <i class='bx bx-grid-alt text-blue-500'></i> Vista Panorámica (Grilla)
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    La primera sección del módulo muestra los 12 meses del año en formato de almanaque clásico.
+                                </p>
+                                <ul class="mt-3 space-y-2 text-sm text-gray-600 ml-6 list-disc marker:text-blue-500">
+                                    <li>Los días con eventos tienen un <strong class="text-blue-800">fondo azul claro</strong>.</li>
+                                    <li>Los <strong class="text-gray-800">pequeños puntos de colores</strong> indican la cantidad de eventos ese día. (El color depende de la clasificación del evento).</li>
+                                    <li>Pasa el ratón (o toca en tu celular) sobre un día resaltado para ver el nombre exacto de la actividad y poder hacer clic para abrir sus detalles completos.</li>
+                                </ul>
+                            </section>
+
+                            <section class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
+                                    <i class='bx bx-time-five text-blue-500'></i> Agenda Detallada (Timeline)
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                                    La sección inferior muestra una lectura cronológica vertical de todas las actividades. Es ideal para ver rápidamente las fechas de inicio, las clasificaciones y detectar qué eventos requieren pase de lista (asistencia).
+                                </p>
+                                
+                                <div class="grid gap-3">
+                                    <div class="flex gap-3 bg-white p-3 border border-gray-200 rounded-lg shadow-sm">
+                                        <div class="w-4 h-4 mt-0.5 rounded-full bg-blue-600 shrink-0"></div>
+                                        <p class="text-xs text-gray-600"><strong>Punto Azul (Evento Principal):</strong> Representa torneos, campeonatos o actividades primarias completas.</p>
+                                    </div>
+                                    <div class="flex gap-3 bg-white p-3 border border-sky-100 bg-sky-50/20 rounded-lg shadow-sm">
+                                        <div class="w-4 h-4 mt-0.5 rounded-full bg-sky-400 shrink-0"></div>
+                                        <p class="text-xs text-gray-600"><strong>Punto Celeste (Subactividad/Fase):</strong> Representa partidos, etapas eliminatorias o fases internas que dependen de un evento principal.</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end border-t border-gray-100">
+                        <button @click="showHelp = false" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">
+                            Entendido
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE REUTILIZACIÓN (CLONAR) -->
+    <div x-data="{ open: @entangle('modalReutilizar') }" x-show="open" 
+         class="relative z-[150]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+        
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div x-show="open" @click.away="open = false"
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-6 border-b border-gray-100">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-100 mb-4">
+                            <i class='bx bx-copy-alt text-3xl text-indigo-600'></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 text-center mb-2" id="modal-title">Clonar Planificación</h3>
+                        <p class="text-sm text-gray-500 text-center mb-6">
+                            Se creará una copia exacta de esta agenda (con todas sus fases y disciplinas) en formato <strong class="text-amber-600">Borrador</strong>. Ingresa el año al que deseas copiarla.
+                        </p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="nuevoAnio" class="block text-sm font-semibold text-gray-700 mb-1">Año Destino</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class='bx bx-calendar text-gray-400 text-lg'></i>
+                                    </div>
+                                    <input type="number" wire:model="nuevoAnio" id="nuevoAnio" min="2020" max="2100"
+                                           class="pl-10 w-full rounded-lg border border-gray-300 py-2.5 px-3 text-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all font-semibold" />
+                                </div>
+                                @error('nuevoAnio') <span class="text-red-500 text-xs mt-1 block font-medium"><i class='bx bx-error-circle'></i> {{ $message }}</span> @enderror
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row-reverse gap-3 border-t border-gray-100">
+                        <button wire:click="reutilizarAgenda" type="button" class="w-full sm:w-auto inline-flex justify-center items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors">
+                            <span wire:loading.remove wire:target="reutilizarAgenda">Clonar Agenda</span>
+                            <span wire:loading wire:target="reutilizarAgenda"><i class='bx bx-loader-alt animate-spin mr-2'></i> Copiando...</span>
+                        </button>
+                        <button @click="open = false" type="button" class="w-full sm:w-auto mt-3 sm:mt-0 inline-flex justify-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

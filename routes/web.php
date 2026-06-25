@@ -56,8 +56,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //Agenda Anual
     Route::get('agenda-deportiva/agenda-anual', \App\Livewire\AgendaDeportiva\AgendaAnual\Index::class)
         ->name('agenda-deportiva.agenda-anual.index');
-    Route::get('agenda-deportiva/agenda-anual/formulario', \App\Livewire\AgendaDeportiva\AgendaAnual\Create::class)
-        ->name('agenda-deportiva.agenda-anual.create');
+    Route::get('agenda-deportiva/agenda-anual/calendario/{agenda}', \App\Livewire\AgendaDeportiva\AgendaAnual\Calendario::class)
+        ->name('agenda-deportiva.agenda-anual.calendario');
     /*Route::get('agenda-deportiva/agenda-anual/{id}', \App\Livewire\AgendaDeportiva\AgendaAnual\Show::class)
         ->name('agenda-deportiva.agenda-anual.show');*/
     //Anuncion

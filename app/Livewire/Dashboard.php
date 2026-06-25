@@ -9,6 +9,8 @@ use App\Models\Entrenador;
 use App\Models\Trabajador;
 use App\Models\Disciplina;
 use App\Models\Anuncio;
+use App\Models\Actividad; // <-- Importamos Actividad
+use Carbon\Carbon;
 
 class Dashboard extends Component
 {
@@ -21,6 +23,8 @@ class Dashboard extends Component
 
     public $ultimosAtletas;
     public $anunciosActivos;
+    
+    public $proximasActividades;
 
     public function mount()
     {
@@ -46,6 +50,15 @@ class Dashboard extends Component
                       ->orWhere('expira_el', '>=', now());
             })
             ->latest()
+            ->get();
+
+        $this->proximasActividades = Actividad::with(['nomenclatura', 'padre', 'agendaAnual'])
+            ->whereHas('agendaAnual', function ($query) {
+                $query->where('estatus', 'Publicada');
+            })
+            ->whereDate('fecha_inicio', '>=', Carbon::today())
+            ->orderBy('fecha_inicio', 'asc')
+            ->take(5)
             ->get();
     }
 

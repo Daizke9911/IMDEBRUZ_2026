@@ -2,122 +2,192 @@
 
 namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
-use App\Models\Actividad;
-use App\Models\ActividadNomenclatura;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use App\Models\AgendaAnual;
+use App\Models\Actividad;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Computed;
 
 class Index extends Component
 {
     use WithPagination;
 
-    public $busqueda = '';
-    public $estatusFiltro = '';
-    public $nomenclaturaFiltro = '';
+    public $agendaSeleccionadaId = null;
 
-    public $sortField = 'fecha_inicio'; // Orden por defecto
-    public $sortDirection = 'asc';
+    public $modalEliminarAgenda = false;
+    public $agendaAEliminarId = null;
+
+    public $modalEliminarActividad = false;
+    public $actividadAEliminarId = null;
+
+    public $modalPublicarAgenda = false;
     
-    public $mesActual;
-    public $anioActual;
+    // Nuevas variables para reformular
+    public $modalReformularAgenda = false;
+    public $agendaAReformularId = null;
 
-    public function mount()
+    public function visualizarAgenda($id)
     {
-        $this->mesActual = now()->month;
-        $this->anioActual = now()->year;
+        $this->agendaSeleccionadaId = $id;
     }
 
-    public function sortBy($field)
+    public function cerrarVisualizacion()
     {
-        if ($this->sortField === $field) {
-            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        } else {
-            $this->sortField = $field;
-            $this->sortDirection = 'asc';
+        $this->agendaSeleccionadaId = null;
+    }
+
+    public function editarAgenda($id)
+    {
+        $agenda = AgendaAnual::find($id);
+
+        if ($agenda && $agenda->estatus === 'Publicada') {
+            return; 
+        }
+
+        $this->dispatch('abrir-modal-editar-agenda', agendaId: $id);
+    }
+
+    // --- MÉTODOS PARA ELIMINAR AGENDA ---
+    public function confirmarEliminacionAgenda($id)
+    {
+        $agenda = AgendaAnual::find($id);
+        
+        if ($agenda && $agenda->estatus === 'Publicada') {
+            return;
+        }
+
+        $this->agendaAEliminarId = $id;
+        $this->modalEliminarAgenda = true;
+    }
+
+    public function eliminarAgendaConfirmada()
+    {
+        $agenda = AgendaAnual::find($id);
+        
+        if ($agenda && $agenda->estatus === 'Publicada') {
+            return;
         }
         
-        $this->resetPage();
+        if ($this->agendaAEliminarId) {
+            $agenda = AgendaAnual::find($this->agendaAEliminarId);
+            
+            if ($agenda) {
+                $agenda->actividades()->delete();
+                $agenda->delete();
+            }
+
+            if ($this->agendaSeleccionadaId == $this->agendaAEliminarId) {
+                $this->cerrarVisualizacion();
+            }
+        }
+        
+        $this->modalEliminarAgenda = false;
+        $this->agendaAEliminarId = null;
     }
 
-    public function updatedBusqueda()
+    // --- MÉTODOS PARA ELIMINAR ACTIVIDAD ---
+    public function confirmarEliminacionActividad($id)
     {
-        $this->resetPage();
+        $this->actividadAEliminarId = $id;
+        $this->modalEliminarActividad = true;
     }
 
-    public function updatedEstatusFiltro()
+    public function eliminarActividadConfirmada()
     {
-        $this->resetPage();
+        if ($this->actividadAEliminarId) {
+            $actividad = Actividad::find($this->actividadAEliminarId);
+            if ($actividad) {
+                $actividad->subActividades()->delete(); 
+                $actividad->delete();
+            }
+            unset($this->agendaSeleccionada);
+        }
+
+        $this->modalEliminarActividad = false;
+        $this->actividadAEliminarId = null;
     }
 
-    public function updatedNomenclaturaFiltro() 
+    #[Computed]
+    public function agendaSeleccionada()
     {
-        $this->resetPage();
+        if (!$this->agendaSeleccionadaId) {
+            return null;
+        }
+        
+        return AgendaAnual::with(['actividades' => function ($query) {
+            $query->whereNull('actividad_padre_id')
+                  ->with('subActividades');
+        }])->find($this->agendaSeleccionadaId);
     }
 
-    public function mesAnterior()
+    // --- MÉTODOS PARA PUBLICAR ---
+    public function confirmarPublicacionAgenda()
     {
-        $fecha = Carbon::create($this->anioActual, $this->mesActual, 1)->subMonth();
-        $this->mesActual = $fecha->month;
-        $this->anioActual = $fecha->year;
+        $this->modalPublicarAgenda = true;
     }
 
-    public function mesSiguiente()
+    public function publicarAgendaConfirmada()
     {
-        $fecha = Carbon::create($this->anioActual, $this->mesActual, 1)->addMonth();
-        $this->mesActual = $fecha->month;
-        $this->anioActual = $fecha->year;
+        if ($this->agendaSeleccionadaId) {
+            $agenda = AgendaAnual::find($this->agendaSeleccionadaId);
+            
+            if ($agenda) {
+                $agenda->update(['estatus' => 'Publicada']);
+            }
+
+            $this->cerrarVisualizacion();
+            $this->dispatch('agenda-publicada');
+        }
+        
+        $this->modalPublicarAgenda = false;
     }
 
-    public function eliminarActividad($id)
+    // --- MÉTODOS PARA REFORMULAR ---
+    public function confirmarReformulacion($id)
     {
-        $actividad = Actividad::findOrFail($id);
-        $actividad->delete();
-        $this->dispatch('notificar', 
-            tipo: 'success', 
-            mensaje: 'La actividad fue eliminada correctamente de la agenda.'
-        );
+        $this->agendaAReformularId = $id;
+        $this->modalReformularAgenda = true;
     }
 
+    public function reformularAgendaConfirmada()
+    {
+        if ($this->agendaAReformularId) {
+            $agenda = AgendaAnual::find($this->agendaAReformularId);
+            
+            if ($agenda) {
+                $agenda->update(['estatus' => 'Reformulación']);
+            }
+
+            $this->dispatch('agenda-reformulada');
+        }
+        
+        $this->modalReformularAgenda = false;
+        $this->agendaAReformularId = null;
+    }
+
+    #[On('agenda-creada')]
+    #[On('actividad-creada')]
+    #[On('agenda-actualizada')]
+    #[On('actividad-actualizada')]
+    #[On('agenda-publicada')]
+    #[On('agenda-reformulada')]
     public function render()
     {
-        $proximosEventos = Actividad::with('nomenclatura')
-            ->whereNull('actividad_padre_id')
-            ->where('fecha_inicio', '>=', now())
-            ->orderBy('fecha_inicio', 'asc')
-            ->take(3)
-            ->get();
+        // Modificamos la consulta para incluir 'Reformulación' junto a 'Borrador'
+        $agendasEnFormulacion = AgendaAnual::withCount('actividades')
+            ->whereIn('estatus', ['Borrador', 'Reformulación'])
+            ->orderBy('anio', 'desc')
+            ->paginate(9, ['*'], 'borradorPage'); 
 
-        $eventosDelMes = Actividad::whereNull('actividad_padre_id')
-            ->whereMonth('fecha_inicio', $this->mesActual)
-            ->whereYear('fecha_inicio', $this->anioActual)
-            ->get()
-            ->groupBy(function ($evento) {
-                return $evento->fecha_inicio->format('Y-m-d');
-            });
-
-        $nomenclaturas = ActividadNomenclatura::orderBy('codigo')->get(); 
-
-        $actividades = Actividad::with(['nomenclatura', 'agendaAnual'])
-            ->whereNull('actividad_padre_id')
-            ->when($this->busqueda, function ($query) {
-                $query->where('titulo', 'ilike', '%' . $this->busqueda . '%');
-            })
-            ->when($this->estatusFiltro, function ($query) {
-                $query->where('estatus_verificacion', $this->estatusFiltro);
-            })
-            ->when($this->nomenclaturaFiltro, function ($query) {
-                $query->where('nomenclatura_id', $this->nomenclaturaFiltro);
-            })
-            ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(10);
+        $agendasFormuladas = AgendaAnual::withCount('actividades')
+            ->where('estatus', 'Publicada')
+            ->orderBy('anio', 'desc')
+            ->paginate(9, ['*'], 'formuladasPage');
 
         return view('livewire.agenda-deportiva.agenda-anual.index', [
-            'actividades' => $actividades,
-            'proximosEventos' => $proximosEventos,
-            'eventosDelMes' => $eventosDelMes,
-            'nomenclaturas' => $nomenclaturas,
+            'agendasEnFormulacion' => $agendasEnFormulacion,
+            'agendasFormuladas'    => $agendasFormuladas,
         ])->layout('layouts.app');
     }
 }

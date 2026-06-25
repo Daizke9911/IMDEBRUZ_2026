@@ -1,5 +1,27 @@
 @import "boxicons/css/boxicons.min.css";
+@import "quill/dist/quill.snow.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.ql-toolbar.ql-snow {
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    border-color: #d1d5db; /* gray-300 */
+    background-color: #f9fafb; /* gray-50 */
+}
+.ql-container.ql-snow {
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    border-color: #d1d5db;
+    font-family: inherit;
+    font-size: 0.875rem;
+}
+.ql-editor {
+    min-height: 120px;
+}
+.ql-container.ql-snow:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(191, 219, 254, 1);
+}

@@ -2,7 +2,7 @@
     <div x-data="{ open: @entangle('abierto') }" 
         x-show="open" 
         @keydown.escape.window="open = false"
-        class="relative z-[80]"
+        class="relative z-[120]"
         aria-labelledby="modal-title" 
         role="dialog" 
         aria-modal="true" 

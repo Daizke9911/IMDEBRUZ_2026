@@ -1,6 +1,6 @@
 <div>
     <div x-data="{ open: @entangle('abierto') }" 
-         @keydown.escape.window="open = false" x-show="open" class="relative z-[60]" aria-labelledby="modal-title-cargo" role="dialog" aria-modal="true" style="display: none;">
+         @keydown.escape.window="open = false" x-show="open" class="relative z-[120]" aria-labelledby="modal-title-cargo" role="dialog" aria-modal="true" style="display: none;">
         
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
 

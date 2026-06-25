@@ -41,10 +41,10 @@ class DatabaseSeeder extends Seeder
             NucleoNutricionalPermissionsSeeder::class,
             EscuelasClubesAtletasSeeder::class,
             ActividadNomenclaturaSeeder::class,
-            AgendaDeportivaSeeder::class,
             EntrenadorPruebaSeeder::class,
             AtletaPruebaSeeder::class,
             AnuncioSeeder::class,
+            AgendaAnualSeeder::class,
         ]);
     }
 }
