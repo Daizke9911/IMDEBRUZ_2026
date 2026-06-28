@@ -50,4 +50,9 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasMany(EscuelasClubes::class, 'encargado_id');
     }
+
+    public function asistencias()
+    {
+        return $this->hasMany(Asistencia::class);
+    }
 }

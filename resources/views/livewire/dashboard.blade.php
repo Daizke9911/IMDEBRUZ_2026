@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
+                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
@@ -67,7 +67,7 @@
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
+                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
@@ -88,7 +88,7 @@
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
+                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
                     Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>
@@ -109,7 +109,7 @@
                 </div>
             </div>
             <div class="mt-4 relative z-10">
-                <a href="{{ route('actividades.disciplinas.index')}}" class="text-sm font-medium hover:underline flex items-center transition-colors duration-300">
+                <a href="{{ route('actividades.disciplinas.index')}}" class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
                     Ver catálogo <i class='bx bx-right-arrow-alt ml-1'></i>
                 </a>
             </div>

@@ -117,6 +117,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('registros/instalaciones',\App\Livewire\Actividades\Instalaciones\Index::class)
         ->name('actividades.instalaciones.index');
     //Superviciones de clubes
+    Route::get('registros/verificaciones/estadisticas', \App\Livewire\Actividades\VerificacionesClub\Estadisticas::class)
+        ->name('actividades.verificaciones.estadisticas');
     Route::get('registros/verificaciones', \App\Livewire\Actividades\VerificacionesClub\Index::class)
         ->name('actividades.verificaciones.index');
     Route::get('registros/verificaciones/formulario', \App\Livewire\Actividades\VerificacionesClub\Create::class)

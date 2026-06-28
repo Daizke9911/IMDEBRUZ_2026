@@ -42,22 +42,6 @@
 
                 <div class="px-6 py-6 max-h-[80vh] overflow-y-auto">
                     
-                    @if($actividad->padre)
-                        <div class="mb-5 bg-sky-50 p-4 rounded-xl border border-sky-100 flex items-start gap-3">
-                            <div class="w-10 h-10 bg-sky-100 rounded-full flex items-center justify-center text-sky-600 shadow-sm flex-shrink-0 mt-0.5">
-                                <i class='bx bx-subdirectory-right text-2xl'></i>
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold text-sky-600 uppercase tracking-wider mb-0.5">Subactividad / Fase</span>
-                                <span class="block text-sm text-gray-700">Esta actividad pertenece al evento principal: <strong class="text-gray-900">{{ $actividad->padre->titulo }}</strong></span>
-                            </div>
-                        </div>
-                    @else
-                        <div class="mb-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wider">
-                            <i class='bx bx-star text-sm'></i> Evento Principal
-                        </div>
-                    @endif
-
                     <div class="mb-6">
                         <h4 class="text-2xl font-extrabold text-gray-900 mb-3">{{ $actividad->titulo }}</h4>
                         @if($actividad->nomenclatura)
@@ -71,6 +55,26 @@
                             </span>
                         @endif
                     </div>
+
+                    @if($actividad->subActividades->isNotEmpty())
+                        <div class="mt-6 border-t border-gray-100 pt-4">
+                            <h5 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                                <i class='bx bx-git-branch text-blue-600'></i> Fases / Subactividades ({{ $actividad->subActividades->count() }})
+                            </h5>
+                            <div class="space-y-2">
+                                @foreach($actividad->subActividades as $sub)
+                                    <div class="p-3 bg-gray-50 rounded-lg border border-gray-100 flex justify-between items-center">
+                                        <div>
+                                            <span class="block text-sm font-semibold text-gray-800">{{ $sub->titulo }}</span>
+                                            <span class="text-xs text-gray-500">
+                                                <i class='bx bx-calendar'></i> {{ $sub->fecha_inicio ? $sub->fecha_inicio->format('d/m/Y') : 'Por definir' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                         <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 flex items-start gap-3">
@@ -98,79 +102,102 @@
                         </div>
                     </div>
 
-                    <div class="mb-6 flex flex-col p-4 rounded-xl border {{ $actividad->requiere_asistencia ? 'bg-blue-50/50 border-blue-200' : 'bg-gray-50 border-gray-200' }}">
-                        <div class="flex items-start sm:items-center">
-                            <div class="flex-shrink-0 mr-4">
-                                @if($actividad->requiere_asistencia)
-                                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center shadow-sm">
-                                        <i class='bx bx-check-shield text-2xl text-blue-600'></i>
-                                    </div>
-                                @else
-                                    <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center shadow-sm">
-                                        <i class='bx bx-shield-x text-2xl text-gray-500'></i>
-                                    </div>
-                                @endif
+                    <div class="mb-6 flex flex-col p-5 rounded-xl border {{ $actividad->requiere_asistencia ? 'bg-white shadow-sm border-gray-200' : 'bg-gray-50 border-gray-200' }}">
+                        
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 {{ $actividad->requiere_asistencia ? 'bg-blue-100 text-blue-600' : 'bg-gray-200 text-gray-500' }} rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
+                                    <i class='bx {{ $actividad->requiere_asistencia ? 'bx-check-shield' : 'bx-shield-x' }} text-2xl'></i>
+                                </div>
+                                <div>
+                                    <h5 class="text-base font-bold text-gray-800 leading-tight">Control de Asistencia</h5>
+                                    @if(!$actividad->requiere_asistencia)
+                                        <p class="text-xs text-gray-500 mt-1">No se requiere pase de lista para este evento.</p>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <h5 class="text-base font-bold {{ $actividad->requiere_asistencia ? 'text-blue-900' : 'text-gray-700' }}">
-                                    Control de Asistencia
-                                </h5>
-                                <p class="text-sm mt-0.5 {{ $actividad->requiere_asistencia ? 'text-blue-700' : 'text-gray-500' }}">
-                                    {{ $actividad->requiere_asistencia 
-                                        ? 'Los entrenadores de las disciplinas autorizadas deben registrar la asistencia de sus atletas en este evento.' 
-                                        : 'No se requiere pase de lista para esta actividad.' }}
-                                </p>
-                            </div>
+
+                            @if($actividad->requiere_asistencia && $actividad->agendaAnual && $actividad->agendaAnual->estatus === 'Publicada')
+                                <div class="flex-shrink-0">
+                                    @if($estadoAsistencia === 'Programado')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                                            <i class='bx bx-time'></i> Programado
+                                        </span>
+                                    @elseif($estadoAsistencia === 'Abierto')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-sm animate-pulse">
+                                            <i class='bx bx-lock-open-alt'></i> Registro Abierto
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-600 border border-red-100">
+                                            <i class='bx bx-lock-alt'></i> Cerrado
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
 
                         @if($actividad->requiere_asistencia)
-                            <div class="mt-4 pt-4 border-t border-blue-100">
-                                <span class="block text-xs font-bold text-blue-800 uppercase tracking-wider mb-2">
-                                    Disciplinas Participantes ({{ $actividad->disciplinas->count() }})
+                            @if($actividad->agendaAnual && $actividad->agendaAnual->estatus === 'Publicada')
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100 mb-4">
+                                    
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Asistencia Global de Atletas</span>
+                                        <span class="text-lg font-black text-blue-600 leading-none">{{ $porcentajeGlobal }}%</span>
+                                    </div>
+                                    
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mb-4 shadow-inner overflow-hidden">
+                                        <div class="bg-blue-600 h-2 rounded-full transition-all duration-1000" style="width: {{ $porcentajeGlobal }}%"></div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-3 mt-4">
+                                        <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center justify-center text-center">
+                                            <span class="text-2xl font-black text-slate-700 leading-none mb-1">{{ $totalAtletasPresentes }}</span>
+                                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1"><i class='bx bx-run'></i> Atletas Presentes</span>
+                                        </div>
+                                        <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center justify-center text-center">
+                                            <span class="text-2xl font-black text-emerald-600 leading-none mb-1">{{ $totalExternos }}</span>
+                                            <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-1"><i class='bx bx-group'></i> P. Externas</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 text-center bg-blue-50 border border-blue-100 rounded-lg py-2">
+                                        <span class="text-xs font-bold text-blue-800">
+                                            Alcance Total: <span class="text-base">{{ $totalAtletasPresentes + $totalExternos }}</span> Participantes
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button type="button" 
+                                        wire:click="$dispatch('abrir-modal-reporte-asistencia', { actividadId: {{ $actividad->id }} })" 
+                                        class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm text-sm">
+                                    <i class='bx bx-bar-chart-alt-2 text-lg'></i> Ver Reporte Detallado
+                                </button>
+                                
+                            @else
+                                <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-4 flex items-start gap-3">
+                                    <i class='bx bx-info-circle text-blue-500 text-xl flex-shrink-0 mt-0.5'></i>
+                                    <p class="text-xs font-medium text-blue-800 leading-relaxed">
+                                        Esta agenda aún está en <strong>fase de formulación</strong>. Una vez que se publique oficialmente, en este espacio se habilitarán las métricas y los reportes de asistencia en tiempo real.
+                                    </p>
+                                </div>
+                            @endif
+
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                                    Disciplinas Autorizadas ({{ $actividad->disciplinas->count() }})
                                 </span>
                                 <div class="flex flex-wrap gap-2">
                                     @forelse($actividad->disciplinas as $disciplina)
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-white text-blue-800 border border-blue-200 shadow-sm capitalize">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200 capitalize shadow-sm">
                                             {{ $disciplina->nombre_disciplina }}
                                         </span>
                                     @empty
-                                        <span class="text-sm text-blue-600 italic">No se asignó ninguna disciplina.</span>
+                                        <span class="text-sm text-gray-400 italic">No se asignó ninguna disciplina.</span>
                                     @endforelse
                                 </div>
                             </div>
                         @endif
                     </div>
-
-                    @if($actividad->subActividades->isNotEmpty())
-                        <div class="mb-6 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
-                            <div class="bg-slate-100/70 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                                <h5 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                                    <i class='bx bx-sitemap text-slate-500 text-lg'></i> Fases registradas para este evento
-                                </h5>
-                                <span class="bg-white border border-slate-200 text-slate-700 text-xs font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-                                    {{ $actividad->subActividades->count() }}
-                                </span>
-                            </div>
-                            <div class="p-4 space-y-3">
-                                @foreach($actividad->subActividades as $sub)
-                                    <div class="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-100 shadow-sm relative group hover:border-blue-200 transition-colors">
-                                        <div class="w-1.5 h-full bg-indigo-400 absolute left-0 top-0 rounded-l-lg"></div>
-                                        
-                                        <div class="pl-3">
-                                            <span class="block text-sm font-bold text-gray-800">{{ $sub->titulo }}</span>
-                                            <span class="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                                                <i class='bx bx-calendar'></i> {{ $sub->fecha_inicio ? $sub->fecha_inicio->format('d/m/Y') : 'Por definir' }}
-                                            </span>
-                                        </div>
-                                        
-                                        <button type="button" wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $sub->id }} })" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors tooltip" title="Ver detalles de esta fase">
-                                            <i class='bx bx-right-arrow-circle text-2xl'></i>
-                                        </button>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
 
                     <div>
                         <span class="block text-sm font-bold text-gray-700 mb-2">Descripción y Detalles Adicionales</span>

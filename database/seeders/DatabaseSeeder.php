@@ -45,6 +45,7 @@ class DatabaseSeeder extends Seeder
             AtletaPruebaSeeder::class,
             AnuncioSeeder::class,
             AgendaAnualSeeder::class,
+            AsistenciaSeeder::class,
         ]);
     }
 }

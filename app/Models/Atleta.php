@@ -62,4 +62,9 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
                     ->withPivot('estatus', 'nota_asistencia')
                     ->withTimestamps();
     }
+
+    public function asistencias()
+    {
+        return $this->hasMany(AsistenciaDetalle::class);
+    }
 }

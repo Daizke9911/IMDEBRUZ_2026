@@ -50,16 +50,18 @@
                 {{--PARTE SUPERIOR--}}
                 <livewire:layout.header />
 
-                <main id="contenedor-principal" class="flex-1 overflow-y-auto m-2 p-4 md:p-8 lg:p-12 rounded-3xl shadow-inner"
+                <main id="contenedor-principal" class="flex-1 overflow-y-auto max-md:pb-20 m-2 p-4 md:p-8 lg:p-12 rounded-3xl shadow-inner"
                 :class="temas[tema].bgThre">
+
+                    <x-pantalla-carga />
+                    
                     {{ $slot }}
                 </main>
 
             </div>
         </div>
-
+        
         <x-alertas-tostadas />
-        <x-pantalla-carga />
         <x-scroll-to-top />
 
     @include('components.scripts') {{--Script para hacer scroll automaticamente al campo que fallo validaciones--}}

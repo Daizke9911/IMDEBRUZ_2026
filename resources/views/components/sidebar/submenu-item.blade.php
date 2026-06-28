@@ -1,8 +1,8 @@
-@props(['route', 'icon', 'activeRoute' => null])
+@props(['routePrefix' => null, 'route', 'icon', 'activeRoute' => null])
 
 @php
     $routeName = $activeRoute ?? $route;
-    $isActive = request()->routeIs($routeName);
+    $isActive = request()->routeIs($routeName) || request()->routeIs($routePrefix .'*');
 @endphp
 
 <a href="{{ route($route) }}"

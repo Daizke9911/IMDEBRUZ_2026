@@ -351,4 +351,6 @@
             </div>
         </div>
     </div>
+
+    <livewire:agenda-deportiva.agenda-anual.reporte-asistencia />
 </div>

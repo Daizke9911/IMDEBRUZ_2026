@@ -1,4 +1,21 @@
 <div x-data="{ showHelp: false }">
+
+    <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Estadísticas de los Trabajadores</h2>
+            <p class="text-sm text-gray-500 mt-1">Gestión del personal directivo del <strong>Instituto Municipal de Deporte de Bruzual</strong></p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+                {{-- BOTÓN DE AYUDA --}}
+                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                    <i class='bx bx-info-circle text-xl'></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="flex flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-6 border border-gray-200 shadow-sm">
         <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
         class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
@@ -15,22 +32,6 @@
         :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
             <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
         </a>
-    </div>
-
-    <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
-        <div>
-            <h2 class="text-2xl font-bold text-slate-800">Estadísticas de los Trabajadores</h2>
-            <p class="text-sm text-gray-500 mt-1">Gestión del personal directivo del <strong>Instituto Municipal de Deporte de Bruzual</strong></p>
-        </div>
-        
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div class="flex items-center gap-2">
-                {{-- BOTÓN DE AYUDA --}}
-                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
-                    <i class='bx bx-info-circle text-xl'></i>
-                </button>
-            </div>
-        </div>
     </div>
 
     <livewire:estadisticas.estadisticas-administracion.trabajadores />

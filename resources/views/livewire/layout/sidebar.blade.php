@@ -41,26 +41,26 @@
 
             {{-- Agenda Deportiva --}}
             <x-sidebar.submenu routePrefix="agenda-deportiva" icon="bx-calendar" label="Agenda Deportiva">
-                <x-sidebar.submenu-item route="agenda-deportiva.agenda-anual.index" icon="bx-calendar-check">
+                <x-sidebar.submenu-item routePrefix="agenda-deportiva.agenda-anual" route="agenda-deportiva.agenda-anual.index" icon="bx-calendar-check">
                     Agenda Anual
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="agenda-deportiva.anuncio.index" icon="bx-bell">
+                <x-sidebar.submenu-item routePrefix="agenda-deportiva.anuncio" route="agenda-deportiva.anuncio.index" icon="bx-bell">
                     Anuncios
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
 
             {{-- Logros y Motivación (submenú) --}}
             <x-sidebar.submenu routePrefix="motivacion" icon="bx-trophy" label="Logros y Motivación">
-                <x-sidebar.submenu-item route="motivacion.nucleo-motivacional.index" icon="bx-heart" activeRoute="motivacion.nucleo-motivacional.index">
+                <x-sidebar.submenu-item routePrefix="motivacion.nucleo-motivacional" route="motivacion.nucleo-motivacional.index" icon="bx-heart" activeRoute="motivacion.nucleo-motivacional.index">
                     Núcleo Motivacional
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="motivacion.frases.index" icon="bx-message">
+                <x-sidebar.submenu-item routePrefix="motivacion.frases" route="motivacion.frases.index" icon="bx-message">
                     Gestión de Frases
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="personas.trabajadores.index" icon="bx-award">
+                <x-sidebar.submenu-item routePrefix="motivacion.trabajadores" route="personas.trabajadores.index" icon="bx-award">
                     Logros de Entrenadores
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="personas.entrenadores.index" icon="bx-medal">
+                <x-sidebar.submenu-item routePrefix="motivacion.entrenadores" route="personas.entrenadores.index" icon="bx-medal">
                     Logros de Atletas
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
@@ -87,42 +87,42 @@
 
             {{-- Personas --}}
             <x-sidebar.submenu routePrefix="personas" icon="bx-user" label="Personas">
-                <x-sidebar.submenu-item route="personas.trabajadores.index" icon="bx-user-circle">
+                <x-sidebar.submenu-item routePrefix="personas.trabajadores" route="personas.trabajadores.index" icon="bx-user-circle">
                     Trabajadores
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="personas.entrenadores.index" icon="bx-stopwatch">
+                <x-sidebar.submenu-item routePrefix="personas.estrenadores" route="personas.entrenadores.index" icon="bx-stopwatch">
                     Entrenadores
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="personas.atletas.index" icon="bx-run">
+                <x-sidebar.submenu-item routePrefix="personas.atletas" route="personas.atletas.index" icon="bx-run">
                     Atletas
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
 
             {{-- Registros Administrativos --}}
             <x-sidebar.submenu routePrefix="actividades" icon="bx-archive" label="Registros">
-                <x-sidebar.submenu-item route="actividades.escuelas.index" icon="bx-group">
+                <x-sidebar.submenu-item routePrefix="actividades.escuelas" route="actividades.escuelas.index" icon="bx-group">
                     Escuelas / Clubes
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="actividades.verificaciones.index" icon="bx-list-check">
+                <x-sidebar.submenu-item routePrefix="actividades.verificaciones" route="actividades.verificaciones.index" icon="bx-list-check">
                     Supervisiones
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="actividades.disciplinas.index" icon="bx-grid-alt">
+                <x-sidebar.submenu-item routePrefix="actividades.disciplinas" route="actividades.disciplinas.index" icon="bx-grid-alt">
                     Disciplinas
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="actividades.instalaciones.index" icon="bx-building-house">
+                <x-sidebar.submenu-item routePrefix="actividades.instalaciones" route="actividades.instalaciones.index" icon="bx-building-house">
                     Instalaciones y Canchas
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="actividades.comunidades.index" icon="bx-map">
+                <x-sidebar.submenu-item routePrefix="actividades.comunidades" route="actividades.comunidades.index" icon="bx-map">
                     Comunidades
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>
 
             {{-- Auditoria --}}
             <x-sidebar.submenu routePrefix="auditoria" icon="bx-shield" label="Auditoria">
-                <x-sidebar.submenu-item route="auditoria.expimpbd.index" icon="bx-cloud-upload">
+                <x-sidebar.submenu-item routePrefix="auditoria.expimpbd" route="auditoria.expimpbd.index" icon="bx-cloud-upload">
                     Exportar / Importar Base de Datos
                 </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item route="auditoria.registrosacciones.index" icon="bx-history">
+                <x-sidebar.submenu-item routePrefix="auditoria.registrosacciones" route="auditoria.registrosacciones.index" icon="bx-history">
                     Registros de Acciones
                 </x-sidebar.submenu-item>
             </x-sidebar.submenu>

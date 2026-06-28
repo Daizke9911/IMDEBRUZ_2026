@@ -69,4 +69,9 @@ class Actividad extends Model
                     ->withPivot('estatus', 'nota_asistencia')
                     ->withTimestamps();
     }
+
+    public function asistencias()
+    {
+        return $this->hasMany(Asistencia::class);
+    }
 }

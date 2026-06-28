@@ -11,158 +11,116 @@ use Carbon\Carbon;
 
 class AgendaAnualSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // 1. Asegurarnos de tener Nomenclaturas (Si no hay, creamos unas básicas)
-        if (ActividadNomenclatura::count() === 0) {
-            ActividadNomenclatura::insert([
-                ['codigo' => 'DEP', 'descripcion' => 'Deportivo', 'color_hex' => '#3b82f6'],
-                ['codigo' => 'ADM', 'descripcion' => 'Administrativo', 'color_hex' => '#8b5cf6'],
-                ['codigo' => 'REC', 'descripcion' => 'Recreativo', 'color_hex' => '#10b981'],
-                ['codigo' => 'FOR', 'descripcion' => 'Formativo', 'color_hex' => '#f59e0b'],
-            ]);
-        }
-        $nomDep = ActividadNomenclatura::where('codigo', 'DEP')->first()->id ?? ActividadNomenclatura::first()->id;
-        $nomAdm = ActividadNomenclatura::where('codigo', 'ADM')->first()->id ?? ActividadNomenclatura::first()->id;
-        $nomFor = ActividadNomenclatura::where('codigo', 'FOR')->first()->id ?? ActividadNomenclatura::first()->id;
+        // 1. Usar nomenclaturas existentes (Basado en el ActividadNomenclaturaSeeder oficial)
+        // Usamos value('id') ?? 1 para evitar fallos si el seeder de nomenclaturas no se ha corrido
+        $nomCompReg = ActividadNomenclatura::where('codigo', 'CMP-REG')->value('id') ?? 1;
+        $nomCompNac = ActividadNomenclatura::where('codigo', 'CMP-NAC')->value('id') ?? 1;
+        $nomLogReu = ActividadNomenclatura::where('codigo', 'LOG-REU')->value('id') ?? 1;
+        $nomMedRut  = ActividadNomenclatura::where('codigo', 'MED-RUT')->value('id') ?? 1;
 
-        // 2. Asegurarnos de tener Disciplinas
-        if (Disciplina::count() === 0) {
-            Disciplina::insert([
-                ['nombre_disciplina' => 'Fútbol Campo'],
-                ['nombre_disciplina' => 'Baloncesto'],
-                ['nombre_disciplina' => 'Voleibol'],
-                ['nombre_disciplina' => 'Atletismo'],
-                ['nombre_disciplina' => 'Kárate'],
-            ]);
+        // 2. Más Disciplinas para mayor variedad
+        $nombresDisciplinas = ['Fútbol Campo', 'Baloncesto', 'Voleibol', 'Atletismo', 'Kárate Do', 'Béisbol', 'Gimnasia', 'Natación'];
+        foreach ($nombresDisciplinas as $nombre) {
+            Disciplina::firstOrCreate(['nombre_disciplina' => $nombre]);
         }
         $disciplinas = Disciplina::pluck('id')->toArray();
 
-        // ==========================================
-        // AGENDA 2025 (PUBLICADA)
-        // ==========================================
-        $agenda2025 = AgendaAnual::create(['anio' => 2025, 'estatus' => 'Publicada']);
+        $hoy = Carbon::today();
 
-        // Actividad Padre: Juegos Municipales 2025
-        $juegos25 = Actividad::create([
-            'agenda_anual_id' => $agenda2025->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Juegos Deportivos Municipales 2025',
-            'descripcion' => '<p>Evento principal del municipio con la participación de todos los clubes.</p>',
-            'fecha_inicio' => Carbon::create(2025, 5, 10),
-            'fecha_fin' => Carbon::create(2025, 5, 25),
+        // ==========================================
+        // AGENDA AÑO PASADO (CERRADA / HISTÓRICA)
+        // ==========================================
+        $anioPasado = $hoy->year - 1;
+        $agendaAnterior = AgendaAnual::firstOrCreate(['anio' => $anioPasado], ['estatus' => 'Publicada']);
+
+        $juegosAnteriores = Actividad::create([
+            'agenda_anual_id' => $agendaAnterior->id,
+            'nomenclatura_id' => $nomCompReg, // Competición Regional
+            'titulo' => "Juegos Municipales $anioPasado (Histórico)",
+            'fecha_inicio' => Carbon::create($anioPasado, 6, 10),
+            'fecha_fin' => Carbon::create($anioPasado, 6, 25),
             'requiere_asistencia' => true,
         ]);
-        $juegos25->disciplinas()->sync([$disciplinas[0], $disciplinas[1], $disciplinas[2]]); // Fútbol, Baloncesto, Voleibol
+        $juegosAnteriores->disciplinas()->sync(array_slice($disciplinas, 0, 4));
 
-        // Subactividades de Juegos Municipales 2025
-        Actividad::create([
-            'agenda_anual_id' => $agenda2025->id,
-            'actividad_padre_id' => $juegos25->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Fase Eliminatoria de Grupos',
-            'fecha_inicio' => Carbon::create(2025, 5, 10),
-            'fecha_fin' => Carbon::create(2025, 5, 18),
+        // ==========================================
+        // AGENDA AÑO ACTUAL (PUBLICADA - CASOS REALES)
+        // ==========================================
+        $anioActual = $hoy->year;
+        $agendaActual = AgendaAnual::firstOrCreate(['anio' => $anioActual], ['estatus' => 'Publicada']);
+
+        // CASO 1: Evento Masivo YA FINALIZADO (Cerrado)
+        $eventoPasado = Actividad::create([
+            'agenda_anual_id' => $agendaActual->id,
+            'nomenclatura_id' => $nomCompNac, // Competición Nacional
+            'titulo' => 'Torneo Apertura Todas las Estrellas',
+            'descripcion' => 'Evento masivo que ya concluyó.',
+            'fecha_inicio' => $hoy->copy()->subDays(45),
+            'fecha_fin' => $hoy->copy()->subDays(30),
             'requiere_asistencia' => true,
-        ])->disciplinas()->sync([$disciplinas[0], $disciplinas[1], $disciplinas[2]]);
+        ]);
+        $eventoPasado->disciplinas()->sync($disciplinas);
 
-        Actividad::create([
-            'agenda_anual_id' => $agenda2025->id,
-            'actividad_padre_id' => $juegos25->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Gran Final y Clausura',
-            'fecha_inicio' => Carbon::create(2025, 5, 24),
-            'fecha_fin' => Carbon::create(2025, 5, 25),
+        // CASO 2: Evento EN CURSO (Abierto) - Tiene fases
+        $eventoActual = Actividad::create([
+            'agenda_anual_id' => $agendaActual->id,
+            'nomenclatura_id' => $nomCompReg, // Competición Regional
+            'titulo' => 'Festival Deportivo Aniversario IMDEBRUZ',
+            'descripcion' => 'Evento que se está desarrollando esta misma semana.',
+            'fecha_inicio' => $hoy->copy()->subDays(2),
+            'fecha_fin' => $hoy->copy()->addDays(3),
             'requiere_asistencia' => true,
-        ])->disciplinas()->sync([$disciplinas[0], $disciplinas[1], $disciplinas[2]]);
+        ]);
+        $eventoActual->disciplinas()->sync([$disciplinas[0], $disciplinas[1], $disciplinas[2]]); 
 
-        // Actividad Administrativa
+        // Fase del evento en curso (Abierta también)
         Actividad::create([
-            'agenda_anual_id' => $agenda2025->id,
-            'nomenclatura_id' => $nomAdm,
-            'titulo' => 'Mantenimiento Mayor de Instalaciones',
-            'descripcion' => 'Cierre preventivo de la cancha techada para pintura y alumbrado.',
-            'fecha_inicio' => Carbon::create(2025, 1, 15),
-            'fecha_fin' => Carbon::create(2025, 1, 20),
+            'agenda_anual_id' => $agendaActual->id,
+            'actividad_padre_id' => $eventoActual->id,
+            'nomenclatura_id' => $nomCompReg,
+            'titulo' => 'Clasificatorias Regionales',
+            'fecha_inicio' => $hoy->copy()->subDays(2),
+            'fecha_fin' => $hoy->copy()->addDays(1),
+            'requiere_asistencia' => true,
+        ])->disciplinas()->sync([$disciplinas[0], $disciplinas[1]]);
+
+        // CASO 3: Evento FUTURO (Programado)
+        $eventoFuturo = Actividad::create([
+            'agenda_anual_id' => $agendaActual->id,
+            'nomenclatura_id' => $nomCompReg,
+            'titulo' => 'Copa Navidad ' . $anioActual,
+            'descripcion' => 'Aún no llega la fecha, nadie debería poder pasar asistencia.',
+            'fecha_inicio' => $hoy->copy()->addDays(60),
+            'fecha_fin' => $hoy->copy()->addDays(75),
+            'requiere_asistencia' => true,
+        ]);
+        $eventoFuturo->disciplinas()->sync(array_slice($disciplinas, 4, 3)); 
+
+        // CASO 4: Evento Formativo / Médico (SIN ASISTENCIA)
+        Actividad::create([
+            'agenda_anual_id' => $agendaActual->id,
+            'nomenclatura_id' => $nomMedRut, // Chequeo Médico
+            'titulo' => 'Jornada de Fisioterapia y Despistaje Deportivo',
+            'fecha_inicio' => $hoy->copy()->addDays(15),
+            'fecha_fin' => $hoy->copy()->addDays(15),
             'requiere_asistencia' => false,
         ]);
 
-
         // ==========================================
-        // AGENDA 2026 (PUBLICADA - AÑO ACTUAL)
+        // AGENDA PRÓXIMO AÑO (BORRADOR)
         // ==========================================
-        $agenda2026 = AgendaAnual::create(['anio' => 2026, 'estatus' => 'Publicada']);
-
-        // Evento 1
-        $taller26 = Actividad::create([
-            'agenda_anual_id' => $agenda2026->id,
-            'nomenclatura_id' => $nomFor,
-            'titulo' => 'Taller de Psicología Deportiva',
-            'descripcion' => 'Taller obligatorio para entrenadores del instituto.',
-            'fecha_inicio' => Carbon::create(2026, 7, 12),
-            'fecha_fin' => Carbon::create(2026, 7, 12),
-            'requiere_asistencia' => false,
-        ]);
-
-        // Evento 2: Torneo de Artes Marciales
-        $torneo26 = Actividad::create([
-            'agenda_anual_id' => $agenda2026->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Campeonato Regional de Kárate Do',
-            'fecha_inicio' => Carbon::create(2026, 8, 15),
-            'fecha_fin' => Carbon::create(2026, 8, 16),
-            'requiere_asistencia' => true,
-        ]);
-        if(isset($disciplinas[4])) {
-            $torneo26->disciplinas()->sync([$disciplinas[4]]); // Kárate
-        }
-
-        // Evento 3: Copa Navidad
-        $copaNavidad = Actividad::create([
-            'agenda_anual_id' => $agenda2026->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Copa Navidad IMDEBRUZ 2026',
-            'fecha_inicio' => Carbon::create(2026, 12, 1),
-            'fecha_fin' => Carbon::create(2026, 12, 20),
-            'requiere_asistencia' => true,
-        ]);
-        $copaNavidad->disciplinas()->sync([$disciplinas[0]]); // Solo Fútbol
+        $anioProximo = $hoy->year + 1;
+        $agendaBorrador = AgendaAnual::firstOrCreate(['anio' => $anioProximo], ['estatus' => 'Borrador']);
 
         Actividad::create([
-            'agenda_anual_id' => $agenda2026->id,
-            'actividad_padre_id' => $copaNavidad->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Inauguración y Sorteo',
-            'fecha_inicio' => Carbon::create(2026, 12, 1),
-            'fecha_fin' => Carbon::create(2026, 12, 1),
-            'requiere_asistencia' => false,
-        ]);
-
-
-        // ==========================================
-        // AGENDA 2027 (BORRADOR)
-        // ==========================================
-        $agenda2027 = AgendaAnual::create(['anio' => 2027, 'estatus' => 'Borrador']);
-
-        Actividad::create([
-            'agenda_anual_id' => $agenda2027->id,
-            'nomenclatura_id' => $nomAdm,
+            'agenda_anual_id' => $agendaBorrador->id,
+            'nomenclatura_id' => $nomLogReu, // Reunión Logística
             'titulo' => 'Asamblea Anual de Planificación',
-            'fecha_inicio' => Carbon::create(2027, 1, 10),
-            'fecha_fin' => Carbon::create(2027, 1, 10),
+            'fecha_inicio' => Carbon::create($anioProximo, 1, 10),
+            'fecha_fin' => Carbon::create($anioProximo, 1, 10),
             'requiere_asistencia' => false,
         ]);
-
-        Actividad::create([
-            'agenda_anual_id' => $agenda2027->id,
-            'nomenclatura_id' => $nomDep,
-            'titulo' => 'Liga Estadal de Atletismo',
-            'fecha_inicio' => Carbon::create(2027, 4, 5),
-            'fecha_fin' => Carbon::create(2027, 4, 30),
-            'requiere_asistencia' => true,
-        ])->disciplinas()->sync([$disciplinas[3] ?? $disciplinas[0]]);
     }
 }
