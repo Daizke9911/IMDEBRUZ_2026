@@ -108,7 +108,9 @@
     <table class="header-table">
         <tr>
             <td width="20%">
-                <div style="font-weight: bold; font-size: 12px;">BRUZUAL<br>ALCALDIA BOLIVARIANA</div>
+                <div style="font-weight: bold; font-size: 16px; text-align: center;">
+                    <img src="{{ public_path('img/logo_alcaldia_bruzual.jpg') }}" alt="IMDEBRUZ" style="max-width: 140px; max-height: 120px;">
+                </div>
             </td>
             <td width="60%" class="header-text">
                 <h3>ALCALDIA BOLIVARIANA DEL MUNICIPIO BRUZUAL</h3>
@@ -116,7 +118,9 @@
                 <p>CHIVACOA EDO- YARACUY</p>
             </td>
             <td width="20%">
-                <div style="font-weight: bold; font-size: 16px;">IMDEBRUZ</div>
+                <div style="font-weight: bold; font-size: 16px; text-align: center;">
+                    <img src="{{ public_path('img/imdebruz_logo_original.png') }}" alt="IMDEBRUZ" style="max-width: 140px; max-height: 120px;">
+                </div>
             </td>
         </tr>
     </table>
