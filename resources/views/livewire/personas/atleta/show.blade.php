@@ -16,7 +16,7 @@
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
         
-        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 relative">
+        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col lg:flex-row items-center lg:items-start space-y-4 lg:space-y-0 lg:space-x-6 relative">
             
             <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white">
                 @if ($atleta->foto_perfil)
@@ -28,10 +28,10 @@
                 @endif
             </div>
 
-            <div class="text-center md:text-left flex-1 mt-2">
+            <div class="text-center lg:text-left flex-1 mt-2">
                 <h1 class="text-3xl font-bold text-gray-900">{{ $atleta->nombre }} {{ $atleta->apellido }}</h1>
                 
-                <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <div class="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-2">
                     
                     {{-- MÚLTIPLES DISCIPLINAS --}}
                     @forelse($atleta->atleta->disciplinas as $disciplina)
@@ -69,9 +69,20 @@
                 </div>
             </div>
             
-            <div class="absolute top-6 right-6">
+            <div class="absolute top-6 right-6 flex items-center space-x-2">
+                {{-- BOTÓN IMPRIMIR EXPEDIENTE --}}
+                <button wire:click="generarFichaAtleta" wire:loading.attr="disabled" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm lg:flex">
+                    <span wire:loading.remove wire:target="generarFichaAtleta" class="flex items-center">
+                        <i class='bx bxs-file-pdf lg:mr-2'></i> <p class="hidden lg:inline">Imprimir Expediente</p>
+                    </span>
+                    <span wire:loading wire:target="generarFichaAtleta" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin lg:mr-2'></i> <p class="hidden lg:inline">Generando...</p>
+                    </span>
+                </button>
+
+                {{-- BOTÓN EDITAR PERFIL --}}
                 <button wire:click="$dispatch('editar-atleta', { id: {{ $atleta->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
-                    <i class='bx bx-edit mr-2'></i> Editar Expediente
+                    <i class='bx bx-edit lg:mr-2'></i> <span class="hidden lg:inline">Editar Perfil</span>
                 </button>
             </div>
         </div>
@@ -165,7 +176,7 @@
                         <i class='bx bx-run mr-2 text-teal-600 text-xl'></i> Entorno Deportivo
                     </h3>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                         
                         {{-- CLUB / ESCUELA (CORREGIDO PARA MANY-TO-MANY) --}}
                         <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl flex items-center justify-between transition-all hover:shadow-sm">
@@ -231,8 +242,8 @@
                     <h3 class="text-base font-bold text-slate-800 border-b border-gray-200 pb-2 mb-4 flex items-center">
                         <i class='bx bxs-graduation mr-2 text-teal-600 text-xl'></i> Vida Académica
                     </h3>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
-                        <div class="col-span-2 md:col-span-4">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
+                        <div class="col-span-2 lg:col-span-4">
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Institución</span>
                             <div class="text-gray-900 font-medium">{{ $atleta->atleta->academia->nombre_institucion ?? 'No registrada' }}</div>
                         </div>
@@ -302,7 +313,7 @@
 
                     {{-- Socioeconómico --}}
                     @if($atleta->atleta->socioeconomico)
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
                             <div>
                                 <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Hermanos</span>
                                 <div class="text-gray-900 font-medium">{{ $atleta->atleta->socioeconomico->numero_hermanos }}</div>

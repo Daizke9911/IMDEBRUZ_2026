@@ -1,3 +1,4 @@
+{{-- resources/views/pdf/verificacionClubesPDFIndividual.blade.php --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,22 +11,6 @@
             color: #000;
             margin: 20px;
         }
-        /* CABECERA CON LOGOS */
-        .header-table {
-            width: 100%;
-            margin-bottom: 30px;
-        }
-        .header-table td {
-            vertical-align: middle;
-            text-align: center;
-        }
-        .header-text h3, .header-text h4, .header-text p {
-            margin: 5px 0;
-            font-weight: bold;
-        }
-        .header-text h3 { font-size: 16px; text-transform: uppercase; }
-        .header-text h4 { font-size: 14px; }
-        .header-text p { font-size: 14px; }
 
         /* TABLA DE TÍTULO */
         .title-table {
@@ -104,26 +89,8 @@
 </head>
 <body>
 
-    {{-- CABECERA INSTITUCIONAL --}}
-    <table class="header-table">
-        <tr>
-            <td width="20%">
-                <div style="font-weight: bold; font-size: 16px; text-align: center;">
-                    <img src="{{ public_path('img/logo_alcaldia_bruzual.jpg') }}" alt="IMDEBRUZ" style="max-width: 140px; max-height: 120px;">
-                </div>
-            </td>
-            <td width="60%" class="header-text">
-                <h3>ALCALDIA BOLIVARIANA DEL MUNICIPIO BRUZUAL</h3>
-                <h4>INSTITUTO MUNICIPAL DE DEPORTE</h4>
-                <p>CHIVACOA EDO- YARACUY</p>
-            </td>
-            <td width="20%">
-                <div style="font-weight: bold; font-size: 16px; text-align: center;">
-                    <img src="{{ public_path('img/imdebruz_logo_original.png') }}" alt="IMDEBRUZ" style="max-width: 140px; max-height: 120px;">
-                </div>
-            </td>
-        </tr>
-    </table>
+    {{-- CABECERA INSTITUCIONAL REUTILIZABLE --}}
+    <x-pdf.header />
 
     {{-- TÍTULO --}}
     <table class="title-table">
@@ -165,11 +132,11 @@
         <strong>OBSERVACIONES:</strong>
         <div style="margin-top: 5px;">
             @php
-                // Separar el texto de observaciones en líneas (si es muy largo, se ajusta)
+                // Separar el texto de observaciones en líneas
                 $observacionText = $acta->observaciones ?? '';
                 $lineas = explode("\n", $observacionText);
                 $numLineas = count($lineas);
-                // Aseguramos un mínimo de 4 líneas en total para que haya espacio suficiente
+                // Mínimo de 4 líneas
                 $lineasNecesarias = max(4, $numLineas);
             @endphp
 

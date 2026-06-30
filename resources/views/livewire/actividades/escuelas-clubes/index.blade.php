@@ -1,5 +1,6 @@
 <div x-data="{ showHelp: false }">
 
+ {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Instituciones y Clubes</h2>
@@ -7,51 +8,66 @@
         </div>
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            
-            <div class="p-0 lg:p-4 lg:border-b border-gray-200 w-full sm:w-auto">
-                <div class="flex items-center space-x-2 w-full">
-                    <div class="flex-1 w-full relative max-w-lg">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class='bx bx-search text-slate-400'></i>
-                        </div>
-                        <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" placeholder="Buscar por nombre, RIF, tipo o sector...">
-                    </div>
-                    <div wire:loading wire:target="search" class="text-teal-600 px-2">
-                        <i class='bx bx-loader-alt animate-spin text-xl'></i>
-                    </div>
-                    @if($search)
-                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors">
-                            <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
-                        </button>
-                    @endif
-                </div>
-            </div>
-
             <div class="flex items-center gap-2">
+                {{-- BOTÓN REPORTE PDF --}}
+                <button wire:click="generarReporte" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                    <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Reporte</span>
+                    </span>
+                    <span wire:loading wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                    </span>
+                </button>
 
-                <a href="{{ route('actividades.escuelas.create') }}" wire:navigate class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-bold flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto text-sm">
+                {{-- BOTÓN NUEVA INSTITUCIÓN --}}
+                <a href="{{ route('actividades.escuelas.create') }}" wire:navigate class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
                     <i class='bx bx-plus-circle text-xl mr-2'></i>
-                    <span class="whitespace-nowrap">Nueva Institución</span>
+                    <span class="whitespace-nowrap max-md:hidden">Nueva Institución</span>
                 </a>
+
                 {{-- BOTÓN DE AYUDA --}}
                 <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
-                    <i class='bx bx-info-circle text-xl'></i>
+                    <i class='bx bx-info-circle text-xl p-1'></i>
                 </button>
             </div>
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-6 border border-gray-200 shadow-sm">
-        <a href="{{ route('actividades.escuelas.index') }}" wire:navigate 
+    {{-- FILA INFERIOR: PESTAÑAS (PILLS) Y BUSCADOR --}}
+    <div class="block lg:flex justify-between">
+        
+        {{-- PESTAÑAS --}}
+        <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
+            <a href="{{ route('actividades.escuelas.index') }}" wire:navigate 
             class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
             :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-            <i class='bx bx-group mr-2 text-lg'></i> Escuelas y Clubes
-        </a>
-        
-        <a href="{{ route('actividades.escuelas.estadisticas') }}" wire:navigate 
+                <i class='bx bx-group mr-2 text-lg'></i> Escuelas y Clubes
+            </a>
+            
+            <a href="{{ route('actividades.escuelas.estadisticas') }}" wire:navigate 
             class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
-        </a>
+                <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
+            </a>
+        </div>
+        
+        {{-- BUSCADOR --}}
+        <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
+            <div class="flex items-center space-x-2 w-full">
+                <div class="flex-1 w-full relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class='bx bx-search text-gray-400'></i>
+                    </div>
+                    <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, RIF, tipo...">
+                </div>
+                @if($search)
+                    <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                    </button>
+                @endif
+            </div>
+        </div>
     </div>
 
     <x-tabla>

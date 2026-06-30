@@ -7,52 +7,68 @@
         </div>
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div class="p-0 lg:p-4 lg:border-b border-gray-200 w-full sm:w-auto">
-                <div class="flex items-center space-x-2 w-full">
-                    <div class="flex-1 w-full relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class='bx bx-search text-gray-400'></i>
-                        </div>
-                        <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, cédula...">
-                    </div>
-                    @if($search)
-                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                            <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
-                        </button>
-                    @endif
-                </div>
-            </div>
+
             <div class="flex items-center gap-2">
+                {{-- BOTÓN REPORTE PDF --}}
+                <button wire:click="generarReporte" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                    <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Reporte</span>
+                    </span>
+                    <span wire:loading wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                    </span>
+                </button>
+
                 {{-- BOTÓN NUEVO --}}
                 <a href="{{ route('personas.trabajadores.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
                     <i class='bx bx-plus text-xl mr-2'></i>
-                    <span class="whitespace-nowrap">Nuevo Trabajador</span>
+                    <span class="whitespace-nowrap max-md:hidden">Nuevo Trabajador</span>
                 </a>
 
                 {{-- BOTÓN DE AYUDA --}}
                 <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
-                    <i class='bx bx-info-circle text-xl'></i>
+                    <i class='bx bx-info-circle text-xl p-1'></i>
                 </button>
             </div>
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-6 border border-gray-200 shadow-sm">
-        <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
-        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-            <i class='bx bx-group mr-2 text-lg'></i> Trabajadores
-        </a>
+    <div class="block lg:flex justify-between">
+        <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
+            <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
+            :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
+                <i class='bx bx-group mr-2 text-lg'></i> Trabajadores
+            </a>
+            
+            <a href="{{ route('personas.trabajadores.cargos.index') }}" wire:navigate 
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+                <i class='bx bx-briefcase mr-2 text-lg opacity-70'></i> Cargos
+            </a>
+            
+            <a href="{{ route('personas.trabajadores.estadisticas') }}" wire:navigate 
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+                <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
+            </a>
+        </div>
         
-        <a href="{{ route('personas.trabajadores.cargos.index') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-briefcase mr-2 text-lg opacity-70'></i> Cargos
-        </a>
-        
-        <a href="{{ route('personas.trabajadores.estadisticas') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
-        </a>
+        <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
+            <div class="flex items-center space-x-2 w-full">
+                <div class="flex-1 w-full relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class='bx bx-search text-gray-400'></i>
+                    </div>
+                    <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, cédula...">
+                </div>
+                @if($search)
+                    <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                    </button>
+                @endif
+            </div>
+        </div>
     </div>
 
     <div class="block lg:hidden mb-4">

@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Actividad;
 use Livewire\Attributes\On;
 use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ShowActividad extends Component
 {
@@ -65,6 +66,26 @@ class ShowActividad extends Component
                 $this->porcentajeGlobal = 0;
             }
         }
+    }
+
+    public function exportarPDF()
+    {
+        $data = [
+            'actividad' => $this->actividad,
+            'porcentajeGlobal' => $this->porcentajeGlobal,
+            'totalAtletasPresentes' => $this->totalAtletasPresentes,
+            'totalExternos' => $this->totalExternos,
+            'estadoAsistencia' => $this->estadoAsistencia,
+        ];
+
+        $pdf = Pdf::loadView('pdf.actividadCompletaPDF', $data)
+                  ->setPaper('letter', 'portrait');
+
+        $nombreArchivo = 'Planificacion_' . preg_replace('/[^A-Za-z0-9\-]/', '_', $this->actividad->titulo) . '.pdf';
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, $nombreArchivo);
     }
 
     public function render()

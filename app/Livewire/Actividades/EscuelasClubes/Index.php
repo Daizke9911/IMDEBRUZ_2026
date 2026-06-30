@@ -67,6 +67,44 @@ class Index extends Component
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Institución eliminada correctamente.');
     }
 
+    public function generarReporte()
+    {
+        $query = EscuelasClubes::with([
+                'tipoOrganizacion',
+                'naturalezaJuridica',
+                'encargado.persona',
+                'instalacion'
+            ])
+            ->withCount('atletas');
+
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(identificador_legal) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereHas('tipoOrganizacion', function ($subq) use ($termino) {
+                      $subq->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                  })
+                  ->orWhereHas('naturalezaJuridica', function ($subq) use ($termino) {
+                      $subq->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
+
+        $query->orderBy($this->sortField, $this->sortDirection);
+
+        $escuelas = $query->get();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.escuelasClubesPDFGeneral', [
+            'escuelas' => $escuelas,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Directorio_Instituciones_' . now()->format('d_m_Y') . '.pdf');
+    }
+
     public function render()
     {
         $escuelas = EscuelasClubes::with([

@@ -16,7 +16,7 @@
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         
-        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+        <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col lg:flex-row items-center lg:items-start space-y-4 lg:space-y-0 lg:space-x-6">
             
             <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white">
                 @if ($trabajador->foto_perfil)
@@ -28,9 +28,9 @@
                 @endif
             </div>
 
-            <div class="text-center md:text-left flex-1 mt-2">
+            <div class="text-center lg:text-left flex-1 mt-2">
                 <h1 class="text-3xl font-bold text-gray-900">{{ $trabajador->nombre }} {{ $trabajador->apellido }}</h1>
-                <div class="mt-2 flex items-center justify-center md:justify-start space-x-3">
+                <div class="mt-2 flex items-center justify-center lg:justify-start space-x-3">
                     <span class="px-3 py-1 bg-teal-100 text-teal-800 text-xs font-semibold rounded-full uppercase tracking-wider">
                         {{$trabajador->trabajador->cargo->nombre_cargo   ?? 'Cargo no asignado'}}
                     </span>
@@ -57,7 +57,16 @@
                 </div> 
             </div>
             
-            <div>
+            <div class="flex items-center space-x-2 mt-4 lg:mt-0">
+                <button wire:click="generarFichaTrabajador" wire:loading.attr="disabled" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
+                    <span wire:loading.remove wire:target="generarFichaTrabajador" class="flex items-center">
+                        <i class='bx bxs-file-pdf mr-2'></i> Imprimir Ficha
+                    </span>
+                    <span wire:loading wire:target="generarFichaTrabajador" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin mr-2'></i> Generando...
+                    </span>
+                </button>
+
                 <button wire:click="$dispatch('editar-trabajador', { id: {{ $trabajador->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
                     <i class='bx bx-edit mr-2'></i> Editar Perfil
                 </button>
@@ -67,7 +76,7 @@
         <div class="p-8">
             <h3 class="text-lg font-semibold text-gray-800 border-b border-gray-100 pb-3 mb-5">Información Personal</h3>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-cols-3 gap-6">
                 
                 <div>
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Correo Electrónico</span>
@@ -105,7 +114,7 @@
                     </div>
                 </div>
 
-                <div class="md:col-span-2">
+                <div class="lg:col-span-2">
                     <span class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Dirección de Domicilio</span>
                     <div class="text-gray-900 font-medium flex items-start">
                         <i class='bx bx-map text-gray-400 mr-2 text-lg mt-0.5'></i>

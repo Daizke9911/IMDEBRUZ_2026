@@ -1,22 +1,26 @@
 <div class="max-w-7xl mx-auto">
     
-    {{-- BOTONERA SUPERIOR --}}
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    {{-- CABECERA GLOBAL CON BOTÓN VOLVER --}}
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Expediente Institucional</h2>
+            <p class="text-sm text-gray-500 mt-1">Visión global de la escuela, club u organización deportiva.</p>
+        </div>
         @if($urlOriginal && $urlOriginal !== url()->current())
             <button wire:click="volver" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
                 <i class='bx bx-arrow-back mr-2 text-lg'></i>
                 Volver
             </button>
-        @endif
-        <div class="flex space-x-3">
-            <button type="button" x-data @click="$dispatch('editar-escuela', { id: {{ $escuela->id }} })" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg font-bold transition flex items-center shadow-sm text-sm">
-                <i class='bx bx-edit-alt mr-2'></i> Editar Institución
+        @else
+            <button x-data @click="window.history.length > 2 ? window.history.back() : Livewire.navigate('{{ route('dashboard') }}')" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <i class='bx bx-arrow-back mr-2 text-lg'></i>
+                Volver
             </button>
-        </div>
+        @endif
     </div>
 
-    {{-- CABECERA DEL PERFIL --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+    {{-- CABECERA DEL PERFIL DE LA INSTITUCIÓN --}}
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6 relative">
         <div class="bg-gradient-to-r from-slate-800 to-slate-700 h-32 w-full"></div>
         <div class="px-6 sm:px-10 pb-8">
             <div class="relative flex justify-between items-end -mt-12 mb-4">
@@ -27,10 +31,25 @@
                         <i class='bx bx-buildings text-5xl text-slate-300'></i>
                     @endif
                 </div>
-                <div class="flex items-center space-x-2">
-                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 flex items-center">
+                
+                {{-- NUEVA BOTONERA (IGUAL A ATLETAS/ENTRENADORES) --}}
+                <div class="absolute top-16 right-0 flex flex-row items-end lg:items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-2 rounded-lg border border-emerald-200 flex items-center shadow-sm">
                         <i class='bx bx-check-circle mr-1'></i> {{ strtoupper($escuela->estatus) }}
                     </span>
+                    
+                    <button wire:click="generarFichaInstitucion" wire:loading.attr="disabled" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm lg:flex">
+                        <span wire:loading.remove wire:target="generarFichaInstitucion" class="flex items-center">
+                            <i class='bx bxs-file-pdf lg:mr-2'></i> <p class="hidden lg:inline">Imprimir Expediente</p>
+                        </span>
+                        <span wire:loading wire:target="generarFichaInstitucion" class="flex items-center">
+                            <i class='bx bx-loader-alt animate-spin lg:mr-2'></i> <p class="hidden lg:inline">Generando...</p>
+                        </span>
+                    </button>
+
+                    <button type="button" x-data @click="$dispatch('editar-escuela', { id: {{ $escuela->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
+                        <i class='bx bx-edit lg:mr-2'></i> <span class="hidden lg:inline">Editar Institución</span>
+                    </button>
                 </div>
             </div>
 
@@ -38,7 +57,7 @@
                 <h1 class="text-3xl font-bold text-slate-900">{{ $escuela->nombre_escuela }}</h1>
                 <div class="mt-2 flex flex-wrap gap-2">
                     {{-- Tipo de Organización --}}
-                    <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 flex items-center">
                         <i class='bx bx-category mr-1'></i> {{ $escuela->tipoOrganizacion->nombre ?? 'No definido' }}
                     </span>
                     
@@ -46,37 +65,37 @@
                     @if($escuela->naturalezaJuridica)
                         @php $sector = strtolower($escuela->naturalezaJuridica->nombre); @endphp
                         @if($sector === 'público' || $sector === 'publico')
-                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 flex items-center">
                                 <i class='bx bx-building-house mr-1'></i> Sector Público
                             </span>
                         @elseif($sector === 'privado')
-                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center">
                                 <i class='bx bx-building mr-1'></i> Sector Privado
                             </span>
                         @else
-                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="px-3 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 flex items-center">
                                 <i class='bx bx-buildings mr-1'></i> Mixto / Otro
                             </span>
                         @endif
                     @else
-                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200 flex items-center">
                             <i class='bx bx-question-mark mr-1'></i> Sector no definido
                         </span>
                     @endif
 
                     {{-- Club Legal --}}
                     @if($escuela->club_legal == '1')
-                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center">
                             <i class='bx bx-check-shield mr-1'></i> Personalidad Jurídica
                         </span>
                     @else
-                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                        <span class="px-3 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-500 border border-gray-200 flex items-center">
                             <i class='bx bx-file mr-1'></i> Sin registro legal
                         </span>
                     @endif
 
                     {{-- Atletas --}}
-                    <span class="px-3 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="px-3 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 flex items-center">
                         <i class='bx bx-group mr-1'></i> {{ $escuela->atletas_count }} Atletas Inscritos
                     </span>
                 </div>

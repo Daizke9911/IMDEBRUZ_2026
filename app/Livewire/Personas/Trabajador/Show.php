@@ -18,6 +18,45 @@ class Show extends Component
         $this->trabajadorId = $id;
     }
 
+    public function generarFichaTrabajador()
+    {
+        $trabajador = Persona::with([
+                'telefono.prefijo', 
+                'nacionalidad', 
+                'genero',
+                'trabajador.cargo',
+                'comunidad.parroquia',
+                'user' => function ($query) {
+                    $query->withTrashed();
+                }
+            ])
+            ->whereHas('trabajador') 
+            ->findOrFail($this->trabajadorId);
+
+        $telefonoPrincipal = $trabajador->telefono->first();
+        $telefono = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+            ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+            : 'No registrado';
+
+        $estatusCuenta = 'ACTIVA';
+        if ($trabajador->user === null) {
+            $estatusCuenta = 'SIN CUENTA DE USUARIO';
+        } elseif ($trabajador->user->trashed()) {
+            $estatusCuenta = 'ACCESO REVOCADO / SUSPENDIDO';
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.trabajadorPDFIndividual', [
+            'trabajador' => $trabajador,
+            'telefono' => $telefono,
+            'estatusCuenta' => $estatusCuenta,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Ficha_Personal_' . $trabajador->cedula . '.pdf');
+    }
+
     #[On('trabajador-actualizado')]
     public function render()
     {

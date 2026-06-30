@@ -57,9 +57,20 @@
                 </div>
             </div>
             
-            <div class="absolute top-6 right-6">
+            <div class="absolute top-6 right-6 flex items-center space-x-2">
+                {{-- BOTÓN IMPRIMIR FICHA --}}
+                <button wire:click="generarFichaTecnica" wire:loading.attr="disabled" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm md:flex">
+                    <span wire:loading.remove wire:target="generarFichaTecnica" class="flex items-center">
+                        <i class='bx bxs-file-pdf lg:mr-2'></i> <p class="hidden lg:inline">Imprimir Ficha</p>
+                    </span>
+                    <span wire:loading wire:target="generarFichaTecnica" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin lg:mr-2'></i>  <p class="hidden lg:inline">Generando...</p>
+                    </span>
+                </button>
+
+                {{-- BOTÓN EDITAR PERFIL --}}
                 <button wire:click="$dispatch('editar-entrenador', { id: {{ $entrenador->id }} })" class="bg-teal-50 text-teal-600 border border-teal-200 hover:bg-teal-100 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center shadow-sm">
-                    <i class='bx bx-edit mr-2'></i> Editar Perfil
+                    <i class='bx bx-edit lg:mr-2'></i> <span class="hidden lg:inline">Editar Perfil</span>
                 </button>
             </div>
         </div>

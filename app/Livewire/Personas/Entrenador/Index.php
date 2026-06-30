@@ -231,6 +231,89 @@ class Index extends Component
         }
     }
 
+    public function generarReporte()
+    {
+        $query = Persona::with([
+                'telefono.prefijo', 
+                'nacionalidad', 
+                'genero', 
+                'comunidad',
+                'entrenador.disciplina', 
+                'user' => function ($query) {
+                    $query->withTrashed(); 
+                }
+            ])
+            ->has('entrenador');
+
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) use ($termino) {
+                      $disciplinaQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
+
+        if ($this->sortField === 'disciplina') {
+            $query->orderBy(
+                \App\Models\Disciplina::select('nombre_disciplina')
+                    ->join('entrenadors', 'disciplinas.id', '=', 'entrenadors.disciplina_id')
+                    ->whereColumn('entrenadors.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } elseif ($this->sortField === 'telefono') {
+            $query->orderBy(
+                \App\Models\Telefono::select('numero')
+                    ->whereColumn('telefonos.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
+        }
+
+        $entrenadores = $query->get();
+
+        $entrenadores->transform(function ($persona) {
+            $user = $persona->user;
+            
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('entrenador');
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole('entrenador') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
+
+            $telefonoPrincipal = $persona->telefono->first();
+            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+                : 'No registrado';
+                
+            return $persona;
+        });
+
+        if ($this->filtroEstatus !== '') {
+            $entrenadores = $entrenadores->filter(function ($persona) {
+                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+                return true;
+            });
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.entrenadorPDFGeneral', [
+            'entrenadores' => $entrenadores,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Directorio_Entrenadores_' . now()->format('d_m_Y') . '.pdf');
+    }
+
     public function render()
     {
         $query = Persona::with([

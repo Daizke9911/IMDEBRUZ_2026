@@ -364,6 +364,88 @@ class Index extends Component
         }
     }
 
+    public function generarReporte()
+    {
+        $query = Persona::with([
+                'telefono.prefijo', 
+                'nacionalidad', 
+                'genero', 
+                'trabajador.cargo',
+                'user' => function ($q) {
+                    $q->withTrashed();
+                }
+            ])
+            ->has('trabajador');
+
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
+                      $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
+
+        if ($this->sortField === 'cargo') {
+            $query->orderBy(
+                Cargo::select('nombre_cargo')
+                    ->join('trabajadores', 'cargos.id', '=', 'trabajadores.cargo_id')
+                    ->whereColumn('trabajadores.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } elseif ($this->sortField === 'telefono') {
+            $query->orderBy(
+                \App\Models\Telefono::select('numero')
+                    ->whereColumn('telefonos.persona_id', 'personas.id')
+                    ->limit(1),
+                $this->sortDirection
+            );
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
+        }
+
+        $trabajadores = $query->get(); 
+    
+        $trabajadores->transform(function ($persona) {
+            $user = $persona->user;
+            
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole(['administrador', 'super_administrador']);
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
+            
+            $telefonoPrincipal = $persona->telefono->first();
+            $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+                ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+                : 'No registrado';
+
+            return $persona;
+        });
+
+        if ($this->filtroEstatus !== '') {
+            $trabajadores = $trabajadores->filter(function ($persona) {
+                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+                return true;
+            });
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.trabajadorPDFGeneral', [
+            'trabajadores' => $trabajadores,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Directorio_Trabajadores_' . now()->format('d_m_Y') . '.pdf');
+    }
+
     public function render()
     {
         $query = Persona::with([

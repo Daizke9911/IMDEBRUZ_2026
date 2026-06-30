@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\AgendaAnual;
 use App\Models\Actividad;
 use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class Calendario extends Component
 {
@@ -157,6 +158,23 @@ class Calendario extends Component
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Agenda Anual Clonada');
         return redirect()->route('agenda-deportiva.agenda-anual.index'); 
+    }
+
+    public function exportarPDF()
+    {
+        $data = [
+            'agenda' => $this->agenda,
+            'actividades' => $this->actividades, 
+        ];
+
+        $pdf = Pdf::loadView('pdf.agendaAnualPDF', $data)
+                  ->setPaper('letter', 'portrait');
+
+        $nombreArchivo = 'Planificacion_Anual_' . $this->agenda->anio . '.pdf';
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, $nombreArchivo);
     }
 
     public function render()

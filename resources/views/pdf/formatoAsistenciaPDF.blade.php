@@ -12,34 +12,6 @@
             padding: 0;
         }
 
-        /* Encabezado con Tablas para garantizar alineación en DomPDF */
-        .header-table {
-            width: 100%;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .header-table td {
-            vertical-align: middle;
-        }
-        .logo-cell {
-            width: 20%;
-        }
-        .logo {
-            max-width: 80px;
-            max-height: 80px;
-        }
-        .title-cell {
-            width: 60%;
-            font-weight: bold;
-            line-height: 1.2;
-        }
-        .title-cell h3, .title-cell h4, .title-cell h5 {
-            margin: 3px 0;
-        }
-        .text-xl { font-size: 16px; }
-        .text-lg { font-size: 14px; }
-        .text-md { font-size: 12px; }
-
         /* Información del Evento */
         .info-evento {
             text-align: center;
@@ -88,21 +60,8 @@
 </head>
 <body>
 
-    <table class="header-table">
-        <tr>
-            <td class="logo-cell">
-                {{-- <img src="{{ public_path('img/logo-alcaldia.png') }}" class="logo"> --}}
-            </td>
-            <td class="title-cell">
-                <h3 class="text-xl">ALCALDÍA BOLIVARIANA DEL MUNICIPIO BRUZUAL</h3>
-                <h4 class="text-lg">INSTITUTO MUNICIPAL DE DEPORTE IMDEBRUZ</h4>
-                <h5 class="text-md">CHIVACOA EDO - YARACUY</h5>
-            </td>
-            <td class="logo-cell">
-                {{-- <img src="{{ public_path('img/logo-imdebruz.png') }}" class="logo"> --}}
-            </td>
-        </tr>
-    </table>
+    {{-- MEMBRETE INSTITUCIONAL REUTILIZABLE --}}
+    <x-pdf.header />
 
     <div class="info-evento">
         <h3 style="margin-bottom: 5px; font-size: 18px;">PLANILLA DE CONTROL Y REGISTRO</h3>
@@ -141,8 +100,7 @@
                     <td>
                         @if(in_array(strtolower(trim($nombre_columna)), ['asistencia', 'estatus', 'estado']))
                             <strong>{{ mb_strtoupper($registro['estatus_asistencia']) }}</strong>
-                        @else
-                            @endif
+                        @endif
                     </td>
                 </tr>
             @empty

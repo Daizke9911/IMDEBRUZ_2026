@@ -25,12 +25,27 @@
         <div class="bg-white rounded-xl shadow-xl transform transition-all sm:max-w-2xl w-full overflow-hidden">
             
             @if($actividad)
+                <!-- CABECERA DEL MODAL MODIFICADA -->
                 <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                         <i class='bx bx-info-circle text-blue-600 text-2xl'></i>
                         Detalles de la Actividad
                     </h3>
+                    
                     <div class="flex items-center gap-3">
+                        
+                        <!-- BOTÓN DE IMPRESIÓN (NUEVO) -->
+                        <button wire:click="exportarPDF" 
+                                wire:loading.attr="disabled"
+                                class="bg-indigo-600 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-700 transition shadow-sm disabled:bg-slate-400">
+                            <span wire:loading.remove wire:target="exportarPDF" class="flex items-center gap-1">
+                                <i class='bx bxs-file-pdf text-base'></i> Ficha Técnica
+                            </span>
+                            <span wire:loading wire:target="exportarPDF" class="flex items-center gap-1">
+                                <i class='bx bx-loader-alt animate-spin text-base'></i> Generando...
+                            </span>
+                        </button>
+
                         <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
                             ESC
                         </span>

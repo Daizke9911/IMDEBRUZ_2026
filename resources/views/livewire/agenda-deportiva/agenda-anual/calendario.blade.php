@@ -1,5 +1,5 @@
 <div class="pb-10" x-data="{ showHelp: false }">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
         <div>
             <button onclick="window.history.back()" class="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-semibold mb-2 transition-colors focus:outline-none">
                 <i class='bx bx-left-arrow-alt text-lg'></i> Volver a Agendas
@@ -17,10 +17,24 @@
                 {{ $agenda->estatus }}
             </span>
 
+            {{-- BOTÓN EXPORTAR AGENDA COMPLETA (NUEVO) --}}
+            <button wire:click="exportarPDF" 
+                    wire:loading.attr="disabled"
+                    class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors focus:outline-none disabled:bg-slate-400">
+                <span wire:loading.remove wire:target="exportarPDF" class="flex items-center gap-1">
+                    <i class='bx bxs-file-pdf text-xl text-red-400'></i>
+                    <span class="hidden lg:inline">Exportar Plan</span>
+                </span>
+                <span wire:loading wire:target="exportarPDF" class="flex items-center gap-1">
+                    <i class='bx bx-loader-alt animate-spin text-xl'></i>
+                    <span class="hidden lg:inline">Generando...</span>
+                </span>
+            </button>
+
             {{-- BOTÓN REUTILIZAR --}}
             <button wire:click="confirmarReutilizacion" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors focus:outline-none">
                 <i class='bx bx-copy-alt text-xl'></i>
-                <span class="hidden sm:inline">Clonar Plan</span>
+                <span class="hidden lg:inline">Clonar Plan</span>
             </button>
 
             {{-- BOTÓN DE AYUDA --}}
@@ -106,8 +120,8 @@
     </div>
 
     <!-- LÍNEA DE TIEMPO (TIMELINE) -->
-    <div class="mt-12 bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 border-b border-gray-100 pb-4 gap-4">
+    <div class="mt-12 bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-8 border-b border-gray-100 pb-4 gap-4">
             <div>
                 <h3 class="font-extrabold text-gray-800 text-xl flex items-center gap-2">
                     <i class='bx bx-list-ul text-blue-600'></i> Agenda Detallada
@@ -128,17 +142,17 @@
                 <p class="text-gray-500 font-medium text-sm mt-1">Aún no se han planificado eventos para esta agenda.</p>
             </div>
         @else
-            <div class="relative border-l-2 border-gray-200 ml-3 sm:ml-6 space-y-6 sm:space-y-8 pb-4">
+            <div class="relative border-l-2 border-gray-200 ml-3 lg:ml-6 space-y-6 lg:space-y-8 pb-4">
                 
                 @foreach($actividades as $act)
-                    <div class="relative pl-6 sm:pl-8 group">
+                    <div class="relative pl-6 lg:pl-8 group">
                         <div class="absolute -left-[11px] top-4 w-5 h-5 rounded-full border-4 border-white shadow-sm transition-transform duration-300 group-hover:scale-125 {{ $act->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
                         
-                        <div class="bg-white border {{ $act->padre ? 'border-sky-100 bg-sky-50/20' : 'border-gray-200 hover:border-blue-200' }} rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-4 sm:items-center">
+                        <div class="bg-white border {{ $act->padre ? 'border-sky-100 bg-sky-50/20' : 'border-gray-200 hover:border-blue-200' }} rounded-xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row gap-4 lg:items-center">
                             
-                            <div class="flex-shrink-0 flex flex-row sm:flex-col items-center sm:justify-center bg-gray-50 border border-gray-100 rounded-lg px-4 py-2 sm:w-24 sm:h-24 shadow-inner">
+                            <div class="flex-shrink-0 flex flex-row lg:flex-col items-center lg:justify-center bg-gray-50 border border-gray-100 rounded-lg px-4 py-2 lg:w-24 lg:h-24 shadow-inner">
                                 @if($act->fecha_inicio)
-                                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest sm:mb-1 mr-3 sm:mr-0">
+                                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest lg:mb-1 mr-3 lg:mr-0">
                                         {{ $act->fecha_inicio->translatedFormat('M') }}
                                     </span>
                                     <span class="text-3xl font-black {{ $act->padre ? 'text-sky-600' : 'text-blue-600' }} leading-none">
@@ -151,7 +165,7 @@
                             </div>
 
                             <div class="flex-grow">
-                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-2 mb-2">
                                     <div>
                                         @if($act->padre)
                                             <div class="text-[11px] font-bold text-sky-600 mb-1.5 flex items-center gap-1 uppercase tracking-wider">
@@ -165,7 +179,7 @@
                                     </div>
 
                                     <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
-                                            class="hidden sm:flex items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-blue-100">
+                                            class="hidden lg:flex items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-blue-100">
                                         <i class='bx bx-show text-lg'></i> Detalles
                                     </button>
                                 </div>
@@ -193,7 +207,7 @@
                                 </div>
                                 
                                 <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
-                                        class="sm:hidden mt-4 w-full flex justify-center items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-lg transition-colors border border-blue-100">
+                                        class="lg:hidden mt-4 w-full flex justify-center items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-lg transition-colors border border-blue-100">
                                     <i class='bx bx-show text-lg'></i> Ver Detalles
                                 </button>
                             </div>
@@ -220,12 +234,12 @@
              class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <div class="flex min-h-full items-end justify-center p-4 text-center lg:items-center lg:p-0">
                 
                 <div x-show="showHelp" 
-                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" x-transition:enter-end="opacity-100 translate-y-0 lg:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 lg:scale-100" x-transition:leave-end="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all lg:my-8 lg:w-full lg:max-w-2xl border border-gray-100">
                     
                     <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                         <div class="flex items-center gap-3">
@@ -236,7 +250,7 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                            <span class="hidden lg:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
                                 ESC
                             </span>
                             <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
@@ -306,12 +320,12 @@
              class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <div class="flex min-h-full items-end justify-center p-4 text-center lg:items-center lg:p-0">
                 
                 <div x-show="open" @click.away="open = false"
-                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-gray-100">
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" x-transition:enter-end="opacity-100 translate-y-0 lg:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 lg:scale-100" x-transition:leave-end="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all lg:my-8 lg:w-full lg:max-w-md border border-gray-100">
                     
                     <div class="bg-white px-6 py-6 border-b border-gray-100">
                         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-100 mb-4">
@@ -337,12 +351,12 @@
                         </div>
                     </div>
                     
-                    <div class="bg-gray-50 px-6 py-4 flex flex-col sm:flex-row-reverse gap-3 border-t border-gray-100">
-                        <button wire:click="reutilizarAgenda" type="button" class="w-full sm:w-auto inline-flex justify-center items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors">
+                    <div class="bg-gray-50 px-6 py-4 flex flex-col lg:flex-row-reverse gap-3 border-t border-gray-100">
+                        <button wire:click="reutilizarAgenda" type="button" class="w-full lg:w-auto inline-flex justify-center items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors">
                             <span wire:loading.remove wire:target="reutilizarAgenda">Clonar Agenda</span>
                             <span wire:loading wire:target="reutilizarAgenda"><i class='bx bx-loader-alt animate-spin mr-2'></i> Copiando...</span>
                         </button>
-                        <button @click="open = false" type="button" class="w-full sm:w-auto mt-3 sm:mt-0 inline-flex justify-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">
+                        <button @click="open = false" type="button" class="w-full lg:w-auto mt-3 lg:mt-0 inline-flex justify-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">
                             Cancelar
                         </button>
                     </div>

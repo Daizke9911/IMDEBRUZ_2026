@@ -250,6 +250,74 @@ class Index extends Component
         }
     }
 
+    public function generarReporte()
+    {
+        $query = Persona::with([
+                'nacionalidad', 
+                'atleta.disciplinas',
+                'comunidad',
+                'user' => function ($query) {
+                    $query->withTrashed();
+                }
+            ])
+            ->has('atleta');
+
+        if ($this->search) {
+            $termino = strtolower($this->search);
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('atleta.disciplinas', function ($dq) use ($termino) {
+                      $dq->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
+                  });
+            });
+        }
+
+        if ($this->sortField === 'edad') {
+            $query->orderBy('fecha_nacimiento', $this->sortDirection === 'asc' ? 'desc' : 'asc');
+        } elseif ($this->sortField === 'disciplinas') {
+            $query->orderBy('id', $this->sortDirection);
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
+        }
+
+        $atletas = $query->get();
+
+        $atletas->transform(function ($persona) {
+            $persona->edad = $persona->fecha_nacimiento ? \Carbon\Carbon::parse($persona->fecha_nacimiento)->age : 0;
+            $persona->es_mayor_12 = $persona->edad > 12;
+
+            $user = $persona->user;
+            
+            $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole('atleta');
+            $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
+            $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole('atleta') && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
+            $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
+
+            return $persona;
+        });
+
+        if ($this->filtroEstatus !== '') {
+            $atletas = $atletas->filter(function ($persona) {
+                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+                return true;
+            });
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.atletaPDFGeneral', [
+            'atletas' => $atletas,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Directorio_Atletas_' . now()->format('d_m_Y') . '.pdf');
+    }
+
     public function render()
     {
         $filtros = [

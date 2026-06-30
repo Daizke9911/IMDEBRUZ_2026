@@ -10,22 +10,6 @@
             color: #333;
             margin: -20px 0;
         }
-        
-        /* MEMBRETE (Basado en la imagen física) */
-        .header {
-            width: 100%;
-            text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #0f766e;
-            padding-bottom: 10px;
-        }
-        .header h3, .header h4, .header p {
-            margin: 3px 0;
-            color: #1e293b;
-        }
-        .header h3 { font-size: 16px; text-transform: uppercase; }
-        .header h4 { font-size: 14px; }
-        .header p { font-size: 12px; }
 
         /* TÍTULO DEL REPORTE */
         .report-title {
@@ -40,25 +24,25 @@
         }
 
         /* TABLA DE DATOS */
-        table {
+        .data-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 20px;
         }
-        th, td {
+        .data-table th, .data-table td {
             border: 1px solid #94a3b8;
             padding: 8px 10px;
             text-align: left;
         }
-        th {
+        .data-table th {
             background-color: #0f766e;
             color: #ffffff;
             font-weight: bold;
             text-transform: uppercase;
             font-size: 11px;
         }
-        td { font-size: 11px; }
-        tr:nth-child(even) { background-color: #f8fafc; }
+        .data-table td { font-size: 11px; }
+        .data-table tr:nth-child(even) { background-color: #f8fafc; }
 
         /* PIE DE PÁGINA */
         .footer {
@@ -76,12 +60,8 @@
 </head>
 <body>
 
-    {{-- MEMBRETE INSTITUCIONAL --}}
-    <div class="header">
-        <h3>Alcaldía Bolivariana del Municipio Bruzual</h3>
-        <h4>Instituto Municipal de Deporte (IMDEBRUZ)</h4>
-        <p>Chivacoa, Edo - Yaracuy</p>
-    </div>
+    {{-- MEMBRETE INSTITUCIONAL REUTILIZABLE --}}
+    <x-pdf.header />
 
     {{-- TÍTULO --}}
     <div class="report-title">
@@ -94,8 +74,8 @@
         <strong>Fecha de Emisión:</strong> {{ $fecha_reporte }}
     </div>
 
-    {{-- TABLA --}}
-    <table>
+    {{-- TABLA (Ahora con la clase data-table) --}}
+    <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 15%;">Fecha Visita</th>

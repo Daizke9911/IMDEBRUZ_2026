@@ -18,6 +18,49 @@ class Show extends Component
         $this->entrenadorId = $id;
     }
 
+    public function generarFichaTecnica()
+    {
+        $entrenador = Persona::with([
+                'telefono.prefijo', 
+                'nacionalidad', 
+                'genero',
+                'entrenador.disciplina',
+                'comunidad.parroquia',
+                'user' => function ($query) {
+                    $query->withTrashed();
+                }
+            ])
+            ->whereHas('entrenador') 
+            ->findOrFail($this->entrenadorId);
+
+        $relacionTelefono = $entrenador->telefono;
+        $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 
+            ? $relacionTelefono->first() 
+            : $relacionTelefono;
+
+        $telefono = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
+            ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
+            : 'No registrado';
+
+        $estatusCuenta = 'ACTIVA';
+        if ($entrenador->user === null) {
+            $estatusCuenta = 'SIN CUENTA DE USUARIO';
+        } elseif ($entrenador->user->trashed()) {
+            $estatusCuenta = 'ACCESO REVOCADO / SUSPENDIDO';
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.entrenadorPDFIndividual', [
+            'entrenador' => $entrenador,
+            'telefono' => $telefono,
+            'estatusCuenta' => $estatusCuenta,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Ficha_Tecnica_Entrenador_' . $entrenador->cedula . '.pdf');
+    }
+
     #[On('entrenador-actualizado')]
     public function render()
     {

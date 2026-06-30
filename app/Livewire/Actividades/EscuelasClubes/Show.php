@@ -17,7 +17,7 @@ class Show extends Component
     public $escuelaId;
     public $searchAtleta = '';
     public $disciplinaFiltro = '';
-    public $mostrarSoloNoCubiertas = false; // filtro adicional
+    public $mostrarSoloNoCubiertas = false;
     public $sortField = 'nombre';
     public $sortDirection = 'asc';
 
@@ -57,6 +57,30 @@ class Show extends Component
         $this->resetPage();
     }
 
+    public function generarFichaInstitucion()
+    {
+        $escuela = EscuelasClubes::with([
+            'tipoOrganizacion',
+            'naturalezaJuridica',
+            'instalacion.comunidad.parroquia',
+            'encargado.persona',
+            'disciplinas',
+            'entrenadores.persona',
+            'entrenadores.disciplina'
+        ])
+        ->withCount('atletas')
+        ->findOrFail($this->escuelaId);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.escuelasClubesPDFIndividual', [
+            'escuela' => $escuela,
+            'fecha_reporte' => now()->format('d/m/Y h:i A')
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Expediente_Institucion_' . str_replace(' ', '_', $escuela->nombre_escuela) . '.pdf');
+    }
+
     public function render()
     {
         $escuela = EscuelasClubes::with([
@@ -71,7 +95,6 @@ class Show extends Component
         ->withCount('atletas')
         ->findOrFail($this->escuelaId);
 
-        // Obtener IDs de disciplinas que el club imparte
         $disciplinasClub = $escuela->disciplinas->pluck('id')->toArray();
 
         $todasDisciplinas = Disciplina::orderBy('nombre_disciplina')->get();
@@ -104,12 +127,10 @@ class Show extends Component
                 return $atleta;
             });
 
-        // Ordenamiento en colección (porque los campos vienen de la relación persona)
         $atletas = $atletas->sortBy([
             [$this->sortField, $this->sortDirection]
         ]);
 
-        // Paginación manual (porque sortBy no es compatible con paginate)
         $atletas = new \Illuminate\Pagination\LengthAwarePaginator(
             $atletas->forPage(\Illuminate\Pagination\Paginator::resolveCurrentPage(), 10),
             $atletas->count(),
