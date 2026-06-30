@@ -9,6 +9,7 @@ use App\Models\Disciplina;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
+use App\Services\AgendaDeportiva\AgendaAnualService;
 
 class CreateActividad extends Component
 {
@@ -40,7 +41,7 @@ class CreateActividad extends Component
     public $busquedaDisciplina = '';
     public $disciplinasSeleccionadas = [];
 
-#[On('abrir-modal-crear-actividad')]
+    #[On('abrir-modal-crear-actividad')]
     public function abrirModal($agendaId, $actividadPadreId = null)
     {
         $this->agendaId = $agendaId;
@@ -87,7 +88,6 @@ class CreateActividad extends Component
         $this->disciplinasSeleccionadas = [];
     }
 
-    // Escucha el evento del modal de CreateDisciplinas
     #[On('disciplina-creada')]
     public function disciplinaCreada($id)
     {
@@ -109,7 +109,7 @@ class CreateActividad extends Component
         return Disciplina::whereIn('id', $this->disciplinasSeleccionadas)->get();
     }
 
-    public function save()
+    public function save(AgendaAnualService $servicio)
     {
         $this->validate();
 
@@ -128,20 +128,18 @@ class CreateActividad extends Component
             return;
         }
 
-        $actividad = Actividad::create([
+        $datosActividad = [
             'agenda_anual_id'     => $this->agendaId,
-            'actividad_padre_id'  => $this->actividad_padre_id, // Se guardará automáticamente el padre si lo hay
+            'actividad_padre_id'  => $this->actividad_padre_id, 
             'nomenclatura_id'     => $this->nomenclatura_id,
             'titulo'              => $this->titulo,
             'descripcion'         => $this->descripcion,
             'fecha_inicio'        => $this->fecha_inicio,
             'fecha_fin'           => $this->fecha_fin,
             'requiere_asistencia' => $this->requiere_asistencia,
-        ]);
+        ];
 
-        if ($this->requiere_asistencia) {
-            $actividad->disciplinas()->sync($this->disciplinasSeleccionadas);
-        }
+        $servicio->crearActividad($datosActividad, $this->disciplinasSeleccionadas);
 
         $this->open = false;
         $this->dispatch('actividad-creada');

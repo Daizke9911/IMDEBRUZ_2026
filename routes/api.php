@@ -1,11 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-//RUTAS PUBLICAS    
+//RUTAS PUBLICAS    //TAMBIEN SE PUEDE UTILIZAR PARA HACER PRUEBAS DE RUTA
 Route::prefix('v1')->group(function () {
     
     Route::post('/auth/login-movil', [AuthController::class, 'login']);
@@ -31,13 +32,18 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS PARA LOS ENTRENADORES
     Route::middleware(['role:entrenador'])->group(function () {
         //RUTAS PARA LOS ATLETAS
-        Route::get('atletas', [AtletaController::class, 'index']);
-        Route::get('atletas/{id}', [AtletaController::class, 'show']);
-        Route::post('/atletas', [AtletaController::class, 'store']);
-        Route::put('atletas/{id}', [AtletaController::class, 'update']);
-        Route::apiResource('atletas', AtletaController::class)->only(['destroy']);
-        Route::post('atletas/{id}/revocar-acceso', [AtletaController::class, 'revocarAcceso']);
-        Route::post('atletas/{id}/regenerar-acceso', [AtletaController::class, 'regenerarAcceso']);
+        Route::get('personas/atletas', [AtletaController::class, 'index']);
+        Route::get('personas/atletas/{id}', [AtletaController::class, 'show']);
+        Route::post('personas/atletas', [AtletaController::class, 'store']);
+        Route::put('personas/atletas/{id}', [AtletaController::class, 'update']);
+        Route::apiResource('personas/atletas', AtletaController::class)->only(['destroy']);
+        Route::post('personas/atletas/{id}/revocar-acceso', [AtletaController::class, 'revocarAcceso']);
+        Route::post('personas/atletas/{id}/regenerar-acceso', [AtletaController::class, 'regenerarAcceso']);
+
+        //RUTAS PARA AGENDA ANUAL
+        Route::get('agenda-deportiva/agenda-anual', [AgendaAnualController::class, 'index']);
+        Route::get('agenda-deportiva/agenda-anual/{id}/calendario', [AgendaAnualController::class, 'calendario']);
+        Route::get('agenda-deportiva/agenda-anual/actividades/{id}', [AgendaAnualController::class, 'showActividad']);
         
 
     });
@@ -54,6 +60,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
         Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store'])
             ->middleware('idempotent');
+
         
     });
 });

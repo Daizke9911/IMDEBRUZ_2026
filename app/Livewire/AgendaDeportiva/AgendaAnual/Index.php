@@ -4,8 +4,7 @@ namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\AgendaAnual;
-use App\Models\Actividad;
+use App\Services\AgendaDeportiva\AgendaAnualService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
 
@@ -23,10 +22,10 @@ class Index extends Component
 
     public $modalPublicarAgenda = false;
     
-    // Nuevas variables para reformular
     public $modalReformularAgenda = false;
     public $agendaAReformularId = null;
 
+    // --- MÉTODOS DE INTERFAZ (Sin BD) ---
     public function visualizarAgenda($id)
     {
         $this->agendaSeleccionadaId = $id;
@@ -37,9 +36,10 @@ class Index extends Component
         $this->agendaSeleccionadaId = null;
     }
 
-    public function editarAgenda($id)
+    // --- MÉTODOS DE BASE DE DATOS (Delegados al Servicio) ---
+    public function editarAgenda($id, AgendaAnualService $servicio)
     {
-        $agenda = AgendaAnual::find($id);
+        $agenda = $servicio->findAgenda($id);
 
         if ($agenda && $agenda->estatus === 'Publicada') {
             return; 
@@ -48,10 +48,9 @@ class Index extends Component
         $this->dispatch('abrir-modal-editar-agenda', agendaId: $id);
     }
 
-    // --- MÉTODOS PARA ELIMINAR AGENDA ---
-    public function confirmarEliminacionAgenda($id)
+    public function confirmarEliminacionAgenda($id, AgendaAnualService $servicio)
     {
-        $agenda = AgendaAnual::find($id);
+        $agenda = $servicio->findAgenda($id);
         
         if ($agenda && $agenda->estatus === 'Publicada') {
             return;
@@ -61,23 +60,14 @@ class Index extends Component
         $this->modalEliminarAgenda = true;
     }
 
-    public function eliminarAgendaConfirmada()
+    public function eliminarAgendaConfirmada(AgendaAnualService $servicio)
     {
-        $agenda = AgendaAnual::find($id);
-        
-        if ($agenda && $agenda->estatus === 'Publicada') {
-            return;
-        }
-        
         if ($this->agendaAEliminarId) {
-            $agenda = AgendaAnual::find($this->agendaAEliminarId);
             
-            if ($agenda) {
-                $agenda->actividades()->delete();
-                $agenda->delete();
-            }
+            // Le decimos al servicio que borre la agenda de la BD
+            $exito = $servicio->eliminarAgenda($this->agendaAEliminarId);
 
-            if ($this->agendaSeleccionadaId == $this->agendaAEliminarId) {
+            if ($exito && $this->agendaSeleccionadaId == $this->agendaAEliminarId) {
                 $this->cerrarVisualizacion();
             }
         }
@@ -86,21 +76,16 @@ class Index extends Component
         $this->agendaAEliminarId = null;
     }
 
-    // --- MÉTODOS PARA ELIMINAR ACTIVIDAD ---
     public function confirmarEliminacionActividad($id)
     {
         $this->actividadAEliminarId = $id;
         $this->modalEliminarActividad = true;
     }
 
-    public function eliminarActividadConfirmada()
+    public function eliminarActividadConfirmada(AgendaAnualService $servicio)
     {
         if ($this->actividadAEliminarId) {
-            $actividad = Actividad::find($this->actividadAEliminarId);
-            if ($actividad) {
-                $actividad->subActividades()->delete(); 
-                $actividad->delete();
-            }
+            $servicio->eliminarActividad($this->actividadAEliminarId);
             unset($this->agendaSeleccionada);
         }
 
@@ -115,26 +100,18 @@ class Index extends Component
             return null;
         }
         
-        return AgendaAnual::with(['actividades' => function ($query) {
-            $query->whereNull('actividad_padre_id')
-                  ->with('subActividades');
-        }])->find($this->agendaSeleccionadaId);
+        return app(AgendaAnualService::class)->getAgendaConActividades($this->agendaSeleccionadaId);
     }
 
-    // --- MÉTODOS PARA PUBLICAR ---
     public function confirmarPublicacionAgenda()
     {
         $this->modalPublicarAgenda = true;
     }
 
-    public function publicarAgendaConfirmada()
+    public function publicarAgendaConfirmada(AgendaAnualService $servicio)
     {
         if ($this->agendaSeleccionadaId) {
-            $agenda = AgendaAnual::find($this->agendaSeleccionadaId);
-            
-            if ($agenda) {
-                $agenda->update(['estatus' => 'Publicada']);
-            }
+            $servicio->cambiarEstatus($this->agendaSeleccionadaId, 'Publicada');
 
             $this->cerrarVisualizacion();
             $this->dispatch('agenda-publicada');
@@ -143,21 +120,16 @@ class Index extends Component
         $this->modalPublicarAgenda = false;
     }
 
-    // --- MÉTODOS PARA REFORMULAR ---
     public function confirmarReformulacion($id)
     {
         $this->agendaAReformularId = $id;
         $this->modalReformularAgenda = true;
     }
 
-    public function reformularAgendaConfirmada()
+    public function reformularAgendaConfirmada(AgendaAnualService $servicio)
     {
         if ($this->agendaAReformularId) {
-            $agenda = AgendaAnual::find($this->agendaAReformularId);
-            
-            if ($agenda) {
-                $agenda->update(['estatus' => 'Reformulación']);
-            }
+            $servicio->cambiarEstatus($this->agendaAReformularId, 'Reformulación');
 
             $this->dispatch('agenda-reformulada');
         }
@@ -172,22 +144,13 @@ class Index extends Component
     #[On('actividad-actualizada')]
     #[On('agenda-publicada')]
     #[On('agenda-reformulada')]
-    public function render()
+    public function render(AgendaAnualService $servicio)
     {
-        // Modificamos la consulta para incluir 'Reformulación' junto a 'Borrador'
-        $agendasEnFormulacion = AgendaAnual::withCount('actividades')
-            ->whereIn('estatus', ['Borrador', 'Reformulación'])
-            ->orderBy('anio', 'desc')
-            ->paginate(9, ['*'], 'borradorPage'); 
-
-        $agendasFormuladas = AgendaAnual::withCount('actividades')
-            ->where('estatus', 'Publicada')
-            ->orderBy('anio', 'desc')
-            ->paginate(9, ['*'], 'formuladasPage');
+        $data = $servicio->getIndexAgendas(9); 
 
         return view('livewire.agenda-deportiva.agenda-anual.index', [
-            'agendasEnFormulacion' => $agendasEnFormulacion,
-            'agendasFormuladas'    => $agendasFormuladas,
+            'agendasEnFormulacion' => $data['en_formulacion'],
+            'agendasFormuladas'    => $data['formuladas'],
         ])->layout('layouts.app');
     }
 }

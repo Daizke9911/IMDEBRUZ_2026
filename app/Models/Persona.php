@@ -88,4 +88,10 @@ class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->belongsTo(Comunidad::class);
     }
+
+    public function asistenciasComoExterno()
+    {
+        return $this->belongsToMany(Asistencia::class, 'asistencia_persona')
+                    ->withTimestamps();
+    }
 }

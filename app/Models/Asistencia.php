@@ -28,4 +28,10 @@ class Asistencia extends Model
     {
         return $this->hasMany(AsistenciaDetalle::class);
     }
+
+    public function personasExternas()
+    {
+        return $this->belongsToMany(Persona::class, 'asistencia_persona')
+                    ->withTimestamps();
+    }
 }

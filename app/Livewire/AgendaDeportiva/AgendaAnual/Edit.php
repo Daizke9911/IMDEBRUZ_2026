@@ -3,9 +3,9 @@
 namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
 use Livewire\Component;
-use App\Models\AgendaAnual;
 use Livewire\Attributes\On;
 use Illuminate\Validation\Rule;
+use App\Services\AgendaDeportiva\AgendaAnualService;
 
 class Edit extends Component
 {
@@ -13,28 +13,27 @@ class Edit extends Component
     public $anio;
     public $open = false;
 
-    // Escuchamos el evento para abrir el modal
     #[On('abrir-modal-editar-agenda')]
-    public function abrirModal($agendaId)
+    public function abrirModal($agendaId, AgendaAnualService $servicio)
     {
         $this->agendaId = $agendaId;
         
-        // Buscamos la agenda y cargamos su año en el input
-        $agenda = AgendaAnual::findOrFail($agendaId);
-        $this->anio = $agenda->anio;
+        $agenda = $servicio->findAgenda($agendaId);
         
-        $this->resetValidation();
-        $this->open = true;
+        if ($agenda) {
+            $this->anio = $agenda->anio;
+            $this->resetValidation();
+            $this->open = true;
+        }
     }
 
-    // Reglas de validación dinámicas
+    // Reglas de validación dinámicas (Se mantienen en Livewire)
     public function rules()
     {
         return [
             'anio' => [
                 'required',
                 'integer',
-                // Validar que sea único, pero ignorando la agenda que estamos editando
                 Rule::unique('agendas_anuales', 'anio')->ignore($this->agendaId),
             ],
         ];
@@ -48,18 +47,14 @@ class Edit extends Component
         ];
     }
 
-    public function update()
+    public function update(AgendaAnualService $servicio)
     {
         $this->validate();
 
-        $agenda = AgendaAnual::findOrFail($this->agendaId);
-        $agenda->update([
-            'anio' => $this->anio,
-        ]);
+        $servicio->actualizarAgenda($this->agendaId, $this->anio);
 
         $this->open = false;
         
-        // Avisamos al Index que los datos cambiaron
         $this->dispatch('agenda-actualizada');
     }
 

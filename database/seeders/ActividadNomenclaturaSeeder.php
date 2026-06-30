@@ -40,6 +40,21 @@ class ActividadNomenclaturaSeeder extends Seeder
                 'descripcion' => 'Reunión Logística / Técnica',
                 'color_hex' => '#64748b', // slate-500
             ],
+            [
+                'codigo' => 'TAL-TRA',
+                'descripcion' => 'Taller',
+                'color_hex' => '#0ea5e9', // sky-500
+            ],
+            [
+                'codigo' => 'MAS-GEN',
+                'descripcion' => 'Masificación',
+                'color_hex' => '#14b8a6', // teal-500
+            ],
+            [
+                'codigo' => 'EVT-CAS',
+                'descripcion' => 'Evento Casual',
+                'color_hex' => '#f97316', // orange-500
+            ],
         ];
 
         foreach ($nomenclaturas as $nomenclatura) {

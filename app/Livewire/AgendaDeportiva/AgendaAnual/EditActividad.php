@@ -9,6 +9,7 @@ use App\Models\Disciplina;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
+use App\Services\AgendaDeportiva\AgendaAnualService;
 
 class EditActividad extends Component
 {
@@ -35,11 +36,13 @@ class EditActividad extends Component
     public $busquedaDisciplina = '';
     public $disciplinasSeleccionadas = [];
 
+    // Inyectamos el servicio para buscar la data
     #[On('abrir-modal-editar-actividad')]
-    public function abrirModal($actividadId)
+    public function abrirModal($actividadId, AgendaAnualService $servicio)
     {
         $this->actividadId = $actividadId;
-        $actividad = Actividad::with('disciplinas')->findOrFail($actividadId);
+        
+        $actividad = $servicio->getActividadParaEdicion($actividadId);
 
         $this->agendaId = $actividad->agenda_anual_id;
         $this->agendaAnio = $actividad->agendaAnual->anio;
@@ -52,7 +55,6 @@ class EditActividad extends Component
         $this->fecha_inicio = $actividad->fecha_inicio ? $actividad->fecha_inicio->format('Y-m-d') : null;
         $this->fecha_fin = $actividad->fecha_fin ? $actividad->fecha_fin->format('Y-m-d') : null;
 
-        // Extraemos solo los IDs de las disciplinas vinculadas para rellenar el array
         $this->disciplinasSeleccionadas = $actividad->disciplinas->pluck('id')->toArray();
         $this->busquedaDisciplina = '';
 
@@ -119,8 +121,7 @@ class EditActividad extends Component
         $this->disciplinasSeleccionadas = [];
     }
 
-
-    public function update()
+    public function update(AgendaAnualService $servicio)
     {
         $this->validate();
 
@@ -134,8 +135,7 @@ class EditActividad extends Component
             return;
         }
 
-        $actividad = Actividad::findOrFail($this->actividadId);
-        $actividad->update([
+        $datosActividad = [
             'actividad_padre_id'  => $this->actividad_padre_id ?: null,
             'nomenclatura_id'     => $this->nomenclatura_id,
             'titulo'              => $this->titulo,
@@ -143,14 +143,9 @@ class EditActividad extends Component
             'fecha_inicio'        => $this->fecha_inicio,
             'fecha_fin'           => $this->fecha_fin,
             'requiere_asistencia' => $this->requiere_asistencia,
-        ]);
+        ];
 
-        if ($this->requiere_asistencia) {
-            $actividad->disciplinas()->sync($this->disciplinasSeleccionadas);
-        } else {
-            // Si desactiva el switch, limpiamos la relación en la base de datos
-            $actividad->disciplinas()->sync([]);
-        }
+        $servicio->actualizarActividad($this->actividadId, $datosActividad, $this->disciplinasSeleccionadas);
 
         $this->open = false;
         $this->dispatch('actividad-actualizada');
