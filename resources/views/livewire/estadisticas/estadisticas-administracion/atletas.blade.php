@@ -299,18 +299,48 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 border-t-4 border-t-indigo-500 p-6 col-span-1 md:col-span-2">
-            <div class="flex items-center gap-2 mb-4">
-                <h3 class="text-sm font-bold text-gray-800 uppercase">Tendencia de Asistencia Mensual</h3>
+            <div class="flex items-center gap-2 mb-6">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                <h3 class="text-sm font-bold text-gray-800 tracking-wide uppercase">Tendencia de Asistencia Mensual</h3>
             </div>
-            <div class="h-32" wire:ignore x-data="{
+            <div class="h-48 relative w-full" wire:ignore x-data="{
                 initChart() {
                     new Chart(this.$refs.canvasAsistencia, {
                         type: 'line',
                         data: {
                             labels: @js($this->chartDataAsistencia['labels']),
-                            datasets: [{ label: 'Promedio Asistencia', data: @js($this->chartDataAsistencia['data']), borderColor: '#6366f1', tension: 0.4, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.1)' }]
+                            datasets: [{ 
+                                label: 'Asistencia Promedio', 
+                                data: @js($this->chartDataAsistencia['data']), 
+                                borderColor: '#6366f1', 
+                                tension: 0.4, 
+                                fill: true, 
+                                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                                pointBackgroundColor: '#6366f1',
+                                pointHoverRadius: 6,
+                                borderWidth: 3
+                            }]
                         },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 10 } } }
+                        options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false, 
+                            plugins: { 
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                    callbacks: { label: function(context) { return context.parsed.y + '% de atletas presentes'; } }
+                                }
+                            }, 
+                            scales: { 
+                                x: { grid: { display: false } },
+                                y: { 
+                                    min: 0, 
+                                    max: 100, 
+                                    ticks: { stepSize: 20, callback: function(value) { return value + '%' } },
+                                    border: { display: false }
+                                } 
+                            } 
+                        }
                     });
                 }
             }" x-init="initChart()">

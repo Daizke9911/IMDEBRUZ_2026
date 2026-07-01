@@ -109,8 +109,6 @@ class Atletas extends Component
         ];
     }
 
-    // --- NUEVAS MÉTRICAS: EDADES Y ACADEMIA ---
-
     #[Computed]
     public function chartDataEdades()
     {
@@ -209,16 +207,31 @@ class Atletas extends Component
     #[Computed]
     public function chartDataAsistencia()
     {
-        $data = DB::table('actividad_atleta')
-            ->select(DB::raw("DATE_TRUNC('month', created_at) as mes, AVG(CAST(nota_asistencia AS numeric)) as promedio"))
-            ->where('created_at', '>=', now()->subYear())
+        $data = DB::table('asistencia_detalles')
+            ->join('asistencias', 'asistencia_detalles.asistencia_id', '=', 'asistencias.id')
+            ->select(
+                DB::raw("DATE_TRUNC('month', asistencias.created_at) as mes"),
+                DB::raw("COUNT(CASE WHEN asistencia_detalles.estatus = 'Presente' THEN 1 END) as presentes"),
+                DB::raw("COUNT(asistencia_detalles.id) as total")
+            )
+            ->where('asistencias.created_at', '>=', now()->subYear())
             ->groupBy('mes')
             ->orderBy('mes', 'asc')
             ->get();
 
+        $labels = [];
+        $dataPorcentajes = [];
+
+        foreach ($data as $item) {
+            $labels[] = Carbon::parse($item->mes)->translatedFormat('M Y');
+            
+            $porcentaje = $item->total > 0 ? ($item->presentes / $item->total) * 100 : 0;
+            $dataPorcentajes[] = round($porcentaje, 1);
+        }
+
         return [
-            'labels' => $data->map(fn($item) => Carbon::parse($item->mes)->translatedFormat('M Y'))->toArray(),
-            'data'   => $data->map(fn($item) => round($item->promedio, 2))->toArray(),
+            'labels' => $labels,
+            'data'   => $dataPorcentajes,
         ];
     }
 

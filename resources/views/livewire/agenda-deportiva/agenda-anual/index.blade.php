@@ -1,4 +1,4 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ showHelp: false, tab: 'formuladas' }">
     <style>
         .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -22,29 +22,39 @@
         </div>
     </div>
 
-    <div x-data="{ tab: 'formuladas' }" 
+    <div 
+        @agenda-creada.window="tab = 'borrador'" 
+        @agenda-publicada.window="tab = 'formuladas'" 
+        @agenda-reformulada.window="tab = 'borrador'" 
+        class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
+        
+        <button @click="tab = 'formuladas'" class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+        :class="tab === 'formuladas' ? 'font-bold bg-white text-blue-600 shadow-sm' : 'font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-check-shield mr-2 text-lg'></i> Agendas Formuladas
+            <span class="bg-gray-100 text-gray-600 py-0.5 px-2 ml-2 rounded-full text-xs font-bold">{{ $agendasFormuladas->total() }}</span>
+        </button>
+        
+        <button @click="tab = 'borrador'" class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+        :class="tab === 'borrador' ? 'font-bold bg-white text-blue-600 shadow-sm' : 'font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-edit-alt mr-2 text-lg opacity-70'></i> En Formulación
+            <span class="bg-gray-100 text-gray-600 py-0.5 px-2 ml-2 rounded-full text-xs font-bold">{{ $agendasEnFormulacion->total() }}</span>
+        </button>
+
+        <button @click="tab = 'estadisticas'" class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+        :class="tab === 'estadisticas' ? 'font-bold bg-white text-blue-600 shadow-sm' : 'font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-bar-chart mr-2 text-lg opacity-70'></i> Estadísticas
+        </button>
+
+    </div>
+
+    <div 
          @agenda-creada.window="tab = 'borrador'" 
          @agenda-publicada.window="tab = 'formuladas'" 
          @agenda-reformulada.window="tab = 'borrador'" 
-         class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        
-        <div class="flex overflow-x-auto whitespace-nowrap border-b border-gray-200 bg-gray-50/50 scrollbar-hide">
-            <button @click="tab = 'formuladas'"
-                    :class="tab === 'formuladas' ? 'border-b-2 border-blue-600 text-blue-700 font-semibold bg-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'"
-                    class="px-6 py-4 text-sm transition-all flex items-center gap-2 outline-none focus:outline-none flex-shrink-0">
-                <i class='bx bx-check-shield text-lg'></i> Agendas Formuladas
-                <span class="bg-gray-100 text-gray-600 py-0.5 px-2 rounded-full text-xs font-bold">{{ $agendasFormuladas->total() }}</span>
-            </button>
-            
-            <button @click="tab = 'borrador'"
-                    :class="tab === 'borrador' ? 'border-b-2 border-blue-600 text-blue-700 font-semibold bg-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'"
-                    class="px-6 py-4 text-sm transition-all flex items-center gap-2 outline-none focus:outline-none flex-shrink-0">
-                <i class='bx bx-edit-alt text-lg'></i> En Formulación
-                <span class="bg-gray-100 text-gray-600 py-0.5 px-2 rounded-full text-xs font-bold">{{ $agendasEnFormulacion->total() }}</span>
-            </button>
-        </div>
+         @agenda-estadisticas.window="tab = 'estadisticas'"
+         class="overflow-hidden">
 
-        <div class="p-4 sm:p-6 bg-gray-50/30">
+        <div>
             
             <div x-show="tab === 'formuladas'" 
                  x-transition:enter="transition ease-out duration-300" 
@@ -128,11 +138,11 @@
                 @if($agendaSeleccionadaId && $this->agendaSeleccionada)
                     <div class="space-y-4 sm:space-y-6 animate-fade-in">
                         
-                        <button wire:click="cerrarVisualizacion" class="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors font-medium text-sm w-fit px-2 py-2 -ml-2 rounded-lg hover:bg-blue-50">
+                        <button wire:click="cerrarVisualizacion" class="flex items-center gap-2 bg-white border border-gray-50 text-gray-500 hover:text-blue-600 transition-colors font-medium text-sm w-fit px-2 py-2 rounded-lg hover:bg-blue-50">
                             <i class='bx bx-left-arrow-alt text-2xl'></i> Volver
                         </button>
 
-                        <div class="border {{ $this->agendaSeleccionada->estatus === 'Reformulación' ? 'border-amber-300 bg-amber-50' : 'border-sky-300 bg-sky-50' }} rounded-xl p-4 sm:p-6 relative overflow-hidden shadow-sm transition-colors">
+                        <div class="border {{ $this->agendaSeleccionada->estatus === 'Reformulación' ? 'border-amber-300 bg-white' : 'border-sky-300 bg-white' }} rounded-xl p-4 sm:p-6 relative overflow-hidden shadow-sm transition-colors">
                             <div class="absolute top-0 left-0 w-1.5 h-full {{ $this->agendaSeleccionada->estatus === 'Reformulación' ? 'bg-amber-500' : 'bg-sky-500' }}"></div>
                             
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -296,7 +306,7 @@
                     @else
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                             @foreach($agendasEnFormulacion as $agenda)
-                                <div class="border {{ $agenda->estatus === 'Reformulación' ? 'border-amber-200 bg-amber-50/30' : 'border-sky-200 bg-sky-50/30' }} rounded-xl p-5 hover:shadow-md transition-shadow relative group">
+                                <div class="border {{ $agenda->estatus === 'Reformulación' ? 'border-amber-200 bg-white' : 'border-sky-200 bg-white' }} rounded-xl p-5 hover:shadow-md transition-shadow relative group">
                                     <div class="absolute top-0 left-0 w-1 h-full {{ $agenda->estatus === 'Reformulación' ? 'bg-amber-400' : 'bg-sky-400' }} rounded-l-xl"></div>
                                     
                                     <div class="flex justify-between items-start mb-4">
@@ -355,6 +365,16 @@
                 @endif
             </div>
 
+            <div x-show="tab === 'estadisticas'" 
+                 x-transition:enter="transition ease-out duration-300" 
+                 x-transition:enter-start="opacity-0 translate-y-2" 
+                 x-transition:enter-end="opacity-100 translate-y-0" 
+                 style="display: none;">
+
+                <livewire:estadisticas.estadisticas-gestion-deportiva.agenda-anual />
+
+            </div>
+
         </div>
     </div>
 
@@ -411,7 +431,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> 
 
     <!-- MODAL CONFIRMAR ELIMINACIÓN DE AGENDA -->
     <div x-data="{ open: @entangle('modalEliminarAgenda') }" @keydown.escape.window="open = false">

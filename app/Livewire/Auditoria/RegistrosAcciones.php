@@ -4,6 +4,7 @@ namespace App\Livewire\Auditoria;
 
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Computed;
 use OwenIt\Auditing\Models\Audit;
 
 class RegistrosAcciones extends Component
@@ -14,35 +15,58 @@ class RegistrosAcciones extends Component
     public $filtroEvento = '';
     public $filtroModulo = '';
 
-    // Resetea la paginación a la página 1 cuando se usan los filtros o el buscador
-    public function updatingSearch() { $this->resetPage(); }
-    public function updatingFiltroEvento() { $this->resetPage(); }
-    public function updatingFiltroModulo() { $this->resetPage(); }
+    public function updated($property)
+    {
+        if (in_array($property, ['search', 'filtroEvento', 'filtroModulo'])) {
+            $this->resetPage();
+        }
+    }
+
+    #[Computed]
+    public function modulos()
+    {
+        return collect(glob(app_path('Models/*.php')))
+            ->map(function ($path) {
+                return basename($path, '.php');
+            })
+            ->sort()
+            ->values()
+            ->toArray();
+    }
+    
+    #[Computed]
+    public function modulosFormatted()
+    {
+        $overrides = [
+            'User' => 'Usuario',
+            'EscuelasClubes' => 'Escuelas / Clubes',
+            'NucleoNutricional' => 'Núcleo Nutricional',
+        ];
+
+        return collect($this->modulos)->mapWithKeys(function ($modulo) use ($overrides) {
+            $label = $overrides[$modulo] ?? preg_replace('/(?<!^)([A-Z])/', ' $1', $modulo);
+            return [$modulo => trim($label)];
+        })->toArray();
+    }
 
     public function render()
     {
-        // Iniciamos la consulta base
         $query = Audit::with('user')->latest();
 
-        // 1. Aplicar Buscador General (Agrupado para no chocar con los filtros)
         if (!empty($this->search)) {
             $query->where(function($q) {
-                $q->where('event', 'like', '%' . $this->search . '%')
-                  ->orWhere('auditable_type', 'like', '%' . $this->search . '%')
-                  // Permite buscar por ID de registro o dirección IP
-                  ->orWhere('id', 'like', '%' . $this->search . '%')
-                  ->orWhere('ip_address', 'like', '%' . $this->search . '%');
+                $q->where('event', 'ilike', '%' . $this->search . '%')
+                  ->orWhere('auditable_type', 'ilike', '%' . $this->search . '%')
+                  ->orWhereRaw('id::text ilike ?', ['%' . $this->search . '%'])
+                  ->orWhere('ip_address', 'ilike', '%' . $this->search . '%');
             });
         }
 
-        // 2. Aplicar Filtro de Evento (Creación, Edición, Eliminación...)
         if (!empty($this->filtroEvento)) {
             $query->where('event', $this->filtroEvento);
         }
 
-        // 3. Aplicar Filtro de Módulo Afectado
         if (!empty($this->filtroModulo)) {
-            // Como auditable_type guarda la ruta completa (ej: App\Models\Persona), usamos LIKE al final
             $query->where('auditable_type', 'like', '%' . $this->filtroModulo);
         }
 

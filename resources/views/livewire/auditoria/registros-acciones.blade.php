@@ -19,7 +19,6 @@
                             <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-64 pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar evento, usuario o módulo...">
                         </div>
 
-                        {{-- BOTÓN INFORMATIVO AL LADO DEL BUSCADOR --}}
                         <button type="button" @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
                             <i class='bx bx-info-circle text-xl'></i>
                         </button>
@@ -35,17 +34,14 @@
         </div>
     </div>
 
-    {{-- FILTROS MÓVILES (Visibles solo en pantallas pequeñas porque la cabecera de la tabla se oculta) --}}
+    {{-- FILTROS MÓVILES --}}
     <div class="block md:hidden mb-4 space-y-3">
         <select wire:model.live="filtroModulo" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
             <option value="">Todos los Módulos</option>
-            <option value="Atleta">Atleta</option>
-            <option value="Persona">Persona</option>
-            <option value="Trabajador">Trabajador</option>
-            <option value="User">Usuario / Acceso</option>
-            <option value="Entrenador">Entrenador</option>
-            <option value="Representante">Representante</option>
-            <option value="Disciplina">Disciplina</option>
+            {{-- CORRECCIÓN: Llamado a la propiedad computada de Livewire 3 --}}
+            @foreach($this->modulosFormatted as $value => $label)
+                <option value="{{ $value }}">{{ $label }}</option>
+            @endforeach
         </select>
         
         <select wire:model.live="filtroEvento" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
@@ -57,32 +53,22 @@
         </select>
     </div>
 
-    {{-- CONTENEDOR DE LA TABLA COMPONENETIZADA --}}
+    {{-- CONTENEDOR DE LA TABLA --}}
     <x-tabla>
         <x-slot name="head">
-            <x-tabla.heading class="rounded-tl-xl">
-                Fecha y Hora
-            </x-tabla.heading>
+            <x-tabla.heading class="rounded-tl-xl">Fecha y Hora</x-tabla.heading>
+            <x-tabla.heading>Usuario Responsable</x-tabla.heading>
             
-            <x-tabla.heading>
-                Usuario Responsable
-            </x-tabla.heading>
-            
-            {{-- FILTRO POR MÓDULO (Escritorio) --}}
             <x-tabla.heading class="min-w-[160px] !p-2">
                 <select wire:model.live="filtroModulo" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
                     <option value="">Todos los Módulos</option>
-                    <option value="Atleta">Atleta</option>
-                    <option value="Persona">Persona</option>
-                    <option value="Trabajador">Trabajador</option>
-                    <option value="User">Usuario / Acceso</option>
-                    <option value="Entrenador">Entrenador</option>
-                    <option value="Representante">Representante</option>
-                    <option value="Disciplina">Disciplina</option>
+                    {{-- CORRECCIÓN: Llamado a la propiedad computada de Livewire 3 --}}
+                    @foreach($this->modulosFormatted as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
                 </select>
             </x-tabla.heading>
             
-            {{-- FILTRO POR TIPO DE EVENTO (Escritorio) --}}
             <x-tabla.heading class="min-w-[150px] !p-2">
                 <select wire:model.live="filtroEvento" class="block w-full border-gray-300 rounded-md text-xs bg-slate-50 focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors">
                     <option value="">Todas las Acciones</option>
@@ -93,13 +79,10 @@
                 </select>
             </x-tabla.heading>
             
-            <x-tabla.heading class="text-center rounded-tr-xl">
-                Detalles
-            </x-tabla.heading>
+            <x-tabla.heading class="text-center rounded-tr-xl">Detalles</x-tabla.heading>
         </x-slot>
 
-        @forelse($auditorias ?? [] as $audit)
-            {{-- Le inyectamos el x-data al componente row --}}
+        @forelse($auditorias as $audit)
             <x-tabla.row x-data="{ verDetalles: false }">
                 
                 <x-tabla.cell mobileLabel="Fecha y Hora">
@@ -170,7 +153,8 @@
                     </div>
 
                     {{-- MODAL INDIVIDUAL POR CADA REGISTRO DE AUDITORÍA --}}
-                    <div x-show="verDetalles" @keydown.escape.window="verDetalles = false" class="relative z-50 text-left" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+                    {{-- CORRECCIÓN: Hacer que los ID y aria-labelledby sean únicos por iteración --}}
+                    <div x-show="verDetalles" @keydown.escape.window="verDetalles = false" class="relative z-50 text-left" aria-labelledby="modal-title-{{ $audit->id }}" role="dialog" aria-modal="true" style="display: none;">
                         <div x-show="verDetalles" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
                         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
                             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
@@ -186,7 +170,7 @@
                                                 <i class='bx bx-history text-xl text-teal-600'></i>
                                             </div>
                                             <div>
-                                                <h3 class="text-lg font-bold text-gray-900">Detalles de la Acción</h3>
+                                                <h3 class="text-lg font-bold text-gray-900" id="modal-title-{{ $audit->id }}">Detalles de la Acción</h3>
                                                 <p class="text-xs text-gray-500">Registro ID: {{ $audit->id }} | Dirección IP: {{ $audit->ip_address }}</p>
                                             </div>
                                         </div>
@@ -245,8 +229,6 @@
                             </div>
                         </div>
                     </div>
-                    {{-- FIN DEL MODAL INDIVIDUAL --}}
-
                 </x-tabla.cell>
             </x-tabla.row>
         @empty
@@ -261,14 +243,14 @@
             </x-tabla.row>
         @endforelse
 
-        @if(isset($auditorias) && $auditorias->hasPages())
+        @if($auditorias->hasPages())
             <x-slot name="pagination">
                 {{ $auditorias->links() }}
             </x-slot>
         @endif
     </x-tabla>
 
-    {{-- MODAL GLOBAL INFORMATIVO / GUÍA DEL MÓDULO PARA NUEVOS USUARIOS --}}
+    {{-- MODAL GLOBAL INFORMATIVO --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-50 text-left" aria-labelledby="modal-title-help" role="dialog" aria-modal="true" style="display: none;">
         <div x-show="showHelp" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">

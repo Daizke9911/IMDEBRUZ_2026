@@ -1,7 +1,7 @@
 <div x-data="{ open: @entangle('open') }" @keydown.escape.window="open = false">
     
-    <button @click="open = true" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg flex items-center gap-2 shadow-sm transition-colors">
-        <i class='bx bx-plus-circle text-xl'></i> 
+    <button @click="open = true" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 px-4 rounded-lg flex items-center gap-2 shadow-sm transition-colors">
+        <i class='bx bx-plus text-xl'></i> 
         Crear Nueva Agenda
     </button>
 
