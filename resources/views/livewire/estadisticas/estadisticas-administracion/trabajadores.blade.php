@@ -159,49 +159,45 @@
 
             <div class="space-y-5">
                 @forelse($this->topTrabajadoresActivos as $index => $auditoria)
-                    {{-- Verificamos que el usuario tenga un trabajador asociado para no romper la vista --}}
-                    @if($auditoria->user?->persona?->trabajador)
-                        @php
-                            $persona = $auditoria->user->persona;
-                            $trabajador = $persona->trabajador;
-                            
-                            // Calculamos el porcentaje basado en el usuario más activo (el primero del array)
-                            $maxAcciones = $this->topTrabajadoresActivos->first()->total_acciones ?? 1;
-                            $porcentaje = ($auditoria->total_acciones / $maxAcciones) * 100;
-                        @endphp
+                    @php
+                        $persona = $auditoria->user->persona;
+                        $trabajador = $persona->trabajador;
+                        
+                        $maxAcciones = $this->topTrabajadoresActivos->first()->total_acciones ?? 1;
+                        $porcentaje = ($auditoria->total_acciones / $maxAcciones) * 100;
+                    @endphp
 
-                        <div class="group flex flex-col gap-1.5">
-                            <div class="flex justify-between items-start text-sm">
-                                <div class="flex items-center gap-3">
-                                    <span class="text-sm font-black text-gray-300 w-4">{{ $index + 1 }}</span>
-                                    
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500">
-                                            <i class='bx bx-user'></i>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-gray-800 group-hover:text-amber-600 transition-colors leading-tight">
-                                                {{ $persona->nombre }} {{ $persona->apellido }}
-                                            </h4>
-                                            <p class="text-xs text-gray-500 mt-0.5">
-                                                {{ $trabajador->cargo?->nombre_cargo ?? 'Sin cargo asignado' }}
-                                            </p>
-                                        </div>
+                    <div class="group flex flex-col gap-1.5">
+                        <div class="flex justify-between items-start text-sm">
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-black text-gray-300 w-4">{{ $index + 1 }}</span>
+                                
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500">
+                                        <i class='bx bx-user'></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800 group-hover:text-amber-600 transition-colors leading-tight">
+                                            {{ $persona->nombre }} {{ $persona->apellido }}
+                                        </h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">
+                                            {{ $trabajador->cargo?->nombre_cargo ?? 'Sin cargo asignado' }}
+                                        </p>
                                     </div>
                                 </div>
-                                
-                                <div class="text-right">
-                                    <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-md border border-amber-100 whitespace-nowrap">
-                                        {{ $auditoria->total_acciones }} acciones
-                                    </span>
-                                </div>
                             </div>
                             
-                            <div class="w-[calc(100%-2rem)] bg-gray-50 h-1.5 rounded-full overflow-hidden mt-1 ml-7">
-                                <div class="bg-amber-400 h-full rounded-full transition-all duration-1000 ease-out" style="width: {{ $porcentaje }}%"></div>
+                            <div class="text-right">
+                                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-md border border-amber-100 whitespace-nowrap">
+                                    {{ $auditoria->total_acciones }} acciones
+                                </span>
                             </div>
                         </div>
-                    @endif
+                        
+                        <div class="w-[calc(100%-2rem)] bg-gray-50 h-1.5 rounded-full overflow-hidden mt-1 ml-7">
+                            <div class="bg-amber-400 h-full rounded-full transition-all duration-1000 ease-out" style="width: {{ $porcentaje }}%"></div>
+                        </div>
+                    </div>
                 @empty
                     <div class="flex flex-col items-center justify-center py-6 text-gray-400">
                         <i class='bx bx-history text-4xl mb-2'></i>

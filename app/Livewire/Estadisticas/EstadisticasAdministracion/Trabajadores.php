@@ -21,6 +21,12 @@ class Trabajadores extends Component
     {
         return Audit::selectRaw('user_type, user_id, count(*) as total_acciones')
             ->whereNotNull('user_id')
+            ->where('user_type', \App\Models\User::class)
+            ->whereHas('user', function ($query) {
+                $query->whereHas('persona', function ($q) {
+                    $q->has('trabajador');
+                });
+            })
             ->with(['user.persona.trabajador.cargo'])
             ->groupBy('user_type', 'user_id')
             ->orderByDesc('total_acciones')

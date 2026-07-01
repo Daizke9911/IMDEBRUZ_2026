@@ -17,7 +17,7 @@ class ConfiguracionSistema extends Component
     public $numeroFotoActualizar = null;
     public $modalImagenAbierto = false;
 
-    public $coloresDisponibles = [
+public $coloresDisponibles = [
         'default' => ['nombre' => 'Azul IMDEBRUZ (Base)', 'hex' => 'bg-blue-600', 'border' => 'border-blue-600', 'text' => 'text-blue-700'],
         'zinc'    => ['nombre' => 'Gris Oscuro / Negro', 'hex' => 'bg-zinc-800', 'border' => 'border-zinc-800', 'text' => 'text-zinc-800'],
         'rose'    => ['nombre' => 'Rosa Neón', 'hex' => 'bg-rose-500', 'border' => 'border-rose-500', 'text' => 'text-rose-600'],
@@ -25,6 +25,14 @@ class ConfiguracionSistema extends Component
         'red'     => ['nombre' => 'Rojo Carmesí', 'hex' => 'bg-red-600', 'border' => 'border-red-600', 'text' => 'text-red-600'],
         'amber'   => ['nombre' => 'Amarillo Ámbar', 'hex' => 'bg-amber-500', 'border' => 'border-amber-500', 'text' => 'text-amber-600'],
         'purple'  => ['nombre' => 'Morado Real', 'hex' => 'bg-purple-600', 'border' => 'border-purple-600', 'text' => 'text-purple-600'],
+        'ocean'   => ['nombre' => 'Océano (Gris Oscuro + Teal)', 'hex' => 'bg-slate-900', 'border' => 'border-slate-900', 'text' => 'text-teal-600'],
+        'sunset'  => ['nombre' => 'Atardecer (Naranja + Morado)', 'hex' => 'bg-orange-500', 'border' => 'border-orange-500', 'text' => 'text-purple-700'],
+        'forest'  => ['nombre' => 'Bosque (Verde Oscuro + Ámbar)', 'hex' => 'bg-emerald-900', 'border' => 'border-emerald-900', 'text' => 'text-amber-600'],
+        'neon'    => ['nombre' => 'Neón (Índigo Profundo + Rosa)', 'hex' => 'bg-indigo-950', 'border' => 'border-indigo-950', 'text' => 'text-pink-600'],
+        'mocha'   => ['nombre' => 'Café Mocha (Piedra + Ámbar)', 'hex' => 'bg-stone-800', 'border' => 'border-stone-800', 'text' => 'text-amber-600'],
+        'wine'    => ['nombre' => 'Vino Real (Tinto + Dorado)', 'hex' => 'bg-rose-950', 'border' => 'border-rose-950', 'text' => 'text-yellow-600'],
+        'boreal'  => ['nombre' => 'Aurora (Azul Noche + Lima)', 'hex' => 'bg-sky-950', 'border' => 'border-sky-950', 'text' => 'text-lime-600'],
+        'cyber'   => ['nombre' => 'Hacker (Violeta + Cian)', 'hex' => 'bg-fuchsia-950', 'border' => 'border-fuchsia-950', 'text' => 'text-cyan-600'],
     ];
 
     public function mount()

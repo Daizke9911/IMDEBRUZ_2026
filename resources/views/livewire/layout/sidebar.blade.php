@@ -18,127 +18,126 @@
 
         <button 
             @click="sidebarOpen = false" 
-            class="md:hidden absolute top-16 right-2 flex items-center justify-center w-8 h-8  p-4 rounded-xl text-white hover:text-white transition-colors duration-200 focus:outline-none"
+            class="md:hidden absolute top-16 right-2 flex items-center justify-center w-8 h-8 p-4 rounded-xl text-white hover:text-white transition-colors duration-200 focus:outline-none"
             aria-label="Cerrar menú" :class="temas[tema].bg">
             <i class='bx bx-menu text-3xl  rounded-full'></i> 
         </button>
     </div>
 
     <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
-        
-        <div class="overflow-y-auto overflow-x-hidden max-md:pb-20 p-4 flex-1 border-l-8 space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
-            :class="temas[tema].border">
+        <div class="flex-1 overflow-y-auto overflow-x-hidden m-0 p-0 flex flex-col" :class="temas[tema].bg">
             
-            {{-- Pantalla Principal --}}
-            <x-sidebar.menu-button route="dashboard" icon="bx-home" :active="request()->is('dashboard')">
-                Inicio
-            </x-sidebar.menu-button>
+            <div class="flex-1 max-md:pb-20 py-2 px-2 md:border-l-8 rounded-l-3xl space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"
+                :class="temas[tema].border + ' ' + temas[tema].bgTwo">
+                
+                {{-- Pantalla Principal --}}
+                <x-sidebar.menu-button route="dashboard" icon="bx-home" :active="request()->is('dashboard')">
+                    Inicio
+                </x-sidebar.menu-button>
 
-            {{--GESTIÓN DEPORTIVA////////////////////////////--}}
-            <div class="pt-4">
-                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Deportiva</p>
+                {{--GESTIÓN DEPORTIVA////////////////////////////--}}
+                <div class="pt-4">
+                    <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Deportiva</p>
+                </div>
+
+                {{-- Agenda Deportiva --}}
+                <x-sidebar.submenu routePrefix="agenda-deportiva" icon="bx-calendar" label="Agenda Deportiva">
+                    <x-sidebar.submenu-item routePrefix="agenda-deportiva.agenda-anual" route="agenda-deportiva.agenda-anual.index" icon="bx-calendar-check">
+                        Agenda Anual
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="agenda-deportiva.anuncio" route="agenda-deportiva.anuncio.index" icon="bx-bell">
+                        Anuncios
+                    </x-sidebar.submenu-item>
+                </x-sidebar.submenu>
+
+                {{-- Logros y Motivación (submenú) --}}
+                <x-sidebar.submenu routePrefix="motivacion" icon="bx-trophy" label="Logros y Motivación">
+                    <x-sidebar.submenu-item routePrefix="motivacion.nucleo-motivacional" route="motivacion.nucleo-motivacional.index" icon="bx-heart" activeRoute="motivacion.nucleo-motivacional.index">
+                        Núcleo Motivacional
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="motivacion.frases" route="motivacion.frases.index" icon="bx-message">
+                        Gestión de Frases
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="motivacion.trabajadores" route="personas.trabajadores.index" icon="bx-award">
+                        Logros de Entrenadores
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="motivacion.entrenadores" route="personas.entrenadores.index" icon="bx-medal">
+                        Logros de Atletas
+                    </x-sidebar.submenu-item>
+                </x-sidebar.submenu>
+
+                {{-- Núcleo Nutricional --}}
+                <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
+                    Núcleo Nutricional
+                </x-sidebar.menu-button>
+
+                {{-- Planes Físicos --}}
+                <x-sidebar.menu-button route="planes-fisicos.index" icon="bx-dumbbell">
+                    Planes Físicos
+                </x-sidebar.menu-button>
+
+                {{-- Estadísticas Deportivas --}}
+                <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
+                    Estadísticas Deportivas
+                </x-sidebar.menu-button>
+
+                {{--ADMINISTRACIÓN////////////////////////////--}}
+                <div class="pt-4">
+                    <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
+                </div>
+
+                {{-- Personas --}}
+                <x-sidebar.submenu routePrefix="personas" icon="bx-user" label="Personas">
+                    <x-sidebar.submenu-item routePrefix="personas.trabajadores" route="personas.trabajadores.index" icon="bx-user-circle">
+                        Trabajadores
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="personas.estrenadores" route="personas.entrenadores.index" icon="bx-stopwatch">
+                        Entrenadores
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="personas.atletas" route="personas.atletas.index" icon="bx-run">
+                        Atletas
+                    </x-sidebar.submenu-item>
+                </x-sidebar.submenu>
+
+                {{-- Registros Administrativos --}}
+                <x-sidebar.submenu routePrefix="actividades" icon="bx-archive" label="Registros">
+                    <x-sidebar.submenu-item routePrefix="actividades.escuelas" route="actividades.escuelas.index" icon="bx-group">
+                        Escuelas / Clubes
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="actividades.verificaciones" route="actividades.verificaciones.index" icon="bx-list-check">
+                        Supervisiones
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="actividades.disciplinas" route="actividades.disciplinas.index" icon="bx-grid-alt">
+                        Disciplinas
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="actividades.instalaciones" route="actividades.instalaciones.index" icon="bx-building-house">
+                        Instalaciones y Canchas
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="actividades.comunidades" route="actividades.comunidades.index" icon="bx-map">
+                        Comunidades
+                    </x-sidebar.submenu-item>
+                </x-sidebar.submenu>
+
+                {{-- Auditoria --}}
+                <x-sidebar.submenu routePrefix="auditoria" icon="bx-shield" label="Auditoria">
+                    <x-sidebar.submenu-item routePrefix="auditoria.expimpbd" route="auditoria.expimpbd.index" icon="bx-cloud-upload">
+                        Exportar / Importar Base de Datos
+                    </x-sidebar.submenu-item>
+                    <x-sidebar.submenu-item routePrefix="auditoria.registrosacciones" route="auditoria.registrosacciones.index" icon="bx-history">
+                        Registros de Acciones
+                    </x-sidebar.submenu-item>
+                </x-sidebar.submenu>
+
+                {{-- Estadísticas Administrativas --}}
+                <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
+                    Estadísticas Administrativa
+                </x-sidebar.menu-button>
             </div>
-
-            {{-- Agenda Deportiva --}}
-            <x-sidebar.submenu routePrefix="agenda-deportiva" icon="bx-calendar" label="Agenda Deportiva">
-                <x-sidebar.submenu-item routePrefix="agenda-deportiva.agenda-anual" route="agenda-deportiva.agenda-anual.index" icon="bx-calendar-check">
-                    Agenda Anual
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="agenda-deportiva.anuncio" route="agenda-deportiva.anuncio.index" icon="bx-bell">
-                    Anuncios
-                </x-sidebar.submenu-item>
-            </x-sidebar.submenu>
-
-            {{-- Logros y Motivación (submenú) --}}
-            <x-sidebar.submenu routePrefix="motivacion" icon="bx-trophy" label="Logros y Motivación">
-                <x-sidebar.submenu-item routePrefix="motivacion.nucleo-motivacional" route="motivacion.nucleo-motivacional.index" icon="bx-heart" activeRoute="motivacion.nucleo-motivacional.index">
-                    Núcleo Motivacional
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="motivacion.frases" route="motivacion.frases.index" icon="bx-message">
-                    Gestión de Frases
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="motivacion.trabajadores" route="personas.trabajadores.index" icon="bx-award">
-                    Logros de Entrenadores
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="motivacion.entrenadores" route="personas.entrenadores.index" icon="bx-medal">
-                    Logros de Atletas
-                </x-sidebar.submenu-item>
-            </x-sidebar.submenu>
-
-            {{-- Núcleo Nutricional --}}
-            <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
-                Núcleo Nutricional
-            </x-sidebar.menu-button>
-
-            {{-- Planes Físicos --}}
-            <x-sidebar.menu-button route="planes-fisicos.index" icon="bx-dumbbell">
-                Planes Físicos
-            </x-sidebar.menu-button>
-
-            {{-- Estadísticas Deportivas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
-                Estadísticas Deportivas
-            </x-sidebar.menu-button>
-
-            {{--ADMINISTRACIÓN////////////////////////////--}}
-            <div class="pt-4">
-                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
-            </div>
-
-            {{-- Personas --}}
-            <x-sidebar.submenu routePrefix="personas" icon="bx-user" label="Personas">
-                <x-sidebar.submenu-item routePrefix="personas.trabajadores" route="personas.trabajadores.index" icon="bx-user-circle">
-                    Trabajadores
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="personas.estrenadores" route="personas.entrenadores.index" icon="bx-stopwatch">
-                    Entrenadores
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="personas.atletas" route="personas.atletas.index" icon="bx-run">
-                    Atletas
-                </x-sidebar.submenu-item>
-            </x-sidebar.submenu>
-
-            {{-- Registros Administrativos --}}
-            <x-sidebar.submenu routePrefix="actividades" icon="bx-archive" label="Registros">
-                <x-sidebar.submenu-item routePrefix="actividades.escuelas" route="actividades.escuelas.index" icon="bx-group">
-                    Escuelas / Clubes
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="actividades.verificaciones" route="actividades.verificaciones.index" icon="bx-list-check">
-                    Supervisiones
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="actividades.disciplinas" route="actividades.disciplinas.index" icon="bx-grid-alt">
-                    Disciplinas
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="actividades.instalaciones" route="actividades.instalaciones.index" icon="bx-building-house">
-                    Instalaciones y Canchas
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="actividades.comunidades" route="actividades.comunidades.index" icon="bx-map">
-                    Comunidades
-                </x-sidebar.submenu-item>
-            </x-sidebar.submenu>
-
-            {{-- Auditoria --}}
-            <x-sidebar.submenu routePrefix="auditoria" icon="bx-shield" label="Auditoria">
-                <x-sidebar.submenu-item routePrefix="auditoria.expimpbd" route="auditoria.expimpbd.index" icon="bx-cloud-upload">
-                    Exportar / Importar Base de Datos
-                </x-sidebar.submenu-item>
-                <x-sidebar.submenu-item routePrefix="auditoria.registrosacciones" route="auditoria.registrosacciones.index" icon="bx-history">
-                    Registros de Acciones
-                </x-sidebar.submenu-item>
-            </x-sidebar.submenu>
-
-            {{-- Estadísticas Administrativas --}}
-            <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
-                Estadísticas Administrativa
-            </x-sidebar.menu-button>
         </div>
 
         <div class="shrink-0">
-            <div class="p-2 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
+            <div class="p-3 md:[clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-4px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
                 :class="temas[tema].bg">
-                <div class="max-md:hidden shadow-xl px-4 py-1 [clip-path:polygon(0px_0,calc(100%-40px)_0,100%_16px,100%_calc(100%-0px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
-                    :class="temas[tema].bgDark">
-                </div>
             </div>
         </div>
         
