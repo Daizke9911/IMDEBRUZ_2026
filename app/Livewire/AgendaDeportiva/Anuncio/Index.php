@@ -2,11 +2,10 @@
 
 namespace App\Livewire\AgendaDeportiva\Anuncio;
 
-use App\Models\Anuncio;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\Attributes\On;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AgendaDeportiva\AnuncioService;
 
 class Index extends Component
 {
@@ -22,24 +21,18 @@ class Index extends Component
         // :)
     }
 
-    public function confirmarEliminacion($id)
+    public function confirmarEliminacion($id, AnuncioService $anuncioService)
     {
-        $anuncio = Anuncio::findOrFail($id);
+        $anuncio = $anuncioService->obtenerAnuncioPorId($id);
 
         $this->anuncioAEliminar = $anuncio->id;
         $this->tituloAnuncioAEliminar = $anuncio->titulo;
         $this->modalEliminar = true;
     }
 
-    public function eliminar()
+    public function eliminar(AnuncioService $anuncioService)
     {
-        $anuncio = Anuncio::findOrFail($this->anuncioAEliminar);
-
-        if ($anuncio->ruta_imagen) {
-            Storage::delete($anuncio->ruta_imagen);
-        }
-
-        $anuncio->delete();
+        $anuncioService->eliminarAnuncio($this->anuncioAEliminar);
 
         $this->cerrarModalEliminar();
         
@@ -53,12 +46,10 @@ class Index extends Component
         $this->tituloAnuncioAEliminar = null;
     }
 
-    public function render()
+    public function render(AnuncioService $anuncioService)
     {
-        $anuncios = Anuncio::latest()->paginate(9);
-
         return view('livewire.agenda-deportiva.anuncio.index', [
-            'anuncios' => $anuncios
+            'anuncios' => $anuncioService->obtenerAnunciosPaginados(9)
         ])->layout('layouts.app');
     }
 }

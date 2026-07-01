@@ -5,8 +5,7 @@ namespace App\Livewire\AgendaDeportiva\Anuncio;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\On;
-use App\Models\Anuncio;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AgendaDeportiva\AnuncioService;
 
 class Edit extends Component
 {
@@ -18,8 +17,8 @@ class Edit extends Component
     public $anuncioId;
     public $titulo;
     public $descripcion;
-    public $imagen; // Para la nueva imagen si deciden cambiarla
-    public $imagen_actual; // Para mostrar la que ya está en la base de datos
+    public $imagen; 
+    public $imagen_actual; 
     public $tipo;
     public $url_accion;
     public $esta_activo;
@@ -35,14 +34,13 @@ class Edit extends Component
         'expira_el' => 'nullable|date', 
     ];
 
-    // Escuchamos el evento desde el Index
     #[On('editar-anuncio')]
-    public function cargarAnuncio($id)
+    public function cargarAnuncio($id, AnuncioService $anuncioService)
     {
-        $this->resetErrorBag(); // Limpiamos errores previos
-        $this->imagen = null;   // Limpiamos cualquier imagen temporal subida antes
+        $this->resetErrorBag(); 
+        $this->imagen = null;   
 
-        $anuncio = Anuncio::findOrFail($id);
+        $anuncio = $anuncioService->obtenerAnuncioPorId($id);
 
         $this->anuncioId = $anuncio->id;
         $this->titulo = $anuncio->titulo;
@@ -52,44 +50,29 @@ class Edit extends Component
         $this->url_accion = $anuncio->url_accion;
         $this->esta_activo = $anuncio->esta_activo;
         
-        // Formatear la fecha para que el input type="datetime-local" la entienda
         $this->expira_el = $anuncio->expira_el ? $anuncio->expira_el->format('Y-m-d\TH:i') : null;
 
         $this->modalEdit = true;
     }
 
-    public function actualizar()
+    public function actualizar(AnuncioService $anuncioService)
     {
         $this->validate();
 
-        $anuncio = Anuncio::findOrFail($this->anuncioId);
-
-        // Si subieron una imagen nueva
-        if ($this->imagen) {
-            // Eliminamos la vieja del storage si existe
-            if ($anuncio->ruta_imagen) {
-                Storage::disk('public')->delete($anuncio->ruta_imagen);
-            }
-            // Guardamos la nueva
-            $rutaImagen = $this->imagen->store('anuncios', 'public');
-            $anuncio->ruta_imagen = $rutaImagen;
-        }
-
-        $anuncio->update([
+        $datos = [
             'titulo' => $this->titulo,
             'descripcion' => $this->descripcion,
             'tipo' => $this->tipo,
             'url_accion' => $this->url_accion,
             'esta_activo' => $this->esta_activo,
-            'expira_el' => $this->expira_el ?: null,
-        ]);
+            'expira_el' => $this->expira_el,
+        ];
+
+        $anuncioService->actualizarAnuncio($this->anuncioId, $datos, $this->imagen);
 
         $this->cerrarModal();
 
-        // Alerta de éxito
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Anuncio actualizado correctamente.');
-        
-        // Disparamos evento para recargar la tabla del Index
         $this->dispatch('anuncio-actualizado');
     }
 

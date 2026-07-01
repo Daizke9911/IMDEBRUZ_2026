@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
+use App\Http\Controllers\Api\V1\AgendaDeportiva\AnuncioController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
 use Illuminate\Http\Request;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     
     Route::post('/auth/login-movil', [AuthController::class, 'login']);
+
     
 });
 
@@ -44,7 +46,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::get('agenda-deportiva/agenda-anual', [AgendaAnualController::class, 'index']);
         Route::get('agenda-deportiva/agenda-anual/{id}/calendario', [AgendaAnualController::class, 'calendario']);
         Route::get('agenda-deportiva/agenda-anual/actividades/{id}', [AgendaAnualController::class, 'showActividad']);
-        
+        //RUTAS PARA ANUNCIOS
+        Route::get('agenda-deportiva/anuncio', [AnuncioController::class, 'index']);
 
     });
 

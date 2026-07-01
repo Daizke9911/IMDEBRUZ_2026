@@ -4,7 +4,7 @@ namespace App\Livewire\AgendaDeportiva\Anuncio;
 
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use App\Models\Anuncio;
+use App\Services\AgendaDeportiva\AnuncioService;
 
 class Create extends Component
 {
@@ -38,23 +38,23 @@ class Create extends Component
         'expira_el.after_or_equal' => 'La fecha no puede ser en el pasado.',
     ];
 
-    public function guardar()
+    public function guardar(AnuncioService $anuncioService)
     {
         $this->validate();
 
-        $rutaImagen = $this->imagen ? $this->imagen->store('anuncios', 'public') : null;
-
-        Anuncio::create([
+        $datos = [
             'titulo' => $this->titulo,
             'descripcion' => $this->descripcion,
-            'ruta_imagen' => $rutaImagen,
             'tipo' => $this->tipo,
             'url_accion' => $this->url_accion,
             'esta_activo' => $this->esta_activo,
-            'expira_el' => $this->expira_el ?: null,
-        ]);
+            'expira_el' => $this->expira_el,
+        ];
+
+        $anuncioService->crearAnuncio($datos, $this->imagen);
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Anuncio creado con un diseño increíble.');
+        
         return $this->redirectRoute('agenda-deportiva.anuncio.index', navigate: true);
     }
 
