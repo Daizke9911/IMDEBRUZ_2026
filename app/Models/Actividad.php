@@ -74,4 +74,9 @@ class Actividad extends Model
     {
         return $this->hasMany(Asistencia::class);
     }
+
+    public function logros()
+    {
+        return $this->hasMany(Logro::class);
+    }
 }

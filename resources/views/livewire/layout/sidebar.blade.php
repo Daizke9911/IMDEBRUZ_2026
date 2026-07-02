@@ -58,11 +58,8 @@
                     <x-sidebar.submenu-item routePrefix="motivacion.frases" route="motivacion.frases.index" icon="bx-message">
                         Gestión de Frases
                     </x-sidebar.submenu-item>
-                    <x-sidebar.submenu-item routePrefix="motivacion.trabajadores" route="personas.trabajadores.index" icon="bx-award">
-                        Logros de Entrenadores
-                    </x-sidebar.submenu-item>
-                    <x-sidebar.submenu-item routePrefix="motivacion.entrenadores" route="personas.entrenadores.index" icon="bx-medal">
-                        Logros de Atletas
+                    <x-sidebar.submenu-item routePrefix="motivacion.logros" route="motivacion.logros.index" icon="bx-award">
+                        Logros de Atletas y Entrenadores
                     </x-sidebar.submenu-item>
                 </x-sidebar.submenu>
 

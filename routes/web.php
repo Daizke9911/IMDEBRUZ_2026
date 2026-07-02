@@ -46,11 +46,20 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     
     //RUTAS DE MOTIVACIONES//////////////////////////
     //Nucleo motivacional
-    Route::get('logros/nucleo-motivacional', \App\Livewire\Motivacion\NucleoMotivacional\NucleoMotivacional::class)
+    Route::get('motivacion/nucleo-motivacional', \App\Livewire\Motivacion\NucleoMotivacional\NucleoMotivacional::class)
         ->name('motivacion.nucleo-motivacional.index');
     //Gestion de frases
-    Route::get('logros/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
+    Route::get('motivacion/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
         ->name('motivacion.frases.index');
+    //Gestion de logros
+    Route::get('motivacion/logros', \App\Livewire\Motivacion\Logros\Index::class)
+        ->name('motivacion.logros.index');
+    Route::get('motivacion/logros/formulario', \App\Livewire\Motivacion\Logros\Create::class)
+        ->name('motivacion.logros.create');
+    Route::get('motivacion/logros/{id}/edit', \App\Livewire\Motivacion\Logros\Edit::class)
+        ->name('motivacion.logros.edit');
+    Route::get('motivacion/logros/{id}', \App\Livewire\Motivacion\Logros\Show::class)
+        ->name('motivacion.logros.show');
 
     //RUTAS DE AGENDA DEPORTIVA//////////////////////////
     //Agenda Anual

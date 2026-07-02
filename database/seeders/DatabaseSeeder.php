@@ -46,6 +46,7 @@ class DatabaseSeeder extends Seeder
             AnuncioSeeder::class,
             AgendaAnualSeeder::class,
             AsistenciaSeeder::class,
+            LogrosSeeder::class,
         ]);
     }
 }
