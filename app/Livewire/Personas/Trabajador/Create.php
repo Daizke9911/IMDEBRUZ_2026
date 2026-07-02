@@ -28,7 +28,7 @@ class Create extends Component
     use WithFileUploads;
     use ManejaUrlAnterior;
     //datos de persona
-    public $nacionalidad_id;
+    public $nacionalidad_id = '1';
     public $cedula;
     public $nombre;
     public $apellido;

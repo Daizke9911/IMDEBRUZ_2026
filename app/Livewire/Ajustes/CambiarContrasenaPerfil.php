@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Ajustes;
 
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -65,6 +67,11 @@ class CambiarContrasenaPerfil extends Component
             'password' => Hash::make($this->password_nueva),
             'cambiar_contrasena' => true
         ]);
+
+        $user->notify(new SystemAlert(
+            '¡Contraseña Actualizada!',
+            'Tu contraseña ha sido cambiada correctamente.'
+        ));
 
         $this->reset(['password_actual', 'password_nueva', 'password_nueva_confirmation', 'password_verificada']);
 

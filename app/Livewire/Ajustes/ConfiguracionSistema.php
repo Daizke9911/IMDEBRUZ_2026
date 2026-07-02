@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Ajustes;
 
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
@@ -116,6 +118,13 @@ public $coloresDisponibles = [
         $nombreArchivo = 'foto-login-' . $this->numeroFotoActualizar . '.' . $extension;
         
         $this->nuevaFoto->storeAs('galeria_login', $nombreArchivo, 'public');
+
+        $user = Auth::user();
+
+        $user->notify(new SystemAlert(
+            '¡Imagen Actualizada!',
+            'La imagen del login se actualizó correctamente.'
+        ));
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Imagen ' . $this->numeroFotoActualizar . ' del login actualizada exitosamente.');
         

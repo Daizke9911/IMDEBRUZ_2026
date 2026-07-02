@@ -2,9 +2,12 @@
 
 namespace App\Livewire\AgendaDeportiva\Anuncio;
 
+use App\Notifications\SystemAlert;
+use App\Services\AgendaDeportiva\AnuncioService;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use App\Services\AgendaDeportiva\AnuncioService;
 
 class Create extends Component
 {
@@ -52,6 +55,19 @@ class Create extends Component
         ];
 
         $anuncioService->crearAnuncio($datos, $this->imagen);
+
+        $user = Auth::user();
+        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+        NotificationService::notifyAdmins(
+            title: 'Nuevo Anuncio',
+            detailedMessage: "{$actorName} creó un nuevo anuncio en la agenda deportiva.",
+        );
+
+        $user->notify(new SystemAlert(
+            '¡Anuncio Creado!',
+            'El anuncio se publicó correctamente.'
+        ));
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Anuncio creado con un diseño increíble.');
         

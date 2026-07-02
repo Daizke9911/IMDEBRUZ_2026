@@ -28,54 +28,14 @@
                   'red': { bg: 'bg-red-600', bgTwo: 'bg-rose-50' ,bgThre: 'bg-red-100',bgFour: 'bg-gradient-to-r from-red-400 to-red-300' ,border: 'border-red-600', maxBg: 'max-md:bg-red-600', mdBg: 'md:bg-red-600', text: 'text-red-600', ringH: 'hover:ring-red-300', ringF: 'focus:ring-red-400', bgDark: 'bg-red-400' },
                   'amber': { bg: 'bg-amber-500', bgTwo: 'bg-amber-100' ,bgThre: 'bg-amber-100' ,bgFour: 'bg-gradient-to-r from-amber-400 to-amber-300' ,border: 'border-amber-500', maxBg: 'max-md:bg-amber-500', mdBg: 'md:bg-amber-500', text: 'text-amber-500', ringH: 'hover:ring-amber-300', ringF: 'focus:ring-amber-400', bgDark: 'bg-amber-400' },
                   'purple': { bg: 'bg-purple-600', bgTwo: 'bg-purple-100' , bgThre: 'bg-violet-100', bgFour: 'bg-gradient-to-r from-purple-400 to-purple-300',border: 'border-purple-600', maxBg: 'max-md:bg-purple-600', mdBg: 'md:bg-purple-600', text: 'text-purple-600', ringH: 'hover:ring-purple-300', ringF: 'focus:ring-purple-400', bgDark: 'bg-purple-300' },
-                  'ocean': { 
-                      bg: 'bg-slate-900', bgTwo: 'bg-slate-200', bgThre: 'bg-slate-50', 
-                      bgFour: 'bg-gradient-to-r from-slate-800 to-teal-700', border: 'border-slate-900', 
-                      maxBg: 'max-md:bg-slate-900', mdBg: 'md:bg-slate-900', text: 'text-teal-600', 
-                      ringH: 'hover:ring-teal-400', ringF: 'focus:ring-teal-500', bgDark: 'bg-slate-800' 
-                  },
-                  'sunset': { 
-                      bg: 'bg-orange-500', bgTwo: 'bg-orange-200', bgThre: 'bg-orange-50', 
-                      bgFour: 'bg-gradient-to-r from-orange-400 to-purple-600', border: 'border-orange-500', 
-                      maxBg: 'max-md:bg-orange-500', mdBg: 'md:bg-orange-500', text: 'text-purple-700', 
-                      ringH: 'hover:ring-purple-400', ringF: 'focus:ring-purple-500', bgDark: 'bg-orange-700' 
-                  },
-                  'forest': { 
-                      bg: 'bg-emerald-900', bgTwo: 'bg-emerald-200', bgThre: 'bg-stone-50', 
-                      bgFour: 'bg-gradient-to-r from-emerald-800 to-amber-500', border: 'border-emerald-900', 
-                      maxBg: 'max-md:bg-emerald-900', mdBg: 'md:bg-emerald-900', text: 'text-amber-600', 
-                      ringH: 'hover:ring-amber-400', ringF: 'focus:ring-amber-500', bgDark: 'bg-emerald-950' 
-                  },
-                  'neon': { 
-                      bg: 'bg-indigo-950', bgTwo: 'bg-indigo-200', bgThre: 'bg-slate-100', 
-                      bgFour: 'bg-gradient-to-r from-indigo-900 to-pink-500', border: 'border-indigo-950', 
-                      maxBg: 'max-md:bg-indigo-950', mdBg: 'md:bg-indigo-950', text: 'text-pink-600', 
-                      ringH: 'hover:ring-pink-400', ringF: 'focus:ring-pink-500', bgDark: 'bg-black' 
-                  },
-                  'mocha': { 
-                      bg: 'bg-stone-800', bgTwo: 'bg-stone-200', bgThre: 'bg-stone-50', 
-                      bgFour: 'bg-gradient-to-r from-stone-800 to-amber-700', border: 'border-stone-800', 
-                      maxBg: 'max-md:bg-stone-800', mdBg: 'md:bg-stone-800', text: 'text-amber-600', 
-                      ringH: 'hover:ring-amber-500', ringF: 'focus:ring-amber-600', bgDark: 'bg-stone-900' 
-                  },
-                  'wine': { 
-                      bg: 'bg-rose-950', bgTwo: 'bg-rose-100', bgThre: 'bg-orange-50', 
-                      bgFour: 'bg-gradient-to-r from-rose-950 to-yellow-600', border: 'border-rose-950', 
-                      maxBg: 'max-md:bg-rose-950', mdBg: 'md:bg-rose-950', text: 'text-yellow-600', 
-                      ringH: 'hover:ring-yellow-500', ringF: 'focus:ring-yellow-600', bgDark: 'bg-black' 
-                  },
-                  'boreal': { 
-                      bg: 'bg-sky-950', bgTwo: 'bg-sky-100', bgThre: 'bg-slate-50', 
-                      bgFour: 'bg-gradient-to-r from-sky-950 to-lime-500', border: 'border-sky-950', 
-                      maxBg: 'max-md:bg-sky-950', mdBg: 'md:bg-sky-950', text: 'text-lime-600', 
-                      ringH: 'hover:ring-lime-400', ringF: 'focus:ring-lime-500', bgDark: 'bg-sky-900' 
-                  },
-                  'cyber': { 
-                      bg: 'bg-fuchsia-950', bgTwo: 'bg-fuchsia-200', bgThre: 'bg-slate-50', 
-                      bgFour: 'bg-gradient-to-r from-fuchsia-950 to-cyan-500', border: 'border-fuchsia-950', 
-                      maxBg: 'max-md:bg-fuchsia-950', mdBg: 'md:bg-fuchsia-950', text: 'text-cyan-600', 
-                      ringH: 'hover:ring-cyan-400', ringF: 'focus:ring-cyan-500', bgDark: 'bg-fuchsia-900' 
-                  }
+                  'ocean': { bg: 'bg-slate-900', bgTwo: 'bg-slate-200', bgThre: 'bg-slate-50', bgFour: 'bg-gradient-to-r from-slate-800 to-teal-700', border: 'border-slate-900', maxBg: 'max-md:bg-slate-900', mdBg: 'md:bg-slate-900', text: 'text-teal-600', ringH: 'hover:ring-teal-400', ringF: 'focus:ring-teal-500', bgDark: 'bg-slate-800' },
+                  'sunset': { bg: 'bg-orange-500', bgTwo: 'bg-orange-200', bgThre: 'bg-orange-50', bgFour: 'bg-gradient-to-r from-orange-400 to-purple-600', border: 'border-orange-500', maxBg: 'max-md:bg-orange-500', mdBg: 'md:bg-orange-500', text: 'text-purple-700', ringH: 'hover:ring-purple-400', ringF: 'focus:ring-purple-500', bgDark: 'bg-orange-700' },
+                  'forest': { bg: 'bg-emerald-900', bgTwo: 'bg-emerald-200', bgThre: 'bg-stone-50', bgFour: 'bg-gradient-to-r from-emerald-800 to-amber-500', border: 'border-emerald-900', maxBg: 'max-md:bg-emerald-900', mdBg: 'md:bg-emerald-900', text: 'text-amber-600', ringH: 'hover:ring-amber-400', ringF: 'focus:ring-amber-500', bgDark: 'bg-emerald-950' },
+                  'neon': { bg: 'bg-indigo-950', bgTwo: 'bg-indigo-200', bgThre: 'bg-slate-100', bgFour: 'bg-gradient-to-r from-indigo-900 to-pink-500', border: 'border-indigo-950', maxBg: 'max-md:bg-indigo-950', mdBg: 'md:bg-indigo-950', text: 'text-pink-600', ringH: 'hover:ring-pink-400', ringF: 'focus:ring-pink-500', bgDark: 'bg-black' },
+                  'mocha': { bg: 'bg-stone-800', bgTwo: 'bg-stone-200', bgThre: 'bg-stone-50', bgFour: 'bg-gradient-to-r from-stone-800 to-amber-700', border: 'border-stone-800', maxBg: 'max-md:bg-stone-800', mdBg: 'md:bg-stone-800', text: 'text-amber-600', ringH: 'hover:ring-amber-500', ringF: 'focus:ring-amber-600', bgDark: 'bg-stone-900' },
+                  'wine': { bg: 'bg-rose-950', bgTwo: 'bg-rose-100', bgThre: 'bg-orange-50', bgFour: 'bg-gradient-to-r from-rose-950 to-yellow-600', border: 'border-rose-950', maxBg: 'max-md:bg-rose-950', mdBg: 'md:bg-rose-950', text: 'text-yellow-600', ringH: 'hover:ring-yellow-500', ringF: 'focus:ring-yellow-600', bgDark: 'bg-black' },
+                  'boreal': { bg: 'bg-sky-950', bgTwo: 'bg-sky-100', bgThre: 'bg-slate-50', bgFour: 'bg-gradient-to-r from-sky-950 to-lime-500', border: 'border-sky-950', maxBg: 'max-md:bg-sky-950', mdBg: 'md:bg-sky-950', text: 'text-lime-600', ringH: 'hover:ring-lime-400', ringF: 'focus:ring-lime-500', bgDark: 'bg-sky-900' },
+                  'cyber': { bg: 'bg-fuchsia-950', bgTwo: 'bg-fuchsia-200', bgThre: 'bg-slate-50', bgFour: 'bg-gradient-to-r from-fuchsia-950 to-cyan-500', border: 'border-fuchsia-950', maxBg: 'max-md:bg-fuchsia-950', mdBg: 'md:bg-fuchsia-950', text: 'text-cyan-600', ringH: 'hover:ring-cyan-400', ringF: 'focus:ring-cyan-500', bgDark: 'bg-fuchsia-900' },
               }
           }"
           @tema-actualizado.window="tema = $event.detail.color">

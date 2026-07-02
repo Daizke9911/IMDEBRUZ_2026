@@ -4,11 +4,6 @@ namespace App\Livewire\Personas\Entrenador;
 
 use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Entrenador;
-use Livewire\Component;
-use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
@@ -17,8 +12,16 @@ use App\Models\User;
 use App\Models\Disciplina;
 use App\Models\Comunidad;
 use App\Models\Parroquia;
-use Livewire\Attributes\On;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Create extends Component
 {
@@ -31,7 +34,7 @@ class Create extends Component
     public $nacionalidad_collection, $genero_collection, $prefijo_collection, $disciplina_collection;
 
     // --- PASO 1: DATOS PERSONALES ---
-    public $nacionalidad_id, $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
+    public $nacionalidad_id = '1', $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
     public $genero_id, $prefijo_id, $telefono, $comunidad_id,$direccion;
     public $foto_perfil, $foto_perfil_existente;
     public $personaExiste = false, $personaId = null;
@@ -327,7 +330,9 @@ class Create extends Component
             'crearUsuario' => 'boolean',
         ]);
 
-        DB::transaction(function () {
+        $persona = null;
+
+        DB::transaction(function () use (&$persona) {
             
             $rutaFoto = $this->foto_perfil ? $this->foto_perfil->store('fotos_perfil', 'public') : null;
 
@@ -392,6 +397,19 @@ class Create extends Component
                 'certificaciones' => $this->certificaciones,
             ]);
         });
+
+        $actorName = Auth::user()?->persona?->nombre ?? (Auth::user()?->name ?? 'Usuario');
+        $workerName = trim((($persona?->nombre) ?? '') . ' ' . (($persona?->apellido) ?? '')) ?: 'un entrenador';
+
+        NotificationService::notifyAdmins(
+            title: 'Registro de Entrenador',
+            detailedMessage: "{$actorName} registró a {$workerName} en el sistema.",
+        );
+
+        Auth::user()?->notify(new SystemAlert(
+            '¡Registro Exitoso!',
+            "Se ha creado exitosamente a {$workerName} como entrenador."
+        ));
 
         $mensaje = $this->crearUsuario
             ? 'Entrenador registrado. Se le ha creado acceso al sistema (Clave: Cédula).'

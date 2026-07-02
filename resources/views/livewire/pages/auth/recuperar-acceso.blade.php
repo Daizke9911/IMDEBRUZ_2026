@@ -92,6 +92,12 @@ new #[Layout('layouts.guest')] class extends Component
         </button>
     </div>
 
+    @if (session('status'))
+        <div class="mb-4 p-4 text-sm text-teal-800 bg-teal-50 border border-teal-200 rounded-lg animate-fade-in">
+            {{ session('status') }}
+        </div>
+    @endif
+
     @if($opcion === 'correo')
         <form wire:submit="sendPasswordResetLink" class="animate-fade-in">
             <div>

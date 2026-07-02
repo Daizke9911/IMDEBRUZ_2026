@@ -41,7 +41,7 @@ class Create extends Component
     public $disciplina_collection, $escuela_club_collection, $entrenador_collection;
 
     // PASO 1
-    public $nacionalidad_id, $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
+    public $nacionalidad_id = '1', $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
     public $genero_id, $prefijo_id, $telefono, $comunidad_id, $direccion;
     public $foto_perfil, $foto_perfil_existente;
     public $personaExiste = false, $personaId = null;

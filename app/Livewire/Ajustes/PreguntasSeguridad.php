@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Ajustes;
 
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -78,6 +80,11 @@ class PreguntasSeguridad extends Component
 
         $this->tienePreguntas = true;
         $this->modalPassword = false;
+
+        $user->notify(new SystemAlert(
+            '¡Preguntas Actualizadas!',
+            'Tus preguntas de seguridad se actualizaron correctamente.'
+        ));
         
         $this->reset(['respuesta_1', 'respuesta_2', 'respuesta_3', 'password_actual']);
 

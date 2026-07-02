@@ -10,11 +10,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Auth\Passwords\CanResetPassword;
 
 class User extends Authenticatable implements \OwenIt\Auditing\Contracts\Auditable
 {   
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasApiTokens, HasRoles;
+    use HasFactory, Notifiable, CanResetPassword, SoftDeletes, HasApiTokens, HasRoles;
     
     use \OwenIt\Auditing\Auditable;
 
@@ -66,6 +67,11 @@ class User extends Authenticatable implements \OwenIt\Auditing\Contracts\Auditab
     }
 
     public function getEmailForPasswordReset()
+    {
+        return $this->persona->correo;
+    }
+
+    public function routeNotificationForMail($notification)
     {
         return $this->persona->correo;
     }

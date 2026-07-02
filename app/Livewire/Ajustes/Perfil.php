@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Ajustes;
 
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
@@ -94,6 +96,13 @@ class Perfil extends Component
             $this->foto_perfil = $persona->foto_perfil; 
             $this->foto_perfil_nueva = null;
         }
+
+        $user = Auth::user();
+
+        $user->notify(new SystemAlert(
+            '¡Perfil Actualizado!',
+            'Tu información de perfil se actualizó correctamente.'
+        ));
 
         $this->dispatch('perfil-actualizado-header');
 

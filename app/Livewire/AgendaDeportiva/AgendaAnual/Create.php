@@ -2,9 +2,12 @@
 
 namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
-use Livewire\Component;
-use Livewire\Attributes\Validate;
+use App\Notifications\SystemAlert;
 use App\Services\AgendaDeportiva\AgendaAnualService;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Validate;
+use Livewire\Component;
 
 class Create extends Component
 {
@@ -23,6 +26,19 @@ class Create extends Component
         $this->validate();
         
         $servicio->crearAgenda($this->anio);
+
+        $user = Auth::user();
+        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+        NotificationService::notifyAdmins(
+            title: 'Nueva Agenda Anual',
+            detailedMessage: "{$actorName} creó la agenda anual para el año {$this->anio}.",
+        );
+
+        $user->notify(new SystemAlert(
+            '¡Agenda Creada!',
+            "Se creó la agenda anual para el año {$this->anio}."
+        ));
 
         $this->open = false;
 

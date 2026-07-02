@@ -2,11 +2,14 @@
 
 namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
+use App\Notifications\SystemAlert;
+use App\Services\AgendaDeportiva\AgendaAnualService;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Services\AgendaDeportiva\AgendaAnualService;
-use Livewire\Attributes\On;
-use Livewire\Attributes\Computed;
 
 class Index extends Component
 {
@@ -25,7 +28,6 @@ class Index extends Component
     public $modalReformularAgenda = false;
     public $agendaAReformularId = null;
 
-    // --- MÉTODOS DE INTERFAZ (Sin BD) ---
     public function visualizarAgenda($id)
     {
         $this->agendaSeleccionadaId = $id;
@@ -36,7 +38,6 @@ class Index extends Component
         $this->agendaSeleccionadaId = null;
     }
 
-    // --- MÉTODOS DE BASE DE DATOS (Delegados al Servicio) ---
     public function editarAgenda($id, AgendaAnualService $servicio)
     {
         $agenda = $servicio->findAgenda($id);
@@ -64,7 +65,6 @@ class Index extends Component
     {
         if ($this->agendaAEliminarId) {
             
-            // Le decimos al servicio que borre la agenda de la BD
             $exito = $servicio->eliminarAgenda($this->agendaAEliminarId);
 
             if ($exito && $this->agendaSeleccionadaId == $this->agendaAEliminarId) {
@@ -113,6 +113,19 @@ class Index extends Component
         if ($this->agendaSeleccionadaId) {
             $servicio->cambiarEstatus($this->agendaSeleccionadaId, 'Publicada');
 
+            $user = Auth::user();
+            $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+            NotificationService::notifyAdmins(
+                title: 'Agenda Publicada',
+                detailedMessage: "{$actorName} publicó una agenda anual en la agenda deportiva.",
+            );
+
+            $user->notify(new SystemAlert(
+                '¡Agenda Publicada!',
+                'La agenda anual fue publicada correctamente.'
+            ));
+
             $this->cerrarVisualizacion();
             $this->dispatch('agenda-publicada');
         }
@@ -130,6 +143,19 @@ class Index extends Component
     {
         if ($this->agendaAReformularId) {
             $servicio->cambiarEstatus($this->agendaAReformularId, 'Reformulación');
+
+            $user = Auth::user();
+            $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+            NotificationService::notifyAdmins(
+                title: 'Agenda Reformulada',
+                detailedMessage: "{$actorName} marcó una agenda anual para reformulación.",
+            );
+
+            $user->notify(new SystemAlert(
+                '¡Agenda Reformulada!',
+                'La agenda anual fue enviada a reformulación.'
+            ));
 
             $this->dispatch('agenda-reformulada');
         }
