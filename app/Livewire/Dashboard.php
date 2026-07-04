@@ -26,8 +26,12 @@ class Dashboard extends Component
     
     public $proximasActividades;
 
+    public $totalClubes = 0;
+
     public function mount()
     {
+        $this->totalClubes = \App\Models\EscuelasClubes::count();
+        
         $user = Auth::user();
 
         if ($user->preguntasSeguridad()->count() < 3) {

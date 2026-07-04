@@ -15,7 +15,7 @@ class CreateEntrenadores extends Component
 {
     public $abierto = false;
     
-    public $nacionalidad_id = '';
+    public $nacionalidad_id = '1';
     public $cedula = '';
     public $nombre = '';
     public $apellido = '';
@@ -93,14 +93,16 @@ class CreateEntrenadores extends Component
     {
         // Validación de campos
         $this->validate([
-            'nacionalidad_id' => 'required|exists:nacionalidads,id',
-            'cedula' => 'required|numeric|digits_between:6,11',
+            'nacionalidad_id' => 'required|exists:nacionalidads,id|required_with:cedula',
+            'cedula' => 'required|numeric|digits_between:6,11|required_with:nacionalidad_id',
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
             'disciplina_id' => 'required|exists:disciplinas,id',
         ], [
             'cedula.unique' => 'Esta cédula ya está registrada. Si la persona existe, búsquela desde el módulo principal de Entrenadores.',
-            'disciplina_id.required' => 'Debe asignarle una disciplina al entrenador.'
+            'disciplina_id.required' => 'Debe asignarle una disciplina al entrenador.',
+            'cedula.required_with' => 'Si ingresas la cédula, debes seleccionar la nacionalidad.',
+            'nacionalidad_id.required_with' => 'Si seleccionas nacionalidad, debes ingresar la cédula.'
         ]);
 
         // Validar unicidad de cédula en la tabla personas

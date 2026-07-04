@@ -99,15 +99,18 @@ class CreateAtletas extends Component
     public function guardar()
     {
         $this->validate([
-            'nombre' => 'required|min:2|max:50',
-            'apellido' => 'required|min:2|max:50',
-            'cedula' => 'nullable|numeric|required_with:nacionalidad_id',
-            'nacionalidad_id' => 'nullable|required_with:cedula',
+            'nombre' => 'required|min:2|max:100',
+            'apellido' => 'required|min:2|max:100',
+            'cedula' => 'nullable|numeric|digits_between:6,11|required_with:nacionalidad_id',
+            'nacionalidad_id' => 'nullable|exists:nacionalidads,id|required_with:cedula',
+            'disciplinas_atleta' => 'required|array',
+            'disciplinas_atleta.*' => 'exists:disciplinas,id',
         ], [
             'nombre.required' => 'El nombre es obligatorio.',
             'apellido.required' => 'El apellido es obligatorio.',
             'cedula.required_with' => 'Si ingresas la cédula, debes seleccionar la nacionalidad.',
-            'nacionalidad_id.required_with' => 'Si seleccionas nacionalidad, debes ingresar la cédula.'
+            'nacionalidad_id.required_with' => 'Si seleccionas nacionalidad, debes ingresar la cédula.',
+            'disciplinas_atleta.*.exists' => 'Una o más disciplinas seleccionadas no existen.',
         ]);
 
         if (!$this->persona_encontrada) {

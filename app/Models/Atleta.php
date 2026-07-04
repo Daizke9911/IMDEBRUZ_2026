@@ -17,7 +17,7 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function persona()
     {
-        return $this->belongsTo(Persona::class);
+        return $this->belongsTo(Persona::class)->withTrashed();
     }
 
     public function entrenadores()
@@ -70,6 +70,7 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function logros()
     {
-        return $this->hasMany(Logro::class);
+        return $this->belongsToMany(Logro::class, 'atleta_logro', 'atleta_id', 'logro_id')
+                    ->withTimestamps();
     }
 }

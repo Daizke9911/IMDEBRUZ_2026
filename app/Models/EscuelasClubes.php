@@ -69,4 +69,9 @@ class EscuelasClubes extends Model implements \OwenIt\Auditing\Contracts\Auditab
         return $this->belongsToMany(Atleta::class, 'atleta_escuelas_clubes', 'escuela_club_id', 'atleta_id')
                     ->withTimestamps();
     }
+
+    public function logros()
+    {
+        return $this->hasMany(Logro::class, 'escuela_club_id');
+    }
 }

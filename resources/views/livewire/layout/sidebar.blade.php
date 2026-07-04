@@ -59,7 +59,7 @@
                         Gestión de Frases
                     </x-sidebar.submenu-item>
                     <x-sidebar.submenu-item routePrefix="motivacion.logros" route="motivacion.logros.index" icon="bx-award">
-                        Logros de Atletas y Entrenadores
+                        Logros y Resultados
                     </x-sidebar.submenu-item>
                 </x-sidebar.submenu>
 

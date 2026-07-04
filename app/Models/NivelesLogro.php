@@ -11,6 +11,6 @@ class NivelesLogro extends Model
 
     public function logros()
     {
-        return $this->hasMany(Logro::class);
+        return $this->hasMany(Logro::class, 'nivel_logro_id');
     }
 }

@@ -38,48 +38,104 @@
                                 <h4 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">1. Protagonistas y Contexto</h4>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     
-                                    <!-- Atleta -->
+                                    <!-- Protagonista(s) (Inmutable) -->
                                     <div class="col-span-1 md:col-span-2">
-                                        <label class="block text-sm font-bold text-gray-700 mb-1">Atleta Protagonista *</label>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Naturaleza y Protagonista(s)</label>
+                                        
+                                        @if($tipo_logro === 'club')
+                                            <!-- DISEÑO INMUTABLE: CLUB / EQUIPO -->
+                                            <div class="bg-indigo-50 border border-indigo-200 rounded-md px-4 py-3 flex flex-col shadow-sm cursor-not-allowed">
+                                                <div class="flex items-center justify-between mb-2">
+                                                    <div class="flex items-center gap-3">
+                                                        <div class="h-10 w-10 shrink-0 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xl shadow-sm border border-indigo-200">
+                                                            <i class='bx bx-shield-quarter'></i>
+                                                        </div>
+                                                        <div>
+                                                            <p class="font-bold text-slate-800 text-base leading-tight">{{ $escuela_club_nombre }}</p>
+                                                            <p class="text-[11px] text-indigo-600 font-bold mt-0.5 uppercase tracking-wider">Logro Institucional (Club/Equipo)</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex flex-col items-end shrink-0">
+                                                        <span class="text-[10px] font-bold text-gray-500 bg-white border border-gray-300 px-2 py-1 rounded uppercase tracking-wider flex items-center shadow-sm" title="La naturaleza del logro y sus protagonistas no pueden ser alterados.">
+                                                            <i class='bx bx-lock-alt mr-1 text-sm'></i> Inmutable
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Disciplina del Club -->
+                                                <div class="mb-2 mt-1">
+                                                    <span class="text-xs text-indigo-800 font-medium bg-indigo-100/50 px-2 py-1 rounded border border-indigo-200 inline-flex items-center">
+                                                        <i class='bx bx-purchase-tag mr-1 text-indigo-500'></i> Disciplina: <strong>&nbsp;{{ $disciplina_nombre }}</strong>
+                                                    </span>
+                                                </div>
+                                                
+                                                <!-- Lista de atletas / Logro Institucional -->
+                                                @if(!$logro_institucional)
+                                                    <div class="mt-2 pt-3 border-t border-indigo-200/60">
+                                                        <p class="text-[10px] font-bold text-indigo-800 uppercase tracking-wider mb-2">Plantilla Vinculada ({{ count($atletas_involucrados) }} Atletas):</p>
+                                                        <div class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
+                                                            @foreach($atletas_involucrados as $atleta)
+                                                                <span class="bg-white border border-indigo-100 text-indigo-700 text-[10px] font-bold px-2.5 py-1 rounded shadow-sm">
+                                                                    {{ $atleta['nombre_completo'] }}
+                                                                </span>
+                                                            @endforeach
+                                                        </div>
+                                                    </div>
+                                                @else
+                                                    <div class="mt-2 pt-3 border-t border-indigo-200/60 text-center">
+                                                        <span class="text-xs font-bold text-indigo-600 bg-white px-3 py-1.5 rounded-lg border border-indigo-100 shadow-sm inline-flex items-center">
+                                                            <i class='bx bx-buildings mr-2 text-lg'></i> Premio Puramente Institucional (Sin plantilla específica)
+                                                        </span>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <!-- DISEÑO INMUTABLE: ATLETA INDIVIDUAL -->
+                                            <div class="bg-gray-50 border border-gray-200 rounded-md px-4 py-3 flex items-center justify-between shadow-sm cursor-not-allowed">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="h-10 w-10 shrink-0 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm shadow-sm border border-teal-200">
+                                                        {{ substr($atletas_involucrados[0]['nombre_completo'] ?? 'A', 0, 1) }}{{ substr(explode(' ', $atletas_involucrados[0]['nombre_completo'] ?? ' ')[1] ?? '', 0, 1) }}
+                                                    </div>
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 text-base leading-tight">{{ $atletas_involucrados[0]['nombre_completo'] ?? 'Atleta no encontrado' }}</p>
+                                                        <p class="text-xs text-gray-500 font-medium mt-0.5">C.I: {{ $atletas_involucrados[0]['cedula'] ?? 'N/A' }}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center shrink-0">
+                                                    <span class="text-[10px] font-bold text-gray-500 bg-gray-200 border border-gray-300 px-2 py-1 rounded uppercase tracking-wider flex items-center shadow-inner" title="La naturaleza del logro y sus protagonistas no pueden ser alterados.">
+                                                        <i class='bx bx-lock-alt mr-1 text-sm'></i> Inmutable
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <!-- Entrenador (Corregido) -->
+                                    <div class="col-span-1 md:col-span-2 relative">
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Entrenador a Cargo *</label>
                                         <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
                                             <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
                                                 <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchAtleta" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-1.5" placeholder="Filtrar atleta..." />
+                                                <input wire:model.live.debounce.300ms="searchEntrenador" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-1.5" placeholder="Filtrar entrenador del atleta..." />
                                             </div>
-                                            <select wire:model.live="atleta_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2">
-                                                <option value="">Seleccione un atleta...</option>
-                                                @foreach($this->atletasFiltrados as $atleta) 
-                                                    <option value="{{ $atleta->id }}">{{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }} (V-{{ $atleta->persona->cedula }})</option> 
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        @error('atleta_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <!-- Entrenador -->
-                                    <div class="col-span-1 md:col-span-2 relative">
-                                        <label class="block text-sm font-bold text-gray-700 mb-1">Entrenador a Cargo *</label>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden {{ empty($atleta_id) ? 'opacity-60 bg-gray-100' : '' }}">
-                                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchEntrenador" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-1.5" placeholder="Filtrar entrenador..." @disabled(empty($atleta_id)) />
-                                            </div>
-                                            <select wire:model="entrenador_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5" @disabled(empty($atleta_id))>
-                                                <option value="">Seleccione el entrenador...</option>
+                                            <select wire:model="entrenador_id" 
+                                                wire:key="select-entrenador-{{ $entrenador_id }}" 
+                                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
+                                                <option value="">Seleccione el entrenador histórico...</option>
                                                 @foreach($this->entrenadoresFiltrados as $entrenador) 
                                                     <option value="{{ $entrenador->id }}" wire:key="entrenador-{{ $entrenador->id }}">
                                                         {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
+                                                        @if($entrenador->trashed()) (Baja Administrativa) @endif
                                                     </option> 
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div wire:loading wire:target="atleta_id" class="absolute right-4 top-9 text-teal-600"><i class='bx bx-loader-alt animate-spin text-xl'></i></div>
                                         @error('entrenador_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
                                     <!-- Agenda -->
                                     <div>
-                                        <label class="block text-sm font-bold text-gray-700 mb-1">Agenda (Opcional)</label>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Agenda</label>
                                         <div class="border border-gray-300 rounded-md bg-white shadow-sm overflow-hidden">
                                             <select wire:model.live="agenda_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2">
                                                 <option value="">No vinculada...</option>
@@ -92,9 +148,12 @@
 
                                     <!-- Actividad -->
                                     <div class="relative">
-                                        <label class="block text-sm font-bold text-gray-700 mb-1">Actividad / Evento (Opcional)</label>
+                                        <label class="block text-sm font-bold text-gray-700 mb-1">Actividad / Evento</label>
                                         <div class="border border-gray-300 rounded-md bg-white shadow-sm overflow-hidden {{ empty($agenda_id) ? 'opacity-60 bg-gray-100' : '' }}">
-                                            <select wire:model.live="actividad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2" @disabled(empty($agenda_id))>
+                                            <select wire:model.live="actividad_id" 
+                                                    wire:key="select-actividad-{{ $actividad_id }}"
+                                                    class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2" 
+                                                    @disabled(empty($agenda_id))>
                                                 <option value="">Seleccione actividad...</option>
                                                 @foreach($this->actividadesFiltradas as $actividad) 
                                                     <option value="{{ $actividad->id }}">{{ $actividad->titulo }}</option> 

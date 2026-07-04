@@ -25,7 +25,7 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function persona()
     {
-        return $this->belongsTo(Persona::class);
+        return $this->belongsTo(Persona::class)->withTrashed();
     }
 
     public function atletas()
@@ -54,5 +54,10 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
     public function asistencias()
     {
         return $this->hasMany(Asistencia::class);
+    }
+
+    public function logros()
+    {
+        return $this->hasMany(Logro::class);
     }
 }

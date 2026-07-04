@@ -110,6 +110,11 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                @if ($errors->has('disciplinas_atleta') || $errors->has('disciplinas_atleta.*'))
+                                    <span class="text-red-500 text-xs mt-1 block">
+                                        {{ $errors->first('disciplinas_atleta') ?: $errors->first('disciplinas_atleta.*') }}
+                                    </span>
+                                @endif
                             </div>
 
                         </div>
@@ -130,4 +135,6 @@
             </div>
         </div>
     </div>
+
+    <livewire:components.modals.create-disciplinas />
 </div>

@@ -10,14 +10,16 @@ class Logro extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'atleta_id',
+        'tipo_logro',
+        'escuela_club_id',
+        'disciplina_id',
         'entrenador_id',
         'actividad_id',
         'nivel_logro_id',
         'posicion_logro_id',
         'titulo',
-        'descripcion',
         'fecha_obtencion',
+        'descripcion'
     ];
 
     protected function casts(): array
@@ -27,14 +29,25 @@ class Logro extends Model
         ];
     }
 
-    public function atleta()
+    public function atletas()
     {
-        return $this->belongsTo(Atleta::class);
+        return $this->belongsToMany(Atleta::class, 'atleta_logro', 'logro_id', 'atleta_id')
+                    ->withTimestamps();
+    }
+
+    public function escuelaClub()
+    {
+        return $this->belongsTo(EscuelasClubes::class, 'escuela_club_id');
+    }
+
+    public function disciplina()
+    {
+        return $this->belongsTo(Disciplina::class, 'disciplina_id');
     }
 
     public function entrenador()
     {
-        return $this->belongsTo(Entrenador::class);
+        return $this->belongsTo(Entrenador::class)->withTrashed();
     }
 
     public function actividad()

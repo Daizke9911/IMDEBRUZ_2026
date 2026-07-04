@@ -1,4 +1,9 @@
 <div class="max-w-7xl mx-auto">
+<style>
+        /* Ocultar barra de desplazamiento manteniendo funcionalidad */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
     {{-- AVISO CRÍTICO DE SEGURIDAD --}}
     @if($faltaSeguridad)
         <div class="mb-8 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between animate-pulse">
@@ -28,94 +33,179 @@
         </div>
     </div>
 
-    {{-- TARJETAS DE INDICADORES (KPIs) --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+{{-- TARJETAS DE INDICADORES (KPIs) --}}
+    <div class="grid grid-cols-1 mb-8 w-full">
         
-        {{-- Atletas (Pastel Azul) --}}
-        <div class="bg-blue-400 rounded-2xl shadow-sm border border-blue-400 p-6 relative overflow-hidden group hover:border-blue-500 transition-colors">
-            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
-                <i class='bx bx-run text-9xl'></i>
-            </div>
-            <div class="flex items-center justify-between relative z-10">
-                <div>
-                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Atletas</p>
-                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalAtletas }}</h3>
-                </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
-                    <i class='bx bx-run text-3xl'></i>
-                </div>
-            </div>
-            <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
-                    Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
-                </a>
-            </div>
-        </div>
+        <div x-data="{ 
+                interval: null,
+                isScrolling: false,
+                getScrollAmount() {
+                    return this.$refs.slider.firstElementChild.offsetWidth + 20;
+                },
+                smoothScroll(amount) {
+                    if (this.isScrolling) return;
+                    
+                    const el = this.$refs.slider;
+                    const start = el.scrollLeft;
+                    const maxScroll = el.scrollWidth - el.clientWidth;
+                    
+                    // 1. Calcular y limitar el objetivo exacto (Evita valores negativos o fuera de límite)
+                    let target = start + amount;
+                    if (target < 0) target = 0;
+                    if (target > maxScroll) target = maxScroll;
 
-        {{-- Entrenadores (Pastel Verde) --}}
-        <div class="bg-emerald-400 rounded-2xl shadow-sm border border-emerald-400 p-6 relative overflow-hidden group hover:border-emerald-500 transition-colors">
-            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
-                <i class='bx bx-medal text-9xl'></i>
-            </div>
-            <div class="flex items-center justify-between relative z-10">
-                <div>
-                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Entrenadores</p>
-                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalEntrenadores }}</h3>
-                </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
-                    <i class='bx bx-medal text-3xl'></i>
-                </div>
-            </div>
-            <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
-                    Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
-                </a>
-            </div>
-        </div>
+                    // 2. Calcular la distancia real a recorrer
+                    const actualAmount = target - start;
 
-        {{-- Trabajadores (Pastel Morado) --}}
-        <div class="bg-purple-400 rounded-2xl shadow-sm border border-purple-400 p-6 relative overflow-hidden group hover:border-purple-500 transition-colors">
-            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
-                <i class='bx bx-briefcase-alt text-9xl'></i>
-            </div>
-            <div class="flex items-center justify-between relative z-10">
-                <div>
-                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Trabajadores</p>
-                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalTrabajadores }}</h3>
-                </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
-                    <i class='bx bx-briefcase-alt text-3xl'></i>
-                </div>
-            </div>
-            <div class="mt-4 relative z-10">
-                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
-                    Ver todos <i class='bx bx-right-arrow-alt ml-1'></i>
-                </a>
-            </div>
-        </div>
+                    // Si ya estamos en el borde y no hay a dónde moverse, cancelamos
+                    if (actualAmount === 0) return;
 
-        {{-- Disciplinas (Pastel Naranja) --}}
-        <div class="bg-orange-400 rounded-2xl shadow-sm border border-orange-400 p-6 relative overflow-hidden group hover:border-orange-500 transition-colors">
-            <div class="absolute -right-4 -top-4 text-gray-100 opacity-15 transition-transform group-hover:scale-110">
-                <i class='bx bx-football text-9xl'></i>
-            </div>
-            <div class="flex items-center justify-between relative z-10">
-                <div>
-                    <p class="text-sm font-bold text-gray-100 uppercase tracking-wider">Disciplinas</p>
-                    <h3 class="text-4xl font-black text-gray-100 mt-1">{{ $totalDisciplinas }}</h3>
-                </div>
-                <div class="h-14 w-14 rounded-full flex items-center justify-center shadow-inner transition-colors duration-300 bg-gray-900 bg-opacity-10 text-white">
-                    <i class='bx bx-football text-3xl'></i>
-                </div>
-            </div>
-            <div class="mt-4 relative z-10">
-                <a href="{{ route('actividades.disciplinas.index')}}" class="text-white text-sm font-extrabold hover:underline flex items-center transition-colors duration-300">
-                    Ver catálogo <i class='bx bx-right-arrow-alt ml-1'></i>
-                </a>
-            </div>
-        </div>
+                    this.isScrolling = true;
+                    const duration = 500;
+                    let startTime = null;
 
+                    // Apagar el snap temporalmente
+                    el.classList.remove('snap-x', 'snap-mandatory');
+
+                    const animate = (currentTime) => {
+                        if (!startTime) startTime = currentTime;
+                        const timeElapsed = currentTime - startTime;
+                        const progress = Math.min(timeElapsed / duration, 1);
+                        
+                        const ease = 1 - Math.pow(1 - progress, 4);
+                        
+                        el.scrollLeft = start + (actualAmount * ease);
+                        
+                        if (timeElapsed < duration) {
+                            requestAnimationFrame(animate);
+                        } else {
+                            // 3. Forzar la posición final exacta antes de encender el snap
+                            el.scrollLeft = target;
+                            el.classList.add('snap-x', 'snap-mandatory');
+                            this.isScrolling = false;
+                        }
+                    };
+                    requestAnimationFrame(animate);
+                },
+                scrollLeft() {
+                    this.smoothScroll(-this.getScrollAmount());
+                    this.reiniciarAutoScroll();
+                },
+                scrollRight() {
+                    this.smoothScroll(this.getScrollAmount());
+                    this.reiniciarAutoScroll();
+                },
+                iniciarAutoScroll() {
+                    this.interval = setInterval(() => {
+                        const el = this.$refs.slider;
+                        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
+                            // Si llega al final, hace scroll de regreso con la distancia total exacta
+                            this.smoothScroll(-el.scrollLeft);
+                        } else {
+                            this.smoothScroll(this.getScrollAmount());
+                        }
+                    }, 12999); 
+                },
+                detenerAutoScroll() {
+                    clearInterval(this.interval);
+                },
+                reiniciarAutoScroll() {
+                    this.detenerAutoScroll();
+                    this.iniciarAutoScroll();
+                }
+             }" 
+             x-init="iniciarAutoScroll()"
+             @mouseenter="detenerAutoScroll()"
+             @mouseleave="iniciarAutoScroll()"
+             @touchstart="detenerAutoScroll()"
+             @touchend="iniciarAutoScroll()"
+             class="relative sm:px-8 group w-full">
+             
+            <!-- Botón Desplazar a la Izquierda -->
+            <button @click="scrollLeft()" 
+                    class="absolute left-0 sm:left-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
+                <i class='bx bx-chevron-left text-2xl'></i>
+            </button>
+
+            <!-- Slider Principal -->
+            <div x-ref="slider" class="w-full flex gap-4 sm:gap-5 overflow-x-auto hide-scrollbar snap-x snap-mandatory py-4 px-4 sm:px-1">
+                
+                {{-- Atletas --}}
+                <a href="{{ route('personas.atletas.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-blue-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Atletas</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalAtletas }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">inscritos</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-run absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-blue-500'></i>
+                </a>
+
+                {{-- Clubes / Organizaciones --}}
+                <a href="{{ route('actividades.escuelas.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-indigo-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Organizaciones</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalClubes ?? 0 }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">clubes</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-shield-quarter absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-indigo-500'></i>
+                </a>
+
+                {{-- Entrenadores --}}
+                <a href="{{ route('personas.entrenadores.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-emerald-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Entrenadores</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalEntrenadores }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">activos</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-medal absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-emerald-500'></i>
+                </a>
+
+                {{-- Trabajadores --}}
+                <a href="{{ route('personas.trabajadores.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-purple-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Trabajadores</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalTrabajadores }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">en nómina</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-briefcase-alt absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-purple-500'></i>
+                </a>
+
+                {{-- Disciplinas --}}
+                <a href="{{ route('actividades.disciplinas.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-orange-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Disciplinas</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalDisciplinas }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">deportes</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-football absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-orange-500'></i>
+                </a>
+                
+            </div>
+
+            <!-- Botón Desplazar a la Derecha -->
+            <button @click="scrollRight()" 
+                    class="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
+                <i class='bx bx-chevron-right text-2xl'></i>
+            </button>
+            
+        </div>
     </div>
+
 
      {{-- ==========================================
          CARRUSEL DE ANUNCIOS
@@ -329,6 +419,20 @@
                             <i class='bx bx-user-plus text-xl'></i>
                         </div>
                         Registrar Entrenador
+                    </a>
+
+                    <a href="{{ route('actividades.escuelas.index') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center">
+                        <div class="h-8 w-8 rounded bg-white border border-gray-200 flex items-center justify-center mr-3 shadow-sm transition-colors duration-300" :class="temas[tema].text">
+                            <i class='bx bx-group text-xl'></i>
+                        </div>
+                        Registrar Escuela/Club
+                    </a>
+
+                    <a href="{{ route('motivacion.logros.create') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center group">
+                        <div class="h-8 w-8 rounded bg-white border border-gray-200 flex items-center justify-center mr-3 shadow-sm transition-colors duration-300  group-hover:bg-teal-50" :class="temas[tema].text">
+                            <i class='bx bx-trophy text-xl'></i>
+                        </div>
+                        Registrar Éxito Deportivo
                     </a>
 
                     <a href="{{ route('ajustes.perfil') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center">

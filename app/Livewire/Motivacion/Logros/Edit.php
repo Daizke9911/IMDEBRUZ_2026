@@ -10,6 +10,7 @@ use App\Models\Atleta;
 use App\Models\Actividad;
 use App\Models\AgendaAnual;
 use App\Models\Entrenador;
+use App\Models\EscuelasClubes;
 use App\Models\NivelesLogro;
 use App\Models\PosicionesLogro;
 
@@ -18,14 +19,20 @@ class Edit extends Component
     public $abierto = false;
     public $logro_id;
 
-    // --- PROPIEDADES DE BUSCADORES ---
-    public $searchAtleta = '';
     public $searchEntrenador = '';
     public $searchAgenda = '';
     public $searchActividad = '';
 
-    // --- DATOS DEL FORMULARIO ---
-    public $atleta_id = '';
+    public $tipo_logro;
+    
+    // Si es Club:
+    public $escuela_club_id = '';
+    public $escuela_club_nombre = '';
+    public $disciplina_nombre = ''; 
+    public $logro_institucional = false; 
+    
+    public $atletas_involucrados = [];
+    
     public $entrenador_id = '';
     public $agenda_id = '';
     public $actividad_id = '';
@@ -45,17 +52,40 @@ class Edit extends Component
         $this->posiciones = PosicionesLogro::all();
     }
 
-    // Escucha el clic en el botón "Editar" de la tabla del Index
     #[On('editar-logro')]
     public function cargarLogro($id)
     {
+        $this->searchEntrenador = '';
+        $this->searchAgenda = '';
+        $this->searchActividad = '';
+
         $this->resetValidation();
         $this->logro_id = $id;
         
-        $logro = Logro::with('actividad')->findOrFail($id);
+        $logro = Logro::with([
+            'actividad', 
+            'disciplina',
+            'atletas' => function($q) { $q->withTrashed()->with('persona.nacionalidad'); },
+            'escuelaClub' => function($q) { $q->withTrashed(); }
+        ])->findOrFail($id);
 
-        // Volvemos a usar números enteros (int) que es lo nativo de la BD
-        $this->atleta_id = (int) $logro->atleta_id;
+        $this->tipo_logro = $logro->tipo_logro;
+        
+        if ($this->tipo_logro === 'club' && $logro->escuelaClub) {
+            $this->escuela_club_id = (int) $logro->escuela_club_id;
+            $this->escuela_club_nombre = $logro->escuelaClub->nombre_escuela;
+            $this->disciplina_nombre = $logro->disciplina ? $logro->disciplina->nombre : 'General (Omitida / Aplica a todo el club)';
+            $this->logro_institucional = $logro->atletas->isEmpty(); // Si no hay atletas, es puramente institucional
+        }
+
+        $this->atletas_involucrados = $logro->atletas->map(function($a) {
+            return [
+                'id' => $a->id,
+                'nombre_completo' => $a->persona->nombre . ' ' . $a->persona->apellido,
+                'cedula' => strtoupper($a->persona->nacionalidad->nombre_nacionalidad ?? 'V') . '-' . $a->persona->cedula,
+            ];
+        })->toArray();
+
         $this->entrenador_id = (int) $logro->entrenador_id;
         $this->nivel_logro_id = (int) $logro->nivel_logro_id;
         $this->posicion_logro_id = (int) $logro->posicion_logro_id;
@@ -75,32 +105,27 @@ class Edit extends Component
         $this->abierto = true;
     }
 
-    // --- MÉTODOS COMPUTADOS (Para los selects con buscador) ---
-
-    #[Computed]
-    public function atletasFiltrados()
-    {
-        return Atleta::with('persona')
-            ->whereHas('persona', function ($query) {
-                $query->where('nombre', 'ilike', '%' . $this->searchAtleta . '%')
-                      ->orWhere('apellido', 'ilike', '%' . $this->searchAtleta . '%')
-                      ->orWhere('cedula', 'ilike', '%' . $this->searchAtleta . '%');
-            })
-            ->get();
-    }
-
     #[Computed]
     public function entrenadoresFiltrados()
     {
-        if (empty($this->atleta_id)) return collect();
+        $currentEntrenadorId = $this->entrenador_id;
+        $entrenadoresActuales = collect();
 
-        $atleta = Atleta::with('entrenadores.persona')->find($this->atleta_id);
-        
-        // Usamos collect() para crear una copia fresca y no mutar la relación original
-        $entrenadoresActuales = $atleta ? collect($atleta->entrenadores) : collect();
+        if ($this->tipo_logro === 'individual' && count($this->atletas_involucrados) > 0) {
+            $atleta = Atleta::withTrashed()->with(['entrenadores' => function($q) {
+                $q->withTrashed()->with('persona');
+            }])->find($this->atletas_involucrados[0]['id']);
+            $entrenadoresActuales = $atleta ? collect($atleta->entrenadores) : collect();
+        } 
+        elseif ($this->tipo_logro === 'club' && !empty($this->escuela_club_id)) {
+            $club = EscuelasClubes::withTrashed()->with(['entrenadores' => function($q) {
+                $q->withTrashed()->with('persona');
+            }])->find($this->escuela_club_id);
+            $entrenadoresActuales = $club ? collect($club->entrenadores) : collect();
+        }
 
-        if (!empty($this->entrenador_id) && !$entrenadoresActuales->contains('id', $this->entrenador_id)) {
-            $entrenadorHistorico = Entrenador::with('persona')->find($this->entrenador_id);
+        if (!empty($currentEntrenadorId) && !$entrenadoresActuales->contains('id', $currentEntrenadorId)) {
+            $entrenadorHistorico = Entrenador::withTrashed()->with('persona')->find($currentEntrenadorId);
             if ($entrenadorHistorico) {
                 $entrenadoresActuales->push($entrenadorHistorico);
             }
@@ -123,30 +148,22 @@ class Edit extends Component
     #[Computed]
     public function actividadesFiltradas()
     {
+        $currentActividadId = $this->actividad_id;
         if (empty($this->agenda_id)) return collect();
 
-        return Actividad::where('agenda_anual_id', $this->agenda_id)
+        $actividades = Actividad::where('agenda_anual_id', $this->agenda_id)
             ->where('titulo', 'ilike', '%' . $this->searchActividad . '%')
-            ->orderBy('fecha_inicio', 'desc')->get();
-    }
+            ->orderBy('fecha_inicio', 'desc')
+            ->get();
 
-    // --- HOOKS REACTIVOS (Para cuando el usuario cambia algo editando) ---
-
-    public function updatedAtletaId($value)
-    {
-        $logroOriginal = Logro::find($this->logro_id);
-        
-        if ($logroOriginal && $logroOriginal->atleta_id == $value) {
-            return;
+        if (!empty($currentActividadId) && !$actividades->contains('id', $currentActividadId)) {
+            $actividadActual = Actividad::find($currentActividadId);
+            if ($actividadActual && $actividadActual->agenda_anual_id == $this->agenda_id) {
+                $actividades->push($actividadActual);
+            }
         }
 
-        $this->entrenador_id = '';
-        $this->searchEntrenador = '';
-        
-        if (!empty($value)) {
-            $entrenadores = $this->entrenadoresFiltrados;
-            if ($entrenadores->count() > 0) $this->entrenador_id = $entrenadores->first()->id;
-        }
+        return $actividades;
     }
 
     public function updatedAgendaId($value)
@@ -166,13 +183,10 @@ class Edit extends Component
             }
         }
     }
-
-    // --- GUARDAR LOS CAMBIOS ---
     
     public function actualizar()
     {
         $this->validate([
-            'atleta_id' => 'required',
             'entrenador_id' => 'required',
             'nivel_logro_id' => 'required',
             'posicion_logro_id' => 'required',
@@ -183,7 +197,6 @@ class Edit extends Component
         $logro = Logro::findOrFail($this->logro_id);
         
         $logro->update([
-            'atleta_id' => $this->atleta_id,
             'entrenador_id' => $this->entrenador_id,
             'actividad_id' => empty($this->actividad_id) ? null : $this->actividad_id,
             'nivel_logro_id' => $this->nivel_logro_id,
@@ -195,7 +208,6 @@ class Edit extends Component
 
         $this->abierto = false;
         
-        // Disparamos un evento para recargar la tabla en el componente Index
         $this->dispatch('notificacion', tipo: 'success', mensaje: 'El logro deportivo fue actualizado correctamente.');
         return $this->redirectRoute('motivacion.logros.index', navigate: true);
     }

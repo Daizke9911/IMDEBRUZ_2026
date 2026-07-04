@@ -5,7 +5,9 @@ namespace App\Livewire\Motivacion\Logros;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Logro;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 
 class Index extends Component
 {
@@ -67,18 +69,64 @@ class Index extends Component
         ]);
     }
 
-    public function generarReporte()
+    public function generarReporte($tipo)
     {
-        $this->dispatch('notificacion', [
-            'tipo' => 'info',
-            'mensaje' => 'Generando el reporte general de logros...'
+        $query = Logro::with(['atletas.persona.nacionalidad', 'escuelaClub', 'actividad', 'nivel', 'posicion']);
+
+        $query->where('tipo_logro', $tipo);
+
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('titulo', 'ilike', '%' . $this->search . '%')
+                  ->orWhereHas('atletas.persona', function ($qPersona) {
+                      $qPersona->where('nombre', 'ilike', '%' . $this->search . '%')
+                               ->orWhere('apellido', 'ilike', '%' . $this->search . '%')
+                               ->orWhere('cedula', 'ilike', '%' . $this->search . '%');
+                  })
+                  ->orWhereHas('escuelaClub', function ($qClub) {
+                      $qClub->where('nombre_escuela', 'ilike', '%' . $this->search . '%');
+                  })
+                  ->orWhereHas('actividad', function ($qActividad) {
+                      $qActividad->where('titulo', 'ilike', '%' . $this->search . '%');
+                  });
+            });
+        }
+
+        if ($this->filtroNivel) {
+            $query->whereHas('nivel', function($q) {
+                $q->where('nombre', 'ilike', $this->filtroNivel);
+            });
+        }
+
+        $sortField = $this->sortField ?? 'fecha_obtencion';
+        $sortDirection = $this->sortDirection ?? 'desc';
+        if ($sortField !== 'atleta') {
+            $query->orderBy($sortField, $sortDirection);
+        }
+
+        $logros = $query->get();
+
+        $pdf = Pdf::loadView('pdf.logrosPDFGeneral', [
+            'logros' => $logros,
+            'fechaImpresion' => Carbon::now()->format('d/m/Y h:i A'),
+            'filtroBusqueda' => $this->search,
+            'filtroNivel' => $this->filtroNivel,
+            'tipoReporte' => $tipo
         ]);
+
+        $pdf->setPaper('A4', 'landscape');
+
+        $nombreArchivo = $tipo === 'club' ? 'Logros_Clubes' : 'Logros_Atletas';
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, $nombreArchivo . '_IMDEBRUZ_' . date('Ymd_Hi') . '.pdf');
     }
 
     public function render()
     {
         $query = Logro::query()
-            ->with(['atleta.persona.nacionalidad', 'posicion', 'nivel', 'actividad']);
+            ->with(['atletas.persona.nacionalidad', 'posicion', 'nivel', 'actividad', 'escuelaClub']);
 
         if (!empty($this->search)) {
             $query->where(function (Builder $q) {
@@ -86,27 +134,33 @@ class Index extends Component
                   ->orWhereHas('actividad', function (Builder $qa) {
                       $qa->where('titulo', 'ilike', '%' . $this->search . '%');
                   })
-                  ->orWhereHas('atleta.persona', function (Builder $qp) {
+                  ->orWhereHas('atletas.persona', function (Builder $qp) {
                       $qp->where('nombre', 'ilike', '%' . $this->search . '%')
-                         ->orWhere('apellido', 'ilike', '%' . $this->search . '%')
-                         ->orWhere('cedula', 'ilike', '%' . $this->search . '%');
+                         ->orWhere('apellido', 'ilike', '%' . $this->search . '%');
+                  })
+                  ->orWhereHas('escuelaClub', function (Builder $qc) { // 4. Buscador por Club
+                      $qc->where('nombre_escuela', 'ilike', '%' . $this->search . '%');
                   });
             });
+        }
+
+        $query->orderBy($this->sortField, $this->sortDirection);
+
+        if ($this->sortField === 'atleta') {
+            $query->join('atleta_logro', 'logros.id', '=', 'atleta_logro.logro_id')
+                ->join('atletas', 'atleta_logro.atleta_id', '=', 'atletas.id')
+                ->join('personas', 'atletas.persona_id', '=', 'personas.id')
+                ->orderBy('personas.nombre', $this->sortDirection)
+                ->select('logros.*')
+                ->distinct();
+        } else {
+            $query->orderBy($this->sortField, $this->sortDirection);
         }
 
         if (!empty($this->filtroNivel)) {
             $query->whereHas('nivel', function (Builder $q) {
                 $q->where('nombre', 'ilike', '%' . $this->filtroNivel . '%');
             });
-        }
-
-        if ($this->sortField === 'atleta') {
-            $query->join('atletas', 'logros.atleta_id', '=', 'atletas.id')
-                  ->join('personas', 'atletas.persona_id', '=', 'personas.id')
-                  ->orderBy('personas.nombre', $this->sortDirection)
-                  ->select('logros.*');
-        } else {
-            $query->orderBy($this->sortField, $this->sortDirection);
         }
 
         $logros = $query->paginate(10)->onEachSide(-2);

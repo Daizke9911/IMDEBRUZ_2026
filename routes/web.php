@@ -52,6 +52,12 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     Route::get('motivacion/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
         ->name('motivacion.frases.index');
     //Gestion de logros
+    Route::get('motivacion/logros/nivel-posicion', \App\Livewire\Motivacion\Logros\Clasificaciones::class)
+        ->name('motivacion.logros.clasificaciones');
+    Route::get('motivacion/logros/ranking', \App\Livewire\Motivacion\Logros\Ranking::class)
+        ->name('motivacion.logros.ranking');
+    Route::get('motivacion/logros/estadisticas', \App\Livewire\Motivacion\Logros\Estadisticas::class)
+        ->name('motivacion.logros.estadisticas');
     Route::get('motivacion/logros', \App\Livewire\Motivacion\Logros\Index::class)
         ->name('motivacion.logros.index');
     Route::get('motivacion/logros/formulario', \App\Livewire\Motivacion\Logros\Create::class)

@@ -36,6 +36,13 @@
             <i class='bx bx-calendar-check mr-2 text-lg'></i> Agenda Anual
         </button>
 
+        <!-- Pestaña: Logros -->
+        <button @click="activeTab = 'logros'"
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+            :class="activeTab === 'logros' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-trophy mr-2 text-lg'></i> Logros
+        </button>
+
     </div>
 
     <!-- CONTENEDORES -->
@@ -47,6 +54,15 @@
          x-transition:enter-end="opacity-100 transform translate-y-0">
         
         <livewire:estadisticas.estadisticas-gestion-deportiva.agenda-anual />
+    </div>
+
+    <!-- Bloque Logros -->
+    <div x-show="activeTab === 'logros'"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-4"
+         x-transition:enter-end="opacity-100 transform translate-y-0">
+        
+        <livewire:estadisticas.estadisticas-gestion-deportiva.logros />
     </div>
 
 </div>

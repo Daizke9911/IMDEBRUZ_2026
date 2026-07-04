@@ -9,17 +9,37 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
 
             <div class="flex items-center gap-2">
-                {{-- BOTÓN REPORTE PDF --}}
-                <button wire:click="generarReporte" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
-                    <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
-                        <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
-                        <span class="whitespace-nowrap max-md:hidden">Reporte</span>
-                    </span>
-                    <span wire:loading wire:target="generarReporte" class="flex items-center">
-                        <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
-                        <span class="whitespace-nowrap max-md:hidden">Generando...</span>
-                    </span>
-                </button>
+                {{-- DROPDOWN REPORTE PDF --}}
+                <div class="relative" x-data="{ openPDF: false }">
+                    <button @click="openPDF = !openPDF" @click.outside="openPDF = false" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
+                            <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
+                            <span class="whitespace-nowrap max-md:hidden">Reporte</span>
+                            <i class='bx bx-chevron-down ml-1 text-sm'></i>
+                        </span>
+                        <span wire:loading wire:target="generarReporte" class="flex items-center">
+                            <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
+                            <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                        </span>
+                    </button>
+                    
+                    <div x-show="openPDF" 
+                         x-transition:enter="transition ease-out duration-100"
+                         x-transition:enter-start="transform opacity-0 scale-95"
+                         x-transition:enter-end="transform opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-75"
+                         x-transition:leave-start="transform opacity-100 scale-100"
+                         x-transition:leave-end="transform opacity-0 scale-95"
+                         class="absolute right-0 sm:left-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-100 z-50 overflow-hidden" 
+                         style="display: none;">
+                        <button wire:click="generarReporte('individual')" @click="openPDF = false" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 flex items-center transition-colors border-b border-gray-50">
+                            <i class='bx bx-run mr-2 text-teal-600 text-lg'></i> Imprimir Atletas
+                        </button>
+                        <button wire:click="generarReporte('club')" @click="openPDF = false" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center transition-colors">
+                            <i class='bx bx-shield-quarter mr-2 text-indigo-600 text-lg'></i> Imprimir Clubes
+                        </button>
+                    </div>
+                </div>
 
                 {{-- BOTÓN NUEVO --}}
                 <a href="{{ route('motivacion.logros.create') }}" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
@@ -42,12 +62,17 @@
                 <i class='bx bx-trophy mr-2 text-lg'></i> Logros
             </a>
             
-            <a href="#" wire:navigate 
+            <a href="{{ route('motivacion.logros.ranking') }}" wire:navigate 
             class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-list-ul mr-2 text-lg opacity-70'></i> Clasificaciones
+                <i class='bx bx-award mr-2 text-lg opacity-70'></i> Ranking
             </a>
             
-            <a href="#" wire:navigate 
+            <a href="{{ route('motivacion.logros.clasificaciones') }}" wire:navigate 
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+                <i class='bx bx-list-ul mr-2 text-lg opacity-70'></i> Niveles y Posiciones
+            </a>
+            
+            <a href="{{ route('motivacion.logros.estadisticas') }}" wire:navigate 
             class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
                 <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
             </a>
@@ -81,8 +106,8 @@
 
     <x-tabla>
         <x-slot name="head">
-            <x-tabla.heading sortable wire:click="sortBy('atleta')" :direction="$sortField === 'atleta' ? $sortDirection : null" class="rounded-tl-xl">
-                Atleta
+            <x-tabla.heading class="rounded-tl-xl">
+                Protagonista(s)
             </x-tabla.heading>
             
             <x-tabla.heading sortable wire:click="sortBy('titulo')" :direction="$sortField === 'titulo' ? $sortDirection : null">
@@ -110,16 +135,44 @@
         @forelse($logros as $logro)
             <x-tabla.row>
                 
-                <x-tabla.cell mobileLabel="Atleta">
-                    <div class="flex items-center gap-3">
-                        <div class="h-8 w-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shadow-sm">
-                            {{ substr($logro->atleta->persona->nombre, 0, 1) }}
+                <x-tabla.cell mobileLabel="Protagonista">
+                    @if($logro->tipo_logro === 'club' && $logro->escuelaClub)
+                        <!-- DISEÑO PARA CLUBES / ESCUELAS -->
+                        <div class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-700 shadow-sm border border-indigo-200 shrink-0">
+                                <i class='bx bx-shield-quarter text-xl'></i>
+                            </div>
+                            <div class="flex flex-col items-start gap-1">
+                                <span class="text-gray-900 font-bold block leading-tight text-sm">{{ $logro->escuelaClub->nombre_escuela }}</span>
+                                @if($logro->atletas->count() > 0)
+                                    <span class="text-[9px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200 uppercase tracking-wider flex items-center" title="{{ $logro->atletas->count() }} atletas vinculados">
+                                        <i class='bx bx-group mr-1'></i> Equipo ({{ $logro->atletas->count() }})
+                                    </span>
+                                @else
+                                    <span class="text-[9px] font-bold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200 uppercase tracking-wider flex items-center">
+                                        <i class='bx bx-buildings mr-1'></i> Institucional
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                        <div>
-                            <span class="text-gray-900 font-medium block leading-tight">{{ $logro->atleta->persona->nombre }} {{ $logro->atleta->persona->apellido }}</span>
-                            <span class="text-xs text-gray-500">{{ strtoupper($logro->atleta->persona->nacionalidad->nombre_nacionalidad ?? 'V') }}-{{ $logro->atleta->persona->cedula }}</span>
+                    @else
+                        <!-- DISEÑO PARA ATLETAS INDIVIDUALES -->
+                        <div class="flex flex-col gap-2">
+                            @forelse($logro->atletas as $atleta)
+                                <div class="flex items-center gap-3">
+                                    <div class="h-8 w-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shadow-sm text-[10px] shrink-0">
+                                        {{ substr($atleta->persona->nombre, 0, 1) }}{{ substr($atleta->persona->apellido, 0, 1) }}
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-gray-900 font-medium block leading-tight text-sm">{{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}</span>
+                                        <span class="text-[10px] text-gray-500">V-{{ $atleta->persona->cedula }}</span>
+                                    </div>
+                                </div>
+                            @empty
+                                <span class="text-xs text-red-400 italic font-medium"><i class='bx bx-error-circle'></i> Atleta no asignado</span>
+                            @endforelse
                         </div>
-                    </div>
+                    @endif
                 </x-tabla.cell>
                 
                 <x-tabla.cell mobileLabel="Reconocimiento">

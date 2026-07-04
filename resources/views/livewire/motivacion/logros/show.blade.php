@@ -9,10 +9,15 @@
             <p class="text-sm text-gray-500 mt-1">Detalles inmutables del éxito deportivo registrado.</p>
         </div>
         
-        <div class="flex items-center gap-3 w-full sm:w-auto">
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <a href="{{ route('motivacion.logros.index') }}" wire:navigate class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
                 <i class='bx bx-arrow-back'></i> Volver
             </a>
+
+            <button wire:click="generarFichaPdf" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
+                <span wire:loading.remove wire:target="generarFichaPdf" class="flex items-center"><i class='bx bxs-file-pdf mr-1'></i> Imprimir Ficha</span>
+                <span wire:loading wire:target="generarFichaPdf" class="flex items-center"><i class='bx bx-loader-alt animate-spin mr-1'></i> Generando...</span>
+            </button>
             
             <button wire:click="$dispatch('editar-logro', { id: {{ $logro->id }} })" class="bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
                 <i class='bx bx-edit'></i> Editar Registro
@@ -22,7 +27,7 @@
 
     <!-- TARJETA PRINCIPAL: EL LOGRO (HERO) -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
-        <div class="bg-gradient-to-r from-slate-800 to-slate-900 p-8 text-center relative overflow-hidden">
+        <div class="bg-gradient-to-r {{ $logro->tipo_logro === 'club' ? 'from-indigo-800 to-indigo-900' : 'from-slate-800 to-slate-900' }} p-8 text-center relative overflow-hidden transition-colors">
             <i class='bx bx-trophy absolute -right-10 -bottom-10 text-[15rem] text-white opacity-5'></i>
             
             <div class="relative z-10 flex flex-col items-center">
@@ -33,6 +38,11 @@
                 <h1 class="text-3xl font-black text-white mb-2">{{ $logro->titulo }}</h1>
                 
                 <div class="flex flex-wrap justify-center gap-3 mt-3">
+                    @if($logro->tipo_logro === 'club')
+                        <span class="px-3 py-1 bg-indigo-400/20 text-indigo-100 border border-indigo-400/30 rounded-full text-xs font-bold tracking-wider uppercase flex items-center shadow-sm">
+                            <i class='bx bx-shield-quarter mr-1'></i> Éxito Institucional
+                        </span>
+                    @endif
                     <span class="px-3 py-1 bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 rounded-full text-xs font-bold tracking-wider uppercase flex items-center shadow-sm">
                         <i class='bx bx-star mr-1'></i> {{ $logro->posicion->nombre ?? 'N/A' }}
                     </span>
@@ -53,28 +63,90 @@
         <!-- COLUMNA IZQUIERDA: PROTAGONISTAS -->
         <div class="space-y-6">
             
-            <!-- Atleta -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 relative overflow-hidden group hover:border-teal-300 transition-colors flex flex-col">
-                <div class="absolute top-0 left-0 w-1 h-full bg-teal-500"></div>
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center"><i class='bx bx-run text-lg mr-1 text-gray-400'></i> Atleta Protagonista</h3>
-                
-                <div class="flex items-center gap-4 mb-5 flex-1">
-                    <div class="h-14 w-14 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold text-xl border border-teal-100 shadow-sm">
-                        {{ substr($logro->atleta->persona->nombre, 0, 1) }}{{ substr($logro->atleta->persona->apellido, 0, 1) }}
+            <!-- SECCIÓN CONDICIONAL: CLUB O ATLETA -->
+            @if($logro->tipo_logro === 'club')
+                <!-- Club / Institucional -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 relative overflow-hidden group hover:border-indigo-300 transition-colors flex flex-col">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center"><i class='bx bx-buildings text-lg mr-1 text-gray-400'></i> Organización Protagonista</h3>
+                    
+                    <div class="flex items-center gap-4 mb-5 flex-1">
+                        <div class="h-14 w-14 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-2xl border border-indigo-100 shadow-sm">
+                            <i class='bx bx-shield-quarter'></i>
+                        </div>
+                        <div>
+                            <p class="text-lg font-bold text-slate-800">{{ $logro->escuelaClub->nombre_escuela ?? 'Organización no encontrada' }}</p>
+                            @if($logro->disciplina)
+                                <p class="text-sm text-indigo-600 font-bold mt-0.5"><i class='bx bx-purchase-tag'></i> {{ $logro->disciplina->nombre }}</p>
+                            @else
+                                <p class="text-sm text-gray-500 font-medium">Logro Global del Club</p>
+                            @endif
+                        </div>
                     </div>
-                    <div>
-                        <p class="text-lg font-bold text-slate-800">{{ $logro->atleta->persona->nombre }} {{ $logro->atleta->persona->apellido }}</p>
-                        <p class="text-sm text-gray-500 font-medium">C.I: {{ strtoupper($logro->atleta->persona->nacionalidad->nombre_nacionalidad ?? 'V') }}-{{ $logro->atleta->persona->cedula }}</p>
-                    </div>
-                </div>
 
-                <!-- Botón de Redirección Atleta -->
-                <div class="pt-4 border-t border-gray-100 flex justify-end">
-                    <a href="{{ route('personas.atletas.show', $logro->atleta->id) }}" wire:navigate class="text-sm text-teal-600 hover:text-teal-800 font-bold flex items-center transition-colors group-hover:underline">
-                        Ver expediente completo <i class='bx bx-right-arrow-alt ml-1 text-lg group-hover:translate-x-1 transition-transform'></i>
-                    </a>
+                    @if($logro->atletas->count() > 0)
+                        <div class="mb-4 pt-4 border-t border-gray-100">
+                            <p class="text-[10px] font-bold text-indigo-800 uppercase tracking-wider mb-2">Plantilla Involucrada ({{ $logro->atletas->count() }}):</p>
+                            <div class="flex flex-wrap gap-2 max-h-24 overflow-y-auto">
+                                @foreach($logro->atletas as $atleta)
+                                    <span class="bg-white border border-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded shadow-sm">
+                                        {{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Botón de Redirección Club -->
+                    <div class="pt-4 border-t border-gray-100 flex justify-end">
+                        @if($logro->escuelaClub && !$logro->escuelaClub->trashed())
+                            <a href="{{ route('actividades.escuelas.show', $logro->escuela_club_id) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800 font-bold flex items-center transition-colors group-hover:underline">
+                                Visitar organización <i class='bx bx-right-arrow-alt ml-1 text-lg group-hover:translate-x-1 transition-transform'></i>
+                            </a>
+                        @else
+                            <span class="text-xs text-red-500 font-bold flex items-center bg-red-50 px-2 py-1 rounded border border-red-100 shadow-sm">
+                                <i class='bx bx-error-circle mr-1 text-sm'></i> Club dado de baja
+                            </span>
+                        @endif
+                    </div>
                 </div>
-            </div>
+            @else
+                <!-- Atleta Individual -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 relative overflow-hidden group hover:border-teal-300 transition-colors flex flex-col">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-teal-500"></div>
+                    <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center"><i class='bx bx-run text-lg mr-1 text-gray-400'></i> Atleta Protagonista</h3>
+                    
+                    @if($logro->atletas->count() > 0)
+                        @php $atletaP = $logro->atletas->first(); @endphp
+                        <div class="flex items-center gap-4 mb-5 flex-1">
+                            <div class="h-14 w-14 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 font-bold text-xl border border-teal-100 shadow-sm">
+                                {{ substr($atletaP->persona->nombre, 0, 1) }}{{ substr($atletaP->persona->apellido, 0, 1) }}
+                            </div>
+                            <div>
+                                <p class="text-lg font-bold text-slate-800">{{ $atletaP->persona->nombre }} {{ $atletaP->persona->apellido }}</p>
+                                <p class="text-sm text-gray-500 font-medium">C.I: {{ strtoupper($atletaP->persona->nacionalidad->nombre_nacionalidad ?? 'V') }}-{{ $atletaP->persona->cedula }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Botón de Redirección Atleta -->
+                        <div class="pt-4 border-t border-gray-100 flex justify-end">
+                            @if(!$atletaP->trashed())
+                                <a href="{{ route('personas.atletas.show', $atletaP->id) }}" wire:navigate class="text-sm text-teal-600 hover:text-teal-800 font-bold flex items-center transition-colors group-hover:underline">
+                                    Ver expediente completo <i class='bx bx-right-arrow-alt ml-1 text-lg group-hover:translate-x-1 transition-transform'></i>
+                                </a>
+                            @else
+                                <span class="text-xs text-red-500 font-bold flex items-center bg-red-50 px-2 py-1 rounded border border-red-100 shadow-sm">
+                                    <i class='bx bx-error-circle mr-1 text-sm'></i> Atleta dado de baja
+                                </span>
+                            @endif
+                        </div>
+                    @else
+                        <div class="flex-1 flex items-center justify-center py-4">
+                            <span class="text-red-500 text-sm font-bold flex items-center"><i class='bx bx-error mr-2 text-xl'></i> Sin atleta vinculado</span>
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             <!-- Entrenador Histórico -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 relative overflow-hidden group hover:border-blue-300 transition-colors flex flex-col">
@@ -84,22 +156,34 @@
                     <span class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-200 shadow-sm" title="Registro histórico de atribución">Histórico</span>
                 </div>
                 
-                <div class="flex items-center gap-4 mb-5 flex-1">
-                    <div class="h-14 w-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xl border border-blue-100 shadow-sm">
-                        {{ substr($logro->entrenador->persona->nombre, 0, 1) }}{{ substr($logro->entrenador->persona->apellido, 0, 1) }}
+                @if($logro->entrenador)
+                    <div class="flex items-center gap-4 mb-5 flex-1">
+                        <div class="h-14 w-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xl border border-blue-100 shadow-sm">
+                            {{ substr($logro->entrenador->persona->nombre, 0, 1) }}{{ substr($logro->entrenador->persona->apellido, 0, 1) }}
+                        </div>
+                        <div>
+                            <p class="text-lg font-bold text-slate-800">{{ $logro->entrenador->persona->nombre }} {{ $logro->entrenador->persona->apellido }}</p>
+                            <p class="text-sm text-gray-500 font-medium">Estratega responsable del éxito</p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="text-lg font-bold text-slate-800">{{ $logro->entrenador->persona->nombre }} {{ $logro->entrenador->persona->apellido }}</p>
-                        <p class="text-sm text-gray-500 font-medium">Responsable técnico del éxito</p>
-                    </div>
-                </div>
 
-                <!-- Botón de Redirección Entrenador -->
-                <div class="pt-4 border-t border-gray-100 flex justify-end">
-                    <a href="{{ route('personas.entrenadores.show', $logro->entrenador->id) }}" wire:navigate class="text-sm text-blue-600 hover:text-blue-800 font-bold flex items-center transition-colors group-hover:underline">
-                        Ver perfil del entrenador <i class='bx bx-right-arrow-alt ml-1 text-lg group-hover:translate-x-1 transition-transform'></i>
-                    </a>
-                </div>
+                    <!-- Botón de Redirección Entrenador -->
+                    <div class="pt-4 border-t border-gray-100 flex justify-end">
+                        @if(!$logro->entrenador->trashed())
+                            <a href="{{ route('personas.entrenadores.show', $logro->entrenador->persona->id) }}" wire:navigate class="text-sm text-blue-600 hover:text-blue-800 font-bold flex items-center transition-colors group-hover:underline">
+                                Ver perfil del entrenador <i class='bx bx-right-arrow-alt ml-1 text-lg group-hover:translate-x-1 transition-transform'></i>
+                            </a>
+                        @else
+                            <span class="text-xs text-red-500 font-bold flex items-center bg-red-50 px-2 py-1 rounded border border-red-100 shadow-sm">
+                                <i class='bx bx-error-circle mr-1 text-sm'></i> Entrenador dado de baja
+                            </span>
+                        @endif
+                    </div>
+                @else
+                    <div class="flex-1 flex items-center justify-center py-4">
+                        <span class="text-gray-400 text-sm font-medium italic">Sin entrenador asignado en el historial.</span>
+                    </div>
+                @endif
             </div>
 
         </div>
