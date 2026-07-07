@@ -6,8 +6,12 @@
             <h2 class="text-2xl font-bold text-slate-800">Registro de Éxito Deportivo</h2>
             <p class="text-sm text-gray-500 mt-1">Registra logros individuales, de equipo o condecoraciones institucionales.</p>
         </div>
-        <button wire:click="verificarSalida" class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
-            <i class='bx bx-arrow-back mr-2 text-lg'></i> Volver
+        <button 
+            x-data 
+            @click="window.history.length > 2 ? window.history.back() : Livewire.navigate('{{ route('dashboard') }}')" 
+            class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+            <i class='bx bx-arrow-back mr-2 text-lg'></i>
+            Volver
         </button>
     </div>
 

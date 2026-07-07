@@ -7,12 +7,14 @@ use Livewire\WithPagination;
 use App\Models\Logro;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Url;
 use Carbon\Carbon;
 
 class Index extends Component
 {
     use WithPagination;
 
+    #[Url]
     public $search = '';
     public $filtroNivel = '';
 

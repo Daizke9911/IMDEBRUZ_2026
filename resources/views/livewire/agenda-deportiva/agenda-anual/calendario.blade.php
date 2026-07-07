@@ -17,7 +17,7 @@
                 {{ $agenda->estatus }}
             </span>
 
-            {{-- BOTÓN EXPORTAR AGENDA COMPLETA (NUEVO) --}}
+            {{-- BOTÓN EXPORTAR AGENDA COMPLETA --}}
             <button wire:click="exportarPDF" 
                     wire:loading.attr="disabled"
                     class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors focus:outline-none disabled:bg-slate-400">
@@ -148,7 +148,7 @@
                     <div class="relative pl-6 lg:pl-8 group">
                         <div class="absolute -left-[11px] top-4 w-5 h-5 rounded-full border-4 border-white shadow-sm transition-transform duration-300 group-hover:scale-125 {{ $act->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
                         
-                        <div class="bg-white border {{ $act->padre ? 'border-sky-100 bg-sky-50/20' : 'border-gray-200 hover:border-blue-200' }} rounded-xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row gap-4 lg:items-center">
+                        <div class="bg-white border {{ $act->padre ? 'border-sky-100 bg-sky-50/20' : 'border-gray-200 hover:border-blue-200' }} rounded-xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row gap-4 lg:items-start">
                             
                             <div class="flex-shrink-0 flex flex-row lg:flex-col items-center lg:justify-center bg-gray-50 border border-gray-100 rounded-lg px-4 py-2 lg:w-24 lg:h-24 shadow-inner">
                                 @if($act->fecha_inicio)
@@ -164,9 +164,11 @@
                                 @endif
                             </div>
 
-                            <div class="flex-grow">
-                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-2 mb-2">
-                                    <div>
+                            <div class="flex-grow flex flex-col">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-3 mb-2 w-full">
+                                    
+                                    {{-- TÍTULO Y FASE --}}
+                                    <div class="flex-1">
                                         @if($act->padre)
                                             <div class="text-[11px] font-bold text-sky-600 mb-1.5 flex items-center gap-1 uppercase tracking-wider">
                                                 <i class='bx bx-subdirectory-right text-base'></i> Fase de: {{ $act->padre->titulo }}
@@ -178,13 +180,34 @@
                                         </h4>
                                     </div>
 
-                                    <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
-                                            class="hidden lg:flex items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-blue-100">
-                                        <i class='bx bx-show text-lg'></i> Detalles
-                                    </button>
+                                    {{-- BOTONES DE ACCIÓN (NUEVO DISEÑO VISIBLE - DESKTOP) --}}
+                                    @php
+                                        $yaInicio = \Carbon\Carbon::today()->gte($act->fecha_inicio);
+                                        $cantidadLogros = $yaInicio ? \App\Models\Logro::where('actividad_id', $act->id)->count() : 0;
+                                    @endphp
+                                    
+                                    <div class="hidden lg:flex flex-wrap justify-end items-center gap-2 shrink-0">
+                                        @if($yaInicio)
+                                            @if($cantidadLogros > 0)
+                                                <button wire:click="verLogrosActividad({{ $act->id }})" class="flex items-center gap-1 text-sm font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-amber-300 shadow-sm" title="Ver medallas y reconocimientos del evento">
+                                                    <i class='bx bx-trophy text-lg'></i> Honor ({{ $cantidadLogros }})
+                                                </button>
+                                            @endif
+                                            <!-- SE AÑADE EL ID DE LA ACTIVIDAD A LA RUTA -->
+                                            <a href="{{ route('motivacion.logros.create', ['actividad' => $act->id]) }}" wire:navigate class="flex items-center gap-1 text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-slate-300 shadow-sm" title="Registrar nuevos ganadores">
+                                                <i class='bx bx-plus-circle text-lg text-slate-400'></i> Cargar
+                                            </a>
+                                        @endif
+
+                                        <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
+                                                class="flex items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition-colors whitespace-nowrap border border-blue-200 shadow-sm">
+                                            <i class='bx bx-show text-lg'></i> Detalles
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-2 mt-3.5">
+                                {{-- ETIQUETAS DE INFORMACIÓN (SIN LOS BOTONES) --}}
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
                                     @if($act->nomenclatura)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-sm" 
                                               style="background-color: {{ $act->nomenclatura->color_hex }}15; border-color: {{ $act->nomenclatura->color_hex }}40; color: {{ $act->nomenclatura->color_hex }};">
@@ -194,23 +217,62 @@
 
                                     @if($act->requiere_asistencia)
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-                                            <i class='bx bx-check-shield text-sm'></i> Asistencia
+                                            <i class='bx bx-check-shield text-sm'></i> Asistencia Requerida
                                         </span>
                                     @endif
                                     
                                     @if($act->fecha_fin && $act->fecha_fin->ne($act->fecha_inicio))
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-gray-50 text-gray-600 border border-gray-200 shadow-sm">
                                             <i class='bx bx-calendar-check text-sm text-gray-400'></i> 
-                                            Hasta el {{ $act->fecha_fin->format('d/m') }}
+                                            Hasta el {{ $act->fecha_fin->format('d/m/Y') }}
                                         </span>
                                     @endif
                                 </div>
                                 
-                                <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
-                                        class="lg:hidden mt-4 w-full flex justify-center items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-2.5 rounded-lg transition-colors border border-blue-100">
-                                    <i class='bx bx-show text-lg'></i> Ver Detalles
-                                </button>
+                                {{-- BOTONES DE ACCIÓN (MÓVIL) --}}
+                                <div class="lg:hidden mt-5 flex flex-col sm:flex-row gap-2">
+                                    @if($yaInicio)
+                                        @if($cantidadLogros > 0)
+                                            <button wire:click="verLogrosActividad({{ $act->id }})" class="w-full sm:w-auto flex justify-center items-center gap-1 text-sm font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-4 py-2.5 rounded-lg transition-colors border border-amber-300 shadow-sm">
+                                                <i class='bx bx-trophy text-lg'></i> Cuadro de Honor ({{ $cantidadLogros }})
+                                            </button>
+                                        @endif
+                                        <!-- SE AÑADE EL ID DE LA ACTIVIDAD A LA RUTA -->
+                                        <a href="{{ route('motivacion.logros.create', ['actividad' => $act->id]) }}" wire:navigate class="w-full sm:w-auto flex justify-center items-center gap-1 text-sm font-semibold text-slate-600 bg-white hover:bg-slate-50 px-4 py-2.5 rounded-lg transition-colors border border-slate-300 shadow-sm">
+                                            <i class='bx bx-plus-circle text-lg text-slate-400'></i> Cargar Logro
+                                        </a>
+                                    @endif
+
+                                    <button wire:click="$dispatch('abrir-modal-ver-actividad', { actividadId: {{ $act->id }} })" 
+                                            class="w-full sm:w-auto flex justify-center items-center gap-1 text-sm font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-lg transition-colors border border-blue-200 shadow-sm">
+                                        <i class='bx bx-show text-lg'></i> Detalles
+                                    </button>
+                                </div>
+
+                                {{-- PIE DE LA TARJETA (CONTROL DE ESTATUS DE TIEMPO) --}}
+                                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-[11px] font-semibold text-gray-500 flex items-center gap-1.5">
+                                        <i class='bx bx-time text-gray-400 text-sm'></i> 
+                                        
+                                        @php $fechaFinCheck = $act->fecha_fin ?? $act->fecha_inicio; @endphp
+                                        
+                                        @if(\Carbon\Carbon::today()->gt($fechaFinCheck))
+                                            <span class="text-slate-500 font-bold"><i class='bx bx-check-double'></i> Evento Culminado</span>
+                                        @elseif(\Carbon\Carbon::today()->lt($act->fecha_inicio))
+                                            Falta {{ \Carbon\Carbon::today()->diffInDays($act->fecha_inicio) }} días
+                                        @elseif($act->fecha_inicio->isToday() && $act->fecha_inicio->eq($fechaFinCheck))
+                                            <span class="text-emerald-600 font-bold">¡Es Hoy!</span>
+                                        @else
+                                            <span class="text-amber-600 font-bold flex items-center"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-ping mr-1.5"></span> En progreso</span>
+                                        @endif
+                                    </span>
+                                    
+                                    <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 border border-slate-100">
+                                        <i class='bx bx-folder-open'></i> Plan {{ $act->agendaAnual->anio }}
+                                    </span>
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 @endforeach
@@ -219,7 +281,118 @@
         @endif
     </div>
     
+    <!-- MODAL PRINCIPAL DE VER ACTIVIDAD -->
     <livewire:agenda-deportiva.agenda-anual.show-actividad />
+    
+    <!-- MODAL DE AUDITORIA DE ASISTENCIA -->
+    <livewire:agenda-deportiva.agenda-anual.reporte-asistencia />
+
+    <!-- NUEVO: MODAL DE RESULTADOS (CUADRO DE HONOR) -->
+    <div x-data="{ open: @entangle('modalVerLogros') }" @keydown.escape.window="open = false" x-show="open" 
+         class="relative z-[150]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+        
+        <div x-show="open" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center lg:items-center lg:p-0">
+                
+                <div x-show="open" @click.away="open = false"
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" x-transition:enter-end="opacity-100 translate-y-0 lg:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 lg:scale-100" x-transition:leave-end="opacity-0 translate-y-4 lg:translate-y-0 lg:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all lg:my-8 lg:w-full lg:max-w-3xl border border-gray-100 flex flex-col max-h-[85vh]">
+                    
+                    <!-- HEADER DEL MODAL -->
+                    <div class="bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 border-b border-amber-700 flex justify-between items-center shrink-0">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center">
+                                <i class='bx bx-trophy mr-2 text-amber-200'></i> Cuadro de Honor
+                            </h3>
+                            <p class="text-xs text-amber-100 mt-1 flex items-center gap-1">
+                                <i class='bx bx-calendar-event'></i> {{ $tituloActividadLogros }}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden lg:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="open = false" class="text-amber-100 hover:text-white transition-colors bg-amber-700/50 hover:bg-amber-700 p-1 rounded-lg">
+                                <i class='bx bx-x text-2xl'></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CUERPO DEL MODAL (Logros) -->
+                    <div class="px-6 py-6 overflow-y-auto flex-1 bg-slate-50">
+                        <ul class="space-y-4">
+                            @forelse($logrosDeActividad as $logro)
+                                <li class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col sm:flex-row gap-4 sm:items-center">
+                                    <!-- Icono de Medalla y Puntuación -->
+                                    <div class="flex flex-col items-center justify-center bg-amber-50 border border-amber-200 rounded-lg p-3 shrink-0">
+                                        <i class='bx bxs-medal text-amber-500 text-3xl'></i>
+                                        <span class="text-[10px] font-black text-amber-700 mt-1">+{{ $logro->posicion->peso_estadistico ?? 0 }} pts</span>
+                                    </div>
+                                    
+                                    <!-- Detalles del Logro -->
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-gray-800 text-base">{{ $logro->titulo }}</h4>
+                                        
+                                        <!-- Protagonista -->
+                                        <div class="mt-2 p-2 bg-slate-50 rounded-lg border border-slate-100">
+                                            @if($logro->tipo_logro === 'club')
+                                                <div class="flex items-center gap-2">
+                                                    <div class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded flex items-center justify-center text-xs border border-indigo-200 shrink-0">
+                                                        <i class='bx bx-shield-quarter'></i>
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-xs font-bold text-indigo-700">{{ $logro->escuelaClub->nombre_escuela ?? 'Organización no encontrada' }}</span>
+                                                        <span class="text-[10px] text-gray-500 ml-1">Logro Institucional</span>
+                                                    </div>
+                                                </div>
+                                            @else
+                                                <div class="flex flex-col gap-1.5">
+                                                    @foreach($logro->atletas as $atleta)
+                                                        <div class="flex items-center gap-2">
+                                                            <div class="w-6 h-6 bg-teal-100 text-teal-700 rounded-full flex items-center justify-center text-[10px] font-bold border border-teal-200 shrink-0">
+                                                                {{ substr($atleta->persona->nombre, 0, 1) }}{{ substr($atleta->persona->apellido, 0, 1) }}
+                                                            </div>
+                                                            <span class="text-xs font-bold text-slate-700">{{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}</span>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        <div class="flex flex-wrap gap-2 mt-3 items-center">
+                                            <span class="text-[10px] font-bold px-2 py-0.5 bg-yellow-50 text-yellow-700 border border-yellow-200 rounded">{{ $logro->posicion->nombre ?? 'N/A' }}</span>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded" style="border-color: {{ $logro->nivel->color_hex ?? '#e2e8f0' }}">{{ $logro->nivel->nombre ?? 'N/A' }}</span>
+                                            <a href="{{ route('motivacion.logros.show', $logro->id) }}" wire:navigate class="text-[10px] font-bold text-blue-600 hover:text-blue-800 ml-auto flex items-center gap-1 group">
+                                                Ver Expediente <i class='bx bx-right-arrow-alt group-hover:translate-x-0.5 transition-transform'></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </li>
+                            @empty
+                                <div class="text-center py-10">
+                                    <i class='bx bx-ghost text-4xl text-gray-300 mb-2'></i>
+                                    <p class="text-sm font-medium text-gray-500">No se pudieron cargar los resultados.</p>
+                                </div>
+                            @endforelse
+                        </ul>
+                    </div>
+                    
+                    <!-- FOOTER DEL MODAL -->
+                    <div class="bg-white px-6 py-4 border-t border-gray-100 flex justify-end shrink-0">
+                        <button @click="open = false" type="button" class="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-bold transition-colors shadow-sm">
+                            Cerrar panel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL DE AYUDA -->
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
@@ -296,6 +469,36 @@
                                 </div>
                             </section>
 
+                            {{-- NUEVA SECCIÓN: RESULTADOS Y LOGROS --}}
+                            <section>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2 pt-2 border-t border-gray-100">
+                                    <i class='bx bx-trophy text-amber-500'></i> Ciclo de Resultados y Logros
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                                    Una vez que un evento ha comenzado o ya finalizó, el sistema habilita automáticamente las opciones para gestionar a los ganadores directamente desde la tarjeta del evento en la Agenda Detallada:
+                                </p>
+                                
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="bg-white p-4 border border-gray-200 rounded-lg shadow-sm">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-50 text-slate-500 border border-slate-200 mb-3">
+                                            <i class='bx bx-medal text-sm text-slate-400'></i> Cargar Resultados
+                                        </span>
+                                        <p class="text-xs text-gray-600 leading-relaxed">
+                                            Aparece si la actividad no tiene medallas registradas. Al presionarlo, el formulario se <strong>autocompletará</strong> con la fecha y nombre del evento, y te devolverá al calendario automáticamente tras guardar.
+                                        </p>
+                                    </div>
+
+                                    <div class="bg-yellow-50/30 p-4 border border-yellow-200 rounded-lg shadow-sm">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-yellow-50 text-amber-700 border border-yellow-200 mb-3">
+                                            <i class='bx bx-trophy text-sm'></i> Cuadro de Honor
+                                        </span>
+                                        <p class="text-xs text-gray-600 leading-relaxed">
+                                            Aparece si el evento ya posee registros. Al darle clic, desplegará una ventana con todos los atletas y organizaciones que obtuvieron logros durante la actividad, junto con sus puntuaciones.
+                                        </p>
+                                    </div>
+                                </div>
+                            </section>
+
                         </div>
                     </div>
                     
@@ -365,6 +568,4 @@
             </div>
         </div>
     </div>
-
-    <livewire:agenda-deportiva.agenda-anual.reporte-asistencia />
 </div>

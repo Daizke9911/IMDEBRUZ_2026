@@ -57,10 +57,27 @@ class Create extends Component
     public $niveles = [];
     public $posiciones = [];
 
+    public $agenda_origen_id = null;
+
     public function mount()
     {
         $this->niveles = NivelesLogro::all();
         $this->posiciones = PosicionesLogro::all();
+
+        if (request()->has('actividad')) {
+            $actividad = Actividad::find(request()->actividad);
+            
+            if ($actividad) {
+                $this->agenda_id = $actividad->agenda_anual_id;
+                $this->actividad_id = $actividad->id;
+                
+                $this->fecha_obtencion = $actividad->fecha_fin 
+                    ? $actividad->fecha_fin->format('Y-m-d') 
+                    : ($actividad->fecha_inicio ? $actividad->fecha_inicio->format('Y-m-d') : '');
+                    
+                $this->agenda_origen_id = $actividad->agenda_anual_id;
+            }
+        }
     }
 
     // --- MÉTODOS COMPUTADOS ---
@@ -272,7 +289,6 @@ class Create extends Component
 
     public function guardar()
     {
-        // El Paso 2 no tiene campos requeridos, validamos el Paso 3 final
         $this->validate([
             'nivel_logro_id' => 'required',
             'posicion_logro_id' => 'required',
@@ -293,7 +309,6 @@ class Create extends Component
             'descripcion' => $this->descripcion,
         ]);
 
-        // Vinculación de Atletas (Muchos a Muchos) a la tabla pivote
         if ($this->tipo_logro === 'individual') {
             $logro->atletas()->attach($this->atleta_id);
         } else {
@@ -303,6 +318,11 @@ class Create extends Component
         }
 
         session()->flash('mensaje', 'El logro deportivo ha sido registrado con éxito.');
+        
+        if ($this->agenda_origen_id) {
+            return $this->redirectRoute('agenda-deportiva.agenda-anual.calendario', $this->agenda_origen_id, navigate: true);
+        }
+
         return $this->redirectRoute('motivacion.logros.index', navigate: true);
     }
 

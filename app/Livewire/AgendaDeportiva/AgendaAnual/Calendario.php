@@ -4,6 +4,7 @@ namespace App\Livewire\AgendaDeportiva\AgendaAnual;
 
 use Livewire\Component;
 use App\Models\AgendaAnual;
+use App\Models\Logro;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Services\AgendaDeportiva\AgendaAnualService;
@@ -17,6 +18,10 @@ class Calendario extends Component
     public $modalReutilizar = false;
     public $nuevoAnio;
 
+    public $modalVerLogros = false;
+    public $logrosDeActividad = [];
+    public $tituloActividadLogros = '';
+
     public function mount(AgendaAnual $agenda)
     {
         $this->agenda = $agenda;
@@ -27,6 +32,27 @@ class Calendario extends Component
 
         $this->actividades = $datos['actividades'];
         $this->actividadesPorDia = $datos['actividadesPorDia'];
+    }
+
+    public function verLogrosActividad($actividadId)
+    {
+        $actividad = \App\Models\Actividad::find($actividadId);
+        
+        if ($actividad) {
+            $this->tituloActividadLogros = $actividad->titulo;
+            
+            $this->logrosDeActividad = Logro::with([
+                'posicion', 
+                'nivel', 
+                'escuelaClub', 
+                'atletas.persona.nacionalidad'
+            ])
+            ->where('actividad_id', $actividadId)
+            ->orderByDesc('fecha_obtencion')
+            ->get();
+            
+            $this->modalVerLogros = true;
+        }
     }
 
     public function getMesesProperty()

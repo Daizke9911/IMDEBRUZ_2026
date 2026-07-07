@@ -10,9 +10,13 @@
         </div>
         
         <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            <a href="{{ route('motivacion.logros.index') }}" wire:navigate class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
-                <i class='bx bx-arrow-back'></i> Volver
-            </a>
+            <button 
+                x-data 
+                @click="window.history.length > 2 ? window.history.back() : Livewire.navigate('{{ route('dashboard') }}')" 
+                class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <i class='bx bx-arrow-back mr-2 text-lg'></i>
+                Volver
+            </button>
 
             <button wire:click="generarFichaPdf" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 w-full sm:w-auto justify-center">
                 <span wire:loading.remove wire:target="generarFichaPdf" class="flex items-center"><i class='bx bxs-file-pdf mr-1'></i> Imprimir Ficha</span>
