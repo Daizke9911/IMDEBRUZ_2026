@@ -13,6 +13,9 @@ use App\Models\Entrenador;
 use App\Models\EscuelasClubes;
 use App\Models\NivelesLogro;
 use App\Models\PosicionesLogro;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 
 class Edit extends Component
 {
@@ -205,6 +208,21 @@ class Edit extends Component
             'fecha_obtencion' => $this->fecha_obtencion,
             'descripcion' => $this->descripcion,
         ]);
+
+        $user = Auth::user();
+        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+        NotificationService::notifyAdmins(
+            title: 'Logro Actualizado',
+            detailedMessage: "{$actorName} actualizó el logro '{$this->titulo}'.",
+        );
+
+        if ($user) {
+            $user->notify(new SystemAlert(
+                '¡Logro Actualizado!',
+                "Se actualizó el logro deportivo '{$this->titulo}'."
+            ));
+        }
 
         $this->abierto = false;
         

@@ -5,8 +5,11 @@ namespace App\Livewire\Motivacion\Logros;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\Logro;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Carbon\Carbon;
 
@@ -60,6 +63,21 @@ class Index extends Component
             if ($logro) {
                 $logro->delete();
             }
+        }
+
+        $user = Auth::user();
+        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+        NotificationService::notifyAdmins(
+            title: 'Logro Eliminado',
+            detailedMessage: "{$actorName} eliminó el logro '{$this->tituloLogroAEliminar}'.",
+        );
+
+        if ($user) {
+            $user->notify(new SystemAlert(
+                '¡Logro Eliminado!',
+                "Se eliminó el logro '{$this->tituloLogroAEliminar}'."
+            ));
         }
 
         $this->modalEliminar = false;

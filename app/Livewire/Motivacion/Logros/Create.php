@@ -12,6 +12,9 @@ use App\Models\Actividad;
 use App\Models\AgendaAnual;
 use App\Models\NivelesLogro;
 use App\Models\PosicionesLogro;
+use App\Notifications\SystemAlert;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 
 class Create extends Component
 {
@@ -315,6 +318,21 @@ class Create extends Component
             if (!$this->logro_institucional && !empty($this->atletas_seleccionados)) {
                 $logro->atletas()->attach($this->atletas_seleccionados);
             }
+        }
+
+        $user = Auth::user();
+        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
+
+        NotificationService::notifyAdmins(
+            title: 'Nuevo Logro Deportivo',
+            detailedMessage: "{$actorName} registró el logro '{$this->titulo}'.",
+        );
+
+        if ($user) {
+            $user->notify(new SystemAlert(
+                '¡Logro Registrado!',
+                "Se registró el logro deportivo '{$this->titulo}'."
+            ));
         }
 
         session()->flash('mensaje', 'El logro deportivo ha sido registrado con éxito.');
