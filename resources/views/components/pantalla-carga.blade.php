@@ -1,11 +1,14 @@
 @if (session('mostrar_bienvenida'))
-    <div x-data="{ showSplash: true }" 
-        x-init="setTimeout(() => showSplash = false, 2500)" 
+    <div id="pantalla-carga" x-data="{ showSplash: true }" 
+        x-init="setTimeout(() => { 
+            showSplash = false; 
+            setTimeout(() => window.dispatchEvent(new Event('carga-terminada')), 750); 
+        }, 2500)" 
         x-show="showSplash"
         x-transition:leave="transition ease-in duration-700"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white bg-white"
+        class="fixed inset-0 z-[999999] flex flex-col items-center justify-center text-white bg-white"
         :class="temas[tema].bgFour">
         
         <div class="flex flex-col items-center">

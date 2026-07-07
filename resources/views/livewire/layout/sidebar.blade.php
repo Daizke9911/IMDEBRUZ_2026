@@ -18,13 +18,14 @@
 
         <button 
             @click="sidebarOpen = false" 
+            @tour-sidebar.window="sidebarOpen = $event.detail"
             class="md:hidden absolute top-16 right-2 flex items-center justify-center w-8 h-8 p-4 rounded-xl text-white hover:text-white transition-colors duration-200 focus:outline-none"
             aria-label="Cerrar menú" :class="temas[tema].bg">
             <i class='bx bx-menu text-3xl  rounded-full'></i> 
         </button>
     </div>
 
-    <nav class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
+    <nav id="tour-menu-lateral" class="flex-1 flex flex-col min-h-0" :class="temas[tema].bgTwo">
         <div class="flex-1 overflow-y-auto overflow-x-hidden m-0 p-0 flex flex-col" :class="temas[tema].bg">
             
             <div class="flex-1 max-md:pb-20 py-2 px-2 md:border-l-8 rounded-l-3xl space-y-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300/50 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400/50"

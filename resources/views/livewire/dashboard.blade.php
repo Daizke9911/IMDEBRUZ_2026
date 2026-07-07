@@ -1,5 +1,5 @@
 <div class="max-w-7xl mx-auto">
-<style>
+    <style>
         /* Ocultar barra de desplazamiento manteniendo funcionalidad */
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -23,7 +23,7 @@
     @endif
 
     {{-- CABECERA DE BIENVENIDA --}}
-    <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between">
+    <div id="tour-bienvenida" class="mb-8 flex flex-col md:flex-row md:items-end justify-between">
         <div>
             <h2 class="text-3xl font-bold text-slate-800">Bienvenido, {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}</h2>
             <p class="text-sm text-gray-500 mt-1">Este es el resumen general de tu gestión en IMDEBRUZ.</p>
@@ -34,10 +34,9 @@
     </div>
 
 {{-- TARJETAS DE INDICADORES (KPIs) --}}
-    <div class="grid grid-cols-1 mb-8 w-full">
+    <div id="tour-kpis" class="grid grid-cols-1 w-full">
         
         <div x-data="{ 
-                interval: null,
                 isScrolling: false,
                 getScrollAmount() {
                     return this.$refs.slider.firstElementChild.offsetWidth + 20;
@@ -49,22 +48,19 @@
                     const start = el.scrollLeft;
                     const maxScroll = el.scrollWidth - el.clientWidth;
                     
-                    // 1. Calcular y limitar el objetivo exacto (Evita valores negativos o fuera de límite)
                     let target = start + amount;
                     if (target < 0) target = 0;
                     if (target > maxScroll) target = maxScroll;
 
-                    // 2. Calcular la distancia real a recorrer
                     const actualAmount = target - start;
 
-                    // Si ya estamos en el borde y no hay a dónde moverse, cancelamos
                     if (actualAmount === 0) return;
 
                     this.isScrolling = true;
                     const duration = 500;
                     let startTime = null;
 
-                    // Apagar el snap temporalmente
+                    // Apagar el snap temporalmente para que la animación fluya
                     el.classList.remove('snap-x', 'snap-mandatory');
 
                     const animate = (currentTime) => {
@@ -79,7 +75,7 @@
                         if (timeElapsed < duration) {
                             requestAnimationFrame(animate);
                         } else {
-                            // 3. Forzar la posición final exacta antes de encender el snap
+                            // Forzar la posición final exacta antes de encender el snap
                             el.scrollLeft = target;
                             el.classList.add('snap-x', 'snap-mandatory');
                             this.isScrolling = false;
@@ -89,41 +85,16 @@
                 },
                 scrollLeft() {
                     this.smoothScroll(-this.getScrollAmount());
-                    this.reiniciarAutoScroll();
                 },
                 scrollRight() {
                     this.smoothScroll(this.getScrollAmount());
-                    this.reiniciarAutoScroll();
-                },
-                iniciarAutoScroll() {
-                    this.interval = setInterval(() => {
-                        const el = this.$refs.slider;
-                        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
-                            // Si llega al final, hace scroll de regreso con la distancia total exacta
-                            this.smoothScroll(-el.scrollLeft);
-                        } else {
-                            this.smoothScroll(this.getScrollAmount());
-                        }
-                    }, 12999); 
-                },
-                detenerAutoScroll() {
-                    clearInterval(this.interval);
-                },
-                reiniciarAutoScroll() {
-                    this.detenerAutoScroll();
-                    this.iniciarAutoScroll();
                 }
              }" 
-             x-init="iniciarAutoScroll()"
-             @mouseenter="detenerAutoScroll()"
-             @mouseleave="iniciarAutoScroll()"
-             @touchstart="detenerAutoScroll()"
-             @touchend="iniciarAutoScroll()"
-             class="relative sm:px-8 group w-full">
+             class="relative group sm:px-4 w-full">
              
             <!-- Botón Desplazar a la Izquierda -->
             <button @click="scrollLeft()" 
-                    class="absolute left-0 sm:left-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
+                    class="absolute left-0 sm:-left-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
                 <i class='bx bx-chevron-left text-2xl'></i>
             </button>
 
@@ -199,7 +170,7 @@
 
             <!-- Botón Desplazar a la Derecha -->
             <button @click="scrollRight()" 
-                    class="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
+                    class="absolute right-0 sm:-right-2 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-sm shadow-md border border-gray-200 text-gray-600 rounded-full w-10 h-10 items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:text-blue-600 hover:scale-110 focus:outline-none hidden sm:flex cursor-pointer">
                 <i class='bx bx-chevron-right text-2xl'></i>
             </button>
             
@@ -314,7 +285,7 @@
     {{-- ==========================================
          PRÓXIMOS EVENTOS DEPORTIVOS
          ========================================== --}}
-    <div class="mb-8">
+    <div id="tour-eventos" class="mb-8">
         <div class="flex items-center justify-between mb-5 px-1">
             <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <i class='bx bx-calendar-star text-blue-600'></i> Próximos Eventos Deportivos
@@ -402,7 +373,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {{-- Panel de Acciones Rápidas --}}
-        <div class="col-span-1">
+        <div id="tour-acciones" class="col-span-1">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 h-full">
                 <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-3 mb-4">Acciones Rápidas</h3>
                 
@@ -555,4 +526,104 @@
         </div>
 
     </div>
+
+    @if($mostrarTour)
+        @script
+        <script>
+            const rutaMascota = "{{ asset('img/mascota.png') }}";
+
+            const tituloConMascota = (texto) => {
+                return `
+                    <div class="flex items-center gap-3 pb-1 border-b border-gray-100 mb-2">
+                        <div class="shrink-0 bg-blue-50 rounded-full p-1 border border-blue-100 shadow-sm relative">
+                            <img src="${rutaMascota}" alt="Mascota Asistente" class="w-24 h-24 object-contain drop-shadow-sm">
+                        </div>
+                        <span class="text-gray-800 font-extrabold text-[1.1rem] leading-tight">${texto}</span>
+                    </div>
+                `;
+            };
+
+            const driverObj = window.driver({
+                showProgress: true,
+                nextBtnText: 'Siguiente &rarr;',
+                prevBtnText: '&larr; Anterior',
+                doneBtnText: '¡Entendido!',
+                progressText: 'Paso @{{current}} de @{{total}}',
+                allowClose: false,
+                onDestroyed: () => {
+                    $wire.completarTour();
+                },
+                steps: [
+                    { 
+                        element: '#tour-bienvenida', 
+                        popover: { 
+                            title: tituloConMascota('¡Bienvenido a tu panel!'), 
+                            description: 'Este es tu centro de control principal. Vamos a dar un paseo rápido para que te familiarices con el sistema.', 
+                            side: "bottom", 
+                            align: 'start' 
+                        }
+                    },
+                    { 
+                        element: '#tour-menu-lateral', 
+                        popover: { 
+                            title: tituloConMascota('Menú de Navegación'), 
+                            description: 'Desde aquí puedes acceder a todos los módulos del sistema: la Gestión Deportiva, estadísticas, reportes y la administración general.', 
+                            side: "right", 
+                            align: 'start' 
+                        },
+                        onHighlightStarted: (element) => {
+                            if (window.innerWidth < 768) {
+                                window.dispatchEvent(new CustomEvent('tour-sidebar', { detail: true }));
+                                setTimeout(() => { driverObj.refresh(); }, 350);
+                            }
+                        },
+                        onDeselected: (element) => {
+                            if (window.innerWidth < 768) {
+                                window.dispatchEvent(new CustomEvent('tour-sidebar', { detail: false }));
+                            }
+                        }
+                    },
+                    { 
+                        element: '#tour-kpis', 
+                        popover: { 
+                            title: tituloConMascota('Indicadores Globales'), 
+                            description: 'Aquí tienes el resumen estadístico. Si estás en móvil o tablet, puedes deslizar hacia los lados para ver todas las tarjetas.', 
+                            side: "bottom", 
+                            align: 'start' 
+                        }
+                    },
+                    { 
+                        element: '#tour-eventos', 
+                        popover: { 
+                            title: tituloConMascota('Agenda Deportiva'), 
+                            description: 'Mantente al día. Aquí aparecerán cronológicamente las actividades y fases más próximas.', 
+                            side: "top", 
+                            align: 'start' 
+                        }
+                    },
+                    { 
+                        element: '#tour-acciones', 
+                        popover: { 
+                            title: tituloConMascota('Atajos Rápidos'), 
+                            description: 'Desde este panel puedes registrar rápidamente atletas, entrenadores, escuelas o configurar tu perfil sin navegar por el menú.', 
+                            side: "right", 
+                            align: 'start' 
+                        }
+                    },
+                ]
+            });
+
+            const iniciarGuia = () => {
+                driverObj.drive();
+            };
+
+            @if(session('mostrar_bienvenida'))
+                setTimeout(iniciarGuia, 3400);
+            @else
+                setTimeout(iniciarGuia, 500);
+            @endif
+
+        </script>
+        @endscript
+    @endif
 </div>

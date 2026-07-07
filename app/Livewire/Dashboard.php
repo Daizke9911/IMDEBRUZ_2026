@@ -9,12 +9,13 @@ use App\Models\Entrenador;
 use App\Models\Trabajador;
 use App\Models\Disciplina;
 use App\Models\Anuncio;
-use App\Models\Actividad; // <-- Importamos Actividad
+use App\Models\Actividad;
 use Carbon\Carbon;
 
 class Dashboard extends Component
 {
     public $faltaSeguridad = false;
+    public $mostrarTour = false;
     
     public $totalAtletas = 0;
     public $totalEntrenadores = 0;
@@ -33,6 +34,10 @@ class Dashboard extends Component
         $this->totalClubes = \App\Models\EscuelasClubes::count();
         
         $user = Auth::user();
+
+        if ($user->primera_sesion === false) {
+            $this->mostrarTour = true;
+        }
 
         if ($user->preguntasSeguridad()->count() < 3) {
             $this->faltaSeguridad = true;
@@ -64,6 +69,15 @@ class Dashboard extends Component
             ->orderBy('fecha_inicio', 'asc')
             ->take(5)
             ->get();
+    }
+
+    public function completarTour()
+    {
+        $user = Auth::user();
+        $user->primera_sesion = true;
+        $user->save();
+        
+        $this->mostrarTour = false;
     }
 
     public function render()
