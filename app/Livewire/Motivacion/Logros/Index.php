@@ -4,13 +4,10 @@ namespace App\Livewire\Motivacion\Logros;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Logro;
-use App\Notifications\SystemAlert;
-use App\Services\NotificationService;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
+use App\Services\Motivacion\Logros\LogrosService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class Index extends Component
@@ -48,36 +45,18 @@ class Index extends Component
         }
     }
 
-    public function confirmarEliminacion($id)
+    public function confirmarEliminacion($id, LogrosService $logrosService)
     {
-        $logro = Logro::findOrFail($id);
+        $logro = \App\Models\Logro::findOrFail($id); 
         $this->logroIdAEliminar = $logro->id;
         $this->tituloLogroAEliminar = $logro->titulo ?? 'Logro sin título específico';
         $this->modalEliminar = true;
     }
 
-    public function eliminarRedirect()
+    public function eliminarRedirect(LogrosService $logrosService)
     {
         if ($this->logroIdAEliminar) {
-            $logro = Logro::find($this->logroIdAEliminar);
-            if ($logro) {
-                $logro->delete();
-            }
-        }
-
-        $user = Auth::user();
-        $actorName = $user?->persona?->nombre ?? ($user?->name ?? 'Usuario');
-
-        NotificationService::notifyAdmins(
-            title: 'Logro Eliminado',
-            detailedMessage: "{$actorName} eliminó el logro '{$this->tituloLogroAEliminar}'.",
-        );
-
-        if ($user) {
-            $user->notify(new SystemAlert(
-                '¡Logro Eliminado!',
-                "Se eliminó el logro '{$this->tituloLogroAEliminar}'."
-            ));
+            $logrosService->deleteLogro($this->logroIdAEliminar, Auth::user());
         }
 
         $this->modalEliminar = false;
@@ -89,42 +68,15 @@ class Index extends Component
         ]);
     }
 
-    public function generarReporte($tipo)
+    public function generarReporte($tipo, LogrosService $logrosService)
     {
-        $query = Logro::with(['atletas.persona.nacionalidad', 'escuelaClub', 'actividad', 'nivel', 'posicion']);
-
-        $query->where('tipo_logro', $tipo);
-
-        if ($this->search) {
-            $query->where(function ($q) {
-                $q->where('titulo', 'ilike', '%' . $this->search . '%')
-                  ->orWhereHas('atletas.persona', function ($qPersona) {
-                      $qPersona->where('nombre', 'ilike', '%' . $this->search . '%')
-                               ->orWhere('apellido', 'ilike', '%' . $this->search . '%')
-                               ->orWhere('cedula', 'ilike', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('escuelaClub', function ($qClub) {
-                      $qClub->where('nombre_escuela', 'ilike', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('actividad', function ($qActividad) {
-                      $qActividad->where('titulo', 'ilike', '%' . $this->search . '%');
-                  });
-            });
-        }
-
-        if ($this->filtroNivel) {
-            $query->whereHas('nivel', function($q) {
-                $q->where('nombre', 'ilike', $this->filtroNivel);
-            });
-        }
-
-        $sortField = $this->sortField ?? 'fecha_obtencion';
-        $sortDirection = $this->sortDirection ?? 'desc';
-        if ($sortField !== 'atleta') {
-            $query->orderBy($sortField, $sortDirection);
-        }
-
-        $logros = $query->get();
+        $logros = $logrosService->getLogrosParaReporte(
+            $tipo, 
+            $this->search, 
+            $this->filtroNivel, 
+            $this->sortField, 
+            $this->sortDirection
+        );
 
         $pdf = Pdf::loadView('pdf.logrosPDFGeneral', [
             'logros' => $logros,
@@ -143,47 +95,15 @@ class Index extends Component
         }, $nombreArchivo . '_IMDEBRUZ_' . date('Ymd_Hi') . '.pdf');
     }
 
-    public function render()
+    public function render(LogrosService $logrosService)
     {
-        $query = Logro::query()
-            ->with(['atletas.persona.nacionalidad', 'posicion', 'nivel', 'actividad', 'escuelaClub']);
-
-        if (!empty($this->search)) {
-            $query->where(function (Builder $q) {
-                $q->where('titulo', 'ilike', '%' . $this->search . '%')
-                  ->orWhereHas('actividad', function (Builder $qa) {
-                      $qa->where('titulo', 'ilike', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('atletas.persona', function (Builder $qp) {
-                      $qp->where('nombre', 'ilike', '%' . $this->search . '%')
-                         ->orWhere('apellido', 'ilike', '%' . $this->search . '%');
-                  })
-                  ->orWhereHas('escuelaClub', function (Builder $qc) { // 4. Buscador por Club
-                      $qc->where('nombre_escuela', 'ilike', '%' . $this->search . '%');
-                  });
-            });
-        }
-
-        $query->orderBy($this->sortField, $this->sortDirection);
-
-        if ($this->sortField === 'atleta') {
-            $query->join('atleta_logro', 'logros.id', '=', 'atleta_logro.logro_id')
-                ->join('atletas', 'atleta_logro.atleta_id', '=', 'atletas.id')
-                ->join('personas', 'atletas.persona_id', '=', 'personas.id')
-                ->orderBy('personas.nombre', $this->sortDirection)
-                ->select('logros.*')
-                ->distinct();
-        } else {
-            $query->orderBy($this->sortField, $this->sortDirection);
-        }
-
-        if (!empty($this->filtroNivel)) {
-            $query->whereHas('nivel', function (Builder $q) {
-                $q->where('nombre', 'ilike', '%' . $this->filtroNivel . '%');
-            });
-        }
-
-        $logros = $query->paginate(10)->onEachSide(-2);
+        $logros = $logrosService->getLogrosPaginated(
+            $this->search,
+            $this->filtroNivel,
+            $this->sortField,
+            $this->sortDirection,
+            10
+        );
 
         return view('livewire.motivacion.logros.index', [
             'logros' => $logros

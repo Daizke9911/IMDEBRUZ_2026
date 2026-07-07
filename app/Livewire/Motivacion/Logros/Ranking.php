@@ -4,11 +4,13 @@ namespace App\Livewire\Motivacion\Logros;
 
 use App\Models\NivelesLogro;
 use App\Models\PosicionesLogro;
+use App\Services\Motivacion\Logros\RankingService;
 use Livewire\Component;
 use Livewire\Attributes\Computed;
 use Livewire\WithPagination;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\App; // Para inyectar el Service en Computed
 
 class Ranking extends Component
 {
@@ -17,20 +19,17 @@ class Ranking extends Component
     public $filtroAnio = '';
     public $filtroNivelRank = '';
     public $filtroPosicionRank = '';
+    public $tipoRanking = 'atletas'; 
 
-    public $tipoRanking = 'atletas'; // 'atletas', 'entrenadores' o 'clubes'
-
-    // Modal Entrenador
+    // Modales
     public $modalAtletasEntrenador = false;
     public $entrenadorSeleccionadoId = null;
     public $entrenadorSeleccionadoNombre = '';
 
-    // Modal Atleta
     public $modalLogrosAtleta = false;
     public $atletaSeleccionadoId = null;
     public $atletaSeleccionadoNombre = '';
 
-    // Modal Clubes
     public $modalLogrosClub = false;
     public $clubSeleccionadoId = null;
     public $clubSeleccionadoNombre = '';
@@ -64,78 +63,28 @@ class Ranking extends Component
     public function detallesAtletasEntrenador()
     {
         if (!$this->entrenadorSeleccionadoId) return collect();
-
-        return \App\Models\Atleta::withTrashed()->with(['persona.nacionalidad', 'logros' => function($q) {
-            $q->where('entrenador_id', $this->entrenadorSeleccionadoId)
-              ->with(['posicion', 'nivel', 'actividad']);
-
-            if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-            if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-            if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            
-            $q->orderBy('fecha_obtencion', 'desc');
-        }])
-        ->whereHas('logros', function ($q) {
-            $q->where('entrenador_id', $this->entrenadorSeleccionadoId);
-            if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-            if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-            if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-        })->get();
+        return App::make(RankingService::class)->getDetallesAtletasEntrenador($this->entrenadorSeleccionadoId, $this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     #[Computed]
     public function detallesClubesEntrenador()
     {
         if (!$this->entrenadorSeleccionadoId) return collect();
-
-        return \App\Models\EscuelasClubes::withTrashed()->with(['logros' => function($q) {
-            $q->where('entrenador_id', $this->entrenadorSeleccionadoId)
-              ->where('tipo_logro', 'club') // Filtramos solo logros de club
-              ->with(['posicion', 'nivel', 'actividad']);
-
-            if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-            if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-            if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            
-            $q->orderBy('fecha_obtencion', 'desc');
-        }])
-        ->whereHas('logros', function ($q) {
-            $q->where('entrenador_id', $this->entrenadorSeleccionadoId)
-              ->where('tipo_logro', 'club');
-            if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-            if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-            if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-        })->get();
+        return App::make(RankingService::class)->getDetallesClubesEntrenador($this->entrenadorSeleccionadoId, $this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     #[Computed]
     public function detallesLogrosAtleta()
     {
         if (!$this->atletaSeleccionadoId) return collect();
-
-        return \App\Models\Logro::with(['posicion', 'nivel', 'actividad', 'entrenador.persona'])
-            ->whereHas('atletas', function($q) {
-                $q->where('atletas.id', $this->atletaSeleccionadoId); // Adaptado a Many-to-Many
-            })
-            ->when($this->filtroAnio, fn($q) => $q->whereYear('fecha_obtencion', $this->filtroAnio))
-            ->when($this->filtroNivelRank, fn($q) => $q->where('nivel_logro_id', $this->filtroNivelRank))
-            ->when($this->filtroPosicionRank, fn($q) => $q->where('posicion_logro_id', $this->filtroPosicionRank))
-            ->orderByDesc('fecha_obtencion')
-            ->get();
+        return App::make(RankingService::class)->getDetallesLogrosAtleta($this->atletaSeleccionadoId, $this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     #[Computed]
     public function detallesLogrosClub()
     {
         if (!$this->clubSeleccionadoId) return collect();
-
-        return \App\Models\Logro::with(['posicion', 'nivel', 'actividad', 'entrenador.persona'])
-            ->where('escuela_club_id', $this->clubSeleccionadoId)
-            ->when($this->filtroAnio, fn($q) => $q->whereYear('fecha_obtencion', $this->filtroAnio))
-            ->when($this->filtroNivelRank, fn($q) => $q->where('nivel_logro_id', $this->filtroNivelRank))
-            ->when($this->filtroPosicionRank, fn($q) => $q->where('posicion_logro_id', $this->filtroPosicionRank))
-            ->orderByDesc('fecha_obtencion')
-            ->get();
+        return App::make(RankingService::class)->getDetallesLogrosClub($this->clubSeleccionadoId, $this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     // --- LISTAS MAESTRAS ---
@@ -154,13 +103,12 @@ class Ranking extends Component
 
     // --- RESETEO DE PAGINACIÓN AL FILTRAR ---
 
-    public function updatingFiltroAnio() { 
-        $this->resetPage('atletasPage'); $this->resetPage('entrenadoresPage'); $this->resetPage('clubesPage');
-    }
-    public function updatingFiltroNivelRank() { 
-        $this->resetPage('atletasPage'); $this->resetPage('entrenadoresPage'); $this->resetPage('clubesPage');
-    }
-    public function updatingFiltroPosicionRank() { 
+    public function updatingFiltroAnio() { $this->resetPages(); }
+    public function updatingFiltroNivelRank() { $this->resetPages(); }
+    public function updatingFiltroPosicionRank() { $this->resetPages(); }
+
+    private function resetPages()
+    {
         $this->resetPage('atletasPage'); $this->resetPage('entrenadoresPage'); $this->resetPage('clubesPage');
     }
 
@@ -169,144 +117,36 @@ class Ranking extends Component
     #[Computed]
     public function rankingAtletas()
     {
-        return \App\Models\Atleta::withTrashed()->with('persona.nacionalidad')
-            ->whereHas('logros', function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            })
-            ->withCount(['logros as total_logros' => function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            }])
-            ->withSum(['logros as puntos_totales' => function ($q) {
-                $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-            }], 'posiciones_logro.peso_estadistico')
-            ->orderByDesc('puntos_totales')
-            ->paginate(15, ['*'], 'atletasPage')->onEachSide(-2);
+        return App::make(RankingService::class)->getRankingAtletas($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     #[Computed]
     public function rankingEntrenadores()
     {
-        return \App\Models\Entrenador::withTrashed()->with('persona')
-            ->whereHas('logros', function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            })
-            ->withCount(['logros as total_logros' => function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            }])
-            ->withSum(['logros as puntos_totales' => function ($q) {
-                $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-            }], 'posiciones_logro.peso_estadistico')
-            ->orderByDesc('puntos_totales')
-            ->paginate(15, ['*'], 'entrenadoresPage')->onEachSide(-2);
+        return App::make(RankingService::class)->getRankingEntrenadores($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
     #[Computed]
     public function rankingClubes()
     {
-        return \App\Models\EscuelasClubes::withTrashed()
-            ->whereHas('logros', function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            })
-            ->withCount(['logros as total_logros' => function ($q) {
-                if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-            }])
-            ->withSum(['logros as puntos_totales' => function ($q) {
-                $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-            }], 'posiciones_logro.peso_estadistico')
-            ->orderByDesc('puntos_totales')
-            ->paginate(15, ['*'], 'clubesPage')->onEachSide(-2);
+        return App::make(RankingService::class)->getRankingClubes($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank);
     }
 
-    public function generarReportePdf($tipo)
+    // --- REPORTE PDF ---
+
+    public function generarReportePdf($tipo, RankingService $rankingService)
     {
         $datos = collect();
         $tituloReporte = '';
 
         if ($tipo === 'atletas') {
-            $datos = \App\Models\Atleta::withTrashed()->with('persona.nacionalidad')
-                ->whereHas('logros', function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                })
-                ->withCount(['logros as total_logros' => function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                }])
-                ->withSum(['logros as puntos_totales' => function ($q) {
-                    $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                    if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-                }], 'posiciones_logro.peso_estadistico')
-                ->orderByDesc('puntos_totales')
-                ->get();
+            $datos = $rankingService->getRankingAtletas($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank, false); // false para no paginar
             $tituloReporte = 'Ranking de Atletas';
-
         } elseif ($tipo === 'entrenadores') {
-            $datos = \App\Models\Entrenador::withTrashed()->with('persona')
-                ->whereHas('logros', function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                })
-                ->withCount(['logros as total_logros' => function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                }])
-                ->withSum(['logros as puntos_totales' => function ($q) {
-                    $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                    if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-                }], 'posiciones_logro.peso_estadistico')
-                ->orderByDesc('puntos_totales')
-                ->get();
+            $datos = $rankingService->getRankingEntrenadores($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank, false);
             $tituloReporte = 'Ranking de Entrenadores';
-
         } elseif ($tipo === 'clubes') {
-            $datos = \App\Models\EscuelasClubes::withTrashed()
-                ->whereHas('logros', function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                })
-                ->withCount(['logros as total_logros' => function ($q) {
-                    if ($this->filtroAnio) $q->whereYear('fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('posicion_logro_id', $this->filtroPosicionRank);
-                }])
-                ->withSum(['logros as puntos_totales' => function ($q) {
-                    $q->join('posiciones_logro', 'logros.posicion_logro_id', '=', 'posiciones_logro.id');
-                    if ($this->filtroAnio) $q->whereYear('logros.fecha_obtencion', $this->filtroAnio);
-                    if ($this->filtroNivelRank) $q->where('logros.nivel_logro_id', $this->filtroNivelRank);
-                    if ($this->filtroPosicionRank) $q->where('logros.posicion_logro_id', $this->filtroPosicionRank);
-                }], 'posiciones_logro.peso_estadistico')
-                ->orderByDesc('puntos_totales')
-                ->get();
+            $datos = $rankingService->getRankingClubes($this->filtroAnio, $this->filtroNivelRank, $this->filtroPosicionRank, false);
             $tituloReporte = 'Ranking de Organizaciones Deportivas';
         }
 

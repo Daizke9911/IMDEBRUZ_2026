@@ -109,7 +109,7 @@
                                     <!-- Entrenador -->
                                     <div class="col-span-1 md:col-span-2 relative">
                                         <div class="flex justify-between items-center mb-1">
-                                            <x-input-label value="Entrenador a Cargo *" class="mb-0" />
+                                            <x-input-label value="Entrenador a Cargo (Opcional)" class="mb-0" />
                                             <span class="text-[10px] text-gray-500">Entrenadores vinculados al atleta</span>
                                         </div>
                                         <div class="border border-gray-300 rounded-md bg-white shadow-sm overflow-hidden {{ empty($atleta_id) ? 'opacity-60 bg-gray-100' : '' }}">

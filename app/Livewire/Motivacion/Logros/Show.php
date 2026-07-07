@@ -3,7 +3,7 @@
 namespace App\Livewire\Motivacion\Logros;
 
 use Livewire\Component;
-use App\Models\Logro;
+use App\Services\Motivacion\Logros\LogrosService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
@@ -11,17 +11,9 @@ class Show extends Component
 {
     public $logro;
 
-    public function mount($id)
+    public function mount($id, LogrosService $logrosService)
     {
-        $this->logro = Logro::with([
-            'atletas' => function($q) { $q->withTrashed()->with('persona.nacionalidad'); },
-            'escuelaClub' => function($q) { $q->withTrashed(); },
-            'disciplina',
-            'entrenador' => function($q) { $q->withTrashed()->with('persona'); },
-            'actividad.agendaAnual',
-            'nivel',
-            'posicion'
-        ])->findOrFail($id);
+        $this->logro = $logrosService->getLogroById($id);
     }
 
     public function generarFichaPdf()

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AnuncioController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Motivacion\Logros\LogrosController;
+use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +66,12 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store'])
             ->middleware('idempotent');
 
+        //RUTAS PARA LOGROS
+        Route::get('motivacion/logros', [LogrosController::class, 'index'])->name('api.v1.logros.index');
+        Route::get('motivacion/logros/{id}', [LogrosController::class, 'show'])->name('api.v1.logros.show');
+        Route::get('motivacion/ranking/atletas', [RankingController::class, 'rankingAtletas']);
+        Route::get('motivacion/ranking/entrenadores', [RankingController::class, 'rankingEntrenadores']);
+        Route::get('motivacion/ranking/clubes', [RankingController::class, 'rankingClubes']);
         
     });
 });
