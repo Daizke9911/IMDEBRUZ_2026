@@ -3,6 +3,84 @@
         /* Ocultar barra de desplazamiento manteniendo funcionalidad */
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ==========================================
+           ESTILOS PERSONALIZADOS PARA LA GUÍA INTERACTIVA (Driver.js)
+           ========================================== */
+        
+        /* Contenedor principal de la tarjeta */
+        .driver-popover {
+            border-radius: 1.25rem !important;
+            border: 1px solid #f3f4f6 !important;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
+            padding: 1.25rem !important; /* Un poco más de aire por dentro */
+            min-width: 320px !important; /* <--- Hacemos la carta más ancha */
+            max-width: 330px !important;
+        }
+
+        /* Contenedor del pie (donde están los botones y el texto de progreso) */
+        .driver-popover-footer {
+            margin-top: 1rem !important;
+        }
+
+        /* Contenedor específico de los botones (Atrás y Siguiente) */
+        .driver-popover-navigation-btns {
+            display: flex !important;
+            gap: 0.5rem !important; /* <--- Separación perfecta entre ambos botones */
+            align-items: center !important;
+        }
+
+        /* Botón de Siguiente y Entendido (Primario) */
+        .driver-popover-next-btn {
+            margin: 0 !important; /* Limpiamos los márgenes por defecto de la librería */
+            background-color: #2563eb !important; /* bg-blue-600 */
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 0.5rem !important;
+            padding: 0.5rem 1rem !important;
+            font-weight: 600 !important;
+            font-size: 0.875rem !important;
+            transition: all 0.2s ease-in-out !important;
+            text-shadow: none !important;
+            flex: 1 !important; /* Hace que el botón tome buen espacio */
+            text-align: center !important;
+        }
+        
+        .driver-popover-next-btn:hover {
+            background-color: #1d4ed8 !important; /* hover:bg-blue-700 */
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 6px -1px rgb(59 130 246 / 0.5) !important;
+        }
+
+        /* Botón de Atrás (Secundario) */
+        .driver-popover-prev-btn {
+            margin: 0 !important; /* Limpiamos márgenes */
+            background-color: #f9fafb !important; /* bg-gray-50 */
+            color: #4b5563 !important; /* text-gray-600 */
+            border: 1px solid #e5e7eb !important; /* border-gray-200 */
+            border-radius: 0.5rem !important;
+            padding: 0.5rem 1rem !important;
+            font-weight: 600 !important;
+            font-size: 0.875rem !important;
+            transition: all 0.2s ease-in-out !important;
+            text-shadow: none !important;
+        }
+        
+        .driver-popover-prev-btn:hover {
+            background-color: #f3f4f6 !important; /* hover:bg-gray-100 */
+            color: #1f2937 !important; /* text-gray-800 */
+            transform: translateY(-2px) !important;
+        }
+
+        /* Texto indicador de progreso (Paso 1 de 5) */
+        .driver-popover-progress-text {
+            color: #9ca3af !important;
+            font-weight: 700 !important;
+            font-size: 0.75rem !important;
+            letter-spacing: 0.05em !important;
+            text-transform: uppercase !important;
+            margin-right: 0.5rem !important;
+        }
     </style>
     {{-- AVISO CRÍTICO DE SEGURIDAD --}}
     @if($faltaSeguridad)
@@ -165,6 +243,45 @@
                     </div>
                     <i class='bx bx-football absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-orange-500'></i>
                 </a>
+
+                {{-- Agendas publicadas --}}
+                <a href="{{ route('agenda-deportiva.agenda-anual.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-fuchsia-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Agendas</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalAgendasPublicadas }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">publicadas</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-calendar-check absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-fuchsia-500'></i>
+                </a>
+
+                {{-- Planes físicos activos --}}
+                <a href="{{ route('planes-fisicos.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-emerald-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Planes Físicos</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalPlanesFisicosActivos }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">activos</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-dumbbell absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-emerald-500'></i>
+                </a>
+
+                {{-- Núcleos nutricionales activos --}}
+                <a href="{{ route('nucleo-nutricional.index') }}" wire:navigate class="shrink-0 w-[80vw] sm:w-[280px] snap-center sm:snap-start bg-white rounded-xl border border-gray-200 shadow-sm p-6 relative overflow-hidden group/card hover:border-teal-300 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 block cursor-pointer">
+                    <div class="absolute -right-6 -top-6 bg-slate-50 rounded-full h-24 w-24 border border-slate-100 transition-transform duration-500 group-hover/card:scale-150"></div>
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Nutrición</p>
+                        <div class="flex items-end gap-3">
+                            <h3 class="text-4xl font-black text-slate-800 leading-none">{{ $totalNucleosNutricionalesActivos }}</h3>
+                            <p class="text-sm text-gray-400 font-medium pb-0.5">activos</p>
+                        </div>
+                    </div>
+                    <i class='bx bx-restaurant absolute right-4 top-4 text-3xl text-slate-200 transition-colors duration-300 group-hover/card:text-teal-500'></i>
+                </a>
                 
             </div>
 
@@ -177,6 +294,92 @@
         </div>
     </div>
 
+    {{-- ==========================================
+         PRÓXIMOS EVENTOS DEPORTIVOS
+         ========================================== --}}
+    <div id="tour-eventos" class="mb-8">
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <i class='bx bx-calendar-star text-blue-600'></i> Próximos Eventos Deportivos
+            </h3>
+            <a href="{{ route('agenda-deportiva.agenda-anual.index') }}" wire:navigate class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 transition-colors">
+                Ver Agendas <i class='bx bx-right-arrow-alt'></i>
+            </a>
+        </div>
+
+        @if($proximasActividades->isEmpty())
+            <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
+                    <i class='bx bx-calendar-x text-4xl text-gray-300'></i>
+                </div>
+                <h4 class="text-lg font-bold text-gray-700">No hay eventos próximos</h4>
+                <p class="text-sm text-gray-500 mt-1">Actualmente no hay actividades planificadas para los próximos días.</p>
+            </div>
+        @else
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                @foreach($proximasActividades as $actividad)
+                    <div class="bg-white border {{ $actividad->padre ? 'border-sky-100 hover:border-sky-300' : 'border-gray-200 hover:border-blue-300' }} rounded-2xl p-4 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col h-full group cursor-default">
+                        
+                        <!-- Línea decorativa superior -->
+                        <div class="absolute top-0 left-0 w-full h-1 {{ $actividad->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
+
+                        <div class="flex items-start justify-between mb-3 mt-1">
+                            <!-- Cajita de Fecha -->
+                            <div class="bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5 text-center shadow-inner">
+                                <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">
+                                    {{ $actividad->fecha_inicio->translatedFormat('M') }}
+                                </span>
+                                <span class="block text-2xl font-black {{ $actividad->padre ? 'text-sky-600' : 'text-blue-600' }} leading-none">
+                                    {{ $actividad->fecha_inicio->format('d') }}
+                                </span>
+                            </div>
+                            
+                            <!-- Nomenclatura -->
+                            @if($actividad->nomenclatura)
+                                <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded border shadow-sm"
+                                      style="background-color: {{ $actividad->nomenclatura->color_hex }}15; border-color: {{ $actividad->nomenclatura->color_hex }}40; color: {{ $actividad->nomenclatura->color_hex }};">
+                                    {{ $actividad->nomenclatura->codigo }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <!-- Contenido -->
+                        <div class="flex-grow mb-2">
+                            @if($actividad->padre)
+                                <p class="text-[10px] font-bold text-sky-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
+                                    <i class='bx bx-subdirectory-right text-sm'></i> Fase
+                                </p>
+                            @else
+                                <p class="text-[10px] font-bold text-blue-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
+                                    <i class='bx bx-star text-sm'></i> Evento
+                                </p>
+                            @endif
+                            <h4 class="font-bold text-gray-800 text-sm leading-tight line-clamp-2 group-hover:text-blue-700 transition-colors" title="{{ $actividad->titulo }}">
+                                {{ $actividad->titulo }}
+                            </h4>
+                        </div>
+
+                        <!-- Pie de la tarjeta -->
+                        <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-gray-500 flex items-center gap-1">
+                                <i class='bx bx-time text-gray-400'></i> 
+                                @if($actividad->fecha_inicio->isToday())
+                                    <span class="text-emerald-600">¡Hoy!</span>
+                                @else
+                                    Falta {{ \Carbon\Carbon::today()->diffInDays($actividad->fecha_inicio) }} días
+                                @endif
+                            </span>
+                            
+                            <!-- ETIQUETA DE AGENDA A LA DERECHA -->
+                            <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 border border-slate-100">
+                                <i class='bx bx-folder-open'></i> Plan {{ $actividad->agendaAnual->anio }}
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
 
      {{-- ==========================================
          CARRUSEL DE ANUNCIOS
@@ -282,91 +485,53 @@
         </div>
     @endif
 
-    {{-- ==========================================
-         PRÓXIMOS EVENTOS DEPORTIVOS
-         ========================================== --}}
-    <div id="tour-eventos" class="mb-8">
-        <div class="flex items-center justify-between mb-5 px-1">
-            <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <i class='bx bx-calendar-star text-blue-600'></i> Próximos Eventos Deportivos
-            </h3>
-            <a href="{{ route('agenda-deportiva.agenda-anual.index') }}" wire:navigate class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 transition-colors">
-                Ver Agendas <i class='bx bx-right-arrow-alt'></i>
-            </a>
+    {{-- ALERTAS Y RESUMEN ADMINISTRATIVO --}}
+    <div id="tour-alertas" class="mb-8 grid grid-cols-1 xl:grid-cols-2 gap-4">
+
+        <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">Resumen mensual</h3>
+                <span class="text-xs uppercase tracking-widest text-slate-400">Este mes</span>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <p class="text-sm text-slate-600">Atletas nuevos</p>
+                    <p class="mt-2 text-3xl font-bold text-slate-800">{{ $atletasNuevosMes }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <p class="text-sm text-slate-600">Clubes nuevos</p>
+                    <p class="mt-2 text-3xl font-bold text-slate-800">{{ $clubesNuevosMes }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <p class="text-sm text-slate-600">Planes físicos activos</p>
+                    <p class="mt-2 text-3xl font-bold text-slate-800">{{ $totalPlanesFisicosActivos }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                    <p class="text-sm text-slate-600">Núcleos nutricionales activos</p>
+                    <p class="mt-2 text-3xl font-bold text-slate-800">{{ $totalNucleosNutricionalesActivos }}</p>
+                </div>
+            </div>
         </div>
 
-        @if($proximasActividades->isEmpty())
-            <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center">
-                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm">
-                    <i class='bx bx-calendar-x text-4xl text-gray-300'></i>
-                </div>
-                <h4 class="text-lg font-bold text-gray-700">No hay eventos próximos</h4>
-                <p class="text-sm text-gray-500 mt-1">Actualmente no hay actividades planificadas para los próximos días.</p>
+        <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">Últimas verificaciones</h3>
+                <span class="text-xs uppercase tracking-widest text-slate-400">Registro</span>
             </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                @foreach($proximasActividades as $actividad)
-                    <div class="bg-white border {{ $actividad->padre ? 'border-sky-100 hover:border-sky-300' : 'border-gray-200 hover:border-blue-300' }} rounded-2xl p-4 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col h-full group cursor-default">
-                        
-                        <!-- Línea decorativa superior -->
-                        <div class="absolute top-0 left-0 w-full h-1 {{ $actividad->padre ? 'bg-sky-400' : 'bg-blue-600' }}"></div>
-
-                        <div class="flex items-start justify-between mb-3 mt-1">
-                            <!-- Cajita de Fecha -->
-                            <div class="bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5 text-center shadow-inner">
-                                <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mb-1">
-                                    {{ $actividad->fecha_inicio->translatedFormat('M') }}
-                                </span>
-                                <span class="block text-2xl font-black {{ $actividad->padre ? 'text-sky-600' : 'text-blue-600' }} leading-none">
-                                    {{ $actividad->fecha_inicio->format('d') }}
-                                </span>
-                            </div>
-                            
-                            <!-- Nomenclatura -->
-                            @if($actividad->nomenclatura)
-                                <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded border shadow-sm"
-                                      style="background-color: {{ $actividad->nomenclatura->color_hex }}15; border-color: {{ $actividad->nomenclatura->color_hex }}40; color: {{ $actividad->nomenclatura->color_hex }};">
-                                    {{ $actividad->nomenclatura->codigo }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <!-- Contenido -->
-                        <div class="flex-grow mb-2">
-                            @if($actividad->padre)
-                                <p class="text-[10px] font-bold text-sky-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
-                                    <i class='bx bx-subdirectory-right text-sm'></i> Fase
-                                </p>
-                            @else
-                                <p class="text-[10px] font-bold text-blue-500 uppercase flex items-center gap-1 mb-1 tracking-wider">
-                                    <i class='bx bx-star text-sm'></i> Evento
-                                </p>
-                            @endif
-                            <h4 class="font-bold text-gray-800 text-sm leading-tight line-clamp-2 group-hover:text-blue-700 transition-colors" title="{{ $actividad->titulo }}">
-                                {{ $actividad->titulo }}
-                            </h4>
-                        </div>
-
-                        <!-- Pie de la tarjeta -->
-                        <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between">
-                            <span class="text-[11px] font-semibold text-gray-500 flex items-center gap-1">
-                                <i class='bx bx-time text-gray-400'></i> 
-                                @if($actividad->fecha_inicio->isToday())
-                                    <span class="text-emerald-600">¡Hoy!</span>
-                                @else
-                                    Falta {{ \Carbon\Carbon::today()->diffInDays($actividad->fecha_inicio) }} días
-                                @endif
-                            </span>
-                            
-                            <!-- ETIQUETA DE AGENDA A LA DERECHA -->
-                            <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1 border border-slate-100">
-                                <i class='bx bx-folder-open'></i> Plan {{ $actividad->agendaAnual->anio }}
-                            </span>
-                        </div>
+            <div class="space-y-3">
+                @forelse($ultimasVerificaciones as $verificacion)
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                        <p class="text-sm font-semibold text-slate-800">{{ $verificacion->escuelaClub?->nombre_escuela ?? 'Club desconocido' }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ $verificacion->disciplina?->nombre_disciplina ?? 'Disciplina sin definir' }}</p>
+                        <p class="mt-2 text-xs uppercase tracking-wider text-slate-400">{{ $verificacion->fecha_visita?->format('d/m/Y') }}</p>
                     </div>
-                @endforeach
+                @empty
+                    <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
+                        No hay verificaciones recientes.
+                    </div>
+                @endforelse
             </div>
-        @endif
+        </div>
     </div>
 
     {{-- SECCIÓN INFERIOR: ACCESOS DIRECTOS Y TABLA DE RECIENTES --}}
@@ -397,6 +562,20 @@
                             <i class='bx bx-group text-xl'></i>
                         </div>
                         Registrar Escuela/Club
+                    </a>
+
+                    <a href="{{ route('actividades.verificaciones.create') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center">
+                        <div class="h-8 w-8 rounded bg-white border border-gray-200 flex items-center justify-center mr-3 shadow-sm transition-colors duration-300" :class="temas[tema].text">
+                            <i class='bx bx-check-shield text-xl'></i>
+                        </div>
+                        Registrar Verificación de Club
+                    </a>
+
+                    <a href="{{ route('planes-fisicos.index') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center">
+                        <div class="h-8 w-8 rounded bg-white border border-gray-200 flex items-center justify-center mr-3 shadow-sm transition-colors duration-300" :class="temas[tema].text">
+                            <i class='bx bx-line-chart text-xl'></i>
+                        </div>
+                        Ver Planes Físicos
                     </a>
 
                     <a href="{{ route('motivacion.logros.create') }}" wire:navigate class="block w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl font-medium text-gray-700 transition flex items-center group">
@@ -545,8 +724,8 @@
 
             const driverObj = window.driver({
                 showProgress: true,
-                nextBtnText: 'Siguiente &rarr;',
-                prevBtnText: '&larr; Anterior',
+                nextBtnText: 'Siguiente',
+                prevBtnText: 'Anterior',
                 doneBtnText: '¡Entendido!',
                 progressText: 'Paso @{{current}} de @{{total}}',
                 allowClose: false,
@@ -597,6 +776,15 @@
                         popover: { 
                             title: tituloConMascota('Agenda Deportiva'), 
                             description: 'Mantente al día. Aquí aparecerán cronológicamente las actividades y fases más próximas.', 
+                            side: "top", 
+                            align: 'start' 
+                        }
+                    },
+                    { 
+                        element: '#tour-alertas', 
+                        popover: { 
+                            title: tituloConMascota('Alertas Administrativas'), 
+                            description: 'Aquí verás alertas y pendientes críticos: verificaciones y planes próximos a vencer. Prioriza estas acciones para mantener el sistema al día.', 
                             side: "top", 
                             align: 'start' 
                         }
