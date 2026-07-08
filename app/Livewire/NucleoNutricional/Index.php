@@ -2,268 +2,255 @@
 
 namespace App\Livewire\NucleoNutricional;
 
-use App\Models\Atleta;
-use App\Models\Entrenador;
-use App\Models\NucleoNutricional as NutricionModel;
-use App\Models\Persona;
 use Livewire\Component;
-use Livewire\WithPagination;
-use Illuminate\Support\Facades\DB;
+use App\Models\Entrenador;
+use App\Models\Atleta;
+use Livewire\Attributes\Computed;
+use App\Models\EvaluacionAntropometrica;
+use App\Models\PlanNutricional;
 
 class Index extends Component
 {
-    use WithPagination;
+    public $search = '';
+    public $entrenador_id = '';
+    public $atleta_id = '';
 
-    // ── UI State ─────────────────────────────────────────────────────────────
-    public string $search           = '';
-    public bool   $modalFormulario  = false;
-    public bool   $modalEliminar    = false;
-    public bool   $modalVer         = false;
-    public bool   $modalNuevoAtleta = false;
-    public string $modoFormulario   = 'crear'; // 'crear' | 'editar'
+    public $modalMostrarEvaluacion = false;
+    public $evaluacion_seleccionada = null;
 
-    // ── Formulario principal ──────────────────────────────────────────────────
-    public ?int    $nutricion_id      = null;
-    public ?int    $atleta_id         = null;
-    public ?int    $entrenador_id     = null;
-    public string  $titulo_plan       = '';
-    public string  $tipo_dieta        = 'Mantenimiento';
-    public string  $calorias_diarias  = '';
-    public string  $fecha_inicio      = '';
-    public string  $fecha_fin         = '';
-    public string  $observaciones     = '';
-    public ?int    $registroAEliminar = null;
-    public ?string $tituloAEliminar   = null;
+    public $modalEliminarEvaluacion = false;
+    public $evaluacion_a_eliminar_id = null;
+    public $modalEliminarPlan = false;
+    public $plan_a_eliminar_id = null;
 
-    // ── Vista (solo lectura) ─────────────────────────────────────────────────
-    public ?array $registroVer = null;
-
-    // ── Mini-formulario Atleta rápido ────────────────────────────────────────
-    public string $nuevo_atleta_nombre   = '';
-    public string $nuevo_atleta_apellido = '';
-    public string $nuevo_atleta_cedula   = '';
-
-    // ── Lifecycle ────────────────────────────────────────────────────────────
-    public function updatedSearch(): void
+    public function updatedEntrenadorId()
     {
-        $this->resetPage();
+        $this->atleta_id = '';
     }
 
-    // ── Validaciones ─────────────────────────────────────────────────────────
-    public function rules(): array
+    public function updatedAtletaId($value)
     {
-        return [
-            'titulo_plan'      => 'required|string|max:255',
-            'atleta_id'        => 'required|integer|exists:atletas,id',
-            'entrenador_id'    => 'required|integer|exists:entrenadors,id',
-            'tipo_dieta'       => 'required|in:Déficit Calórico,Mantenimiento,Superávit Calórico',
-            'calorias_diarias' => 'required|integer|min:1001',
-            'fecha_inicio'     => 'required|date',
-            'fecha_fin'        => 'required|date|after_or_equal:fecha_inicio',
-            'observaciones'    => 'nullable|string',
-        ];
+        if (!empty($value) && empty($this->entrenador_id)) {
+            $atleta = Atleta::find($value);
+            $entrenador = $atleta->entrenadores()->first();
+            
+            if ($entrenador) {
+                $this->entrenador_id = $entrenador->id;
+            }
+        }
     }
 
-    protected $messages = [
-        'titulo_plan.required'      => 'El título del plan es obligatorio.',
-        'atleta_id.required'        => 'Debe seleccionar un atleta.',
-        'atleta_id.exists'          => 'El atleta seleccionado no es válido.',
-        'entrenador_id.required'    => 'Debe seleccionar un entrenador.',
-        'entrenador_id.exists'      => 'El entrenador seleccionado no es válido.',
-        'tipo_dieta.required'       => 'Debe seleccionar un tipo de dieta.',
-        'tipo_dieta.in'             => 'El tipo de dieta seleccionado no es válido.',
-        'calorias_diarias.required' => 'Las calorías diarias son obligatorias.',
-        'calorias_diarias.integer'  => 'Las calorías deben ser un número entero.',
-        'calorias_diarias.min'      => 'Las calorías deben ser mayores a 1000 kcal.',
-        'fecha_inicio.required'     => 'La fecha de inicio es obligatoria.',
-        'fecha_fin.required'        => 'La fecha de finalización es obligatoria.',
-        'fecha_fin.after_or_equal'  => 'La fecha fin debe ser igual o posterior a la fecha de inicio.',
-    ];
-
-    // ── CRUD ─────────────────────────────────────────────────────────────────
-
-    /**
-     * Regla de Exclusividad: Solo Entrenadores pueden crear.
-     * La vista oculta el botón, pero aquí validamos también en backend.
-     */
-    public function abrirCrear(): void
+    #[Computed]
+    public function entrenadores()
     {
-        $this->resetFormulario();
-        $this->modoFormulario  = 'crear';
-        $this->modalFormulario = true;
+        return Entrenador::with('persona')
+            ->when($this->search, function ($query) {
+                $searchTerm = '%' . $this->search . '%';
+                
+                $query->whereHas('persona', function ($q) use ($searchTerm) {
+                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
+                });
+            })
+            ->get();
     }
 
-    public function guardar(): void
+#[Computed]
+    public function atletas()
     {
-        $this->authorize('crear-nucleo-nutricional');
-        $this->validate();
-
-        NutricionModel::create([
-            'atleta_id'        => $this->atleta_id,
-            'entrenador_id'    => $this->entrenador_id,
-            'titulo_plan'      => $this->titulo_plan,
-            'tipo_dieta'       => $this->tipo_dieta,
-            'calorias_diarias' => $this->calorias_diarias,
-            'fecha_inicio'     => $this->fecha_inicio,
-            'fecha_fin'        => $this->fecha_fin,
-            'observaciones'    => $this->observaciones,
-        ]);
-
-        $this->modalFormulario = false;
-        $this->resetFormulario();
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Perfil nutricional creado correctamente.');
+        return Atleta::with('persona')
+            ->when($this->entrenador_id, function ($query) {
+                $query->whereHas('entrenadores', function ($q) {
+                    $q->where('entrenadors.id', $this->entrenador_id);
+                });
+            })
+            ->when($this->search, function ($query) {
+                $searchTerm = '%' . $this->search . '%';
+                
+                $query->whereHas('persona', function ($q) use ($searchTerm) {
+                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
+                });
+            })
+            ->get();
     }
 
-    public function abrirEditar(int $id): void
+    public function confirmarEliminacionPlan($id)
     {
-        $this->resetFormulario();
-        $registro = NutricionModel::findOrFail($id);
-
-        $this->nutricion_id      = $registro->id;
-        $this->atleta_id         = $registro->atleta_id;
-        $this->entrenador_id     = $registro->entrenador_id;
-        $this->titulo_plan       = $registro->titulo_plan;
-        $this->tipo_dieta        = $registro->tipo_dieta;
-        $this->calorias_diarias  = (string) $registro->calorias_diarias;
-        $this->fecha_inicio      = $registro->fecha_inicio->format('Y-m-d');
-        $this->fecha_fin         = $registro->fecha_fin->format('Y-m-d');
-        $this->observaciones     = $registro->observaciones ?? '';
-
-        $this->modoFormulario  = 'editar';
-        $this->modalFormulario = true;
+        $this->plan_a_eliminar_id = $id;
+        $this->modalEliminarPlan = true;
     }
 
-    public function actualizar(): void
+    public function eliminarPlan()
     {
-        $this->validate();
-
-        NutricionModel::findOrFail($this->nutricion_id)->update([
-            'atleta_id'        => $this->atleta_id,
-            'entrenador_id'    => $this->entrenador_id,
-            'titulo_plan'      => $this->titulo_plan,
-            'tipo_dieta'       => $this->tipo_dieta,
-            'calorias_diarias' => $this->calorias_diarias,
-            'fecha_inicio'     => $this->fecha_inicio,
-            'fecha_fin'        => $this->fecha_fin,
-            'observaciones'    => $this->observaciones,
-        ]);
-
-        $this->modalFormulario = false;
-        $this->resetFormulario();
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Perfil nutricional actualizado correctamente.');
+        if ($this->plan_a_eliminar_id) {
+            $plan = PlanNutricional::find($this->plan_a_eliminar_id);
+            if ($plan) {
+                $plan->delete();
+            }
+        }
+        
+        $this->modalEliminarPlan = false;
+        $this->plan_a_eliminar_id = null;
     }
 
-    public function abrirVer(int $id): void
+    public function verEvaluacion($id)
     {
-        $reg = NutricionModel::with(['atleta.persona', 'entrenador.persona'])->findOrFail($id);
-        $this->registroVer = [
-            'titulo_plan'      => $reg->titulo_plan,
-            'atleta'           => trim(optional($reg->atleta?->persona)->nombre . ' ' . optional($reg->atleta?->persona)->apellido),
-            'entrenador'       => trim(optional($reg->entrenador?->persona)->nombre . ' ' . optional($reg->entrenador?->persona)->apellido),
-            'tipo_dieta'       => $reg->tipo_dieta,
-            'calorias_diarias' => $reg->calorias_diarias,
-            'fecha_inicio'     => $reg->fecha_inicio->format('d/m/Y'),
-            'fecha_fin'        => $reg->fecha_fin->format('d/m/Y'),
-            'observaciones'    => $reg->observaciones ?? 'Sin observaciones.',
-        ];
-        $this->modalVer = true;
+        $this->evaluacion_seleccionada = EvaluacionAntropometrica::find($id);
+        
+        if ($this->evaluacion_seleccionada) {
+            $this->modalMostrarEvaluacion = true;
+        }
     }
 
-    public function confirmarEliminacion(int $id): void
+    public function confirmarEliminacionEvaluacion($id)
     {
-        $registro = NutricionModel::findOrFail($id);
-        $this->registroAEliminar = $id;
-        $this->tituloAEliminar   = $registro->titulo_plan;
-        $this->modalEliminar     = true;
+        $this->evaluacion_a_eliminar_id = $id;
+        $this->modalEliminarEvaluacion = true;
     }
 
-    /**
-     * Regla de Auditoría: El Trabajador puede eliminar registros.
-     */
-    public function eliminar(): void
+    public function eliminarEvaluacion()
     {
-        NutricionModel::findOrFail($this->registroAEliminar)->delete();
-        $this->modalEliminar     = false;
-        $this->registroAEliminar = null;
-        $this->tituloAEliminar   = null;
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Perfil nutricional eliminado correctamente.');
+        if ($this->evaluacion_a_eliminar_id) {
+            $evaluacion = EvaluacionAntropometrica::find($this->evaluacion_a_eliminar_id);
+            if ($evaluacion) {
+                $evaluacion->delete();
+            }
+        }
+        
+        $this->modalEliminarEvaluacion = false;
+        $this->evaluacion_a_eliminar_id = null;
     }
 
-    // ── Atleta Rápido ────────────────────────────────────────────────────────
-    public function abrirModalNuevoAtleta(): void
-    {
-        $this->reset(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
-        $this->resetValidation(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
-        $this->modalNuevoAtleta = true;
-    }
+    public $modalEvaluacion = false;
+    public $peso_kg;
+    public $estatura_cm;
+    public $pliegue_tricipital;
+    public $pliegue_subescapular;
+    public $pliegue_supraespinal;
+    public $pliegue_abdominal;
+    public $fecha_evaluacion;
 
-    public function guardarNuevoAtleta(): void
-    {
-        $this->validate([
-            'nuevo_atleta_nombre'   => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
-            'nuevo_atleta_apellido' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
-            'nuevo_atleta_cedula'   => ['required', 'digits_between:6,10', 'unique:personas,cedula'],
-        ], [
-            'nuevo_atleta_nombre.required'       => 'El nombre es obligatorio.',
-            'nuevo_atleta_nombre.regex'          => 'El nombre solo puede contener letras y espacios.',
-            'nuevo_atleta_apellido.required'     => 'El apellido es obligatorio.',
-            'nuevo_atleta_apellido.regex'        => 'El apellido solo puede contener letras y espacios.',
-            'nuevo_atleta_cedula.required'       => 'La cédula es obligatoria.',
-            'nuevo_atleta_cedula.digits_between' => 'La cédula debe tener entre 6 y 10 dígitos numéricos.',
-            'nuevo_atleta_cedula.unique'         => 'Ya existe una persona registrada con esa cédula.',
-        ]);
-
-        DB::transaction(function () {
-            $persona = Persona::create([
-                'nombre'   => $this->nuevo_atleta_nombre,
-                'apellido' => $this->nuevo_atleta_apellido,
-                'cedula'   => $this->nuevo_atleta_cedula,
-            ]);
-            $atleta = Atleta::create([
-                'persona_id'    => $persona->id,
-                'fecha_ingreso' => now()->toDateString(),
-            ]);
-            $this->atleta_id = $atleta->id;
-        });
-
-        $this->modalNuevoAtleta = false;
-        $this->reset(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Atleta registrado y seleccionado correctamente.');
-    }
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
-    private function resetFormulario(): void
+    public function abrirModalEvaluacion()
     {
         $this->reset([
-            'nutricion_id', 'atleta_id', 'entrenador_id', 'titulo_plan',
-            'calorias_diarias', 'fecha_inicio', 'fecha_fin', 'observaciones',
+            'peso_kg', 'estatura_cm', 'pliegue_tricipital',
+            'pliegue_subescapular', 'pliegue_supraespinal', 'pliegue_abdominal'
         ]);
-        $this->tipo_dieta = 'Mantenimiento';
+        $this->fecha_evaluacion = date('Y-m-d');
         $this->resetValidation();
+        $this->modalEvaluacion = true;
     }
 
-    // ── Render ────────────────────────────────────────────────────────────────
+    public function guardarEvaluacion()
+    {
+        $this->validate([
+            'atleta_id' => 'required|exists:atletas,id',
+            'peso_kg' => 'required|numeric|min:20|max:250',
+            'estatura_cm' => 'required|numeric|min:100|max:250',
+            'fecha_evaluacion' => 'required|date',
+            'pliegue_tricipital' => 'nullable|numeric|min:1|max:100',
+            'pliegue_subescapular' => 'nullable|numeric|min:1|max:100',
+            'pliegue_supraespinal' => 'nullable|numeric|min:1|max:100',
+            'pliegue_abdominal' => 'nullable|numeric|min:1|max:100',
+        ]);
+
+        $porcentaje_grasa = null;
+
+        if ($this->pliegue_tricipital && $this->pliegue_subescapular && $this->pliegue_supraespinal && $this->pliegue_abdominal) {
+            
+            $suma_pliegues = $this->pliegue_tricipital + $this->pliegue_subescapular + $this->pliegue_supraespinal + $this->pliegue_abdominal;
+            
+            $atleta = Atleta::with('persona.genero')->find($this->atleta_id);
+            
+            $es_masculino = $atleta->persona->genero_id == 2; 
+
+            if ($es_masculino) {
+                $porcentaje_grasa = ($suma_pliegues * 0.153) + 5.783;
+            } else {
+                $porcentaje_grasa = ($suma_pliegues * 0.153) + 8.125;
+            }
+        }
+
+        EvaluacionAntropometrica::create([
+            'atleta_id' => $this->atleta_id,
+            'peso_kg' => $this->peso_kg,
+            'estatura_cm' => $this->estatura_cm,
+            'pliegue_tricipital' => $this->pliegue_tricipital,
+            'pliegue_subescapular' => $this->pliegue_subescapular,
+            'pliegue_supraespinal' => $this->pliegue_supraespinal,
+            'pliegue_abdominal' => $this->pliegue_abdominal,
+            'porcentaje_grasa' => $porcentaje_grasa ? round($porcentaje_grasa, 2) : null,
+            'fecha_evaluacion' => $this->fecha_evaluacion,
+        ]);
+
+        $this->modalEvaluacion = false;
+        
+    }
+
+    #[Computed]
+    public function atletaSeleccionado()
+    {
+        if (!$this->atleta_id) return null;
+        return Atleta::with('persona')->find($this->atleta_id);
+    }
+
+    #[Computed]
+    public function planActivo()
+    {
+        if (!$this->atleta_id) return null;
+        
+        $hoy = date('Y-m-d');
+
+        $planHoy = PlanNutricional::where('atleta_id', $this->atleta_id)
+            ->where('fecha_inicio', '<=', $hoy)
+            ->where('fecha_fin', '>=', $hoy)
+            ->first();
+            
+        if ($planHoy) {
+            return $planHoy;
+        }
+
+        $planEnCola = PlanNutricional::where('atleta_id', $this->atleta_id)
+            ->where('fecha_inicio', '>', $hoy)
+            ->orderBy('fecha_inicio', 'asc')
+            ->first();
+
+        return $planEnCola;
+    }
+
+    #[Computed]
+    public function planesEnCola()
+    {
+        if (!$this->atleta_id) return collect();
+
+        $planActivo = $this->planActivo;
+        $hoy = date('Y-m-d');
+
+        return PlanNutricional::where('atleta_id', $this->atleta_id)
+            ->where('fecha_inicio', '>', $hoy)
+            ->when($planActivo, function ($query) use ($planActivo) {
+                $query->where('id', '!=', $planActivo->id);
+            })
+            ->orderBy('fecha_inicio', 'asc')
+            ->get();
+    }
+
+    #[Computed]
+    public function historialMedidas()
+    {
+        if (!$this->atleta_id) return collect();
+        
+        return EvaluacionAntropometrica::where('atleta_id', $this->atleta_id)
+            ->orderBy('fecha_evaluacion', 'desc')
+            ->take(5)
+            ->get();
+    }
+
     public function render()
     {
-        /**
-         * Búsqueda Múltiple: filtra por título del plan, nombre del atleta o tipo de dieta.
-         */
-        $registros = NutricionModel::with(['atleta.persona', 'entrenador.persona'])
-            ->when($this->search, function ($query) {
-                $query->where('titulo_plan', 'like', '%' . $this->search . '%')
-                    ->orWhere('tipo_dieta', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('atleta.persona', fn ($q) =>
-                        $q->where('nombre', 'like', '%' . $this->search . '%')
-                          ->orWhere('apellido', 'like', '%' . $this->search . '%')
-                    );
-            })
-            ->orderBy('id', 'desc')
-            ->paginate(10)->onEachSide(-2);
-
-        $atletas      = Atleta::with('persona')->get();
-        $entrenadores = Entrenador::with('persona')->get();
-
-        return view('livewire.nucleo-nutricional.index', compact('registros', 'atletas', 'entrenadores'))
-            ->layout('layouts.app');
+        return view('livewire.nucleo-nutricional.index')->layout('layouts.app');
     }
 }

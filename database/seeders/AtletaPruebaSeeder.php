@@ -88,18 +88,6 @@ class AtletaPruebaSeeder extends Seeder
                 'grado' => $nivel === 'ninguno' ? null : $faker->randomElement(['1er Año', '3er Año', '5to Grado', '6to Grado']),
                 'turno' => $nivel === 'ninguno' ? null : $faker->randomElement(['manana', 'tarde', 'integral', 'noche']),
             ]);
-
-            // 5. PERFIL MÉDICO/MORFOLÓGICO (Alimenta el indicador de Alergias)
-            // Damos un 25% de probabilidad de que sea alérgico a un medicamento
-            $esAlergico = $faker->boolean(25);
-            
-            AtletaMorfologico::create([
-                'atleta_id' => $atleta->id,
-                'estatura' => $faker->randomFloat(2, 1.20, 1.95), // Metros
-                'peso' => $faker->randomFloat(2, 30, 95), // Kg
-                'alergico_medicamentos' => $esAlergico,
-                'especificacion_alergia' => $esAlergico ? $faker->randomElement(['Ibuprofeno', 'Penicilina', 'Aspirina', 'Amoxicilina']) : null,
-            ]);
         }
     }
 }

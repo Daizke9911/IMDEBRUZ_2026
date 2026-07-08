@@ -73,4 +73,24 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
         return $this->belongsToMany(Logro::class, 'atleta_logro', 'atleta_id', 'logro_id')
                     ->withTimestamps();
     }
+
+    public function preferenciasAlimenticias()
+    {
+        return $this->hasMany(PreferenciaAtleta::class);
+    }
+
+    public function evaluacionesAntropometricas()
+    {
+        return $this->hasMany(EvaluacionAntropometrica::class);
+    }
+
+    public function planesNutricionales()
+    {
+        return $this->hasMany(PlanNutricional::class);
+    }
+
+    public function registrosConsumo()
+    {
+        return $this->hasMany(RegistroConsumo::class);
+    }
 }

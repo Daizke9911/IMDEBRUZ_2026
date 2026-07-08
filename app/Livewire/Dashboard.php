@@ -12,7 +12,7 @@ use App\Models\Anuncio;
 use App\Models\Actividad;
 use App\Models\AgendaAnual;
 use App\Models\PlanFisico;
-use App\Models\NucleoNutricional;
+use App\Models\PlanNutricional;
 use App\Models\ClubVerificacion;
 use App\Models\EscuelasClubes;
 use Carbon\Carbon;
@@ -63,7 +63,7 @@ class Dashboard extends Component
         $this->totalPlanesFisicosActivos = PlanFisico::whereDate('fecha_inicio', '<=', Carbon::today())
             ->whereDate('fecha_fin', '>=', Carbon::today())
             ->count();
-        $this->totalNucleosNutricionalesActivos = NucleoNutricional::whereDate('fecha_inicio', '<=', Carbon::today())
+        $this->totalNucleosNutricionalesActivos = PlanNutricional::whereDate('fecha_inicio', '<=', Carbon::today())
             ->whereDate('fecha_fin', '>=', Carbon::today())
             ->count();
         $this->totalAnunciosPorVencer = Anuncio::where('esta_activo', true)

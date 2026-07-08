@@ -1,282 +1,741 @@
-<div>
-    {{-- HEADER --}}
-    <div class="flex justify-between items-center mb-6">
+<div x-data="{ showHelp: false }">
+    
+    {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
+    <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Núcleo Nutricional</h2>
-            <p class="text-sm text-gray-500 mt-1">Gestión de perfiles nutricionales deportivos de IMDEBRUZ</p>
+            <h2 class="text-2xl font-bold text-slate-800">Gestión Nutricional</h2>
+            <p class="text-sm text-gray-500 mt-1">Control de dietas y antropometría de <strong>IMDEBRUZ</strong></p>
         </div>
-        <div class="flex items-center space-x-3">
-            <div class="p-4 border-b border-gray-200">
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class='bx bx-search text-gray-400'></i>
-                    </div>
-                    <input wire:model.live.debounce.300ms="search" type="text"
-                        class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-                        placeholder="Buscar por título, atleta o tipo de dieta...">
-                </div>
-            </div>
-            {{-- Regla de Exclusividad: Solo Entrenadores pueden ver el botón de crear --}}
-            @can('crear-nucleo-nutricional')
-                <a href="{{ route('nucleo-nutricional.create') }}" wire:navigate
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm whitespace-nowrap">
-                    <i class='bx bx-plus text-xl mr-2'></i> Nuevo Plan
+        
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+                {{-- BOTÓN REPORTE PDF (Deshabilitado si no hay atleta) --}}
+                <button wire:click="generarReporte" wire:loading.attr="disabled" 
+                    class="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium"
+                    @if(empty($atleta_id)) disabled title="Seleccione un atleta primero" @endif>
+                    <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Reporte</span>
+                    </span>
+                    <span wire:loading wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                    </span>
+                </button>
+
+                {{-- BOTÓN NUEVO PLAN --}}
+                <a href="{{ route('nucleo-nutricional.create') }}" wire:navigate 
+                    class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                    <i class='bx bx-plus text-xl md:mr-2'></i>
+                    <span class="whitespace-nowrap max-md:hidden">Nuevo Plan</span>
                 </a>
-            @endcan
+
+                {{-- BOTÓN DE FUNDAMENTOS CIENTÍFICOS --}}
+                <button @click="$dispatch('abrir-fundamentos')" 
+                    class="flex items-center justify-center h-9 px-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 hover:bg-blue-100 hover:border-blue-300 shadow-sm transition-all focus:outline-none gap-2 font-bold text-sm" 
+                    title="Bases Científicas del Módulo">
+                    <i class='bx bxs-book-bookmark text-lg'></i>
+                    <span class="hidden sm:inline">Fundamentos</span>
+                </button>
+
+                {{-- BOTÓN DE AYUDA --}}
+                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                    <i class='bx bx-info-circle text-xl p-1'></i>
+                </button>
+            </div>
         </div>
     </div>
 
-    {{-- TABLE --}}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
-                        <th class="p-4 font-semibold">Plan</th>
-                        <th class="p-4 font-semibold">Atleta</th>
-                        <th class="p-4 font-semibold hidden md:table-cell">Tipo de Dieta</th>
-                        <th class="p-4 font-semibold hidden lg:table-cell">Calorías</th>
-                        <th class="p-4 font-semibold hidden lg:table-cell">Vigencia</th>
-                        <th class="p-4 font-semibold text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($registros as $reg)
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="p-4">
-                                <p class="font-semibold text-slate-800">{{ $reg->titulo_plan }}</p>
-                                <p class="text-xs text-gray-400 mt-0.5">{{ $reg->entrenador?->persona?->nombre }}
-                                    {{ $reg->entrenador?->persona?->apellido }}</p>
-                            </td>
-                            <td class="p-4 text-gray-700">
-                                {{ $reg->atleta?->persona?->nombre }} {{ $reg->atleta?->persona?->apellido }}
-                            </td>
-                            <td class="p-4 hidden md:table-cell">
-                                @php
-                                    $badge = match ($reg->tipo_dieta) {
-                                        'Déficit Calórico' => 'bg-red-100 text-red-800 border border-red-200',
-                                        'Superávit Calórico' => 'bg-green-100 text-green-800 border border-green-200',
-                                        default => 'bg-blue-100 text-blue-800 border border-blue-200',
-                                    };
-                                @endphp
-                                <span
-                                    class="px-2 py-0.5 inline-flex items-center text-xs font-semibold rounded-full {{ $badge }}">
-                                    {{ $reg->tipo_dieta }}
-                                </span>
-                            </td>
-                            <td class="p-4 text-gray-600 hidden lg:table-cell">
-                                <span class="font-medium">{{ number_format($reg->calorias_diarias) }}</span>
-                                <span class="text-xs text-gray-400"> kcal/día</span>
-                            </td>
-                            <td class="p-4 text-gray-500 text-sm hidden lg:table-cell">
-                                {{ $reg->fecha_inicio->format('d/m/Y') }} → {{ $reg->fecha_fin->format('d/m/Y') }}
-                            </td>
-                            <td class="p-4">
-                                <div class="flex items-center justify-center space-x-3">
-                                    <a href="{{ route('nucleo-nutricional.show', $reg->id) }}" wire:navigate
-                                        class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver">
-                                        <i class='bx bx-show text-xl'></i>
-                                    </a>
-                                    <a href="{{ route('nucleo-nutricional.edit', $reg->id) }}" wire:navigate
-                                        class="text-emerald-500 hover:text-emerald-700 transition-colors p-1"
-                                        title="Editar">
-                                        <i class='bx bx-edit text-xl'></i>
-                                    </a>
-                                    {{-- Regla de Auditoría: Solo Trabajadores y Admins pueden eliminar --}}
-                                    @can('eliminar-nucleo-nutricional')
-                                        <button wire:click="confirmarEliminacion({{ $reg->id }})"
-                                            class="text-red-400 hover:text-red-600 transition-colors p-1" title="Eliminar">
-                                            <i class='bx bx-trash text-xl'></i>
-                                        </button>
-                                    @endcan
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="p-12 text-center text-gray-500">
-                                <div class="flex flex-col items-center">
-                                    <i class='bx bx-food-menu text-5xl mb-3 text-emerald-200'></i>
-                                    <p class="text-lg font-medium text-gray-700">No hay perfiles nutricionales registrados
-                                    </p>
-                                    <p class="text-sm mt-1">Haz clic en "Nuevo Plan" para comenzar.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        @if($registros->hasPages())
-            <div class="p-4 border-t border-gray-100 bg-gray-50">{{ $registros->links() }}</div>
-        @endif
+    <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
+        <a href="{{ route('nucleo-nutricional.index') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
+        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
+            <i class='bx bx-food-menu mr-2 text-lg'></i> Núcleo Nutricional
+        </a>
+        
+        <a href="{{ route('nucleo-nutricional.diccionario') }}" wire:navigate 
+        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
+            <i class='bx bx-book-bookmark mr-2 text-lg opacity-70'></i> Diccionario de Alimentos
+        </a>
     </div>
 
-    {{-- MODAL VER --}}
-    @if($modalVer && $registroVer)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" wire:click="$set('modalVer',false)"></div>
-            <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg">
-                <div class="flex items-center justify-between p-6 border-b border-gray-100">
-                    <h3 class="text-lg font-bold text-slate-900">Detalle del Plan Nutricional</h3>
-                    <button wire:click="$set('modalVer',false)" class="text-gray-400 hover:text-gray-600"><i
-                            class='bx bx-x text-2xl'></i></button>
+    {{-- PANEL DE FILTROS Y BÚSQUEDA --}}
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+        
+        {{-- BUSCADOR GENERAL --}}
+        <div class="mb-5 border-b border-gray-100 pb-5">
+            <label for="search" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                <i class='bx bx-search text-teal-500 text-lg'></i> Búsqueda Rápida
+            </label>
+            <div class="relative w-full md:w-1/2">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class='bx bx-search text-gray-400 text-lg'></i>
                 </div>
-                <div class="p-6 space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Título del Plan</p>
-                            <p class="mt-1 font-semibold text-slate-900">{{ $registroVer['titulo_plan'] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Atleta</p>
-                            <p class="mt-1 text-slate-700">{{ $registroVer['atleta'] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Entrenador</p>
-                            <p class="mt-1 text-slate-700">{{ $registroVer['entrenador'] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tipo de Dieta</p>
-                            <p class="mt-1 text-slate-700">{{ $registroVer['tipo_dieta'] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Calorías Diarias</p>
-                            <p class="mt-1 text-slate-700 font-semibold">
-                                {{ number_format($registroVer['calorias_diarias']) }} kcal</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fecha Inicio</p>
-                            <p class="mt-1 text-slate-700">{{ $registroVer['fecha_inicio'] }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fecha Fin</p>
-                            <p class="mt-1 text-slate-700">{{ $registroVer['fecha_fin'] }}</p>
-                        </div>
-                        <div class="col-span-2">
-                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Observaciones</p>
-                            <p class="mt-1 text-slate-700 text-sm">{{ $registroVer['observaciones'] }}</p>
-                        </div>
+                <input wire:model.live.debounce.300ms="search" type="text" id="search" 
+                    class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" 
+                    placeholder="Buscar por nombre, apellido o cédula...">
+                
+                @if($search)
+                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
+                        <i class='bx bx-x text-xl'></i>
+                    </button>
+                @endif
+            </div>
+        </div>
+
+        {{-- SELECTORES EN CASCADA --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            {{-- SELECTOR DE ENTRENADOR --}}
+            <div class="relative">
+                <label for="entrenador_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class='bx bx-group text-teal-500 text-lg'></i> Entrenador Responsable
+                </label>
+                <select wire:model.live="entrenador_id" id="entrenador_id" 
+                    class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold tracking-wide text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                    <option value="">-- Todos los entrenadores --</option>
+                    @foreach($this->entrenadores as $entrenador)
+                        <option value="{{ $entrenador->id }}">
+                            {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- SELECTOR DE ATLETA --}}
+            <div class="relative">
+                <label for="atleta_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class='bx bx-run text-teal-500 text-lg'></i> Atleta a Gestionar
+                </label>
+                <select wire:model.live="atleta_id" id="atleta_id" 
+                    class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold tracking-wide text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                    <option value="">-- Seleccione un atleta --</option>
+                    @foreach($this->atletas as $atleta)
+                        <option value="{{ $atleta->id }}">
+                            {{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+        </div>
+    </div>
+
+    {{-- ÁREA DE TRABAJO (DASHBOARD O EMPTY STATE) --}}
+    @if($atleta_id)
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 animate-fade-in-up">
+            
+            {{-- Cabecera temporal del Dashboard --}}
+            <div class="flex flex-col sm:flex-row items-center justify-between border-b border-gray-100 pb-4 mb-6 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-50 border border-teal-100">
+                        <i class='bx bx-check-shield text-2xl text-teal-600'></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">Dashboard del Atleta</h3>
+                        <p class="text-sm text-gray-500">Historial nutricional y medidas corporales</p>
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-gray-100 flex justify-end">
-                    <button wire:click="$set('modalVer',false)"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-                        Cerrar
-                    </button>
+                
+                {{-- Botón para abrir el Modal --}}
+                <button type="button" wire:click="abrirModalEvaluacion"
+                    class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-bold transition-colors flex items-center shadow-sm w-full sm:w-auto justify-center">
+                    <i class='bx bx-body mr-2 text-xl'></i> Nueva Evaluación Física
+                </button>
+            </div>
+
+            {{-- DASHBOARD CONTENT --}}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                {{-- COLUMNA IZQUIERDA: PLAN NUTRICIONAL ACTIVO --}}
+                <div class="lg:col-span-1">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 uppercase tracking-wider flex items-center gap-2">
+                        <i class='bx bx-bowl-hot text-teal-500 text-lg'></i> Meta Diaria
+                    </h4>
+                    
+                    @if($this->planActivo)
+                        @php
+                            $plan = $this->planActivo;
+                            $totalKcal = $plan->calorias_objetivo;
+                            // Cálculos porcentuales para las barras visuales
+                            $pctProteina = round(($plan->proteinas_g * 4 / $totalKcal) * 100);
+                            $pctGrasa = round(($plan->grasas_g * 9 / $totalKcal) * 100);
+                            $pctCarbs = round(($plan->carbohidratos_g * 4 / $totalKcal) * 100);
+                        @endphp
+
+                        <div class="bg-gray-50 rounded-xl p-5 border border-gray-100 shadow-sm relative overflow-hidden">
+                            {{-- Decoración de fondo --}}
+                            <div class="absolute -right-4 -top-4 opacity-5">
+                                <i class='bx bx-target-lock text-9xl text-teal-900'></i>
+                            </div>
+
+                            <div class="relative z-10">
+                                <div class="flex justify-between items-start mb-1">
+                                    @if(\Carbon\Carbon::parse($plan->fecha_inicio)->isFuture())
+                                        <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase" title="Plan programado para el futuro">
+                                            <i class='bx bx-time-five'></i> En Cola: {{ $plan->tipo_dieta }}
+                                        </span>
+                                    @else
+                                        <span class="text-xs font-bold text-teal-600 bg-teal-100 px-2 py-0.5 rounded-md uppercase">
+                                            <i class='bx bx-play-circle'></i> Activo: {{ $plan->tipo_dieta }}
+                                        </span>
+                                    @endif
+                                    <span class="text-xs text-gray-500 font-medium">Fin: {{ \Carbon\Carbon::parse($plan->fecha_fin)->format('d/m/Y') }}</span>
+                                </div>
+                                <h5 class="text-3xl font-black text-slate-800 mt-2">{{ number_format($totalKcal, 0, ',', '.') }} <span class="text-lg font-medium text-gray-500">kcal</span></h5>
+                                <p class="text-xs text-gray-500 font-medium line-clamp-1 mb-5" title="{{ $plan->titulo_plan }}">{{ $plan->titulo_plan }}</p>
+
+                                {{-- Desglose de Macros --}}
+                                <div class="space-y-4">
+                                    {{-- Proteínas --}}
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1">
+                                            <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-red-400'></i> Proteínas</span>
+                                            <span class="text-slate-900">{{ $plan->proteinas_g }}g <span class="text-gray-400 font-normal text-xs">({{ $pctProteina }}%)</span></span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-red-400 h-2 rounded-full" style="width: {{ $pctProteina }}%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    {{-- Carbohidratos --}}
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1">
+                                            <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-amber-400'></i> Carbohidratos</span>
+                                            <span class="text-slate-900">{{ $plan->carbohidratos_g }}g <span class="text-gray-400 font-normal text-xs">({{ $pctCarbs }}%)</span></span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-amber-400 h-2 rounded-full" style="width: {{ $pctCarbs }}%"></div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Grasas --}}
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1">
+                                            <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-blue-400'></i> Grasas</span>
+                                            <span class="text-slate-900">{{ $plan->grasas_g }}g <span class="text-gray-400 font-normal text-xs">({{ $pctGrasa }}%)</span></span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-blue-400 h-2 rounded-full" style="width: {{ $pctGrasa }}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="bg-gray-50 rounded-xl p-6 border border-gray-100 border-dashed text-center h-full flex flex-col justify-center">
+                            <i class='bx bx-calendar-x text-4xl text-gray-300 mb-2'></i>
+                            <p class="text-sm font-bold text-gray-600">Sin plan activo</p>
+                            <p class="text-xs text-gray-400 mt-1 mb-4">El atleta no tiene requerimientos asignados actualmente.</p>
+                            <a href="{{ route('nucleo-nutricional.create') }}" wire:navigate class="text-teal-600 text-sm font-bold hover:underline">Crear nuevo plan &rarr;</a>
+                        </div>
+                    @endif
                 </div>
+
+                {{-- COLUMNA DERECHA: HISTORIAL ANTROPOMÉTRICO --}}
+                <div class="lg:col-span-2">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 uppercase tracking-wider flex items-center gap-2">
+                        <i class='bx bx-line-chart text-teal-500 text-lg'></i> Evolución Física
+                    </h4>
+
+                    @if($this->historialMedidas->count() > 0)
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Fecha</th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Peso</th>
+                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">% Grasa</th>
+                                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-100">
+                                        @foreach($this->historialMedidas as $medida)
+                                            <tr class="hover:bg-slate-50 transition-colors">
+                                                <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-slate-900">
+                                                    {{ \Carbon\Carbon::parse($medida->fecha_evaluacion)->format('d/m/Y') }}
+                                                    @if($loop->first)
+                                                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-teal-100 text-teal-800">
+                                                            Última
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                                <td class="px-6 py-3 whitespace-nowrap text-sm text-slate-700 font-bold">
+                                                    {{ $medida->peso_kg }} kg
+                                                </td>
+                                                <td class="px-6 py-3 whitespace-nowrap">
+                                                    @if($medida->porcentaje_grasa)
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $medida->porcentaje_grasa > 15 ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' }}">
+                                                            {{ $medida->porcentaje_grasa }}%
+                                                        </span>
+                                                    @else
+                                                        <span class="text-sm text-gray-400 italic">N/A</span>
+                                                    @endif
+                                                </td>
+                                                <td class="px-6 py-3 whitespace-nowrap text-center text-sm font-medium">
+                                                    <div class="flex items-center justify-center gap-2">
+                                                        <button type="button" wire:click="verEvaluacion({{ $medida->id }})" 
+                                                            class="text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-800 p-1.5 rounded-md transition-colors focus:outline-none" 
+                                                            title="Ver detalles completos">
+                                                            <i class='bx bx-show text-lg'></i>
+                                                        </button>
+                                                        <button type="button" wire:click="confirmarEliminacionEvaluacion({{ $medida->id }})" 
+                                                            class="text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-800 p-1.5 rounded-md transition-colors focus:outline-none" 
+                                                            title="Eliminar este registro">
+                                                            <i class='bx bx-trash text-lg'></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @else
+                        <div class="bg-gray-50 rounded-xl p-8 border border-gray-100 border-dashed text-center flex flex-col items-center justify-center h-full min-h-[200px]">
+                            <i class='bx bx-ruler text-4xl text-gray-300 mb-2'></i>
+                            <p class="text-sm font-bold text-gray-600">Sin historial de medidas</p>
+                            <p class="text-xs text-gray-400 mt-1 max-w-sm">Presiona "Nueva Evaluación Física" en la parte superior para registrar el peso y los pliegues de este atleta.</p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- SECCIÓN: PLANES EN COLA (PERIODIZACIÓN) --}}
+                @if($this->planesEnCola->count() > 0)
+                    <div class="mt-6">
+                        <h4 class="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-1">
+                            <i class='bx bx-list-ol text-teal-500'></i> Próximos en Cola ({{ $this->planesEnCola->count() }})
+                        </h4>
+                        
+                        <div class="space-y-3">
+                            @foreach($this->planesEnCola as $planCola)
+                                <div class="bg-white rounded-lg p-3 border border-gray-200 shadow-sm hover:border-teal-300 transition-colors relative overflow-hidden group">
+                                    {{-- Indicador de color lateral --}}
+                                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 group-hover:bg-teal-400 transition-colors"></div>
+                                    
+                                    <div class="pl-2">
+                                        <div class="flex justify-between items-start">
+                                            <p class="text-sm font-bold text-slate-800 line-clamp-1 pr-2" title="{{ $planCola->titulo_plan }}">
+                                                {{ $planCola->titulo_plan }}
+                                            </p>
+                                            
+                                            {{-- Contenedor de Etiquetas y Botón Eliminar --}}
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <span class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded whitespace-nowrap">
+                                                    {{ $planCola->calorias_objetivo }} kcal
+                                                </span>
+                                                <button type="button" wire:click="confirmarEliminacionPlan({{ $planCola->id }})" 
+                                                    class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-1 rounded transition-colors focus:outline-none" 
+                                                    title="Eliminar este plan de la cola">
+                                                    <i class='bx bx-trash text-lg'></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <p class="text-xs text-teal-600 font-medium mt-1">
+                                            <i class='bx bx-target-lock'></i> {{ $planCola->tipo_dieta }}
+                                        </p>
+                                        
+                                        <div class="flex items-center text-[11px] text-gray-500 mt-2 font-medium bg-gray-50 rounded p-1.5 border border-gray-100">
+                                            <i class='bx bx-calendar-event mr-1 text-gray-400'></i>
+                                            Inicia el {{ \Carbon\Carbon::parse($planCola->fecha_inicio)->format('d/m/Y') }} 
+                                            <span class="mx-1">-</span> 
+                                            Termina el {{ \Carbon\Carbon::parse($planCola->fecha_fin)->format('d/m/Y') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+            </div>
+            
+        </div>
+    @else
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
+            <div class="flex flex-col items-center justify-center w-full">
+                <i class='bx bx-bowl-rice text-5xl mb-3 text-teal-200'></i>
+                <p class="text-lg font-bold text-gray-700">Espacio de trabajo vacío</p>
+                <p class="text-sm mt-1 text-gray-500">Seleccione un atleta o utilice el buscador rápido para comenzar la gestión nutricional.</p>
             </div>
         </div>
     @endif
 
-    {{-- MODAL ELIMINAR --}}
-    <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" style="display:none;">
-        <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0"
-            x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200"
-            x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-            class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"></div>
+    {{-- MODAL DE AYUDA (ALPINE.JS) --}}
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false"
+         class="relative z-[60]" 
+         aria-labelledby="modal-title" role="dialog" aria-modal="true" 
+         style="display: none;">
+        
+        <div x-show="showHelp" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             @click="showHelp = false"
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                <div x-show="open" x-transition:enter="ease-out duration-300"
-                    x-transition:enter-start="opacity-0 translate-y-4 sm:scale-95"
-                    x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave="ease-in duration-200"
-                    x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
-                    x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95"
-                    class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-gray-100">
-                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
-                        <div class="sm:flex sm:items-start">
-                            <div
-                                class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                                <i class='bx bx-error text-2xl text-red-600'></i>
+                
+                <div x-show="showHelp" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-teal-100 p-2 rounded-lg">
+                                <i class='bx bx-info-circle text-2xl text-teal-600'></i>
                             </div>
-                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                                <h3 class="text-lg font-bold text-gray-900">Eliminar Plan Nutricional</h3>
-                                <p class="text-sm text-gray-500 mt-2">
-                                    ¿Estás seguro de eliminar <strong>{{ $tituloAEliminar }}</strong>?
-                                    <br><span class="font-bold text-red-600">Esta acción no se puede deshacer.</span>
-                                </p>
-                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Guía del Módulo Nutricional</h3>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
-                        <button wire:click="eliminar" type="button" wire:loading.attr="disabled"
-                            class="inline-flex w-full justify-center rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors">
-                            <span wire:loading.remove wire:target="eliminar">Sí, eliminar</span>
-                            <span wire:loading wire:target="eliminar"><i
-                                    class='bx bx-loader-alt animate-spin mr-2'></i>Eliminando...</span>
-                        </button>
-                        <button wire:click="$set('modalEliminar',false)" type="button"
-                            class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
-                            Cancelar
+
+                    <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
+                        <div class="space-y-6">
+                            <section>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                    <i class='bx bx-cog text-teal-500'></i> Funcionalidad General
+                                </h4>
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    Este módulo te permite estructurar matemáticamente los planes nutricionales y registrar las evaluaciones antropométricas de los atletas.
+                                </p>
+                            </section>
+
+                            <section class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <h4 class="font-bold text-slate-800 mb-3">Flujo de Búsqueda Rápida</h4>
+                                <div class="grid gap-3">
+                                    <div class="flex gap-3">
+                                        <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-teal-100 text-teal-800 uppercase">Tip 1</span></div>
+                                        <p class="text-xs text-gray-600"><strong>Búsqueda Global:</strong> Usa la barra de "Búsqueda Rápida" para filtrar simultáneamente la lista de entrenadores y atletas por nombre o cédula.</p>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-teal-100 text-teal-800 uppercase">Tip 2</span></div>
+                                        <p class="text-xs text-gray-600"><strong>Asignación Automática:</strong> Si eliges directamente a un atleta en el segundo selector, el sistema buscará y seleccionará automáticamente a su entrenador responsable (si aplica).</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end border-t border-gray-100">
+                        <button @click="showHelp = false" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">
+                            Entendido
                         </button>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>
 
-    {{-- MODAL ATLETA RÁPIDO (x-show — nunca se destruye del DOM) --}}
-    <div x-data="{ show: $wire.entangle('modalNuevoAtleta') }" x-show="show" x-cloak
-        class="fixed inset-0 z-[60] flex items-center justify-center p-4" style="display:none;">
+    {{-- MODAL: NUEVA EVALUACIÓN ANTROPOMÉTRICA (Alpine.js) --}}
+    <div x-data="{ show: @entangle('modalEvaluacion') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[70] flex items-center justify-center p-4" style="display:none;"
+        aria-labelledby="modal-title-eval" role="dialog" aria-modal="true">
 
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="show = false"></div>
+        {{-- Backdrop --}}
+        <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" 
+             @click="show = false" x-show="show"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        </div>
 
-        <div x-show="show" x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
-
-            <div class="flex items-center justify-between">
+        {{-- Contenedor del Modal --}}
+        <div x-show="show" 
+            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
+            
+            {{-- Cabecera --}}
+            <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Registrar Atleta Rápido</h3>
-                    <p class="text-xs text-slate-400">Se creará y seleccionará automáticamente.</p>
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-title-eval">
+                        <i class='bx bx-ruler text-teal-600 text-xl'></i> Registro Antropométrico
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Ingrese las medidas físicas actuales del atleta.</p>
                 </div>
-                <button type="button" @click="show = false" class="text-gray-400 hover:text-gray-600">
-                    <i class='bx bx-x text-2xl'></i>
+                <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                    <i class='bx bx-x text-3xl'></i>
                 </button>
             </div>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Nombre <span
-                            class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_nombre" placeholder="Ej: Carlos"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm">
-                    @error('nuevo_atleta_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            {{-- Cuerpo (Con scroll si es muy alto) --}}
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                {{-- Medidas Generales --}}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Fecha <span class="text-red-500">*</span></label>
+                        <input type="date" wire:model="fecha_evaluacion" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2 shadow-sm">
+                        @error('fecha_evaluacion') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Peso (kg) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.1" wire:model="peso_kg" placeholder="Ej: 75.5" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2 shadow-sm">
+                        @error('peso_kg') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Estatura (cm) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.1" wire:model="estatura_cm" placeholder="Ej: 178" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2 shadow-sm">
+                        @error('estatura_cm') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Apellido <span
-                            class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_apellido" placeholder="Ej: González"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm">
-                    @error('nuevo_atleta_apellido') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Cédula <span
-                            class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_cedula" inputmode="numeric" pattern="[0-9]*"
-                        maxlength="10" placeholder="Ej: 12345678"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm">
-                    <p class="text-xs text-gray-400 mt-0.5">Solo números, entre 6 y 10 dígitos.</p>
-                    @error('nuevo_atleta_cedula') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+
+                <div class="border-t border-gray-100 pt-4">
+                    <h4 class="text-sm font-bold text-slate-800 mb-1 flex items-center gap-1"><i class='bx bx-target-lock text-teal-500'></i> Pliegues Cutáneos (Opcional)</h4>
+                    <p class="text-xs text-gray-500 mb-4">Si ingresa los 4 pliegues, el sistema calculará automáticamente el <strong>% de Grasa Corporal</strong> usando el método Yuhasz.</p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tricipital (mm)</label>
+                            <input type="number" step="0.1" wire:model="pliegue_tricipital" class="block w-full rounded-md border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-1.5">
+                            @error('pliegue_tricipital') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Subescapular (mm)</label>
+                            <input type="number" step="0.1" wire:model="pliegue_subescapular" class="block w-full rounded-md border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-1.5">
+                            @error('pliegue_subescapular') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Supraespinal (mm)</label>
+                            <input type="number" step="0.1" wire:model="pliegue_supraespinal" class="block w-full rounded-md border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-1.5">
+                            @error('pliegue_supraespinal') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Abdominal (mm)</label>
+                            <input type="number" step="0.1" wire:model="pliegue_abdominal" class="block w-full rounded-md border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-1.5">
+                            @error('pliegue_abdominal') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex justify-end space-x-3 pt-2">
+            {{-- Pie --}}
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
                 <button type="button" @click="show = false"
-                    class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-slate-700 hover:bg-gray-50 transition-colors shadow-sm focus:outline-none">
                     Cancelar
                 </button>
-                <button type="button" wire:click="guardarNuevoAtleta" wire:loading.attr="disabled"
-                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-sm font-medium text-white transition-colors">
-                    <span wire:loading.remove wire:target="guardarNuevoAtleta"><i class='bx bx-user-plus mr-1'></i>
-                        Crear y Seleccionar</span>
-                    <span wire:loading wire:target="guardarNuevoAtleta"><i
-                            class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
+                <button type="button" wire:click="guardarEvaluacion" wire:loading.attr="disabled"
+                    class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-bold text-white shadow-sm transition-colors focus:outline-none">
+                    <span wire:loading.remove wire:target="guardarEvaluacion" class="flex items-center">
+                        <i class='bx bx-save mr-2 text-lg'></i> Guardar Medidas
+                    </span>
+                    <span wire:loading wire:target="guardarEvaluacion" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin mr-2 text-lg'></i> Procesando...
+                    </span>
                 </button>
             </div>
         </div>
     </div>
+
+    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE PLAN (Alpine.js) --}}
+    <div x-data="{ show: @entangle('modalEliminarPlan') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;"
+        aria-labelledby="modal-title-eliminar" role="dialog" aria-modal="true">
+
+        {{-- Backdrop --}}
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" 
+             @click="show = false" x-show="show"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        </div>
+
+        {{-- Contenedor del Modal --}}
+        <div x-show="show" 
+            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
+            
+            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i class='bx bx-trash text-2xl text-red-600'></i>
+                    </div>
+                    
+                    <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                        <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title-eliminar">
+                            Eliminar Plan Nutricional
+                        </h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">
+                                ¿Estás seguro de que deseas eliminar este plan programado de la cola? <br><br> 
+                                <span class="font-bold text-red-600">El atleta ya no tendrá esta planificación en las fechas indicadas.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                <button type="button" wire:click="eliminarPlan" wire:loading.attr="disabled"
+                    class="inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    <span wire:loading.remove wire:target="eliminarPlan">Eliminar Plan</span>
+                    <span wire:loading wire:target="eliminarPlan"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                </button>
+                <button type="button" @click="show = false"
+                    class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors focus:outline-none">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL: VER DETALLES DE LA EVALUACIÓN (Alpine.js) --}}
+    <div x-data="{ show: @entangle('modalMostrarEvaluacion') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;"
+        aria-labelledby="modal-title-detalles" role="dialog" aria-modal="true">
+
+        <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" 
+             @click="show = false" x-show="show"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        </div>
+
+        <div x-show="show" 
+            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-gray-100 overflow-hidden">
+            
+            <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-title-detalles">
+                        <i class='bx bx-id-card text-blue-600 text-xl'></i> Perfil Antropométrico
+                    </h3>
+                    @if($evaluacion_seleccionada)
+                        <p class="text-xs text-gray-500 mt-1">Realizado el {{ \Carbon\Carbon::parse($evaluacion_seleccionada->fecha_evaluacion)->format('d \d\e F, Y') }}</p>
+                    @endif
+                </div>
+                <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                    <i class='bx bx-x text-3xl'></i>
+                </button>
+            </div>
+            
+            @if($evaluacion_seleccionada)
+            <div class="p-6">
+                {{-- Sección Principal: Peso y Estatura --}}
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Peso Total</p>
+                        <p class="text-2xl font-black text-slate-800">{{ $evaluacion_seleccionada->peso_kg }} <span class="text-sm font-medium text-gray-500">kg</span></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Estatura</p>
+                        <p class="text-2xl font-black text-slate-800">{{ $evaluacion_seleccionada->estatura_cm }} <span class="text-sm font-medium text-gray-500">cm</span></p>
+                    </div>
+                </div>
+
+                {{-- Sección: Composición Corporal --}}
+                <div class="mb-6">
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 border-b border-gray-100 pb-2">Composición Corporal</h4>
+                    <div class="flex items-center justify-between bg-{{ $evaluacion_seleccionada->porcentaje_grasa && $evaluacion_seleccionada->porcentaje_grasa > 15 ? 'amber' : 'green' }}-50 p-4 rounded-lg border border-{{ $evaluacion_seleccionada->porcentaje_grasa && $evaluacion_seleccionada->porcentaje_grasa > 15 ? 'amber' : 'green' }}-100">
+                        <div class="flex items-center gap-3">
+                            <i class='bx bx-droplet text-2xl text-{{ $evaluacion_seleccionada->porcentaje_grasa && $evaluacion_seleccionada->porcentaje_grasa > 15 ? 'amber' : 'green' }}-600'></i>
+                            <span class="font-bold text-slate-700">Porcentaje de Grasa</span>
+                        </div>
+                        <span class="text-xl font-black text-slate-900">
+                            {{ $evaluacion_seleccionada->porcentaje_grasa ? $evaluacion_seleccionada->porcentaje_grasa . '%' : 'N/A' }}
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Sección: Pliegues Cutáneos --}}
+                <div>
+                    <h4 class="text-sm font-bold text-slate-800 mb-3 border-b border-gray-100 pb-2">Pliegues Cutáneos (mm)</h4>
+                    <div class="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
+                        <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-md">
+                            <span class="text-gray-600 font-medium">Tricipital</span>
+                            <span class="font-bold text-slate-800">{{ $evaluacion_seleccionada->pliegue_tricipital ?? '--' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-md">
+                            <span class="text-gray-600 font-medium">Subescapular</span>
+                            <span class="font-bold text-slate-800">{{ $evaluacion_seleccionada->pliegue_subescapular ?? '--' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-md">
+                            <span class="text-gray-600 font-medium">Supraespinal</span>
+                            <span class="font-bold text-slate-800">{{ $evaluacion_seleccionada->pliegue_supraespinal ?? '--' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-md">
+                            <span class="text-gray-600 font-medium">Abdominal</span>
+                            <span class="font-bold text-slate-800">{{ $evaluacion_seleccionada->pliegue_abdominal ?? '--' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+            
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end">
+                <button type="button" @click="show = false"
+                    class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-sm font-bold text-white shadow-sm transition-colors focus:outline-none">
+                    Cerrar Detalles
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE EVALUACIÓN (Alpine.js) --}}
+    <div x-data="{ show: @entangle('modalEliminarEvaluacion') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[90] flex items-center justify-center p-4" style="display:none;"
+        aria-labelledby="modal-title-eliminar-eval" role="dialog" aria-modal="true">
+
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" 
+             @click="show = false" x-show="show"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        </div>
+
+        <div x-show="show" 
+            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
+            
+            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i class='bx bx-trash text-2xl text-red-600'></i>
+                    </div>
+                    
+                    <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                        <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title-eliminar-eval">
+                            Eliminar Registro Antropométrico
+                        </h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">
+                                ¿Estás seguro de que deseas eliminar este registro físico? <br><br> 
+                                <span class="font-bold text-red-600">Esto afectará la gráfica del progreso físico del atleta.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                <button type="button" wire:click="eliminarEvaluacion" wire:loading.attr="disabled"
+                    class="inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    <span wire:loading.remove wire:target="eliminarEvaluacion">Eliminar Registro</span>
+                    <span wire:loading wire:target="eliminarEvaluacion"><i class='bx bx-loader-alt animate-spin mr-2'></i> Eliminando...</span>
+                </button>
+                <button type="button" @click="show = false"
+                    class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors focus:outline-none">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <livewire:nucleo-nutricional.fundamentos/>
 </div>

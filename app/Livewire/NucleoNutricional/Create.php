@@ -2,130 +2,131 @@
 
 namespace App\Livewire\NucleoNutricional;
 
-use App\Models\Atleta;
-use App\Models\Entrenador;
-use App\Models\NucleoNutricional as NutricionModel;
-use App\Models\Persona;
 use Livewire\Component;
+use App\Models\Entrenador;
+use App\Models\Atleta;
+use App\Models\Persona;
+use App\Models\PlanNutricional;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Computed;
 
 class Create extends Component
 {
-    // ── Formulario ───────────────────────────────────────────────────────────
-    public ?int   $atleta_id        = null;
-    public ?int   $entrenador_id    = null;
-    public string $titulo_plan      = '';
-    public string $tipo_dieta       = 'Mantenimiento';
-    public string $calorias_diarias = '';
-    public string $fecha_inicio     = '';
-    public string $fecha_fin        = '';
-    public string $observaciones    = '';
+    public $titulo_plan;
+    public $atleta_id = '';
+    public $entrenador_id = '';
+    public $tipo_dieta = 'Mantenimiento';
+    public $calorias_diarias;
+    public $fecha_inicio;
+    public $fecha_fin;
+    public $observaciones;
 
-    // ── Modal Atleta Rápido ──────────────────────────────────────────────────
-    public bool   $modalNuevoAtleta      = false;
-    public string $nuevo_atleta_nombre   = '';
-    public string $nuevo_atleta_apellido = '';
-    public string $nuevo_atleta_cedula   = '';
+    public $modalNuevoAtleta = false;
+    public $nuevo_atleta_nombre;
+    public $nuevo_atleta_apellido;
+    public $nuevo_atleta_cedula;
 
-    // ── Validaciones ──────────────────────────────────────────────────────────
-    public function rules(): array
+    public function mount()
     {
-        return [
-            'titulo_plan'      => 'required|string|max:255',
-            'atleta_id'        => 'required|integer|exists:atletas,id',
-            'entrenador_id'    => 'required|integer|exists:entrenadors,id',
-            'tipo_dieta'       => 'required|in:Déficit Calórico,Mantenimiento,Superávit Calórico',
-            'calorias_diarias' => 'required|integer|min:1001',
-            'fecha_inicio'     => 'required|date',
-            'fecha_fin'        => 'required|date|after_or_equal:fecha_inicio',
-            'observaciones'    => 'nullable|string',
-        ];
+        $this->fecha_inicio = date('Y-m-d');
     }
 
-    protected $messages = [
-        'titulo_plan.required'      => 'El título del plan es obligatorio.',
-        'atleta_id.required'        => 'Debe seleccionar un atleta.',
-        'atleta_id.exists'          => 'El atleta seleccionado no es válido.',
-        'entrenador_id.required'    => 'Debe seleccionar un entrenador.',
-        'entrenador_id.exists'      => 'El entrenador seleccionado no es válido.',
-        'tipo_dieta.required'       => 'Debe seleccionar un tipo de dieta.',
-        'calorias_diarias.required' => 'Las calorías diarias son obligatorias.',
-        'calorias_diarias.integer'  => 'Las calorías deben ser un número entero.',
-        'calorias_diarias.min'      => 'Las calorías deben ser mayores a 1000 kcal.',
-        'fecha_inicio.required'     => 'La fecha de inicio es obligatoria.',
-        'fecha_fin.required'        => 'La fecha de finalización es obligatoria.',
-        'fecha_fin.after_or_equal'  => 'La fecha fin debe ser igual o posterior a la fecha de inicio.',
-    ];
-
-    // ── Guardar ───────────────────────────────────────────────────────────────
-    public function guardar(): void
+    #[Computed]
+    public function atletas()
     {
-        $this->authorize('crear-nucleo-nutricional');
-        $this->validate();
-
-        NutricionModel::create([
-            'atleta_id'        => $this->atleta_id,
-            'entrenador_id'    => $this->entrenador_id,
-            'titulo_plan'      => $this->titulo_plan,
-            'tipo_dieta'       => $this->tipo_dieta,
-            'calorias_diarias' => $this->calorias_diarias,
-            'fecha_inicio'     => $this->fecha_inicio,
-            'fecha_fin'        => $this->fecha_fin,
-            'observaciones'    => $this->observaciones,
-        ]);
-
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Perfil nutricional registrado correctamente.');
-        $this->redirect(route('nucleo-nutricional.index'), navigate: true);
+        return Atleta::with('persona')->get();
     }
 
-    // ── Atleta Rápido ────────────────────────────────────────────────────────
-    public function abrirModalNuevoAtleta(): void
+    #[Computed]
+    public function entrenadores()
+    {
+        return Entrenador::with('persona')->get();
+    }
+
+
+    public function abrirModalNuevoAtleta()
     {
         $this->reset(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
-        $this->resetValidation(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
+        $this->resetValidation();
         $this->modalNuevoAtleta = true;
     }
 
-    public function guardarNuevoAtleta(): void
+    public function guardarNuevoAtleta()
     {
         $this->validate([
-            'nuevo_atleta_nombre'   => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
-            'nuevo_atleta_apellido' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\-\']+$/u'],
-            'nuevo_atleta_cedula'   => ['required', 'digits_between:6,10', 'unique:personas,cedula'],
-        ], [
-            'nuevo_atleta_nombre.required'       => 'El nombre es obligatorio.',
-            'nuevo_atleta_nombre.regex'          => 'El nombre solo puede contener letras y espacios.',
-            'nuevo_atleta_apellido.required'     => 'El apellido es obligatorio.',
-            'nuevo_atleta_apellido.regex'        => 'El apellido solo puede contener letras y espacios.',
-            'nuevo_atleta_cedula.required'       => 'La cédula es obligatoria.',
-            'nuevo_atleta_cedula.digits_between' => 'La cédula debe tener entre 6 y 10 dígitos numéricos.',
-            'nuevo_atleta_cedula.unique'         => 'Ya existe una persona registrada con esa cédula.',
+            'nuevo_atleta_nombre' => 'required|string|max:255',
+            'nuevo_atleta_apellido' => 'required|string|max:255',
+            'nuevo_atleta_cedula' => 'required|numeric|digits_between:6,10|unique:personas,cedula',
         ]);
 
         DB::transaction(function () {
             $persona = Persona::create([
-                'nombre'   => $this->nuevo_atleta_nombre,
+                'nombre' => $this->nuevo_atleta_nombre,
                 'apellido' => $this->nuevo_atleta_apellido,
-                'cedula'   => $this->nuevo_atleta_cedula,
+                'cedula' => $this->nuevo_atleta_cedula,
             ]);
+
             $atleta = Atleta::create([
-                'persona_id'    => $persona->id,
-                'fecha_ingreso' => now()->toDateString(),
+                'persona_id' => $persona->id,
             ]);
+
             $this->atleta_id = $atleta->id;
         });
 
         $this->modalNuevoAtleta = false;
-        $this->reset(['nuevo_atleta_nombre', 'nuevo_atleta_apellido', 'nuevo_atleta_cedula']);
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Atleta registrado y seleccionado correctamente.');
     }
 
-    // ── Render ────────────────────────────────────────────────────────────────
+    public function guardar()
+    {
+        $this->validate([
+            'titulo_plan' => 'required|string|max:255',
+            'atleta_id' => 'required|exists:atletas,id',
+            'entrenador_id' => 'required|exists:entrenadors,id',
+            'tipo_dieta' => 'required|string',
+            'calorias_diarias' => 'required|integer|min:1001',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'required|date|after_or_equal:fecha_inicio',
+            'observaciones' => 'nullable|string',
+        ]);
+
+        $existeChoque = PlanNutricional::where('atleta_id', $this->atleta_id)
+            ->where('fecha_inicio', '<=', $this->fecha_fin)
+            ->where('fecha_fin', '>=', $this->fecha_inicio)
+            ->exists();
+
+        if ($existeChoque) {
+            $this->addError('fecha_inicio', 'Ya existe un plan programado para este atleta que choca con este rango de fechas.');
+            $this->addError('fecha_fin', 'Intente colocar fechas que no se superpongan con la cola actual.');
+            return;
+        }
+
+        // Cálculo matemático de macronutrientes 
+        // 1g Proteína = 4 kcal | 1g Grasa = 9 kcal | 1g Carbohidrato = 4 kcal
+        $kcal_proteinas = $this->calorias_diarias * 0.25;
+        $kcal_grasas = $this->calorias_diarias * 0.25;
+        $kcal_carbohidratos = $this->calorias_diarias * 0.50;
+
+        PlanNutricional::create([
+            'titulo_plan' => $this->titulo_plan,
+            'atleta_id' => $this->atleta_id,
+            'entrenador_id' => $this->entrenador_id,
+            'tipo_dieta' => $this->tipo_dieta,
+            'calorias_objetivo' => $this->calorias_diarias,
+            'proteinas_g' => round($kcal_proteinas / 4),
+            'grasas_g' => round($kcal_grasas / 9),
+            'carbohidratos_g' => round($kcal_carbohidratos / 4),
+            'fecha_inicio' => $this->fecha_inicio,
+            'fecha_fin' => $this->fecha_fin,
+            'observaciones' => $this->observaciones,
+            'activo' => true,
+        ]);
+
+        // Redirigimos usando navegación tipo SPA de Livewire
+        $this->redirectRoute('nucleo-nutricional.index', navigate: true);
+    }
+
     public function render()
     {
-        return view('livewire.nucleo-nutricional.create', [
-            'atletas'      => Atleta::with('persona')->get(),
-            'entrenadores' => Entrenador::with('persona')->get(),
-        ])->layout('layouts.app');
+        return view('livewire.nucleo-nutricional.create')->layout('layouts.app');
     }
 }

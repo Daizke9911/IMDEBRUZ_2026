@@ -23,10 +23,10 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        //DATOS QUE SIEMPRE DEBEN PRECARGAR
         $this->call([
             ParroquiaSeeder::class,
             ComunidadesSeeder::class,
-            InstalacionesSeeder::class,
             NaturalezaJuridicaSeeder::class,
             TipoOrganizacionSeeder::class,
             CargoSeeder::class,
@@ -35,18 +35,24 @@ class DatabaseSeeder extends Seeder
             PrefijoSeeder::class,
             DisciplinaSeeder::class,
             RoleSeeder::class,
+            ActividadNomenclaturaSeeder::class,
+        ]);
+
+        //DATOS DE PRUEBA PARA EL DESARROLLO DE LA APLICACION
+        $this->call([
+            InstalacionesSeeder::class,
             UsuarioSeeder::class,
             PreguntasSeguridadSeeder::class,
             PlanFisicoPermissionsSeeder::class,
             NucleoNutricionalPermissionsSeeder::class,
             EscuelasClubesAtletasSeeder::class,
-            ActividadNomenclaturaSeeder::class,
             EntrenadorPruebaSeeder::class,
             AtletaPruebaSeeder::class,
             AnuncioSeeder::class,
             AgendaAnualSeeder::class,
             AsistenciaSeeder::class,
             LogrosSeeder::class,
+            ModuloNutricionalSeeder::class,
         ]);
     }
 }

@@ -15,9 +15,8 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('atleta_id')->constrained()->cascadeOnDelete();
-            
-            $table->decimal('estatura', 4, 2)->nullable();
-            $table->decimal('peso', 5, 2)->nullable();
+            $table->string('tipo_sangre', 3)->nullable();
+            $table->enum('lateralidad', ['Diestro', 'Zurdo', 'Ambidiestro'])->nullable();
 
             $table->string('talla_zapato', 10)->nullable();
             $table->string('talla_mono', 10)->nullable();

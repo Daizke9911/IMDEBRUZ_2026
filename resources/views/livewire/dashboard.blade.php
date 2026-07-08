@@ -798,6 +798,25 @@
                             align: 'start' 
                         }
                     },
+                    {
+                        popover: {
+                            title: tituloConMascota('¡Guía Completada! 🎉'),
+                            description: 'Has recorrido los puntos clave del panel principal. Ya estás listo para registrar, auditar y gestionar todo el entorno deportivo de IMDEBRUZ. ¡Mucho éxito!',
+                            side: "center",
+                            align: "center"
+                        },
+                        onHighlightStarted: (element) => {
+                            const contenedor = document.getElementById('contenedor-principal');
+                            if (contenedor) {
+                                contenedor.scrollTo({
+                                    top: 0,
+                                    behavior: 'smooth'
+                                });
+                            } else {
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }
+                        }
+                    }
                 ]
             });
 

@@ -28,6 +28,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('planes-fisicos.show');
 
     //NUCLEO NUTRICIONAL
+    Route::get('nucleo-nutricional/diccionario', \App\Livewire\NucleoNutricional\DiccionarioAlimentos::class)
+        ->name('nucleo-nutricional.diccionario');
     Route::get('nucleo-nutricional', \App\Livewire\NucleoNutricional\Index::class)
         ->name('nucleo-nutricional.index');
     Route::get('nucleo-nutricional/formulario', \App\Livewire\NucleoNutricional\Create::class)
