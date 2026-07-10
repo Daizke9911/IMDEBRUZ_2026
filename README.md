@@ -1,103 +1,139 @@
 # IMDEBRUZ 2026
 
-> Sistema de Gestión Deportiva y Administrativa
+> Plataforma de gestión deportiva y administrativa para organizaciones, clubes y programas atléticos.
 
 ## 📖 Descripción
 
-IMDEBRUZ 2026 es una plataforma integral para gestionar recursos deportivos, personal y entidades atléticas. Está diseñada con una arquitectura robusta y escalable que centraliza la administración de:
+IMDEBRUZ 2026 es una aplicación web de administración construida sobre Laravel 12 y Livewire 3. Su objetivo es gestionar de forma centralizada:
 
-- Trabajadores
-- Entrenadores
-- Atletas
-- Escuelas y clubes
-- Instalaciones deportivas
-- Disciplinas deportivas
+- Trabajadores, entrenadores y atletas
+- Escuelas y clubes deportivos
+- Instalaciones e inspecciones
+- Disciplinas deportivas y actividades
+- Planes físicos y núcleo nutricional
+- Agenda deportiva, anuncios y calendarios
+- Motivación, logros y estadísticas
+- Auditoría de acciones y exportación/importación de datos
 
-Además, el proyecto expone una API segura para el consumo desde la aplicación móvil nativa.
+La aplicación también ofrece un backend preparado para integrarse con apps móviles mediante API protegidas con Laravel Sanctum.
 
-## ✨ Características principales
+## ✨ Módulos principales
 
-- **Gestión completa de personal y entidades**
-  - Módulos Master-Detail para registros interactivos.
-- **Control geográfico y de instalaciones**
-  - Modelo relacional normalizado para parroquias, comunidades e instalaciones.
-- **Seguridad y acceso**
-  - Preguntas de seguridad personalizadas.
-  - Validación de contraseñas en tiempo real con mayúsculas, números, símbolos y mínimo 8 caracteres.
-  - Límites de petición (`throttle`) y rutas firmadas para proteger formularios.
-- **UX dinámica**
-  - Interfaz reactiva sin recargas usando Livewire v3 y Alpine.js.
-  - Temas de colores personalizables guardados por usuario.
-- **Prevención de errores**
-  - Soft deletes en PostgreSQL con notificaciones tipo Toast y posibilidad de deshacer eliminaciones.
-- **API móvil segura**
-  - Endpoints protegidos por Laravel Sanctum para la app de Expo (React Native).
+- Gestión de personas: trabajadores, entrenadores, atletas
+- Actividades: escuelas/clubes, disciplinas, instalaciones, verificaciones
+- Agenda deportiva: anuncios, agenda anual y calendario
+- Motivación: frases, logros, rankings y estadísticas
+- Nutrición: núcleo nutricional y diccionario de alimentos
+- Planes físicos y seguimiento
+- Auditoría: registros de acciones, exportar/importar base de datos
+- Seguridad: roles, permisos y rutas protegidas para administradores
 
 ## 🛠️ Stack tecnológico
 
-- **Backend:** Laravel v11+
 - **PHP:** 8.2.12
-- **Frontend:** Livewire 3, Alpine.js, Tailwind CSS
+- **Backend:** Laravel 12
+- **Frontend:** Livewire 3, Alpine.js, Tailwind CSS 3, Vite 7
 - **Base de datos:** PostgreSQL
+- **API y autenticación:** Laravel Sanctum
 - **Roles y permisos:** Spatie Laravel Permission
-- **App móvil:** React Native (Expo)
+- **Componentes adicionales:** DomPDF, Laravel Auditing, Livewire Volt
+- **Frontend libraries:** Boxicons, Chart.js, Quill, Driver.js
 
-## 🚀 Guía de instalación (entorno local)
+## 📁 Estructura relevante
 
-### 1. Clonar el repositorio
+- `app/` – lógica de aplicación, Livewire y servicios
+- `routes/web.php` – rutas protegidas por `auth` y roles
+- `resources/js/app.js` – Alpine.js, Chart.js, Quill y Driver.js
+- `resources/css/app.css` – Tailwind + estilos de editor Quill
+- `vite.config.js` – configuración de Vite y HMR
+- `.env.example` – parámetros iniciales de entorno
 
-```bash
-git clone https://github.com/tu-usuario/imdebruz_web_2026.git
-cd imdebruz_web_2026
-```
+## 🚀 Preparación del entorno local
 
-### 2. Instalar dependencias del backend
+1. Instala dependencias de PHP:
 
 ```bash
 composer install
 ```
 
-### 3. Instalar dependencias del frontend
+2. Instala dependencias de Node:
 
 ```bash
 npm install
-npm run build
 ```
 
-### 4. Configurar el entorno
+3. Copia el archivo de entorno:
 
-- Copia `.env.example` a `.env`
-- Ajusta tus credenciales de PostgreSQL
-- Genera la clave de la app:
+```bash
+cp .env.example .env
+```
+
+4. Actualiza la configuración en `.env`:
+
+- `DB_CONNECTION=pgsql`
+- `DB_HOST`
+- `DB_PORT`
+- `DB_DATABASE`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+
+5. Genera la clave de aplicación:
 
 ```bash
 php artisan key:generate
 ```
 
-### 5. Migraciones y seeders
+6. Ejecuta migraciones y seeders:
 
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 ```
 
-### 6. Levantar el servidor local
+> Si quieres comenzar con una base limpia puedes usar `php artisan migrate:fresh --seed`.
+
+## 🧪 Comandos útiles
+
+- `composer install` – instala las dependencias PHP
+- `npm install` – instala dependencias Node
+- `npm run build` – genera los assets de producción
+- `npm run dev` – ejecuta Vite en modo desarrollo
+- `composer run dev` – inicia servidor Laravel, cola, logs y Vite en paralelo
+- `php artisan serve --host=0.0.0.0 --port=8000` – expone el servidor para red local
+- `php artisan test` – ejecuta pruebas
+
+## 🔧 Desarrollo local
+
+Para un flujo de desarrollo completo, usa:
 
 ```bash
-php artisan serve
+composer run dev
 ```
 
-Si necesitas exponer el servidor en la red local para la app móvil:
+Este comando arranca:
 
-```bash
-php artisan serve --host=0.0.0.0 --port=8000
+- `php artisan serve --host=0.0.0.0 --port=8000`
+- `php artisan queue:listen --tries=1 --timeout=0`
+- `php artisan pail --timeout=0`
+- `npm run dev`
+
+## 🌐 Configuración de Vite y HMR
+
+El archivo `vite.config.js` contiene una host HMR configurada en:
+
+```js
+host: "192.168.2.5";
 ```
 
-## 🔒 Seguridad en producción
+Si trabajas desde otra máquina o dispositivo en la red local, reemplaza esa IP por tu IP local para que el recargo en caliente funcione correctamente.
 
-- Establece `APP_DEBUG=false` en `.env`
-- Asegura `APP_ENV=production` para forzar HTTPS en los recursos
-- Las rutas sensibles y acciones críticas usan autenticación de un solo uso y limitadores de frecuencia
+## 🔒 Recomendaciones para producción
 
-## 📌 Notas
+- `APP_DEBUG=false`
+- `APP_ENV=production`
+- Usa `QUEUE_CONNECTION=database` y cache/session basados en base de datos según `.env.example`
+- Protege los endpoints sensibles con roles y `throttle`
+- Publica assets y compila en producción con `npm run build`
 
-Este proyecto está pensado para ser una solución completa de gestión deportiva y administrativa, con especial énfasis en experiencia de usuario y seguridad.
+## 📌 Notas finales
+
+Este proyecto está pensado para ofrecer una solución de gestión deportiva con foco en seguridad, experiencia de usuario y trazabilidad administrativa. La arquitectura combina Laravel, Livewire y Vite para interfaces reactivas y mantenimiento escalable.
