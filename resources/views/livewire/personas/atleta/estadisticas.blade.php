@@ -16,18 +16,15 @@
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-6 border border-gray-200 shadow-sm">
-        <a href="{{ route('personas.atletas.index') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-group mr-2 text-lg'></i> Atletas
-        </a>
-        
-        <a href="{{ route('personas.atletas.estadisticas') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
-        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-            <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
-        </a>
-    </div>
+    <x-tabs.index>
+        <x-tabs.link route="personas.atletas.index" icon="bx bx-group">
+            Atletas
+        </x-tabs.link>
+
+        <x-tabs.link route="personas.atletas.estadisticas" icon="bx bx-pie-chart">
+            Estadísticas
+        </x-tabs.link>
+    </x-tabs.index>
 
     <livewire:estadisticas.estadisticas-administracion.atletas />
 

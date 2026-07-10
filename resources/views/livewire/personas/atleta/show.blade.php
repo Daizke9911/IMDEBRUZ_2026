@@ -147,12 +147,12 @@
 
                     <div class="grid grid-cols-2 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
                         <div>
-                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Estatura</span>
-                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->morfologico->estatura ? $atleta->atleta->morfologico->estatura . ' Mts' : 'N/A' }}</div>
+                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tipo de Sangre</span>
+                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->morfologico->tipo_sangre ?? 'N/A' }}</div>
                         </div>
                         <div>
-                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Peso</span>
-                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->morfologico->peso ? $atleta->atleta->morfologico->peso . ' Kg' : 'N/A' }}</div>
+                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Lateralidad</span>
+                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->morfologico->lateralidad ?? 'N/A' }}</div>
                         </div>
                         <div class="col-span-2">
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tallas</span>
@@ -310,24 +310,6 @@
                             </div>
                         @endforeach
                     </div>
-
-                    {{-- Socioeconómico --}}
-                    @if($atleta->atleta->socioeconomico)
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
-                            <div>
-                                <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Hermanos</span>
-                                <div class="text-gray-900 font-medium">{{ $atleta->atleta->socioeconomico->numero_hermanos }}</div>
-                            </div>
-                            <div>
-                                <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Ingreso (Bs)</span>
-                                <div class="text-gray-900 font-medium">{{ $atleta->atleta->socioeconomico->ingreso_familiar_mensual ?? 'N/A' }}</div>
-                            </div>
-                            <div class="col-span-2">
-                                <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Vivienda</span>
-                                <div class="text-gray-900 font-medium capitalize">{{ $atleta->atleta->socioeconomico->condicion_vivienda ?? '-' }} ({{ $atleta->atleta->socioeconomico->material_vivienda ?? '-' }})</div>
-                            </div>
-                        </div>
-                    @endif
                 </div>
                 @endif
 

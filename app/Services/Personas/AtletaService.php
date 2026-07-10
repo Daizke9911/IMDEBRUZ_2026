@@ -249,8 +249,8 @@ class AtletaService
             if (empty($data['omitir_morfologia'])) {
                 AtletaMorfologico::create([
                     'atleta_id' => $atleta->id,
-                    'estatura' => $data['estatura'] ?? null,
-                    'peso' => $data['peso'] ?? null,
+                    'tipo_sangre' => $data['tipo_sangre'] ?? null,
+                    'lateralidad' => $data['lateralidad'] ?? null,
                     'talla_zapato' => $data['talla_zapato'] ?? null,
                     'talla_mono' => $data['talla_mono'] ?? null,
                     'talla_franela' => $data['talla_franela'] ?? null,
@@ -416,8 +416,8 @@ class AtletaService
             $persona->atleta->morfologico()->updateOrCreate(
                 ['atleta_id' => $persona->atleta->id],
                 [
-                    'estatura' => $data['estatura'] ?? null,
-                    'peso' => $data['peso'] ?? null,
+                    'tipo_sangre' => $data['tipo_sangre'] ?? null,
+                    'lateralidad' => $data['lateralidad'] ?? null,
                     'talla_zapato' => $data['talla_zapato'] ?? null,
                     'talla_mono' => $data['talla_mono'] ?? null,
                     'talla_franela' => $data['talla_franela'] ?? null,

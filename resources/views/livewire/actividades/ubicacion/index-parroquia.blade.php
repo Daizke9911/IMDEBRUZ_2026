@@ -8,16 +8,15 @@
     </div>
 
     {{-- PESTAÑAS DE NAVEGACIÓN --}}
-    <div class="flex items-center space-x-1 bg-gray-100/50 p-1 rounded-xl w-fit mb-8 border border-gray-200 shadow-sm">
-        <a href="{{ route('actividades.comunidades.index') }}" wire:navigate 
-           class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-buildings mr-2 text-lg opacity-70'></i> Comunidades
-        </a>
-        <a href="{{ route('actividades.parroquias.index') }}" wire:navigate 
-           class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 bg-white text-teal-600 shadow-sm pointer-events-none">
-            <i class='bx bx-map-alt mr-2 text-lg'></i> Parroquias
-        </a>
-    </div>
+    <x-tabs.index>
+        <x-tabs.link route="actividades.comunidades.index" icon="bx bx-buildings">
+            Comunidades
+        </x-tabs.link>
+
+        <x-tabs.link route="actividades.parroquias.index" icon="bx bx-map-alt">
+            Parroquias
+        </x-tabs.link>
+    </x-tabs.index>
 
     <div class="flex flex-col lg:flex-row gap-6 max-lg:min-h-screen">
         

@@ -61,7 +61,7 @@ class Create extends Component
 
     // PASO 5
     public $omitir_morfologia = false;
-    public $estatura, $peso, $talla_zapato, $talla_mono, $talla_franela;
+    public $tipo_sangre, $lateralidad, $talla_zapato, $talla_mono, $talla_franela;
     public $talla_short, $talla_chaqueta, $alergico_medicamentos = false, $especificacion_alergia;
 
     public $crearUsuario = false;
@@ -495,13 +495,8 @@ class Create extends Component
             'representantes_atleta.*.parentesco.max' => 'El parentesco no puede tener más de 50 caracteres.',
 
             // ========== PASO 5 (MORFOLOGÍA) ==========
-            'estatura.numeric' => 'La estatura debe ser un valor numérico.',
-            'estatura.min' => 'La estatura debe ser al menos 0.5 metros.',
-            'estatura.max' => 'La estatura no puede superar los 3.0 metros.',
-
-            'peso.numeric' => 'El peso debe ser un valor numérico.',
-            'peso.min' => 'El peso debe ser al menos 0 kg.',
-            'peso.max' => 'El peso no puede superar los 300 kg.',
+            'tipo_sangre.max' => 'El tipo de sangre no puede tener más de 3 caracteres.',
+            'lateralidad.in' => 'La lateralidad seleccionada no es válida.',
 
             'talla_zapato.string' => 'La talla de zapato debe ser una cadena de texto.',
             'talla_zapato.max' => 'La talla de zapato no puede tener más de 10 caracteres.',
@@ -568,8 +563,8 @@ class Create extends Component
         }
 
         if (!$this->omitir_morfologia) {
-            $reglas['estatura'] = 'nullable|numeric|min:0.5|max:3.0';
-            $reglas['peso']     = 'nullable|numeric|min:0|max:300';
+            $reglas['tipo_sangre'] = 'nullable|string|max:3';
+            $reglas['lateralidad'] = 'nullable|in:Diestro,Zurdo,Ambidiestro';
             $reglas['talla_zapato']   = 'nullable|string|max:10';
             $reglas['talla_mono']     = 'nullable|string|max:10';
             $reglas['talla_franela']  = 'nullable|string|max:10';
@@ -633,8 +628,8 @@ class Create extends Component
             $this->validate($reglas);
         } elseif ($this->currentStep === 5) {
             $this->validate([
-                'estatura' => 'nullable|numeric|min:0.5|max:3.0',
-                'peso'     => 'nullable|numeric|min:0|max:300',
+                'tipo_sangre' => 'nullable|string|max:3',
+                'lateralidad'     => 'nullable|in:Diestro,Zurdo,Ambidiestro',
                 'talla_zapato'   => 'nullable|string|max:10',
                 'talla_mono'     => 'nullable|string|max:10',
                 'talla_franela'  => 'nullable|string|max:10',
@@ -677,7 +672,7 @@ class Create extends Component
                 2 => ['disciplinas_atleta', 'entrenadores_atleta'],
                 3 => ['nombre_institucion', 'nivel_academico', 'grado', 'turno', 'maestro_guia'],
                 4 => ['representantes_atleta'],
-                5 => ['estatura', 'peso', 'talla_zapato', 'talla_mono', 'talla_franela', 'talla_short', 'talla_chaqueta', 'alergico_medicamentos', 'especificacion_alergia'],
+                5 => ['tipo_sangre', 'lateralidad', 'talla_zapato', 'talla_mono', 'talla_franela', 'talla_short', 'talla_chaqueta', 'alergico_medicamentos', 'especificacion_alergia'],
             ];
 
             foreach ($camposPorPaso as $paso => $campos) {

@@ -53,8 +53,8 @@ class Edit extends Component
     // --- PASO 4: REPRESENTANTES (solo familiares, se eliminó socioeconómico) ---
     public $representantes_atleta = [];
 
-    // --- PASO 5: MORFOLOGÍA ---
-    public $estatura, $peso, $talla_zapato, $talla_mono, $talla_franela;
+// --- PASO 5: MORFOLOGÍA ---
+    public $tipo_sangre, $lateralidad, $talla_zapato, $talla_mono, $talla_franela;
     public $talla_short, $talla_chaqueta, $alergico_medicamentos = false, $especificacion_alergia;
 
     public $searchComunidad = '';
@@ -260,8 +260,8 @@ class Edit extends Component
         // PASO 5
         if ($mor = $persona->atleta->morfologico) {
             $this->fill([
-                'estatura' => $mor->estatura,
-                'peso' => $mor->peso,
+                'tipo_sangre' => $mor->tipo_sangre,
+                'lateralidad' => $mor->lateralidad,
                 'talla_zapato' => $mor->talla_zapato,
                 'talla_mono' => $mor->talla_mono,
                 'talla_franela' => $mor->talla_franela,
@@ -359,8 +359,8 @@ class Edit extends Component
             'nombre_institucion' => 'nullable|string|max:100',
             'nivel_academico' => 'nullable|string|max:30',
 
-            'estatura' => 'nullable|numeric|min:0.5|max:300',
-            'peso'     => 'nullable|numeric|min:0|max:300',
+            'tipo_sangre' => 'nullable|string|max:3',
+            'lateralidad' => 'nullable|in:Diestro,Zurdo,Ambidiestro',
             'talla_zapato'   => 'nullable|string|max:10',
             'talla_mono'     => 'nullable|string|max:10',
             'talla_franela'  => 'nullable|string|max:10',

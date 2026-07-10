@@ -36,23 +36,19 @@
     </div>
 
     <div class="block lg:flex justify-between">
-        <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
-            <a href="{{ route('personas.trabajadores.index') }}" wire:navigate 
-            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
-            :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-                <i class='bx bx-group mr-2 text-lg'></i> Trabajadores
-            </a>
-            
-            <a href="{{ route('personas.trabajadores.cargos.index') }}" wire:navigate 
-            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-briefcase mr-2 text-lg opacity-70'></i> Cargos
-            </a>
-            
-            <a href="{{ route('personas.trabajadores.estadisticas') }}" wire:navigate 
-            class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
-            </a>
-        </div>
+        <x-tabs.index>
+            <x-tabs.link route="personas.trabajadores.index" icon="bx bx-group">
+                Trabajadores
+            </x-tabs.link>
+
+            <x-tabs.link route="personas.trabajadores.cargos.index" icon="bx bx-briefcase">
+                Cargos
+            </x-tabs.link>
+
+            <x-tabs.link route="personas.trabajadores.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
         
         <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
             <div class="flex items-center space-x-2 w-full">

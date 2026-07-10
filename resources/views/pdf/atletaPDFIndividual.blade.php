@@ -95,8 +95,8 @@
     <div class="seccion-titulo">2. Perfil Morfológico y Médico</div>
     <table class="tabla-seccion">
         <tr>
-            <th>Estatura y Peso</th>
-            <td>{{ $atleta->atleta->morfologico->estatura ?? 'N/A' }} Mts | {{ $atleta->atleta->morfologico->peso ?? 'N/A' }} Kg</td>
+            <th>Tipo de Sangre / Lateralidad</th>
+            <td>{{ $atleta->atleta->morfologico->tipo_sangre ?? 'N/A' }} | {{ mb_strtoupper($atleta->atleta->morfologico->lateralidad ?? 'N/A') }}</td>
         </tr>
         <tr>
             <th>Tallas (Z / F / S / M / C)</th>
@@ -163,7 +163,7 @@
     </table>
 
     {{-- 5. ENTORNO FAMILIAR Y SOCIOECONÓMICO --}}
-    <div class="seccion-titulo">5. Entorno Familiar y Socioeconómico</div>
+    <div class="seccion-titulo">5. Entorno Familiar</div>
     <table class="tabla-seccion">
         
         {{-- Fila separadora para Representantes --}}
@@ -190,21 +190,6 @@
         @else
             <tr>
                 <td colspan="2" style="text-align: center; color: #64748b; font-style: italic;">NO HAY REPRESENTANTES REGISTRADOS</td>
-            </tr>
-        @endif
-
-        {{-- Fila separadora para Socioeconómico --}}
-        @if($atleta->atleta->socioeconomico)
-            <tr>
-                <th colspan="2" class="sub-seccion">ESTUDIO SOCIOECONÓMICO BÁSICO</th>
-            </tr>
-            <tr>
-                <th>Hermanos / Ingreso Familiar</th>
-                <td>N° de Hermanos: <strong>{{ $atleta->atleta->socioeconomico->numero_hermanos }}</strong> | Ingreso Mensual Estimado: <strong>{{ $atleta->atleta->socioeconomico->ingreso_familiar_mensual ?? 'N/A' }} Bs</strong></td>
-            </tr>
-            <tr>
-                <th>Condición de Vivienda</th>
-                <td>Tipo: <strong>{{ mb_strtoupper($atleta->atleta->socioeconomico->condicion_vivienda ?? 'N/A') }}</strong> | Material Principal: <strong>{{ mb_strtoupper($atleta->atleta->socioeconomico->material_vivienda ?? 'N/A') }}</strong></td>
             </tr>
         @endif
     </table>

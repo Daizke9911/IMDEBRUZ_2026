@@ -28,16 +28,14 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('planes-fisicos.show');
 
     //NUCLEO NUTRICIONAL
+    Route::get('nucleo-nutricional/estadisticas', \App\Livewire\NucleoNutricional\Estadisticas::class)
+        ->name('nucleo-nutricional.estadisticas');
     Route::get('nucleo-nutricional/diccionario', \App\Livewire\NucleoNutricional\DiccionarioAlimentos::class)
         ->name('nucleo-nutricional.diccionario');
     Route::get('nucleo-nutricional', \App\Livewire\NucleoNutricional\Index::class)
         ->name('nucleo-nutricional.index');
     Route::get('nucleo-nutricional/formulario', \App\Livewire\NucleoNutricional\Create::class)
         ->name('nucleo-nutricional.create');
-    Route::get('nucleo-nutricional/{id}/edit', \App\Livewire\NucleoNutricional\Edit::class)
-        ->name('nucleo-nutricional.edit');
-    Route::get('nucleo-nutricional/{id}', \App\Livewire\NucleoNutricional\Show::class)
-        ->name('nucleo-nutricional.show');
 
     //ESTADISTICAS
     Route::get('estadisticas-gestion-deportiva', \App\Livewire\Estadisticas\EstadisticasGestionDeportiva\Index::class)

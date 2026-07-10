@@ -65,7 +65,7 @@
                 </x-sidebar.submenu>
 
                 {{-- Núcleo Nutricional --}}
-                <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-food-menu">
+                <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-leaf">
                     Núcleo Nutricional
                 </x-sidebar.menu-button>
 

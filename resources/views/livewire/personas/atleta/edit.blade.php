@@ -296,17 +296,30 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                                 
                                 <div>
-                                    <x-input-label value="Estatura (Mts)" />
-                                    <x-text-input wire:model="estatura" type="number" step="0.01" class="block mt-1 w-full" />
-                                    <x-input-error :messages="$errors->get('estatura')" class="mt-2" />
+                                    <x-input-label value="Tipo de Sangre" />
+                                    <select wire:model="tipo_sangre" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                        <option value="">Seleccione...</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                    <x-input-error :messages="$errors->get('tipo_sangre')" class="mt-2" />
                                 </div>
-
                                 <div>
-                                    <x-input-label value="Peso (Kg)" />
-                                    <x-text-input wire:model="peso" type="number" step="0.1" class="block mt-1 w-full" />
-                                    <x-input-error :messages="$errors->get('peso')" class="mt-2" />
+                                    <x-input-label value="Lateralidad" />
+                                    <select wire:model="lateralidad" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                        <option value="">Seleccione...</option>
+                                        <option value="Diestro">Diestro</option>
+                                        <option value="Zurdo">Zurdo</option>
+                                        <option value="Ambidiestro">Ambidiestro</option>
+                                    </select>
+                                    <x-input-error :messages="$errors->get('lateralidad')" class="mt-2" />
                                 </div>
-
                                 <div>
                                     <x-input-label value="Talla Zapato" />
                                     <x-text-input wire:model="talla_zapato" type="text" class="block mt-1 w-full" />

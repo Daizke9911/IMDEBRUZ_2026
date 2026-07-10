@@ -28,20 +28,23 @@
 
     <!-- NAVEGACIÓN SUPERIOR -->
     <div class="block lg:flex justify-between border-b border-gray-200 pb-4 mb-6">
-        <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit shadow-sm">
-            <a href="{{ route('motivacion.logros.index') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-trophy mr-2 text-lg opacity-70'></i> Logros
-            </a>
-            <a href="{{ route('motivacion.logros.ranking') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-teal-600 shadow-sm transition-all duration-300">
-                <i class='bx bx-award mr-2 text-lg opacity-70'></i> Ranking
-            </a>
-            <a href="{{ route('motivacion.logros.clasificaciones') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-list-ul mr-2 text-lg'></i> Niveles y Posiciones
-            </a>
-            <a href="{{ route('motivacion.logros.estadisticas') }}" wire:navigate class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-                <i class='bx bx-pie-chart mr-2 text-lg opacity-70'></i> Estadísticas
-            </a>
-        </div>
+        <x-tabs.index>
+            <x-tabs.link route="motivacion.logros.index" icon="bx bx-trophy">
+                Logros
+            </x-tabs.link>
+
+            <x-tabs.link route="motivacion.logros.ranking" icon="bx bx-award">
+                Ranking
+            </x-tabs.link>
+
+            <x-tabs.link route="motivacion.logros.clasificaciones" icon="bx bx-list-ul">
+                Niveles y Posiciones
+            </x-tabs.link>
+
+            <x-tabs.link route="motivacion.logros.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
     </div>
 
     <!-- CONTENEDOR PRINCIPAL DEL LEADERBOARD -->

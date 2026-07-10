@@ -4,7 +4,7 @@
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-8 gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <i class='bx bx-book-bookmark text-teal-600'></i> Diccionario de Alimentos
+                Diccionario de Alimentos
             </h2>
             <p class="text-sm text-gray-500 mt-1">Catálogo nutricional central para la estructuración de dietas en <strong>IMDEBRUZ</strong>.</p>
         </div>
@@ -30,19 +30,19 @@
         </div>
     </div>
 
-    <div class="grid sm:flex max-sm:grid-cols-1 flex-wrap items-center gap-1 bg-gray-100/50 p-1 rounded-xl w-full sm:w-fit mb-4 border border-gray-200 shadow-sm">
+    <x-tabs.index>
+        <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
+            Núcleo Nutricional
+        </x-tabs.link>
 
-        <a href="{{ route('nucleo-nutricional.index') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-700 hover:bg-white/50 transition-all duration-200">
-            <i class='bx bx-food-menu mr-2 text-lg opacity-70'></i> Núcleo Nutricional
-        </a>
+        <x-tabs.link route="nucleo-nutricional.diccionario" icon="bx bx-book-bookmark">
+            Diccionario de Alimentos
+        </x-tabs.link>
 
-        <a href="{{ route('nucleo-nutricional.diccionario') }}" wire:navigate 
-        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
-        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'">
-            <i class='bx bx-book-bookmark mr-2 text-lg'></i> Diccionario de Alimentos
-        </a>
-    </div>
+        <x-tabs.link route="nucleo-nutricional.estadisticas" icon="bx bx-pie-chart">
+            Estadísticas
+        </x-tabs.link>
+    </x-tabs.index>
 
     {{-- BARRA DE BÚSQUEDA --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-8">
