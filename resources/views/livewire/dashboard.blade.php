@@ -13,8 +13,8 @@
             border-radius: 1.25rem !important;
             border: 1px solid #f3f4f6 !important;
             box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
-            padding: 1.25rem !important; /* Un poco más de aire por dentro */
-            min-width: 320px !important; /* <--- Hacemos la carta más ancha */
+            padding: 1rem !important; /* Un poco más de aire por dentro */
+            min-width: 300px !important; /* <--- Hacemos la carta más ancha */
             max-width: 330px !important;
         }
 

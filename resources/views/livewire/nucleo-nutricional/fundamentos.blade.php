@@ -1,5 +1,5 @@
 {{-- MODAL: FUNDAMENTOS CIENTÍFICOS Y METODOLÓGICOS (Alpine.js) --}}
-<div x-data="{ show: false }" 
+<div x-data="{ show: false }" @keydown.escape.window="show = false"
         @abrir-fundamentos.window="show = true" 
         x-show="show" x-cloak
         class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="display:none;"
@@ -31,9 +31,14 @@
                     <p class="text-sm text-slate-500 font-medium mt-0.5">Bases teóricas aplicadas en el algoritmo del SIRD.</p>
                 </div>
             </div>
-            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 p-2 rounded-lg transition-colors focus:outline-none">
-                <i class='bx bx-x text-2xl'></i>
-            </button>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                    ESC
+                </span>
+                <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg transition-colors focus:outline-none">
+                    <i class='bx bx-x text-3xl'></i>
+                </button>
+            </div>
         </div>
 
         {{-- Cuerpo con Scroll --}}

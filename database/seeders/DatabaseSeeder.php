@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
             AsistenciaSeeder::class,
             LogrosSeeder::class,
             ModuloNutricionalSeeder::class,
+            ConsumoSimuladoSeeder::class,
         ]);
     }
 }

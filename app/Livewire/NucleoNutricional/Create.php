@@ -9,9 +9,13 @@ use App\Models\Persona;
 use App\Models\PlanNutricional;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 
 class Create extends Component
 {
+    #[Url]
+    public $clone = null;
+
     public $titulo_plan;
     public $atleta_id = '';
     public $entrenador_id = '';
@@ -26,21 +30,53 @@ class Create extends Component
     public $nuevo_atleta_apellido;
     public $nuevo_atleta_cedula;
 
-    public function mount()
+    public $searchEntrenador = '';
+    public $searchAtleta = '';
+
+    public function mount($atleta = null)
     {
         $this->fecha_inicio = date('Y-m-d');
+
+        if ($this->clone) {
+            $planOriginal = PlanNutricional::find($this->clone);
+            
+            if ($planOriginal) {
+                $this->titulo_plan = $planOriginal->titulo_plan . ' (Copia)';
+                $this->tipo_dieta = $planOriginal->tipo_dieta;
+                $this->calorias_diarias = $planOriginal->calorias_objetivo; 
+                
+            }
+        }
     }
 
     #[Computed]
     public function atletas()
     {
-        return Atleta::with('persona')->get();
+        return Atleta::with('persona')
+            ->when($this->searchAtleta, function ($query) {
+                $searchTerm = '%' . $this->searchAtleta . '%';
+                $query->whereHas('persona', function ($q) use ($searchTerm) {
+                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
+                });
+            })
+            ->get();
     }
 
     #[Computed]
     public function entrenadores()
     {
-        return Entrenador::with('persona')->get();
+        return Entrenador::with('persona')
+            ->when($this->searchEntrenador, function ($query) {
+                $searchTerm = '%' . $this->searchEntrenador . '%';
+                $query->whereHas('persona', function ($q) use ($searchTerm) {
+                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
+                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
+                });
+            })
+            ->get();
     }
 
 

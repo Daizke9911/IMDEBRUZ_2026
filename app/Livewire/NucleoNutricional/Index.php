@@ -5,13 +5,17 @@ namespace App\Livewire\NucleoNutricional;
 use Livewire\Component;
 use App\Models\Entrenador;
 use App\Models\Atleta;
+use App\Models\ConsumoDiario;
 use Livewire\Attributes\Computed;
 use App\Models\EvaluacionAntropometrica;
 use App\Models\PlanNutricional;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class Index extends Component
 {
     public $search = '';
+    public $searchEntrenador = '';
+    public $searchAtleta = '';
     public $entrenador_id = '';
     public $atleta_id = '';
 
@@ -22,6 +26,7 @@ class Index extends Component
     public $evaluacion_a_eliminar_id = null;
     public $modalEliminarPlan = false;
     public $plan_a_eliminar_id = null;
+
 
     public function updatedEntrenadorId()
     {
@@ -40,12 +45,13 @@ class Index extends Component
         }
     }
 
-    #[Computed]
+#[Computed]
     public function entrenadores()
     {
         return Entrenador::with('persona')
-            ->when($this->search, function ($query) {
-                $searchTerm = '%' . $this->search . '%';
+            ->when($this->searchEntrenador || $this->search, function ($query) {
+                $termino = $this->searchEntrenador ?: $this->search;
+                $searchTerm = '%' . $termino . '%';
                 
                 $query->whereHas('persona', function ($q) use ($searchTerm) {
                     $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
@@ -56,7 +62,7 @@ class Index extends Component
             ->get();
     }
 
-#[Computed]
+    #[Computed]
     public function atletas()
     {
         return Atleta::with('persona')
@@ -65,8 +71,9 @@ class Index extends Component
                     $q->where('entrenadors.id', $this->entrenador_id);
                 });
             })
-            ->when($this->search, function ($query) {
-                $searchTerm = '%' . $this->search . '%';
+            ->when($this->searchAtleta || $this->search, function ($query) {
+                $termino = $this->searchAtleta ?: $this->search;
+                $searchTerm = '%' . $termino . '%';
                 
                 $query->whereHas('persona', function ($q) use ($searchTerm) {
                     $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
@@ -247,6 +254,104 @@ class Index extends Component
             ->orderBy('fecha_evaluacion', 'desc')
             ->take(5)
             ->get();
+    }
+
+    #[Computed]
+    public function cumplimientoSemanal()
+    {
+        if (!$this->atleta_id) return [];
+
+        $dias = [];
+        $hoy = \Carbon\Carbon::now()->startOfDay();
+
+        for ($i = 6; $i >= 0; $i--) {
+            $fechaIteracion = $hoy->copy()->subDays($i);
+            $fechaString = $fechaIteracion->format('Y-m-d');
+            
+            // 1. Buscamos la meta: ¿Qué plan estaba activo en esta fecha exacta?
+            $planEseDia = PlanNutricional::where('atleta_id', $this->atleta_id)
+                ->where('fecha_inicio', '<=', $fechaString)
+                ->where('fecha_fin', '>=', $fechaString)
+                ->first();
+
+            $metaKcal = $planEseDia ? $planEseDia->calorias_objetivo : 0;
+
+            // 2. Buscamos la realidad: ¿Cuántas calorías consumió ese día?
+            $consumidoEseDia = ConsumoDiario::where('atleta_id', $this->atleta_id)
+                ->whereDate('fecha_consumo', $fechaString)
+                ->sum('kcal_totales');
+
+            $porcentaje = 0;
+            if ($metaKcal > 0) {
+                $porcentaje = round(($consumidoEseDia / $metaKcal) * 100);
+            }
+
+            $estado = 'sin_plan';
+            if ($metaKcal > 0) {
+                if ($i === 0) {
+                    $estado = 'en_progreso';
+                } else {
+                    if ($porcentaje >= 90 && $porcentaje <= 110) {
+                        $estado = 'excelente';
+                    } elseif ($porcentaje >= 75 && $porcentaje < 90) {
+                        $estado = 'bueno';
+                    } elseif ($porcentaje >= 50 && $porcentaje < 75) {
+                        $estado = 'alerta';
+                    } else {
+                        $estado = 'critico'; 
+                    }
+                }
+            }
+
+            $nombreDia = $fechaIteracion->locale('es')->isoFormat('ddd');
+            if ($i === 0) $nombreDia = 'Hoy';
+
+            $dias[] = [
+                'dia' => ucfirst($nombreDia),
+                'fecha' => $fechaIteracion->format('d/m'),
+                'porcentaje' => $porcentaje,
+                'porcentaje_visual' => $porcentaje > 100 ? 100 : $porcentaje, // Para que la gráfica no se rompa si se excede
+                'estado' => $estado,
+            ];
+        }
+
+        return $dias;
+    }
+
+    /**
+     * Genera y descarga el reporte en PDF del atleta seleccionado
+     */
+    public function generarReporte()
+    {
+        if (!$this->atleta_id) {
+            return;
+        }
+
+        $atleta = Atleta::with('persona')->find($this->atleta_id);
+        
+        $plan = $this->planActivo;
+        
+        $ultimaEvaluacion = $this->historialMedidas->first(); 
+        
+        $adherencia = $this->cumplimientoSemanal; 
+
+        $data = [
+            'atleta' => $atleta,
+            'plan' => $plan,
+            'evaluacion' => $ultimaEvaluacion,
+            'adherencia' => $adherencia,
+            'fecha_impresion' => date('d/m/Y h:i A'),
+        ];
+
+        $pdf = Pdf::loadView('pdf.reporteNutricionalIndividual', $data);
+
+        $pdf->setPaper('A4', 'portrait');
+
+        $nombreArchivo = 'Reporte_Nutricional_' . str_replace(' ', '_', $atleta->persona->nombre_comun ?? 'Atleta') . '_' . date('Ymd') . '.pdf';
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, $nombreArchivo);
     }
 
     public function render()

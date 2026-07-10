@@ -86,36 +86,60 @@
         {{-- SELECTORES EN CASCADA --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {{-- SELECTOR DE ENTRENADOR --}}
+            {{-- SELECTOR DE ENTRENADOR (Diseño Híbrido) --}}
             <div class="relative">
                 <label for="entrenador_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-group text-teal-500 text-lg'></i> Entrenador Responsable
                 </label>
-                <select wire:model.live="entrenador_id" id="entrenador_id" 
-                    class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold tracking-wide text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
-                    <option value="">-- Todos los entrenadores --</option>
-                    @foreach($this->entrenadores as $entrenador)
-                        <option value="{{ $entrenador->id }}">
-                            {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
-                        </option>
-                    @endforeach
-                </select>
+                
+                <div class="border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
+                    {{-- Buscador Interno --}}
+                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                        <i class='bx bx-search text-gray-400 text-lg'></i>
+                        <input wire:model.live.debounce.300ms="searchEntrenador" type="text" 
+                            class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 placeholder:text-gray-400" 
+                            placeholder="Filtrar entrenador..." />
+                    </div>
+                    
+                    {{-- Select Nativo --}}
+                    <select wire:model.live="entrenador_id" id="entrenador_id" 
+                        class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-3 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
+                        <option value="">-- Todos los entrenadores --</option>
+                        @foreach($this->entrenadores as $entrenador)
+                            <option value="{{ $entrenador->id }}" wire:key="entrenador-{{ $entrenador->id }}">
+                                {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            {{-- SELECTOR DE ATLETA --}}
+            {{-- SELECTOR DE ATLETA (Diseño Híbrido) --}}
             <div class="relative">
                 <label for="atleta_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-run text-teal-500 text-lg'></i> Atleta a Gestionar
                 </label>
-                <select wire:model.live="atleta_id" id="atleta_id" 
-                    class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold tracking-wide text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
-                    <option value="">-- Seleccione un atleta --</option>
-                    @foreach($this->atletas as $atleta)
-                        <option value="{{ $atleta->id }}">
-                            {{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}
-                        </option>
-                    @endforeach
-                </select>
+                
+                <div class="border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
+                    {{-- Buscador Interno --}}
+                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                        <i class='bx bx-search text-gray-400 text-lg'></i>
+                        <input wire:model.live.debounce.300ms="searchAtleta" type="text" 
+                            class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 placeholder:text-gray-400" 
+                            placeholder="Filtrar atleta..." />
+                    </div>
+                    
+                    {{-- Select Nativo --}}
+                    <select wire:model.live="atleta_id" id="atleta_id" 
+                        class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-3 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
+                        <option value="">-- Seleccione un atleta --</option>
+                        @foreach($this->atletas as $atleta)
+                            <option value="{{ $atleta->id }}" wire:key="atleta-{{ $atleta->id }}">
+                                {{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
         </div>
@@ -149,9 +173,17 @@
                 
                 {{-- COLUMNA IZQUIERDA: PLAN NUTRICIONAL ACTIVO --}}
                 <div class="lg:col-span-1">
-                    <h4 class="text-sm font-bold text-slate-800 mb-3 uppercase tracking-wider flex items-center gap-2">
-                        <i class='bx bx-bowl-hot text-teal-500 text-lg'></i> Meta Diaria
-                    </h4>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                            <i class='bx bx-bowl-hot text-teal-500 text-lg'></i> Meta Diaria
+                        </h4>
+                        
+                        {{-- Botón que dispara el evento hacia el componente hijo --}}
+                        <button type="button" wire:click="$dispatch('abrir-historial-planes', { id: {{ $atleta_id }} })" 
+                            class="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-md shadow-sm hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 flex items-center gap-1.5 transition-all focus:outline-none active:scale-95">
+                            <i class='bx bx-history text-base'></i> Historial
+                        </button>
+                    </div>
                     
                     @if($this->planActivo)
                         @php
@@ -171,15 +203,23 @@
 
                             <div class="relative z-10">
                                 <div class="flex justify-between items-start mb-1">
-                                    @if(\Carbon\Carbon::parse($plan->fecha_inicio)->isFuture())
-                                        <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase" title="Plan programado para el futuro">
-                                            <i class='bx bx-time-five'></i> En Cola: {{ $plan->tipo_dieta }}
-                                        </span>
-                                    @else
-                                        <span class="text-xs font-bold text-teal-600 bg-teal-100 px-2 py-0.5 rounded-md uppercase">
-                                            <i class='bx bx-play-circle'></i> Activo: {{ $plan->tipo_dieta }}
-                                        </span>
-                                    @endif
+                                    <div class="flex items-center gap-2">
+                                        @if(\Carbon\Carbon::parse($plan->fecha_inicio)->isFuture())
+                                            <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase" title="Plan programado para el futuro">
+                                                <i class='bx bx-time-five'></i> En Cola: {{ $plan->tipo_dieta }}
+                                            </span>
+                                        @else
+                                            <span class="text-xs font-bold text-teal-600 bg-teal-100 px-2 py-0.5 rounded-md uppercase">
+                                                <i class='bx bx-play-circle'></i> Activo: {{ $plan->tipo_dieta }}
+                                            </span>
+                                        @endif
+
+                                        {{-- BOTÓN CLONAR PLAN ACTIVO (Seguro dentro del if) --}}
+                                        <a href="{{ route('nucleo-nutricional.create', ['atleta' => $this->atleta_id, 'clone' => $plan->id]) }}" wire:navigate
+                                            class="text-slate-400 hover:text-teal-600 bg-white hover:bg-teal-50 px-1.5 py-0.5 border border-slate-200 hover:border-teal-200 rounded transition-colors focus:outline-none" title="Clonar este plan">
+                                            <i class='bx bx-copy text-sm'></i>
+                                        </a>
+                                    </div>
                                     <span class="text-xs text-gray-500 font-medium">Fin: {{ \Carbon\Carbon::parse($plan->fecha_fin)->format('d/m/Y') }}</span>
                                 </div>
                                 <h5 class="text-3xl font-black text-slate-800 mt-2">{{ number_format($totalKcal, 0, ',', '.') }} <span class="text-lg font-medium text-gray-500">kcal</span></h5>
@@ -241,56 +281,74 @@
                     @if($this->historialMedidas->count() > 0)
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                             <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-gray-200">
-                                    <thead class="bg-slate-50">
-                                        <tr>
-                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Fecha</th>
-                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Peso</th>
-                                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">% Grasa</th>
-                                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="bg-white divide-y divide-gray-100">
-                                        @foreach($this->historialMedidas as $medida)
-                                            <tr class="hover:bg-slate-50 transition-colors">
-                                                <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-slate-900">
+                                {{-- TABLA DE EVOLUCIÓN FÍSICA CON COMPONENTES --}}
+                                <x-tabla>
+                                    <x-slot name="head">
+                                        <x-tabla.heading class="rounded-tl-xl text-left">Fecha</x-tabla.heading>
+                                        <x-tabla.heading class="text-left">Peso</x-tabla.heading>
+                                        <x-tabla.heading class="text-left">% Grasa</x-tabla.heading>
+                                        <x-tabla.heading class="text-center rounded-tr-xl">Acciones</x-tabla.heading>
+                                    </x-slot>
+
+                                    @forelse($this->historialMedidas as $medida)
+                                        <x-tabla.row>
+                                            
+                                            <x-tabla.cell mobileLabel="Fecha">
+                                                <div class="text-sm font-medium text-slate-900">
                                                     {{ \Carbon\Carbon::parse($medida->fecha_evaluacion)->format('d/m/Y') }}
                                                     @if($loop->first)
                                                         <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-teal-100 text-teal-800">
                                                             Última
                                                         </span>
                                                     @endif
-                                                </td>
-                                                <td class="px-6 py-3 whitespace-nowrap text-sm text-slate-700 font-bold">
-                                                    {{ $medida->peso_kg }} kg
-                                                </td>
-                                                <td class="px-6 py-3 whitespace-nowrap">
-                                                    @if($medida->porcentaje_grasa)
-                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $medida->porcentaje_grasa > 15 ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' }}">
-                                                            {{ $medida->porcentaje_grasa }}%
-                                                        </span>
-                                                    @else
-                                                        <span class="text-sm text-gray-400 italic">N/A</span>
-                                                    @endif
-                                                </td>
-                                                <td class="px-6 py-3 whitespace-nowrap text-center text-sm font-medium">
-                                                    <div class="flex items-center justify-center gap-2">
-                                                        <button type="button" wire:click="verEvaluacion({{ $medida->id }})" 
-                                                            class="text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-800 p-1.5 rounded-md transition-colors focus:outline-none" 
-                                                            title="Ver detalles completos">
-                                                            <i class='bx bx-show text-lg'></i>
-                                                        </button>
-                                                        <button type="button" wire:click="confirmarEliminacionEvaluacion({{ $medida->id }})" 
-                                                            class="text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-800 p-1.5 rounded-md transition-colors focus:outline-none" 
-                                                            title="Eliminar este registro">
-                                                            <i class='bx bx-trash text-lg'></i>
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
+                                                </div>
+                                            </x-tabla.cell>
+
+                                            <x-tabla.cell mobileLabel="Peso">
+                                                <span class="text-sm text-slate-700 font-bold">{{ $medida->peso_kg }} kg</span>
+                                            </x-tabla.cell>
+
+                                            <x-tabla.cell mobileLabel="% Grasa">
+                                                @if($medida->porcentaje_grasa)
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $medida->porcentaje_grasa > 15 ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' }}">
+                                                        {{ $medida->porcentaje_grasa }}%
+                                                    </span>
+                                                @else
+                                                    <span class="text-sm text-gray-400 italic">N/A</span>
+                                                @endif
+                                            </x-tabla.cell>
+
+                                            <x-tabla.cell mobileLabel="Acciones" isActions>
+                                                <div class="flex items-center justify-center space-x-3">
+                                                    {{-- BOTÓN VER --}}
+                                                    <button type="button" wire:click="verEvaluacion({{ $medida->id }})" 
+                                                        class="text-slate-500 hover:text-slate-800 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" 
+                                                        title="Ver detalles completos">
+                                                        <i class='bx bx-show text-xl'></i>
+                                                    </button>
+                                                    
+                                                    {{-- BOTÓN ELIMINAR --}}
+                                                    <button type="button" wire:click="confirmarEliminacionEvaluacion({{ $medida->id }})" 
+                                                        class="text-red-500 hover:text-red-700 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" 
+                                                        title="Eliminar este registro">
+                                                        <i class='bx bx-trash text-xl'></i>
+                                                    </button>
+                                                </div>
+                                            </x-tabla.cell>
+                                            
+                                        </x-tabla.row>
+                                    @empty
+                                        <x-tabla.row>
+                                            <td colspan="4" class="p-8 block lg:table-cell text-center text-gray-500 border-none">
+                                                <div class="flex flex-col items-center justify-center w-full">
+                                                    <i class='bx bx-line-chart text-5xl mb-3 text-teal-200'></i>
+                                                    <p class="text-lg font-medium text-gray-700">Sin historial físico</p>
+                                                    <p class="text-sm mt-1">El atleta aún no tiene evaluaciones registradas.</p>
+                                                </div>
+                                            </td>
+                                        </x-tabla.row>
+                                    @endforelse
+                                </x-tabla>
                             </div>
                         </div>
                     @else
@@ -300,6 +358,80 @@
                             <p class="text-xs text-gray-400 mt-1 max-w-sm">Presiona "Nueva Evaluación Física" en la parte superior para registrar el peso y los pliegues de este atleta.</p>
                         </div>
                     @endif
+                </div>
+
+                <div class="lg:col-span-3">
+                    {{-- SECCIÓN INFERIOR: MONITOREO DE ADHERENCIA NUTRICIONAL (Datos Reales) --}}
+                    <div class="mt-6 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden relative">
+
+                        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                    <i class='bx bx-radar text-teal-600 text-xl'></i> Monitoreo de Adherencia (Últimos 7 días)
+                                </h4>
+                                <p class="text-xs text-gray-500 mt-0.5">Control de calorías registradas vs. la meta del plan activo.</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 bg-slate-50/50">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
+                                @foreach($this->cumplimientoSemanal as $dia)
+                                    @php
+                                        // Asignación de colores basada en el rendimiento real de la BD
+                                        $colorAnillo = match($dia['estado']) {
+                                            'excelente' => 'text-green-500',
+                                            'bueno' => 'text-teal-500',
+                                            'alerta' => 'text-amber-500',
+                                            'critico' => 'text-red-500',
+                                            'sin_plan' => 'text-gray-300',
+                                            default => 'text-blue-400'
+                                        };
+                                        $colorFondo = match($dia['estado']) {
+                                            'excelente' => 'bg-green-50 text-green-700 border-green-200',
+                                            'bueno' => 'bg-teal-50 text-teal-700 border-teal-200',
+                                            'alerta' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'critico' => 'bg-red-50 text-red-700 border-red-200',
+                                            'sin_plan' => 'bg-gray-100 text-gray-500 border-gray-200',
+                                            default => 'bg-blue-50 text-blue-700 border-blue-200'
+                                        };
+                                        // Evitamos que la gráfica se desborde si el atleta comió más del 100%
+                                        $dashArray = $dia['porcentaje_visual'] . ", 100";
+                                    @endphp
+
+                                    <div class="flex flex-col items-center bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                                        <span class="text-sm font-bold text-slate-700 mb-1">{{ $dia['dia'] }}</span>
+                                        <span class="text-[10px] text-gray-400 mb-3">{{ $dia['fecha'] }}</span>
+                                        
+                                        {{-- Gráfico Circular SVG --}}
+                                        <div class="relative w-16 h-16 flex items-center justify-center mb-3">
+                                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                                <path class="text-gray-100" stroke-width="3" stroke="currentColor" fill="none"
+                                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                                <path class="{{ $colorAnillo }} transition-all duration-1000 ease-out" stroke-dasharray="{{ $dashArray }}" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none"
+                                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                            </svg>
+                                            <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                                <span class="text-sm font-black text-slate-800 {{ $dia['porcentaje'] > 100 ? 'text-red-600' : '' }}">
+                                                    {{ $dia['porcentaje'] }}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {{-- Etiqueta de Estado --}}
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border {{ $colorFondo }} uppercase tracking-wider text-center">
+                                            @if($dia['estado'] == 'en_progreso')
+                                                En curso
+                                            @elseif($dia['estado'] == 'sin_plan')
+                                                Sin Meta
+                                            @else
+                                                {{ $dia['estado'] }}
+                                            @endif
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- SECCIÓN: PLANES EN COLA (PERIODIZACIÓN) --}}
@@ -403,26 +535,71 @@
                     </div>
 
                     <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
-                        <div class="space-y-6">
+                        <div class="space-y-8">
+                            
+                            {{-- Introducción --}}
                             <section>
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
-                                    <i class='bx bx-cog text-teal-500'></i> Funcionalidad General
-                                </h4>
-                                <p class="text-sm text-gray-600 leading-relaxed">
-                                    Este módulo te permite estructurar matemáticamente los planes nutricionales y registrar las evaluaciones antropométricas de los atletas.
+                                <p class="text-sm text-gray-600 leading-relaxed bg-teal-50/50 p-4 rounded-lg border border-teal-100">
+                                    Este módulo te permite estructurar matemáticamente los planes nutricionales de <strong>IMDEBRUZ</strong>, registrar evaluaciones antropométricas y monitorear la adherencia real del atleta a su dieta.
                                 </p>
                             </section>
 
-                            <section class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                <h4 class="font-bold text-slate-800 mb-3">Flujo de Búsqueda Rápida</h4>
-                                <div class="grid gap-3">
-                                    <div class="flex gap-3">
-                                        <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-teal-100 text-teal-800 uppercase">Tip 1</span></div>
-                                        <p class="text-xs text-gray-600"><strong>Búsqueda Global:</strong> Usa la barra de "Búsqueda Rápida" para filtrar simultáneamente la lista de entrenadores y atletas por nombre o cédula.</p>
+                            {{-- Flujo de Trabajo --}}
+                            <section>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-4 border-b border-gray-100 pb-2">
+                                    <i class='bx bx-git-branch text-teal-500'></i> Flujo de Trabajo Recomendado
+                                </h4>
+                                <div class="grid gap-4 relative">
+                                    {{-- Línea conectora visual (Oculta en móviles muy pequeños) --}}
+                                    <div class="hidden sm:block absolute left-4 top-4 bottom-4 w-0.5 bg-gray-100"></div>
+                                    
+                                    <div class="relative flex gap-4">
+                                        <div class="shrink-0 w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold border-4 border-white z-10 shadow-sm">1</div>
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">Evaluación Física</h5>
+                                            <p class="text-xs text-gray-600 mt-1">Registra el peso y los pliegues cutáneos. Si ingresas los 4 pliegues, el sistema calculará el <strong>% de Grasa Corporal</strong> automáticamente usando la fórmula de Yuhasz.</p>
+                                        </div>
                                     </div>
-                                    <div class="flex gap-3">
-                                        <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-teal-100 text-teal-800 uppercase">Tip 2</span></div>
-                                        <p class="text-xs text-gray-600"><strong>Asignación Automática:</strong> Si eliges directamente a un atleta en el segundo selector, el sistema buscará y seleccionará automáticamente a su entrenador responsable (si aplica).</p>
+                                    
+                                    <div class="relative flex gap-4">
+                                        <div class="shrink-0 w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold border-4 border-white z-10 shadow-sm">2</div>
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">Plan Nutricional</h5>
+                                            <p class="text-xs text-gray-600 mt-1">Crea una nueva dieta estableciendo las calorías y el rango de fechas. El sistema calculará la distribución óptima de <strong>macronutrientes (Pro: 25%, Carbs: 50%, Gra: 25%)</strong>.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="relative flex gap-4">
+                                        <div class="shrink-0 w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold border-4 border-white z-10 shadow-sm">3</div>
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">Monitoreo de Adherencia</h5>
+                                            <p class="text-xs text-gray-600 mt-1">Revisa el gráfico de los últimos 7 días en la parte inferior del Dashboard. Aquí verás si el atleta está cumpliendo o fallando su dieta desde su aplicación móvil.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {{-- Herramientas Avanzadas --}}
+                            <section class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class='bx bx-wrench text-slate-500'></i> Herramientas Avanzadas
+                                </h4>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-teal-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bx-list-ol text-teal-500'></i> Periodización (Cola)</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Puedes programar planes futuros. El sistema los guardará en cola y los activará automáticamente en la fecha correspondiente.</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-teal-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bx-copy text-teal-500'></i> Clonar Planes</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Evita empezar de cero. Usa el icono de clonar en el Plan Activo o en el Historial para copiar una dieta exitosa.</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-red-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bxs-file-pdf text-red-500'></i> Reportes PDF</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Haz clic en "Reporte" en la esquina superior derecha para generar un documento institucional listo para imprimir.</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-blue-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bx-book-bookmark text-blue-500'></i> Diccionario</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Gestiona los alimentos locales y sus macros en la vista separada "Diccionario de Alimentos".</p>
                                     </div>
                                 </div>
                             </section>
@@ -595,7 +772,7 @@
     </div>
 
     {{-- MODAL: VER DETALLES DE LA EVALUACIÓN (Alpine.js) --}}
-    <div x-data="{ show: @entangle('modalMostrarEvaluacion') }" x-show="show" x-cloak
+    <div x-data="{ show: @entangle('modalMostrarEvaluacion') }" @keydown.escape.window="show = false" x-show="show" x-cloak
         class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;"
         aria-labelledby="modal-title-detalles" role="dialog" aria-modal="true">
 
@@ -619,9 +796,14 @@
                         <p class="text-xs text-gray-500 mt-1">Realizado el {{ \Carbon\Carbon::parse($evaluacion_seleccionada->fecha_evaluacion)->format('d \d\e F, Y') }}</p>
                     @endif
                 </div>
-                <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
-                    <i class='bx bx-x text-3xl'></i>
-                </button>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                        ESC
+                    </span>
+                    <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                        <i class='bx bx-x text-3xl'></i>
+                    </button>
+                </div>
             </div>
             
             @if($evaluacion_seleccionada)
@@ -737,5 +919,6 @@
         </div>
     </div>
 
+    <livewire:nucleo-nutricional.historial-planes />
     <livewire:nucleo-nutricional.fundamentos/>
 </div>

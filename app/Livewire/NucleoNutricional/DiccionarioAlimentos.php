@@ -3,12 +3,15 @@
 namespace App\Livewire\NucleoNutricional;
 
 use Livewire\Component;
+use Livewire\WithPagination;
 use App\Models\GrupoAlimento;
 use App\Models\Alimento;
 use Livewire\Attributes\Computed;
 
 class DiccionarioAlimentos extends Component
 {
+    use WithPagination;
+
     public $search = '';
 
     // --- PROPIEDADES MODAL: GRUPO ---
@@ -30,6 +33,11 @@ class DiccionarioAlimentos extends Component
     public $alimento_proteinas_reales;
     public $alimento_carbohidratos_reales;
     public $alimento_grasas_reales;
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
 
     /**
      * Lista de grupos para el <select> del modal de alimentos
@@ -56,14 +64,13 @@ class DiccionarioAlimentos extends Component
             }])
             ->when($this->search, function ($query) {
                 $searchTerm = '%' . $this->search . '%';
-                // Si buscamos, mostramos grupos cuyo nombre coincida O que tengan alimentos que coincidan
                 $query->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
                       ->orWhereHas('alimentos', function ($q) use ($searchTerm) {
                           $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm]);
                       });
             })
             ->orderBy('nombre')
-            ->get();
+            ->paginate(10)->onEachSide(-2);
     }
 
     // --- MÉTODOS PARA GRUPOS ---

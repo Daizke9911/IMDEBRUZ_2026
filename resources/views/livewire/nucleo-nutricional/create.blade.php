@@ -35,46 +35,82 @@
                     @enderror
                 </div>
 
-                {{-- ── Entrenador Responsable ── --}}
+                {{-- ── Entrenador Responsable (Selector Híbrido) ── --}}
                 <div class="col-span-1 md:col-span-2">
                     <label for="entrenador_id" class="block text-sm font-bold text-slate-700 mb-2">
                         Entrenador Responsable <span class="text-red-500">*</span>
                     </label>
-                    <select wire:model="entrenador_id" id="entrenador_id"
-                        class="block w-full rounded-lg border-gray-300 py-2.5 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 cursor-pointer shadow-sm">
-                        <option value="">-- Seleccione el entrenador a cargo --</option>
-                        @foreach($this->entrenadores as $e)
-                            <option value="{{ $e->id }}">
-                                {{ $e->persona->nombre }} {{ $e->persona->apellido }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div class="flex gap-3 items-end">
+                        
+                        <div class="flex-1 border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
+                            {{-- Buscador Interno --}}
+                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                                <i class='bx bx-search text-gray-400 text-lg'></i>
+                                <input wire:model.live.debounce.300ms="searchEntrenador" type="text" 
+                                    class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2 placeholder:text-gray-400" 
+                                    placeholder="Filtrar entrenador..." />
+                            </div>
+                            
+                            {{-- Select Nativo --}}
+                            <select wire:model="entrenador_id" id="entrenador_id" 
+                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <option value="">-- Seleccione el entrenador a cargo --</option>
+                                @foreach($this->entrenadores as $e)
+                                    <option value="{{ $e->id }}" wire:key="create-ent-{{ $e->id }}">
+                                        {{ $e->persona->nombre }} {{ $e->persona->apellido }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Botón Nuevo Entrenador (Llama a componente externo) --}}
+                        <button type="button" wire:click="$dispatch('abrir-modal-entrenador')"
+                            title="Registrar un nuevo entrenador"
+                            class="px-4 py-2 mb-0.5 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold focus:outline-none shrink-0 h-[44px]">
+                            <i class='bx bx-user-plus text-xl'></i>
+                            <span class="hidden sm:inline">Nuevo</span>
+                        </button>
+                    </div>
                     @error('entrenador_id')
                         <p class="text-red-500 text-xs mt-1.5 font-medium"><i class='bx bx-error-circle'></i> {{ $message }}</p>
                     @enderror
                 </div>
 
-                {{-- ── Atleta + Botón de Registro Rápido ── --}}
+                {{-- ── Atleta Asignado (Selector Híbrido) ── --}}
                 <div class="col-span-1 md:col-span-2">
                     <label for="atleta_id" class="block text-sm font-bold text-slate-700 mb-2">
                         Atleta Asignado <span class="text-red-500">*</span>
                     </label>
-                    <div class="flex gap-2">
-                        <select wire:model="atleta_id" id="atleta_id"
-                            class="flex-1 rounded-lg border-gray-300 py-2.5 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 cursor-pointer shadow-sm">
-                            <option value="">-- Seleccione un atleta --</option>
-                            @foreach($this->atletas as $a)
-                                <option value="{{ $a->id }}">
-                                    {{ $a->persona->nombre }} {{ $a->persona->apellido }}
-                                    @if($a->persona->cedula) (V-{{ $a->persona->cedula }}) @endif
-                                </option>
-                            @endforeach
-                        </select>
-                        <button type="button" wire:click="abrirModalNuevoAtleta"
+                    <div class="flex gap-3 items-end">
+                        
+                        <div class="flex-1 border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
+                            {{-- Buscador Interno --}}
+                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
+                                <i class='bx bx-search text-gray-400 text-lg'></i>
+                                <input wire:model.live.debounce.300ms="searchAtleta" type="text" 
+                                    class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2 placeholder:text-gray-400" 
+                                    placeholder="Filtrar atleta..." />
+                            </div>
+                            
+                            {{-- Select Nativo --}}
+                            <select wire:model="atleta_id" id="atleta_id" 
+                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <option value="">-- Seleccione un atleta --</option>
+                                @foreach($this->atletas as $a)
+                                    <option value="{{ $a->id }}" wire:key="create-atl-{{ $a->id }}">
+                                        {{ $a->persona->nombre }} {{ $a->persona->apellido }}
+                                        @if($a->persona->cedula) (V-{{ $a->persona->cedula }}) @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Botón Nuevo Atleta (Usa la función local existente) --}}
+                        <button type="button" wire:click="$dispatch('abrir-modal-atleta')"
                             title="Registrar un nuevo atleta rápidamente"
-                            class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center gap-2 text-sm font-bold focus:outline-none">
+                            class="px-4 py-2 mb-0.5 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold focus:outline-none shrink-0 h-[44px]">
                             <i class='bx bx-user-plus text-xl'></i>
-                            <span class="hidden sm:inline">Nuevo Atleta</span>
+                            <span class="hidden sm:inline">Nuevo</span>
                         </button>
                     </div>
                     @error('atleta_id')
@@ -262,4 +298,6 @@
         </div>
     </div>
 
+    <livewire:components.modals.create-entrenadores />
+    <livewire:components.modals.create-atletas />
 </div>
