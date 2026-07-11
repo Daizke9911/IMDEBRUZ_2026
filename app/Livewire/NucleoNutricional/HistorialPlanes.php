@@ -5,7 +5,7 @@ namespace App\Livewire\NucleoNutricional;
 use Livewire\Component;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
-use App\Models\PlanNutricional;
+use App\Services\NucleoNutricional\NucleoNutricionalService;
 
 class HistorialPlanes extends Component
 {
@@ -24,12 +24,7 @@ class HistorialPlanes extends Component
     {
         if (!$this->atleta_id) return collect();
 
-        $hoy = date('Y-m-d');
-
-        return PlanNutricional::where('atleta_id', $this->atleta_id)
-            ->where('fecha_fin', '<', $hoy)
-            ->orderBy('fecha_fin', 'desc')
-            ->get();
+        return app(NucleoNutricionalService::class)->getPlanesPasados($this->atleta_id);
     }
 
     public function render()

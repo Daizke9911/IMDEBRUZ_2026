@@ -4,9 +4,8 @@ namespace App\Livewire\NucleoNutricional;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\GrupoAlimento;
-use App\Models\Alimento;
 use Livewire\Attributes\Computed;
+use App\Services\NucleoNutricional\DiccionarioAlimentosService;
 
 class DiccionarioAlimentos extends Component
 {
@@ -16,6 +15,7 @@ class DiccionarioAlimentos extends Component
 
     // --- PROPIEDADES MODAL: GRUPO ---
     public $modalGrupo = false;
+    public $edit_grupo_id = null;
     public $grupo_nombre;
     public $grupo_kcal_promedio;
     public $grupo_proteinas_promedio;
@@ -24,100 +24,142 @@ class DiccionarioAlimentos extends Component
 
     // --- PROPIEDADES MODAL: ALIMENTO ---
     public $modalAlimento = false;
+    public $edit_alimento_id = null;
     public $alimento_grupo_id = '';
     public $alimento_nombre;
     public $alimento_porcion_sugerida;
-    public $alimento_unidad_medida = 'g'; // Valor por defecto
+    public $alimento_unidad_medida = 'g';
     public $alimento_descripcion_casa;
     public $alimento_kcal_reales;
     public $alimento_proteinas_reales;
     public $alimento_carbohidratos_reales;
     public $alimento_grasas_reales;
 
+    // --- PROPIEDADES ELIMINACIÓN ---
+    public $modalEliminarGrupo = false;
+    public $delete_grupo_id = null;
+    public $modalEliminarAlimento = false;
+    public $delete_alimento_id = null;
+
     public function updatingSearch()
     {
         $this->resetPage();
     }
 
-    /**
-     * Lista de grupos para el <select> del modal de alimentos
-     */
     #[Computed]
     public function gruposSelect()
     {
-        return GrupoAlimento::orderBy('nombre')->get();
+        return app(DiccionarioAlimentosService::class)->getGruposList();
     }
 
-    /**
-     * El motor del catálogo: Trae los grupos con sus alimentos, 
-     * filtrando inteligentemente por la búsqueda.
-     */
     #[Computed]
     public function catalogo()
     {
-        return GrupoAlimento::with(['alimentos' => function ($query) {
-                if ($this->search) {
-                    $searchTerm = '%' . $this->search . '%';
-                    $query->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm]);
-                }
-                $query->orderBy('nombre');
-            }])
-            ->when($this->search, function ($query) {
-                $searchTerm = '%' . $this->search . '%';
-                $query->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
-                      ->orWhereHas('alimentos', function ($q) use ($searchTerm) {
-                          $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm]);
-                      });
-            })
-            ->orderBy('nombre')
-            ->paginate(10)->onEachSide(-2);
+        return app(DiccionarioAlimentosService::class)->getCatalogo($this->search);
     }
 
-    // --- MÉTODOS PARA GRUPOS ---
+    // ==========================================
+    // MÉTODOS PARA GRUPOS
+    // ==========================================
 
     public function abrirModalGrupo()
     {
         $this->reset([
-            'grupo_nombre', 'grupo_kcal_promedio', 'grupo_proteinas_promedio', 
-            'grupo_carbohidratos_promedio', 'grupo_grasas_promedio'
+            'edit_grupo_id', 'grupo_nombre', 'grupo_kcal_promedio', 
+            'grupo_proteinas_promedio', 'grupo_carbohidratos_promedio', 'grupo_grasas_promedio'
         ]);
         $this->resetValidation();
         $this->modalGrupo = true;
     }
 
+    public function editarGrupo($id)
+    {
+        $this->resetValidation();
+        $grupo = app(DiccionarioAlimentosService::class)->getGrupoById($id);
+        
+        if ($grupo) {
+            $this->edit_grupo_id = $grupo->id;
+            $this->grupo_nombre = $grupo->nombre;
+            $this->grupo_kcal_promedio = $grupo->kcal_promedio;
+            $this->grupo_proteinas_promedio = $grupo->proteinas_promedio;
+            $this->grupo_carbohidratos_promedio = $grupo->carbohidratos_p;
+            $this->grupo_grasas_promedio = $grupo->grasas_promedio;
+            
+            $this->modalGrupo = true;
+        }
+    }
+
     public function guardarGrupo()
     {
         $this->validate([
-            'grupo_nombre' => 'required|string|max:255|unique:grupos_alimentos,nombre',
+            'grupo_nombre' => 'required|string|max:255|unique:grupos_alimentos,nombre,' . $this->edit_grupo_id,
             'grupo_kcal_promedio' => 'nullable|numeric|min:0',
             'grupo_proteinas_promedio' => 'nullable|numeric|min:0',
             'grupo_carbohidratos_promedio' => 'nullable|numeric|min:0',
             'grupo_grasas_promedio' => 'nullable|numeric|min:0',
         ]);
 
-        GrupoAlimento::create([
+        app(DiccionarioAlimentosService::class)->guardarGrupo([
             'nombre' => $this->grupo_nombre,
             'kcal_promedio' => $this->grupo_kcal_promedio,
             'proteinas_promedio' => $this->grupo_proteinas_promedio,
             'carbohidratos_p' => $this->grupo_carbohidratos_promedio,
             'grasas_promedio' => $this->grupo_grasas_promedio,
-        ]);
+        ], $this->edit_grupo_id);
 
         $this->modalGrupo = false;
     }
 
-    // --- MÉTODOS PARA ALIMENTOS ---
+    public function confirmarEliminacionGrupo($id)
+    {
+        $this->delete_grupo_id = $id;
+        $this->modalEliminarGrupo = true;
+    }
+
+    public function eliminarGrupo()
+    {
+        if ($this->delete_grupo_id) {
+            app(DiccionarioAlimentosService::class)->eliminarGrupo($this->delete_grupo_id);
+        }
+        $this->modalEliminarGrupo = false;
+        $this->delete_grupo_id = null;
+    }
+
+    // ==========================================
+    // MÉTODOS PARA ALIMENTOS
+    // ==========================================
 
     public function abrirModalAlimento()
     {
         $this->reset([
-            'alimento_grupo_id', 'alimento_nombre', 'alimento_porcion_sugerida',
+            'edit_alimento_id', 'alimento_grupo_id', 'alimento_nombre', 'alimento_porcion_sugerida',
             'alimento_descripcion_casa', 'alimento_kcal_reales', 'alimento_proteinas_reales',
             'alimento_carbohidratos_reales', 'alimento_grasas_reales'
         ]);
-        $this->alimento_unidad_medida = 'g'; // Restaurar por defecto
+        $this->alimento_unidad_medida = 'g';
         $this->resetValidation();
         $this->modalAlimento = true;
+    }
+
+    public function editarAlimento($id)
+    {
+        $this->resetValidation();
+        $alimento = app(DiccionarioAlimentosService::class)->getAlimentoById($id);
+
+        if ($alimento) {
+            $this->edit_alimento_id = $alimento->id;
+            $this->alimento_grupo_id = $alimento->grupo_id;
+            $this->alimento_nombre = $alimento->nombre;
+            $this->alimento_porcion_sugerida = $alimento->porcion_sugerida;
+            $this->alimento_unidad_medida = $alimento->unidad_medida;
+            $this->alimento_descripcion_casa = $alimento->descripcion_casa;
+            $this->alimento_kcal_reales = $alimento->kcal_reales;
+            $this->alimento_proteinas_reales = $alimento->proteinas_reales;
+            $this->alimento_carbohidratos_reales = $alimento->carbohidratos_r;
+            $this->alimento_grasas_reales = $alimento->grasas_reales;
+            
+            $this->modalAlimento = true;
+        }
     }
 
     public function guardarAlimento()
@@ -134,7 +176,7 @@ class DiccionarioAlimentos extends Component
             'alimento_grasas_reales' => 'required|numeric|min:0',
         ]);
 
-        Alimento::create([
+        app(DiccionarioAlimentosService::class)->guardarAlimento([
             'grupo_id' => $this->alimento_grupo_id,
             'nombre' => $this->alimento_nombre,
             'porcion_sugerida' => $this->alimento_porcion_sugerida,
@@ -144,9 +186,24 @@ class DiccionarioAlimentos extends Component
             'proteinas_reales' => $this->alimento_proteinas_reales,
             'carbohidratos_r' => $this->alimento_carbohidratos_reales,
             'grasas_reales' => $this->alimento_grasas_reales,
-        ]);
+        ], $this->edit_alimento_id);
 
         $this->modalAlimento = false;
+    }
+
+    public function confirmarEliminacionAlimento($id)
+    {
+        $this->delete_alimento_id = $id;
+        $this->modalEliminarAlimento = true;
+    }
+
+    public function eliminarAlimento()
+    {
+        if ($this->delete_alimento_id) {
+            app(DiccionarioAlimentosService::class)->eliminarAlimento($this->delete_alimento_id);
+        }
+        $this->modalEliminarAlimento = false;
+        $this->delete_alimento_id = null;
     }
 
     public function render()

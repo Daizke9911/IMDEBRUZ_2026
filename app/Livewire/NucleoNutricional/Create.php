@@ -3,13 +3,9 @@
 namespace App\Livewire\NucleoNutricional;
 
 use Livewire\Component;
-use App\Models\Entrenador;
-use App\Models\Atleta;
-use App\Models\Persona;
-use App\Models\PlanNutricional;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
+use App\Services\NucleoNutricional\NucleoNutricionalService;
 
 class Create extends Component
 {
@@ -33,18 +29,17 @@ class Create extends Component
     public $searchEntrenador = '';
     public $searchAtleta = '';
 
-    public function mount($atleta = null)
+    public function mount()
     {
         $this->fecha_inicio = date('Y-m-d');
 
         if ($this->clone) {
-            $planOriginal = PlanNutricional::find($this->clone);
+            $planOriginal = app(NucleoNutricionalService::class)->getPlanById($this->clone);
             
             if ($planOriginal) {
                 $this->titulo_plan = $planOriginal->titulo_plan . ' (Copia)';
                 $this->tipo_dieta = $planOriginal->tipo_dieta;
                 $this->calorias_diarias = $planOriginal->calorias_objetivo; 
-                
             }
         }
     }
@@ -52,33 +47,14 @@ class Create extends Component
     #[Computed]
     public function atletas()
     {
-        return Atleta::with('persona')
-            ->when($this->searchAtleta, function ($query) {
-                $searchTerm = '%' . $this->searchAtleta . '%';
-                $query->whereHas('persona', function ($q) use ($searchTerm) {
-                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
-                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
-                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
-                });
-            })
-            ->get();
+        return app(NucleoNutricionalService::class)->getAtletas($this->searchAtleta);
     }
 
     #[Computed]
     public function entrenadores()
     {
-        return Entrenador::with('persona')
-            ->when($this->searchEntrenador, function ($query) {
-                $searchTerm = '%' . $this->searchEntrenador . '%';
-                $query->whereHas('persona', function ($q) use ($searchTerm) {
-                    $q->whereRaw("unaccent(nombre) ILIKE unaccent(?)", [$searchTerm])
-                      ->orWhereRaw("unaccent(apellido) ILIKE unaccent(?)", [$searchTerm])
-                      ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$searchTerm]);
-                });
-            })
-            ->get();
+        return app(NucleoNutricionalService::class)->getEntrenadores($this->searchEntrenador);
     }
-
 
     public function abrirModalNuevoAtleta()
     {
@@ -95,26 +71,19 @@ class Create extends Component
             'nuevo_atleta_cedula' => 'required|numeric|digits_between:6,10|unique:personas,cedula',
         ]);
 
-        DB::transaction(function () {
-            $persona = Persona::create([
-                'nombre' => $this->nuevo_atleta_nombre,
-                'apellido' => $this->nuevo_atleta_apellido,
-                'cedula' => $this->nuevo_atleta_cedula,
-            ]);
+        $atleta = app(NucleoNutricionalService::class)->crearAtletaRapido([
+            'nombre' => $this->nuevo_atleta_nombre,
+            'apellido' => $this->nuevo_atleta_apellido,
+            'cedula' => $this->nuevo_atleta_cedula,
+        ]);
 
-            $atleta = Atleta::create([
-                'persona_id' => $persona->id,
-            ]);
-
-            $this->atleta_id = $atleta->id;
-        });
-
+        $this->atleta_id = $atleta->id;
         $this->modalNuevoAtleta = false;
     }
 
     public function guardar()
     {
-        $this->validate([
+        $validatedData = $this->validate([
             'titulo_plan' => 'required|string|max:255',
             'atleta_id' => 'required|exists:atletas,id',
             'entrenador_id' => 'required|exists:entrenadors,id',
@@ -125,40 +94,15 @@ class Create extends Component
             'observaciones' => 'nullable|string',
         ]);
 
-        $existeChoque = PlanNutricional::where('atleta_id', $this->atleta_id)
-            ->where('fecha_inicio', '<=', $this->fecha_fin)
-            ->where('fecha_fin', '>=', $this->fecha_inicio)
-            ->exists();
-
-        if ($existeChoque) {
-            $this->addError('fecha_inicio', 'Ya existe un plan programado para este atleta que choca con este rango de fechas.');
+        try {
+            app(NucleoNutricionalService::class)->crearPlanNutricional($validatedData);
+            
+            $this->redirectRoute('nucleo-nutricional.index', navigate: true);
+            
+        } catch (\Exception $e) {
+            $this->addError('fecha_inicio', $e->getMessage());
             $this->addError('fecha_fin', 'Intente colocar fechas que no se superpongan con la cola actual.');
-            return;
         }
-
-        // Cálculo matemático de macronutrientes 
-        // 1g Proteína = 4 kcal | 1g Grasa = 9 kcal | 1g Carbohidrato = 4 kcal
-        $kcal_proteinas = $this->calorias_diarias * 0.25;
-        $kcal_grasas = $this->calorias_diarias * 0.25;
-        $kcal_carbohidratos = $this->calorias_diarias * 0.50;
-
-        PlanNutricional::create([
-            'titulo_plan' => $this->titulo_plan,
-            'atleta_id' => $this->atleta_id,
-            'entrenador_id' => $this->entrenador_id,
-            'tipo_dieta' => $this->tipo_dieta,
-            'calorias_objetivo' => $this->calorias_diarias,
-            'proteinas_g' => round($kcal_proteinas / 4),
-            'grasas_g' => round($kcal_grasas / 9),
-            'carbohidratos_g' => round($kcal_carbohidratos / 4),
-            'fecha_inicio' => $this->fecha_inicio,
-            'fecha_fin' => $this->fecha_fin,
-            'observaciones' => $this->observaciones,
-            'activo' => true,
-        ]);
-
-        // Redirigimos usando navegación tipo SPA de Livewire
-        $this->redirectRoute('nucleo-nutricional.index', navigate: true);
     }
 
     public function render()

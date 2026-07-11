@@ -2,3 +2,8 @@
 !private/
 !public/
 !.gitignore
+!galeria_login/
+galeria_login/*
+!galeria_login/foto-login-1.jpg
+!galeria_login/foto-login-2.jpg
+!galeria_login/foto-login-3.jpg

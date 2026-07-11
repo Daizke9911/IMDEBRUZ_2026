@@ -46,19 +46,21 @@
         </div>
     </div>
 
-    <x-tabs.index>
-        <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
-            Núcleo Nutricional
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
+                Núcleo Nutricional
+            </x-tabs.link>
 
-        <x-tabs.link route="nucleo-nutricional.diccionario" icon="bx bx-book-bookmark">
-            Diccionario de Alimentos
-        </x-tabs.link>
+            <x-tabs.link route="nucleo-nutricional.diccionario" icon="bx bx-book-bookmark">
+                Diccionario de Alimentos
+            </x-tabs.link>
 
-        <x-tabs.link route="nucleo-nutricional.estadisticas" icon="bx bx-pie-chart">
-            Estadísticas
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="nucleo-nutricional.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     {{-- PANEL DE FILTROS Y BÚSQUEDA --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">

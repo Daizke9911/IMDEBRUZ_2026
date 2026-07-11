@@ -16,15 +16,17 @@
         </div>
     </div>
 
-    <x-tabs.index>
-        <x-tabs.link route="personas.atletas.index" icon="bx bx-group">
-            Atletas
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="personas.atletas.index" icon="bx bx-group">
+                Atletas
+            </x-tabs.link>
 
-        <x-tabs.link route="personas.atletas.estadisticas" icon="bx bx-pie-chart">
-            Estadísticas
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="personas.atletas.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     <livewire:estadisticas.estadisticas-administracion.atletas />
 

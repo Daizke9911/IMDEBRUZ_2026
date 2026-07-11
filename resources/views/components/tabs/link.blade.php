@@ -1,11 +1,13 @@
 @props(['route', 'icon' => null, 'active' => null])
 
 @php
-    // Si no se pasa un estado explícito, verifica automáticamente si la ruta actual coincide
     $isActive = $active ?? request()->routeIs($route);
+    $wireKey = 'tab-' . str_replace('.', '-', $route);
 @endphp
 
-<a href="{{ route($route) }}" wire:navigate
+<a href="{{ route($route) }}" 
+   wire:navigate
+   wire:key="{{ $wireKey }}"
    @if($isActive)
        class="flex items-center px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300"
        :class="tema === 'default' || tema === '' ? 'bg-white text-blue-600 shadow-sm' : 'bg-white ' + temas[tema].text + ' shadow-sm'"

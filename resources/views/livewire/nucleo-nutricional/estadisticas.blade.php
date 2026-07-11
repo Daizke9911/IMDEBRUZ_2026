@@ -19,6 +19,7 @@
         </div>
     </div>
 
+    <div wire:ignore>
     <x-tabs.index>
         <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
             Núcleo Nutricional
@@ -32,6 +33,7 @@
             Estadísticas
         </x-tabs.link>
     </x-tabs.index>
+</div>
 
     <livewire:estadisticas.estadisticas-gestion-deportiva.nucleo-nutricional />
 

@@ -7,19 +7,21 @@
         </div>
     </div>
 
-    <x-tabs.index>
-        <x-tabs.link route="personas.trabajadores.index" icon="bx bx-group">
-            Trabajadores
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="personas.trabajadores.index" icon="bx bx-group">
+                Trabajadores
+            </x-tabs.link>
 
-        <x-tabs.link route="personas.trabajadores.cargos.index" icon="bx bx-briefcase">
-            Cargos
-        </x-tabs.link>
+            <x-tabs.link route="personas.trabajadores.cargos.index" icon="bx bx-briefcase">
+                Cargos
+            </x-tabs.link>
 
-        <x-tabs.link route="personas.trabajadores.estadisticas" icon="bx bx-pie-chart">
-            Estadísticas
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="personas.trabajadores.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     {{-- LAYOUT DIVIDIDO --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-lg:min-h-screen">

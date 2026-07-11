@@ -39,15 +39,17 @@
     <div class="block lg:flex justify-between">
         
         {{-- PESTAÑAS --}}
-        <x-tabs.index>
-            <x-tabs.link route="actividades.escuelas.index" icon="bx bx-group">
-                Escuelas y Clubes
-            </x-tabs.link>
+        <div wire:ignore>
+            <x-tabs.index>
+                <x-tabs.link route="actividades.escuelas.index" icon="bx bx-group">
+                    Escuelas y Clubes
+                </x-tabs.link>
 
-            <x-tabs.link route="actividades.escuelas.estadisticas" icon="bx bx-pie-chart">
-                Estadísticas
-            </x-tabs.link>
-        </x-tabs.index>
+                <x-tabs.link route="actividades.escuelas.estadisticas" icon="bx bx-pie-chart">
+                    Estadísticas
+                </x-tabs.link>
+            </x-tabs.index>
+        </div>
         
         {{-- BUSCADOR --}}
         <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">

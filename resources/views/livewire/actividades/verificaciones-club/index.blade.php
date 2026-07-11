@@ -47,15 +47,17 @@
         </div>
     </div>
 
-    <x-tabs.index>
-        <x-tabs.link route="actividades.verificaciones.index" icon="bx bx-list-check">
-            Superviciones
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="actividades.verificaciones.index" icon="bx bx-list-check">
+                Superviciones
+            </x-tabs.link>
 
-        <x-tabs.link route="actividades.verificaciones.estadisticas" icon="bx bx-pie-chart">
-            Estadísticas
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="actividades.verificaciones.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     <x-tabla>
         <x-slot name="head">

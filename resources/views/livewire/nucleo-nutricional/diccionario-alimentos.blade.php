@@ -21,7 +21,6 @@
                 <span class="whitespace-nowrap">Nuevo Alimento</span>
             </button>
             
-            {{-- BOTÓN DE AYUDA --}}
             <button @click="showHelp = true" type="button" 
                 class="flex items-center justify-center h-[42px] w-[42px] bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none shrink-0" 
                 title="Guía del Diccionario">
@@ -30,19 +29,21 @@
         </div>
     </div>
 
-    <x-tabs.index>
-        <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
-            Núcleo Nutricional
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="nucleo-nutricional.index" icon="bx bx-leaf">
+                Núcleo Nutricional
+            </x-tabs.link>
 
-        <x-tabs.link route="nucleo-nutricional.diccionario" icon="bx bx-book-bookmark">
-            Diccionario de Alimentos
-        </x-tabs.link>
+            <x-tabs.link route="nucleo-nutricional.diccionario" icon="bx bx-book-bookmark">
+                Diccionario de Alimentos
+            </x-tabs.link>
 
-        <x-tabs.link route="nucleo-nutricional.estadisticas" icon="bx bx-pie-chart">
-            Estadísticas
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="nucleo-nutricional.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     {{-- BARRA DE BÚSQUEDA --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-8">
@@ -62,29 +63,40 @@
         </div>
     </div>
 
-{{-- CATÁLOGO DE ALIMENTOS (Acordeón + Componentes Tabla) --}}
+    {{-- CATÁLOGO DE ALIMENTOS --}}
     <div class="space-y-4">
         @forelse($this->catalogo as $grupo)
             
-            {{-- Carpeta Acordeón. Se abre sola si hay una búsqueda activa --}}
             <div x-data="{ open: {{ $search ? 'true' : 'false' }} }" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200">
                 
-                {{-- Cabecera del Grupo (Botón Clickable) --}}
-                <button @click="open = !open" type="button" class="w-full bg-slate-50 px-6 py-4 flex justify-between items-center hover:bg-slate-100 transition-colors focus:outline-none">
+                {{-- CABECERA DEL GRUPO (Clickable + Botones de Acción) --}}
+                <div @click="open = !open" class="w-full bg-slate-50 px-6 py-4 flex justify-between items-center hover:bg-slate-100 transition-colors cursor-pointer select-none">
                     <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        {{-- El icono cambia de carpeta cerrada a abierta dinámicamente --}}
                         <i class='bx' :class="open ? 'bx-folder-open text-teal-600' : 'bx-folder text-teal-500'"></i> 
                         {{ $grupo->nombre }}
                     </h3>
                     <div class="flex items-center gap-4">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 shadow-sm border border-teal-200">
+                        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 shadow-sm border border-teal-200">
                             {{ $grupo->alimentos->count() }} Alimentos
                         </span>
+                        
+                        {{-- BOTONES DE ACCIÓN PARA EL GRUPO (Ocultos en click para no abrir/cerrar carpeta) --}}
+                        <div class="flex items-center gap-1 border-l border-gray-300 pl-3">
+                            <button type="button" wire:click.stop="editarGrupo({{ $grupo->id }})" 
+                                class="text-blue-500 hover:text-blue-700 hover:bg-blue-50 p-1.5 rounded transition-colors focus:outline-none" title="Editar Grupo">
+                                <i class='bx bx-edit text-xl'></i>
+                            </button>
+                            <button type="button" wire:click.stop="confirmarEliminacionGrupo({{ $grupo->id }})" 
+                                class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded transition-colors focus:outline-none" title="Eliminar Grupo">
+                                <i class='bx bx-trash text-xl'></i>
+                            </button>
+                        </div>
+
                         <i class='bx text-2xl text-gray-400 transition-transform duration-300' :class="open ? 'rotate-180' : ''" class="bx-chevron-down"></i>
                     </div>
-                </button>
+                </div>
 
-                {{-- Contenido Desplegable (La Tabla) --}}
+                {{-- CONTENIDO DESPLEGABLE (La Tabla de Alimentos) --}}
                 <div x-show="open" x-collapse style="display: none;" class="border-t border-gray-200">
                     @if($grupo->alimentos->count() > 0)
                         
@@ -96,6 +108,7 @@
                                 <x-tabla.heading class="text-center text-red-500">Proteínas</x-tabla.heading>
                                 <x-tabla.heading class="text-center text-amber-500">Carbs</x-tabla.heading>
                                 <x-tabla.heading class="text-center text-blue-500">Grasas</x-tabla.heading>
+                                <x-tabla.heading class="text-center">Acciones</x-tabla.heading>
                             </x-slot>
 
                             @foreach($grupo->alimentos as $alimento)
@@ -138,6 +151,19 @@
                                         </span>
                                     </x-tabla.cell>
 
+                                    <x-tabla.cell mobileLabel="Acciones" isActions>
+                                        <div class="flex items-center justify-center space-x-2">
+                                            <button type="button" wire:click="editarAlimento({{ $alimento->id }})" 
+                                                class="text-blue-500 hover:text-blue-700 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" title="Editar Alimento">
+                                                <i class='bx bx-edit text-xl'></i>
+                                            </button>
+                                            <button type="button" wire:click="confirmarEliminacionAlimento({{ $alimento->id }})" 
+                                                class="text-red-500 hover:text-red-700 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" title="Eliminar Alimento">
+                                                <i class='bx bx-trash text-xl'></i>
+                                            </button>
+                                        </div>
+                                    </x-tabla.cell>
+
                                 </x-tabla.row>
                             @endforeach
                         </x-tabla>
@@ -167,18 +193,19 @@
     </div>
 
     {{-- ========================================== --}}
-    {{-- MODAL 1: NUEVO GRUPO ALIMENTICIO           --}}
+    {{-- MODAL 1: NUEVO / EDITAR GRUPO              --}}
     {{-- ========================================== --}}
     <div x-data="{ show: @entangle('modalGrupo') }" x-show="show" x-cloak
         class="fixed inset-0 z-[60] flex items-center justify-center p-4" style="display:none;">
-        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
+        <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
 
         <div x-show="show" x-transition
             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
             
             <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i class='bx bx-layer-plus text-teal-600 text-xl'></i> Nuevo Grupo
+                    <i class='bx bx-layer-plus text-teal-600 text-xl'></i> 
+                    {{ $edit_grupo_id ? 'Editar Grupo' : 'Nuevo Grupo' }}
                 </h3>
                 <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 focus:outline-none"><i class='bx bx-x text-3xl'></i></button>
             </div>
@@ -195,7 +222,9 @@
             <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
                 <button type="button" @click="show = false" class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-slate-700 hover:bg-gray-50 transition-colors">Cancelar</button>
                 <button type="button" wire:click="guardarGrupo" wire:loading.attr="disabled" class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-bold text-white transition-colors">
-                    <span wire:loading.remove wire:target="guardarGrupo">Guardar Grupo</span>
+                    <span wire:loading.remove wire:target="guardarGrupo">
+                        {{ $edit_grupo_id ? 'Guardar Cambios' : 'Crear Grupo' }}
+                    </span>
                     <span wire:loading wire:target="guardarGrupo">Guardando...</span>
                 </button>
             </div>
@@ -204,18 +233,19 @@
 
 
     {{-- ========================================== --}}
-    {{-- MODAL 2: NUEVO ALIMENTO                    --}}
+    {{-- MODAL 2: NUEVO / EDITAR ALIMENTO           --}}
     {{-- ========================================== --}}
     <div x-data="{ show: @entangle('modalAlimento') }" x-show="show" x-cloak
         class="fixed inset-0 z-[70] flex items-center justify-center p-4" style="display:none;">
-        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
+        <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
 
         <div x-show="show" x-transition
             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
             
             <div class="bg-slate-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center shrink-0">
                 <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i class='bx bx-plus-circle text-teal-600 text-xl'></i> Registrar Alimento
+                    <i class='bx bx-plus-circle text-teal-600 text-xl'></i> 
+                    {{ $edit_alimento_id ? 'Editar Alimento' : 'Registrar Alimento' }}
                 </h3>
                 <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 focus:outline-none"><i class='bx bx-x text-3xl'></i></button>
             </div>
@@ -223,7 +253,6 @@
             <div class="p-6 overflow-y-auto space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     
-                    {{-- Grupo --}}
                     <div class="md:col-span-2">
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Grupo Alimenticio <span class="text-red-500">*</span></label>
                         <select wire:model="alimento_grupo_id" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm bg-gray-50">
@@ -235,21 +264,18 @@
                         @error('alimento_grupo_id') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Nombre --}}
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Nombre del Alimento <span class="text-red-500">*</span></label>
                         <input type="text" wire:model="alimento_nombre" placeholder="Ej: Pechuga de Pollo" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
                         @error('alimento_nombre') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Descripción Casera --}}
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Medida Casera (Opcional)</label>
                         <input type="text" wire:model="alimento_descripcion_casa" placeholder="Ej: 1 filete mediano" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
                         @error('alimento_descripcion_casa') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Porción y Unidad --}}
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Porción Sugerida <span class="text-red-500">*</span></label>
                         <input type="number" step="0.1" wire:model="alimento_porcion_sugerida" placeholder="Ej: 100" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
@@ -269,7 +295,6 @@
                     </div>
                 </div>
 
-                {{-- Macros --}}
                 <div class="border-t border-gray-100 pt-4 mt-2">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i class='bx bx-pie-chart-alt-2 text-teal-500'></i> Aporte por Porción</h4>
                     
@@ -302,7 +327,9 @@
             <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
                 <button type="button" @click="show = false" class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-slate-700 hover:bg-gray-50 transition-colors">Cancelar</button>
                 <button type="button" wire:click="guardarAlimento" wire:loading.attr="disabled" class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-bold text-white transition-colors">
-                    <span wire:loading.remove wire:target="guardarAlimento">Registrar Alimento</span>
+                    <span wire:loading.remove wire:target="guardarAlimento">
+                        {{ $edit_alimento_id ? 'Guardar Cambios' : 'Registrar Alimento' }}
+                    </span>
                     <span wire:loading wire:target="guardarAlimento">Guardando...</span>
                 </button>
             </div>
@@ -310,30 +337,88 @@
     </div>
 
     {{-- ========================================== --}}
-    {{-- MODAL: GUÍA DEL DICCIONARIO (Alpine.js)    --}}
+    {{-- MODAL DE ELIMINAR GRUPO --}}
     {{-- ========================================== --}}
-    <div x-show="showHelp" @keydown.escape.window="showHelp = false"
-         class="relative z-[100]" 
-         aria-labelledby="modal-title-ayuda" role="dialog" aria-modal="true" 
-         style="display: none;">
+    <div x-data="{ show: @entangle('modalEliminarGrupo') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;">
         
-        {{-- Backdrop con desenfoque --}}
-        <div x-show="showHelp" 
-             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
-             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
-             @click="showHelp = false"
-             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show"></div>
 
+        <div x-show="show" x-transition
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
+            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i class='bx bx-trash text-2xl text-red-600'></i>
+                    </div>
+                    <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                        <h3 class="text-lg font-bold leading-6 text-gray-900">Eliminar Grupo</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">¿Estás seguro de que deseas eliminar este grupo? <span class="font-bold text-red-600">Dependiendo de tu base de datos, podría ser necesario eliminar sus alimentos primero.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                <button type="button" wire:click="eliminarGrupo" wire:loading.attr="disabled"
+                    class="inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors">
+                    <span wire:loading.remove wire:target="eliminarGrupo">Eliminar</span>
+                    <span wire:loading wire:target="eliminarGrupo">Eliminando...</span>
+                </button>
+                <button type="button" @click="show = false"
+                    class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ========================================== --}}
+    {{-- MODAL DE ELIMINAR ALIMENTO --}}
+    {{-- ========================================== --}}
+    <div x-data="{ show: @entangle('modalEliminarAlimento') }" x-show="show" x-cloak
+        class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;">
+        
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show"></div>
+
+        <div x-show="show" x-transition
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
+            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i class='bx bx-trash text-2xl text-red-600'></i>
+                    </div>
+                    <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                        <h3 class="text-lg font-bold leading-6 text-gray-900">Eliminar Alimento</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">¿Estás seguro de que deseas eliminar este alimento del diccionario? <span class="font-bold text-red-600">Esta acción no se puede deshacer.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                <button type="button" wire:click="eliminarAlimento" wire:loading.attr="disabled"
+                    class="inline-flex w-full justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 sm:ml-3 sm:w-auto transition-colors">
+                    <span wire:loading.remove wire:target="eliminarAlimento">Eliminar</span>
+                    <span wire:loading wire:target="eliminarAlimento">Eliminando...</span>
+                </button>
+                <button type="button" @click="show = false"
+                    class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL: GUÍA DEL DICCIONARIO (Alpine.js) --}}
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false"
+         class="relative z-[100]" aria-labelledby="modal-title-ayuda" role="dialog" aria-modal="true" style="display: none;">
+        
+        <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-                
-                {{-- Contenedor del Modal --}}
-                <div x-show="showHelp" 
-                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" 
-                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100 flex flex-col max-h-[85vh]">
+                <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100 flex flex-col max-h-[85vh]">
                     
-                    {{-- Cabecera Fija --}}
                     <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
                         <div class="flex items-center gap-3">
                             <div class="bg-teal-100 p-2.5 rounded-xl border border-teal-200">
@@ -344,92 +429,56 @@
                                 <p class="text-xs text-gray-500 font-medium">Instrucciones de uso del catálogo nutricional.</p>
                             </div>
                         </div>
-
-                        <button @click="showHelp = false" type="button" class="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 p-2 rounded-lg transition-colors focus:outline-none">
-                            <i class='bx bx-x text-2xl'></i>
-                        </button>
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button type="button" @click="showHelp = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
+                        </div>
                     </div>
 
-                    {{-- Cuerpo del Modal (Scrolleable) --}}
                     <div class="p-6 overflow-y-auto bg-slate-50">
                         <div class="space-y-6">
-                            
-                            {{-- Intro --}}
                             <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl flex gap-3 text-sm text-blue-800 shadow-sm">
                                 <i class='bx bx-info-circle text-xl shrink-0'></i>
-                                <p class="leading-relaxed">
-                                    El <strong>Diccionario de Alimentos</strong> es la base de datos central de IMDEBRUZ. Aquí se registran los ingredientes y comidas locales que los atletas seleccionarán desde su celular para registrar su alimentación diaria.
-                                </p>
+                                <p class="leading-relaxed">El <strong>Diccionario de Alimentos</strong> es la base de datos central de IMDEBRUZ. Aquí se registran los ingredientes y comidas locales que los atletas seleccionarán desde su celular para registrar su alimentación diaria.</p>
                             </div>
 
-                            {{-- Organización Jerárquica --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
-                                    <i class='bx bx-sitemap text-teal-500 text-lg'></i> ¿Cómo se organiza?
-                                </h4>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3"><i class='bx bx-sitemap text-teal-500 text-lg'></i> ¿Cómo se organiza?</h4>
                                 <ul class="space-y-4 text-sm text-gray-600">
                                     <li class="flex items-start gap-2.5">
                                         <i class='bx bxs-folder text-teal-500 mt-0.5 text-lg'></i>
-                                        <div>
-                                            <strong class="text-slate-800 block mb-0.5">Grupos Alimenticios (Carpetas)</strong>
-                                            Son las categorías principales (Ej: <em>Proteínas Magras, Frutas, Lácteos</em>). Debes crear al menos un grupo antes de poder registrar un alimento.
-                                        </div>
+                                        <div><strong class="text-slate-800 block mb-0.5">Grupos Alimenticios (Carpetas)</strong> Son las categorías principales. Debes crear al menos un grupo antes de poder registrar un alimento.</div>
                                     </li>
                                     <li class="flex items-start gap-2.5">
                                         <i class='bx bxs-food-menu text-teal-500 mt-0.5 text-lg'></i>
-                                        <div>
-                                            <strong class="text-slate-800 block mb-0.5">Alimentos (Registros)</strong>
-                                            Son los items individuales (Ej: <em>Pechuga de Pollo, Arepa de Maíz</em>). Se guardan dentro de un grupo y contienen los valores nutricionales reales.
-                                        </div>
+                                        <div><strong class="text-slate-800 block mb-0.5">Alimentos (Registros)</strong> Son los items individuales. Se guardan dentro de un grupo y contienen los valores nutricionales reales.</div>
                                     </li>
                                 </ul>
                             </div>
 
-                            {{-- Medidas y Macros --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
-                                <div class="absolute -right-4 -bottom-4 opacity-[0.03] pointer-events-none">
-                                    <i class='bx bx-pie-chart-alt-2 text-9xl'></i>
-                                </div>
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
-                                    <i class='bx bx-ruler text-amber-500 text-lg'></i> Medidas y Macronutrientes
-                                </h4>
-                                <p class="text-sm text-gray-600 mb-4 leading-relaxed">
-                                    Al registrar un alimento, es vital definir con precisión su <strong>Porción Sugerida</strong> (ej. 100g, 1 Taza) porque las calorías y los macronutrientes que ingreses se calcularán exactamente en base a esa porción.
-                                </p>
+                                <div class="absolute -right-4 -bottom-4 opacity-[0.03] pointer-events-none"><i class='bx bx-pie-chart-alt-2 text-9xl'></i></div>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3"><i class='bx bx-ruler text-amber-500 text-lg'></i> Medidas y Macronutrientes</h4>
+                                <p class="text-sm text-gray-600 mb-4 leading-relaxed">Al registrar un alimento, es vital definir con precisión su <strong>Porción Sugerida</strong> porque las calorías y los macronutrientes que ingreses se calcularán exactamente en base a esa porción.</p>
                                 <div class="grid grid-cols-3 gap-3 text-center">
-                                    <div class="bg-red-50 py-2.5 px-2 rounded-lg border border-red-100">
-                                        <span class="block text-xs font-bold text-red-700 uppercase tracking-wider">Proteínas</span>
-                                    </div>
-                                    <div class="bg-amber-50 py-2.5 px-2 rounded-lg border border-amber-100">
-                                        <span class="block text-xs font-bold text-amber-700 uppercase tracking-wider">Carbohidratos</span>
-                                    </div>
-                                    <div class="bg-blue-50 py-2.5 px-2 rounded-lg border border-blue-100">
-                                        <span class="block text-xs font-bold text-blue-700 uppercase tracking-wider">Grasas</span>
-                                    </div>
+                                    <div class="bg-red-50 py-2.5 px-2 rounded-lg border border-red-100"><span class="block text-xs font-bold text-red-700 uppercase tracking-wider">Proteínas</span></div>
+                                    <div class="bg-amber-50 py-2.5 px-2 rounded-lg border border-amber-100"><span class="block text-xs font-bold text-amber-700 uppercase tracking-wider">Carbohidratos</span></div>
+                                    <div class="bg-blue-50 py-2.5 px-2 rounded-lg border border-blue-100"><span class="block text-xs font-bold text-blue-700 uppercase tracking-wider">Grasas</span></div>
                                 </div>
                             </div>
-
-                            {{-- Búsqueda Inteligente --}}
-                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
-                                    <i class='bx bx-search-alt text-indigo-500 text-lg'></i> Búsqueda Inteligente (Acordeón)
-                                </h4>
-                                <p class="text-sm text-gray-600 leading-relaxed">
-                                    Utiliza la barra de búsqueda superior para encontrar alimentos rápidamente. Las carpetas <strong>se abrirán automáticamente</strong> mostrándote los resultados exactos que coincidan con tu búsqueda.
-                                </p>
-                            </div>
-
                         </div>
                     </div>
                     
-                    {{-- Pie Fijo --}}
                     <div class="bg-white px-6 py-4 flex justify-end border-t border-gray-100 shrink-0">
                         <button @click="showHelp = false" type="button" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg transition-colors shadow-sm focus:outline-none">
                             Entendido
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>

@@ -271,7 +271,7 @@ class Edit extends Component
                 'especificacion_alergia' => $mor->especificacion_alergia,
             ]);
         } else {
-            $this->reset(['estatura', 'peso', 'talla_zapato', 'talla_mono', 'talla_franela', 'talla_short', 'talla_chaqueta', 'alergico_medicamentos', 'especificacion_alergia']);
+            $this->reset(['tipo_sangre', 'lateralidad', 'talla_zapato', 'talla_mono', 'talla_franela', 'talla_short', 'talla_chaqueta', 'alergico_medicamentos', 'especificacion_alergia']);
         }
 
         $this->collections();

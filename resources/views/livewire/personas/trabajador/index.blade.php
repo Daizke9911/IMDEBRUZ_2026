@@ -36,19 +36,21 @@
     </div>
 
     <div class="block lg:flex justify-between">
-        <x-tabs.index>
-            <x-tabs.link route="personas.trabajadores.index" icon="bx bx-group">
-                Trabajadores
-            </x-tabs.link>
+        <div wire:ignore>
+            <x-tabs.index>
+                <x-tabs.link route="personas.trabajadores.index" icon="bx bx-group">
+                    Trabajadores
+                </x-tabs.link>
 
-            <x-tabs.link route="personas.trabajadores.cargos.index" icon="bx bx-briefcase">
-                Cargos
-            </x-tabs.link>
+                <x-tabs.link route="personas.trabajadores.cargos.index" icon="bx bx-briefcase">
+                    Cargos
+                </x-tabs.link>
 
-            <x-tabs.link route="personas.trabajadores.estadisticas" icon="bx bx-pie-chart">
-                Estadísticas
-            </x-tabs.link>
-        </x-tabs.index>
+                <x-tabs.link route="personas.trabajadores.estadisticas" icon="bx bx-pie-chart">
+                    Estadísticas
+                </x-tabs.link>
+            </x-tabs.index>
+        </div>
         
         <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
             <div class="flex items-center space-x-2 w-full">

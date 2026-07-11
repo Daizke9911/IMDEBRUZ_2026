@@ -28,23 +28,25 @@
 
     <!-- NAVEGACIÓN SUPERIOR -->
     <div class="block lg:flex justify-between border-b border-gray-200 pb-4 mb-6">
-        <x-tabs.index>
-            <x-tabs.link route="motivacion.logros.index" icon="bx bx-trophy">
-                Logros
-            </x-tabs.link>
+        <div wire:ignore>
+            <x-tabs.index>
+                <x-tabs.link route="motivacion.logros.index" icon="bx bx-trophy">
+                    Logros
+                </x-tabs.link>
 
-            <x-tabs.link route="motivacion.logros.ranking" icon="bx bx-award">
-                Ranking
-            </x-tabs.link>
+                <x-tabs.link route="motivacion.logros.ranking" icon="bx bx-award">
+                    Ranking
+                </x-tabs.link>
 
-            <x-tabs.link route="motivacion.logros.clasificaciones" icon="bx bx-list-ul">
-                Niveles y Posiciones
-            </x-tabs.link>
+                <x-tabs.link route="motivacion.logros.clasificaciones" icon="bx bx-list-ul">
+                    Niveles y Posiciones
+                </x-tabs.link>
 
-            <x-tabs.link route="motivacion.logros.estadisticas" icon="bx bx-pie-chart">
-                Estadísticas
-            </x-tabs.link>
-        </x-tabs.index>
+                <x-tabs.link route="motivacion.logros.estadisticas" icon="bx bx-pie-chart">
+                    Estadísticas
+                </x-tabs.link>
+            </x-tabs.index>
+        </div>
     </div>
 
     <!-- CONTENEDOR PRINCIPAL DEL LEADERBOARD -->

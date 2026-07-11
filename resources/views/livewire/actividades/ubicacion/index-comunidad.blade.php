@@ -9,15 +9,17 @@
     </div>
 
     {{-- PESTAÑAS DE NAVEGACIÓN --}}
-    <x-tabs.index>
-        <x-tabs.link route="actividades.comunidades.index" icon="bx bx-buildings">
-            Comunidades
-        </x-tabs.link>
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="actividades.comunidades.index" icon="bx bx-buildings">
+                Comunidades
+            </x-tabs.link>
 
-        <x-tabs.link route="actividades.parroquias.index" icon="bx bx-map-alt">
-            Parroquias
-        </x-tabs.link>
-    </x-tabs.index>
+            <x-tabs.link route="actividades.parroquias.index" icon="bx bx-map-alt">
+                Parroquias
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
 
     <div class="flex flex-col lg:flex-row gap-6 max-lg:min-h-screen">
         
