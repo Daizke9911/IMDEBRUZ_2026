@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             DisciplinaSeeder::class,
             RoleSeeder::class,
             ActividadNomenclaturaSeeder::class,
+            DiccionarioAlimentosSeeder::class,
         ]);
 
         //DATOS DE PRUEBA PARA EL DESARROLLO DE LA APLICACION
