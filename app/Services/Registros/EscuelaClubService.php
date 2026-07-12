@@ -2,7 +2,286 @@
 
 namespace App\Services\Registros;
 
+use App\Models\EscuelasClubes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Arr;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Exception;
+use App\Models\AtletaAcademia;
+use App\Models\Disciplina;
+use Illuminate\Pagination\Paginator;
+use Carbon\Carbon;
+
 class EscuelaClubService
 {
-   
+    /**
+     * Construye la consulta base con relaciones, conteos y filtros.
+     */
+    private function buildQuery(array $filters)
+    {
+        $query = EscuelasClubes::with([
+                'tipoOrganizacion',
+                'naturalezaJuridica',
+                'encargado.persona',
+                'instalacion'
+            ])
+            ->withCount('atletas'); 
+
+        if (!empty($filters['search'])) {
+            $termino = strtolower($filters['search']);
+            $query->where(function ($q) use ($termino) {
+                // Compatible con PostgreSQL
+                $q->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(identificador_legal) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereHas('tipoOrganizacion', function ($subq) use ($termino) {
+                      $subq->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                  })
+                  ->orWhereHas('naturalezaJuridica', function ($subq) use ($termino) {
+                      $subq->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%']);
+                  });
+            }); 
+        }
+
+        $sortField = $filters['sort_field'] ?? 'id';
+        $sortDirection = $filters['sort_direction'] ?? 'desc';
+
+        $query->orderBy($sortField, $sortDirection); 
+
+        return $query;
+    }
+
+    public function getPaginated(array $filters, int $perPage = 10): LengthAwarePaginator
+    {
+        return $this->buildQuery($filters)->paginate($perPage); 
+    }
+
+    public function getAllForReport(array $filters): Collection
+    {
+        return $this->buildQuery($filters)->get(); 
+    }
+
+    public function getProfileFull(int $id)
+    {
+        return EscuelasClubes::with([
+            'tipoOrganizacion',
+            'naturalezaJuridica',
+            'instalacion.comunidad.parroquia',
+            'encargado.persona',
+            'disciplinas',
+            'entrenadores.persona',
+            'entrenadores.disciplina',
+        ])
+        ->withCount(['atletas', 'academias']) 
+        ->findOrFail($id); 
+    }
+
+    public function getAtletasPaginados(int $escuelaId, array $filters, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        $escuela = EscuelasClubes::with('disciplinas')->findOrFail($escuelaId);
+        $disciplinasClub = $escuela->disciplinas->pluck('id')->toArray(); 
+
+        $search = $filters['search'] ?? '';
+        $disciplinaFiltro = $filters['disciplina_filtro'] ?? '';
+        $mostrarNoCubiertas = $filters['mostrar_no_cubiertas'] ?? false;
+        $sortField = $filters['sort_field'] ?? 'nombre';
+        $sortDirection = $filters['sort_direction'] ?? 'asc';
+
+        $atletasQuery = $escuela->atletas()
+            ->with(['disciplinas', 'persona']) 
+            ->whereHas('persona', function ($q) use ($search) {
+                $q->when($search, function ($q) use ($search) {
+                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($search) . '%']) 
+                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . strtolower($search) . '%']) 
+                      ->orWhere('cedula', 'LIKE', '%' . $search . '%'); 
+                });
+            })
+            ->when($disciplinaFiltro, function ($q) use ($disciplinaFiltro) {
+                $q->whereHas('disciplinas', function ($q) use ($disciplinaFiltro) {
+                    $q->where('disciplinas.id', $disciplinaFiltro); 
+                });
+            })
+            ->when($mostrarNoCubiertas, function ($q) use ($disciplinasClub) {
+                $q->whereDoesntHave('disciplinas', function ($q) use ($disciplinasClub) {
+                    $q->whereIn('disciplinas.id', $disciplinasClub); 
+                });
+            });
+
+        $atletasCol = $atletasQuery->get()->map(function ($atleta) use ($disciplinasClub) {
+            $atleta->disciplinas_no_cubiertas = $atleta->disciplinas->contains(function ($disc) use ($disciplinasClub) {
+                return !in_array($disc->id, $disciplinasClub); 
+            });
+            $atleta->edad = Carbon::parse($atleta->persona->fecha_nacimiento)->age; 
+            return $atleta;
+        });
+
+        $atletasCol = $atletasCol->sortBy([
+            [$sortField === 'edad' ? 'edad' : 'persona.' . $sortField, $sortDirection] 
+        ]);
+
+        $currentPage = Paginator::resolveCurrentPage($pageName);
+
+        return (new LengthAwarePaginator(
+            $atletasCol->forPage($currentPage, $perPage)->values(), 
+            $atletasCol->count(), 
+            $perPage, 
+            $currentPage, 
+            ['path' => Paginator::resolveCurrentPath(), 'pageName' => $pageName] 
+        ))->onEachSide(-2); 
+    }
+
+    public function getEstudiantesPaginados(int $escuelaId, array $filters, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
+    {
+        $search = $filters['search'] ?? '';
+        $sortField = $filters['sort_field'] ?? 'nombre';
+        $sortDirection = $filters['sort_direction'] ?? 'asc';
+
+        $estudiantesQuery = AtletaAcademia::with(['atleta.persona']) 
+            ->where('institucion_id', $escuelaId) 
+            ->whereHas('atleta.persona', function ($q) use ($search) {
+                $q->when($search, function ($q) use ($search) {
+                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($search) . '%']) 
+                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . strtolower($search) . '%']) 
+                      ->orWhere('cedula', 'LIKE', '%' . $search . '%'); 
+                });
+            });
+
+        $estudiantesCol = $estudiantesQuery->get()->map(function ($registro) {
+            $atleta = $registro->atleta; 
+            $atleta->grado_academico = $registro->grado ?? 'N/A'; 
+            $atleta->nivel_academico = $registro->nivel_academico ?? 'N/A'; 
+            $atleta->turno_academico = $registro->turno ?? 'N/A'; 
+            $atleta->edad = Carbon::parse($atleta->persona->fecha_nacimiento)->age; 
+            return $atleta;
+        });
+
+        $estudiantesCol = $estudiantesCol->sortBy([
+            [$sortField === 'edad' ? 'edad' : 'persona.' . $sortField, $sortDirection] 
+        ]);
+
+        $currentPage = Paginator::resolveCurrentPage($pageName);
+
+        return (new LengthAwarePaginator(
+            $estudiantesCol->forPage($currentPage, $perPage)->values(), 
+            $estudiantesCol->count(), 
+            $perPage, 
+            $currentPage, 
+            ['path' => Paginator::resolveCurrentPath(), 'pageName' => $pageName] 
+        ))->onEachSide(-2); 
+    }
+
+    public function create(array $data)
+    {
+        return DB::transaction(function () use ($data) {
+            
+            // Extraer las relaciones muchos a muchos antes de crear el modelo principal
+            $disciplinas = Arr::pull($data, 'disciplinas_club', []);
+            $entrenadores = Arr::pull($data, 'entrenadores_club', []);
+            
+            // Si viene un archivo (instancia de UploadedFile), lo guardamos.
+            // Si el frontend envía un base64 u otro formato, esta lógica variará.
+            if (isset($data['logo_url']) && $data['logo_url'] instanceof \Illuminate\Http\UploadedFile) {
+                $data['logo_url'] = $data['logo_url']->store('logos_clubes', 'public');
+            }
+
+            // Asegurar que club_legal se guarde como '1' o '0' como lo tenías en tu código original
+            $data['club_legal'] = !empty($data['club_legal']) ? '1' : '0';
+            $data['estatus'] = 'activo';
+
+            // Crear el registro principal
+            $club = \App\Models\EscuelasClubes::create($data);
+
+            // Relaciones Muchos a Muchos
+            if (!empty($disciplinas)) {
+                $club->disciplinas()->attach($disciplinas);
+            }
+
+            foreach ($entrenadores as $entrenador) {
+                if (!empty($entrenador['entrenador_id'])) {
+                    $club->entrenadores()->attach($entrenador['entrenador_id'], ['rol' => $entrenador['rol']]);
+                }
+            }
+
+            return $club;
+        });
+    }
+
+    /**
+     * Obtiene una escuela específica con todas las relaciones necesarias para edición.
+     */
+    public function getByIdWithRelations(int $id)
+    {
+        return \App\Models\EscuelasClubes::with([
+            'disciplinas', 
+            'entrenadores', 
+            'tipoOrganizacion', 
+            'naturalezaJuridica'
+        ])->findOrFail($id); //
+    }
+
+    /**
+     * Actualiza un registro y sus relaciones.
+     */
+    public function update(int $id, array $data)
+    {
+        return DB::transaction(function () use ($id, $data) {
+            $escuela = $this->getByIdWithRelations($id);
+
+            // Extraer las relaciones
+            $disciplinas = Arr::pull($data, 'disciplinas_club', []);
+            $entrenadores = Arr::pull($data, 'entrenadores_club', []);
+
+            // Manejo de la nueva imagen
+            if (isset($data['logo_url_nuevo']) && $data['logo_url_nuevo'] instanceof \Illuminate\Http\UploadedFile) {
+                // Eliminar el logo anterior si existe
+                if ($escuela->logo_url) {
+                    Storage::disk('public')->delete($escuela->logo_url); 
+                }
+                $data['logo_url'] = $data['logo_url_nuevo']->store('logos_clubes', 'public'); 
+            }
+            // Limpiamos el campo virtual 'logo_url_nuevo' para que no rompa el update de Eloquent
+            unset($data['logo_url_nuevo']);
+
+            if (isset($data['club_legal'])) {
+                $data['club_legal'] = !empty($data['club_legal']) ? '1' : '0'; 
+            }
+
+            // Actualizar datos principales
+            $escuela->update($data);
+
+            // Sincronizar relaciones Muchos a Muchos (elimina las que no estén y agrega las nuevas)
+            $escuela->disciplinas()->sync($disciplinas); 
+
+            $entrenadoresSync = [];
+            foreach ($entrenadores as $ent) {
+                if (!empty($ent['entrenador_id'])) {
+                    $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Entrenador']; 
+                }
+            }
+            $escuela->entrenadores()->sync($entrenadoresSync); 
+
+            return $escuela;
+        });
+    }
+
+    /**
+     * Obtiene una escuela específica con el conteo de atletas.
+     */
+    public function getByIdWithAtletasCount(int $id)
+    {
+        return \App\Models\EscuelasClubes::withCount('atletas')->findOrFail($id);
+    }
+
+    public function delete(int $id): bool
+    {
+        $escuela = EscuelasClubes::withCount('atletas')->findOrFail($id); 
+
+        if ($escuela->atletas_count > 0) {
+            // Lanzamos excepción para que el controlador maneje el error HTTP
+            throw new Exception("No puedes eliminar esta institución porque tiene {$escuela->atletas_count} atleta(s) inscrito(s)."); 
+        }
+
+        return $escuela->delete(); 
+    }
 }

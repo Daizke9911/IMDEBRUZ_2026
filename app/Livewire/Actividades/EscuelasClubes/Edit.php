@@ -15,6 +15,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\Registros\EscuelaClubService;
 
 class Edit extends Component
 {
@@ -85,52 +86,50 @@ class Edit extends Component
     }
 
     #[On('editar-escuela')]
-    public function cargarDatos($id)
+    public function cargarDatos($id, EscuelaClubService $service) 
     {
-        $this->resetValidation();
-        $this->currentStep = 1;
-        $this->logo_url_nuevo = null;
-        $this->searchInstalacion = '';
-        $this->searchDisciplina = '';
-        $this->disciplina_seleccionada = '';
+        $this->resetValidation(); 
+        $this->currentStep = 1; 
+        $this->logo_url_nuevo = null; 
+        $this->searchInstalacion = ''; 
+        $this->searchDisciplina = ''; 
+        $this->disciplina_seleccionada = ''; 
 
-        $escuela = EscuelasClubes::with(['disciplinas', 'entrenadores', 'tipoOrganizacion', 'naturalezaJuridica'])->findOrFail($id);
+        $escuela = $service->getByIdWithRelations($id); 
 
-        $this->escuelaId = $escuela->id;
+        $this->escuelaId = $escuela->id; 
 
         $this->fill([
-            'tipo_organizacion_id' => $escuela->tipo_organizacion_id,
-            'naturaleza_juridica_id' => $escuela->naturaleza_juridica_id,
-            'club_legal' => $escuela->club_legal == '1',
-            'nombre_escuela' => $escuela->nombre_escuela,
-            'identificador_legal' => $escuela->identificador_legal,
-            'descripcion' => $escuela->descripcion,
-            'fecha_fundacion' => $escuela->fecha_fundacion,
-            'logo_url' => $escuela->logo_url,
-            'instalacion_id' => $escuela->instalacion_id,
-            'direccion' => $escuela->direccion,
-            'telefono_contacto' => $escuela->telefono_contacto,
-            'correo_contacto' => $escuela->correo_contacto,
-            'encargado_id' => $escuela->encargado_id,
+            'tipo_organizacion_id' => $escuela->tipo_organizacion_id, 
+            'naturaleza_juridica_id' => $escuela->naturaleza_juridica_id, 
+            'club_legal' => $escuela->club_legal == '1', 
+            'nombre_escuela' => $escuela->nombre_escuela, 
+            'identificador_legal' => $escuela->identificador_legal, 
+            'descripcion' => $escuela->descripcion, 
+            'fecha_fundacion' => $escuela->fecha_fundacion, 
+            'logo_url' => $escuela->logo_url, 
+            'instalacion_id' => $escuela->instalacion_id, 
+            'direccion' => $escuela->direccion, 
+            'telefono_contacto' => $escuela->telefono_contacto, 
+            'correo_contacto' => $escuela->correo_contacto, 
+            'encargado_id' => $escuela->encargado_id, 
         ]);
 
-        // Disciplinas (many-to-many)
-        $this->disciplinas_club = $escuela->disciplinas->pluck('id')->toArray();
+        $this->disciplinas_club = $escuela->disciplinas->pluck('id')->toArray(); 
 
-        // Entrenadores con sus roles
-        $this->entrenadores_club = [];
-        foreach ($escuela->entrenadores as $ent) {
-            $this->entrenadores_club[] = [
-                'entrenador_id' => $ent->id,
-                'rol' => $ent->pivot->rol,
+        $this->entrenadores_club = []; 
+        foreach ($escuela->entrenadores as $ent) { 
+            $this->entrenadores_club[] = [ 
+                'entrenador_id' => $ent->id, 
+                'rol' => $ent->pivot->rol, 
             ];
         }
-        if (empty($this->entrenadores_club)) {
-            $this->addEntrenador();
+        if (empty($this->entrenadores_club)) { 
+            $this->addEntrenador(); 
         }
 
-        $this->collections();
-        $this->abierto = true;
+        $this->collections(); 
+        $this->abierto = true; 
     }
 
     // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
@@ -248,43 +247,33 @@ class Edit extends Component
         }
     }
 
-    public function actualizar()
+    public function actualizar(EscuelaClubService $service)
     {
         $this->validate([
-            'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
-            'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
-            'club_legal' => 'nullable|boolean',
-            'nombre_escuela' => 'required|string|max:255',
-            'identificador_legal' => 'nullable|string|max:255',
-            'descripcion' => 'nullable|string|max:500',
-            'fecha_fundacion' => 'nullable|date|before_or_equal:today',
-            'logo_url_nuevo' => 'nullable|image|max:2048',
-            'instalacion_id' => 'required|exists:instalaciones,id',
-            'direccion' => 'nullable|string|max:255',
-            'telefono_contacto' => 'nullable|string|max:20',
-            'correo_contacto' => 'nullable|email|max:100',
-            'encargado_id' => 'required|exists:entrenadors,id',
-            'disciplinas_club' => 'required|array|min:1',
-            'disciplinas_club.*' => 'exists:disciplinas,id',
-            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id',
-            'entrenadores_club.*.rol' => 'nullable|string|max:100',
+            'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id', 
+            'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id', 
+            'club_legal' => 'nullable|boolean', 
+            'nombre_escuela' => 'required|string|max:255', 
+            'identificador_legal' => 'nullable|string|max:255', 
+            'descripcion' => 'nullable|string|max:500', 
+            'fecha_fundacion' => 'nullable|date|before_or_equal:today', 
+            'logo_url_nuevo' => 'nullable|image|max:2048', 
+            'instalacion_id' => 'required|exists:instalaciones,id', 
+            'direccion' => 'nullable|string|max:255', 
+            'telefono_contacto' => 'nullable|string|max:20', 
+            'correo_contacto' => 'nullable|email|max:100', 
+            'encargado_id' => 'required|exists:entrenadors,id', 
+            'disciplinas_club' => 'required|array|min:1', 
+            'disciplinas_club.*' => 'exists:disciplinas,id', 
+            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id', 
+            'entrenadores_club.*.rol' => 'nullable|string|max:100', 
         ]);
 
-        DB::transaction(function () {
-            $escuela = EscuelasClubes::findOrFail($this->escuelaId);
-
-            if ($this->logo_url_nuevo) {
-                if ($escuela->logo_url) {
-                    Storage::disk('public')->delete($escuela->logo_url);
-                }
-                $rutaLogo = $this->logo_url_nuevo->store('logos_clubes', 'public');
-                $escuela->logo_url = $rutaLogo;
-            }
-
-            $escuela->update([
+        try {
+            $data = [
                 'tipo_organizacion_id' => $this->tipo_organizacion_id,
                 'naturaleza_juridica_id' => $this->naturaleza_juridica_id,
-                'club_legal' => $this->club_legal ? '1' : '0',
+                'club_legal' => $this->club_legal,
                 'nombre_escuela' => $this->nombre_escuela,
                 'identificador_legal' => $this->identificador_legal,
                 'descripcion' => $this->descripcion,
@@ -294,22 +283,20 @@ class Edit extends Component
                 'correo_contacto' => $this->correo_contacto,
                 'fecha_fundacion' => $this->fecha_fundacion,
                 'encargado_id' => $this->encargado_id,
-            ]);
+                'logo_url_nuevo' => $this->logo_url_nuevo,
+                'disciplinas_club' => $this->disciplinas_club,
+                'entrenadores_club' => $this->entrenadores_club,
+            ];
 
-            $escuela->disciplinas()->sync($this->disciplinas_club);
+            $service->update($this->escuelaId, $data);
 
-            $entrenadoresSync = [];
-            foreach ($this->entrenadores_club as $ent) {
-                if (!empty($ent['entrenador_id'])) {
-                    $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Entrenador'];
-                }
-            }
-            $escuela->entrenadores()->sync($entrenadoresSync);
-        });
-
-        $this->abierto = false;
-        $this->dispatch('escuela-actualizada');
-        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Institución actualizada correctamente.');
+            $this->abierto = false; 
+            $this->dispatch('escuela-actualizada'); 
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Institución actualizada correctamente.'); 
+            
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Error al actualizar la institución: ' . $e->getMessage());
+        }
     }
 
     public function render()

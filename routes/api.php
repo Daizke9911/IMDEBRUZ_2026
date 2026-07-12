@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\DiccionarioAlimentosController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\NucleoNutricionalController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
+use App\Http\Controllers\Api\V1\Registros\EscuelaClubController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +73,24 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('nucleo-nutricional/diccionario-alimentos/alimentos', [DiccionarioAlimentosController::class, 'storeAlimento']);
         Route::put('nucleo-nutricional/diccionario-alimentos/alimentos/{id}', [DiccionarioAlimentosController::class, 'updateAlimento']);
         Route::delete('nucleo-nutricional/diccionario-alimentos/alimentos/{id}', [DiccionarioAlimentosController::class, 'destroyAlimento']);
+
+        //RUTAS PARA ESCUELA Y CLUBES
+        Route::get('registro/escuelas-clubes', [EscuelaClubController::class, 'index'])
+            ->name('api.registro.escuelas-clubes.index');
+        Route::get('registro/escuelas-clubes/{id}/atletas', [EscuelaClubController::class, 'getAtletas'])
+            ->name('api.registro.escuelas-clubes.atletas');
+        Route::get('registro/escuelas-clubes/{id}/estudiantes', [EscuelaClubController::class, 'getEstudiantes'])
+            ->name('api.registro.escuelas-clubes.estudiantes');
+        Route::get('registro/escuelas-clubes/reporte', [EscuelaClubController::class, 'report'])
+            ->name('api.registro.escuelas-clubes.reporte');
+        Route::post('registro/escuelas-clubes', [EscuelaClubController::class, 'store'])
+            ->name('api.registro.escuelas-clubes.store');
+        Route::get('registro/escuelas-clubes/{id}', [EscuelaClubController::class, 'show'])
+            ->name('api.registro.escuelas-clubes.show');
+        Route::put('registro/escuelas-clubes/{id}', [EscuelaClubController::class, 'update'])
+            ->name('api.registro.escuelas-clubes.update');
+        Route::delete('registro/escuelas-clubes/{id}', [EscuelaClubController::class, 'destroy'])
+            ->name('api.registro.escuelas-clubes.destroy');
     });
 
     //RUTAS PARA LOS ATLETAS

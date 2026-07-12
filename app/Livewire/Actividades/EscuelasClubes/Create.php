@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Actividades\EscuelasClubes;
 
-use App\Models\EscuelasClubes;
+use App\Services\Registros\EscuelaClubService; // Importamos el Service
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\Instalaciones;
@@ -11,7 +11,6 @@ use App\Models\TipoOrganizacion;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Computed;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 
 class Create extends Component
@@ -32,6 +31,7 @@ class Create extends Component
     public $club_legal = false;
     public $logo_url;
     public $encargado_id;
+    
     // --- PASO 2: UBICACIÓN Y CONTACTO ---
     public $instalacion_id;
     public $direccion;
@@ -82,9 +82,7 @@ class Create extends Component
     #[On('entrenador-creado')]
     public function entrenadorCreado($id)
     {
-        // Refrescar la colección de entrenadores para que aparezca en el select
         $this->entrenadores_collection = Entrenador::with(['persona', 'disciplina'])->get();
-        // Seleccionar automáticamente el nuevo entrenador como encargado
         $this->encargado_id = $id;
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Entrenador registrado y seleccionado como encargado.');
     }
@@ -123,7 +121,6 @@ class Create extends Component
         $this->disciplinas_club = array_values($this->disciplinas_club);
     }
 
-    // --- GESTIÓN DINÁMICA DE ENTRENADORES ---
     public function addEntrenador() 
     { 
         $this->entrenadores_club[] = ['entrenador_id' => '', 'rol' => '']; 
@@ -135,7 +132,6 @@ class Create extends Component
         $this->entrenadores_club = array_values($this->entrenadores_club); 
     }
 
-    // --- NAVEGACIÓN Y VALIDACIÓN DEL STEPPER ---
     public function nextStep()
     {
         $this->validateStep();
@@ -163,7 +159,7 @@ class Create extends Component
             ]);
         } elseif ($this->currentStep === 2) {
             $this->validate([
-                'instalacion_id' => 'nullable|exists:instalaciones,id', // <-- VALIDACIÓN ACTUALIZADA
+                'instalacion_id' => 'nullable|exists:instalaciones,id',
                 'direccion' => 'nullable|string|max:255',
                 'telefono_contacto' => 'nullable|string|max:20',
                 'correo_contacto' => 'nullable|email|max:100',
@@ -179,9 +175,8 @@ class Create extends Component
         }
     }
 
-    public function guardar()
+    public function guardar(EscuelaClubService $service)
     {
-        // 1. Validaciones actualizadas con las llaves foráneas correctas
         $this->validate([
             'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
             'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
@@ -202,55 +197,35 @@ class Create extends Component
         ]);
 
         try {
-            DB::transaction(function () {
-                
-                $rutaLogo = null;
-                if ($this->logo_url) {
-                    $rutaLogo = $this->logo_url->store('logos_clubes', 'public');
-                }
+            $data = [
+                'tipo_organizacion_id' => $this->tipo_organizacion_id,
+                'naturaleza_juridica_id' => $this->naturaleza_juridica_id,
+                'nombre_escuela' => $this->nombre_escuela,
+                'identificador_legal' => $this->identificador_legal,
+                'descripcion' => $this->descripcion,
+                'instalacion_id' => $this->instalacion_id,
+                'direccion' => $this->direccion,
+                'telefono_contacto' => $this->telefono_contacto,
+                'correo_contacto' => $this->correo_contacto,
+                'logo_url' => $this->logo_url,
+                'fecha_fundacion' => $this->fecha_fundacion,
+                'encargado_id' => $this->encargado_id,
+                'club_legal' => $this->club_legal,
+                'disciplinas_club' => $this->disciplinas_club,
+                'entrenadores_club' => $this->entrenadores_club,
+            ];
 
-                // 3. Crear el registro insertando los IDs dinámicos de la BD
-                $club = EscuelasClubes::create([
-                    'tipo_organizacion_id' => $this->tipo_organizacion_id,
-                    'naturaleza_juridica_id' => $this->naturaleza_juridica_id,
-                    'nombre_escuela' => $this->nombre_escuela,
-                    'identificador_legal' => $this->identificador_legal,
-                    'descripcion' => $this->descripcion,
-                    'instalacion_id' => $this->instalacion_id,
-                    'direccion' => $this->direccion,
-                    'telefono_contacto' => $this->telefono_contacto,
-                    'correo_contacto' => $this->correo_contacto,
-                    'logo_url' => $rutaLogo,
-                    'fecha_fundacion' => $this->fecha_fundacion,
-                    'encargado_id' => $this->encargado_id,
-                    'club_legal' => $this->club_legal ? '1' : '0',
-                    'estatus' => 'activo',
-                ]);
-
-                $this->clubId = $club->id;
-
-                // 4. Relaciones Muchos a Muchos (Se mantienen idénticas)
-                if (!empty($this->disciplinas_club)) {
-                    $club->disciplinas()->attach($this->disciplinas_club);
-                }
-
-                foreach ($this->entrenadores_club as $entrenador) {
-                    if (!empty($entrenador['entrenador_id'])) {
-                        $club->entrenadores()->attach($entrenador['entrenador_id'], ['rol' => $entrenador['rol']]);
-                    }
-                }
-            });
-
-            session()->flash('status', 'Institución/Club registrado exitosamente con su clasificación legal.');
-            return $this->redirectRoute('actividades.escuelas.show', $this->clubId, navigate: true);
+            $club = $service->create($data);
             
-        }catch (\Exception $e) {
-            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Error al registrar la institución/club: ' . $e->getMessage());
-            return;
-        }
+            $this->clubId = $club->id;
 
-        session()->flash('status', 'Institución/Club registrado exitosamente con su clasificación legal.');
-        return $this->redirectRoute('actividades.escuelas.index', navigate: true);
+            session()->flash('status', 'Institución/Club registrado exitosamente con su clasificación legal.'); 
+            return $this->redirectRoute('actividades.escuelas.show', $this->clubId, navigate: true); 
+            
+        } catch (\Exception $e) {
+            $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'Error al registrar la institución/club: ' . $e->getMessage()); 
+            return; 
+        }
     }
 
     public function render()

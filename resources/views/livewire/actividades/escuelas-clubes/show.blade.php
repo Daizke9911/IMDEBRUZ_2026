@@ -362,7 +362,7 @@
                     </x-tabla.row>
                 @empty
                     <x-tabla.row>
-                        <td colspan="4" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
+                        <td colspan="5" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
                             <div class="flex flex-col items-center justify-center w-full">
                                 <i class='bx bx-run text-5xl mb-3 text-blue-200'></i>
                                 <p class="text-lg font-medium text-gray-700">No hay atletas registrados</p>
@@ -485,7 +485,7 @@
                     </x-tabla.row>
                 @empty
                     <x-tabla.row>
-                        <td colspan="5" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
+                        <td colspan="6" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
                             <div class="flex flex-col items-center justify-center w-full">
                                 <i class='bx bxs-graduation text-5xl mb-3 text-orange-200'></i>
                                 <p class="text-lg font-medium text-gray-700">No hay estudiantes registrados</p>
