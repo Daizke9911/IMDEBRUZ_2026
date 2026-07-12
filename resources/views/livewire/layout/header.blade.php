@@ -128,8 +128,8 @@ new class extends Component
                                 <p class="text-sm font-medium text-gray-900 truncate {{ $notificacion->read_at ? '' : 'font-bold' }}">
                                     {{ $notificacion->data['title'] ?? 'Alerta del Sistema' }}
                                 </p>
-                                <p class="text-xs text-gray-500 line-clamp-2 mt-0.5">
-                                    {{ $notificacion->data['message'] ?? '' }}
+                                <p class="text-xs text-gray-600 whitespace-normal break-words mt-0.5">
+                                    {!! $notificacion->data['message'] ?? '' !!}
                                 </p>
                                 <span class="text-[10px] text-gray-400 mt-1 block font-medium">
                                     {{ $notificacion->created_at->diffForHumans() }}

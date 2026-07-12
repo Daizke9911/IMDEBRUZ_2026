@@ -19,3 +19,5 @@ Schedule::call(function () {
             }
         });
 })->daily();
+
+Schedule::command('app:notificar-actividades-proximas')->dailyAt('08:00');
