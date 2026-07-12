@@ -19,6 +19,7 @@ class Alimento extends Model implements \OwenIt\Auditing\Contracts\Auditable
         'proteinas_reales',
         'carbohidratos_r',
         'grasas_reales',
+        'fibra_reales',
     ];
 
     public function grupo()

@@ -17,6 +17,7 @@ class GrupoAlimento extends Model implements \OwenIt\Auditing\Contracts\Auditabl
         'proteinas_promedio',
         'carbohidratos_p',
         'grasas_promedio',
+        'fibra_promedio',
     ];
 
     public function alimentos()

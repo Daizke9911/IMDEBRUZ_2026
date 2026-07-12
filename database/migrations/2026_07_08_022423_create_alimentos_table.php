@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('proteinas_reales', 8, 2);
             $table->decimal('carbohidratos_r', 8, 2);
             $table->decimal('grasas_reales', 8, 2);
+            $table->decimal('fibra_reales', 8,2)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });

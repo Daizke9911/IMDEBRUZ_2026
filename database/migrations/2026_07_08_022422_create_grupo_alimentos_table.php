@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('proteinas_promedio', 8, 2);
             $table->decimal('carbohidratos_p', 8, 2);
             $table->decimal('grasas_promedio', 8, 2);
+            $table->decimal('fibra_promedio', 8, 2)->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

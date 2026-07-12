@@ -108,6 +108,7 @@
                                 <x-tabla.heading class="text-center text-red-500">Proteínas</x-tabla.heading>
                                 <x-tabla.heading class="text-center text-amber-500">Carbs</x-tabla.heading>
                                 <x-tabla.heading class="text-center text-blue-500">Grasas</x-tabla.heading>
+                                <x-tabla.heading class="text-center text-green-600">Fibra</x-tabla.heading>
                                 <x-tabla.heading class="text-center">Acciones</x-tabla.heading>
                             </x-slot>
 
@@ -148,6 +149,12 @@
                                     <x-tabla.cell mobileLabel="Grasas" class="lg:text-center">
                                         <span class="text-sm font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-1 rounded">
                                             {{ $alimento->grasas_reales }}g
+                                        </span>
+                                    </x-tabla.cell>
+
+                                    <x-tabla.cell mobileLabel="Fibra" class="lg:text-center">
+                                        <span class="text-sm font-bold text-green-600 bg-green-50 border border-green-100 px-2 py-1 rounded">
+                                            {{ $alimento->fibra_reales }}g
                                         </span>
                                     </x-tabla.cell>
 
@@ -298,7 +305,7 @@
                 <div class="border-t border-gray-100 pt-4 mt-2">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i class='bx bx-pie-chart-alt-2 text-teal-500'></i> Aporte por Porción</h4>
                     
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-gray-200">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 bg-slate-50 p-4 rounded-xl border border-gray-200">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Calorías (kcal)</label>
                             <input type="number" step="1" wire:model="alimento_kcal_reales" class="block w-full rounded-md border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-1.5">
@@ -310,7 +317,7 @@
                             @error('alimento_proteinas_reales') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-amber-600 mb-1">Carbohidratos (g)</label>
+                            <label class="block text-xs font-bold text-amber-600 mb-1">Carbs (g)</label>
                             <input type="number" step="0.1" wire:model="alimento_carbohidratos_reales" class="block w-full rounded-md border-amber-300 focus:border-amber-500 focus:ring-amber-500 sm:text-sm py-1.5 bg-amber-50/50">
                             @error('alimento_carbohidratos_reales') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -318,6 +325,12 @@
                             <label class="block text-xs font-bold text-blue-600 mb-1">Grasas (g)</label>
                             <input type="number" step="0.1" wire:model="alimento_grasas_reales" class="block w-full rounded-md border-blue-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 bg-blue-50/50">
                             @error('alimento_grasas_reales') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    
+                        <div>
+                            <label class="block text-xs font-bold text-green-600 mb-1">Fibra (g)</label>
+                            <input type="number" step="0.1" wire:model="alimento_fibra_reales" class="block w-full rounded-md border-green-300 focus:border-green-500 focus:ring-green-500 sm:text-sm py-1.5 bg-green-50/50">
+                            @error('alimento_fibra_reales') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                 </div>

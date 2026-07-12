@@ -21,6 +21,8 @@ class DiccionarioAlimentos extends Component
     public $grupo_proteinas_promedio;
     public $grupo_carbohidratos_promedio;
     public $grupo_grasas_promedio;
+    public $grupo_fibra_promedio;
+    public $alimento_fibra_reales;
 
     // --- PROPIEDADES MODAL: ALIMENTO ---
     public $modalAlimento = false;
@@ -66,7 +68,7 @@ class DiccionarioAlimentos extends Component
     {
         $this->reset([
             'edit_grupo_id', 'grupo_nombre', 'grupo_kcal_promedio', 
-            'grupo_proteinas_promedio', 'grupo_carbohidratos_promedio', 'grupo_grasas_promedio'
+            'grupo_proteinas_promedio', 'grupo_carbohidratos_promedio', 'grupo_grasas_promedio', 'grupo_fibra_promedio'
         ]);
         $this->resetValidation();
         $this->modalGrupo = true;
@@ -84,6 +86,7 @@ class DiccionarioAlimentos extends Component
             $this->grupo_proteinas_promedio = $grupo->proteinas_promedio;
             $this->grupo_carbohidratos_promedio = $grupo->carbohidratos_p;
             $this->grupo_grasas_promedio = $grupo->grasas_promedio;
+            $this->grupo_fibra_promedio = $grupo->fibra_promedio;
             
             $this->modalGrupo = true;
         }
@@ -174,6 +177,7 @@ class DiccionarioAlimentos extends Component
             'alimento_proteinas_reales' => 'required|numeric|min:0',
             'alimento_carbohidratos_reales' => 'required|numeric|min:0',
             'alimento_grasas_reales' => 'required|numeric|min:0',
+            'alimento_fibra_reales' => 'required|numeric|min:0'
         ]);
 
         app(DiccionarioAlimentosService::class)->guardarAlimento([
@@ -186,6 +190,7 @@ class DiccionarioAlimentos extends Component
             'proteinas_reales' => $this->alimento_proteinas_reales,
             'carbohidratos_r' => $this->alimento_carbohidratos_reales,
             'grasas_reales' => $this->alimento_grasas_reales,
+            'fibra_reales' => $this->alimento_fibra_reales
         ], $this->edit_alimento_id);
 
         $this->modalAlimento = false;
