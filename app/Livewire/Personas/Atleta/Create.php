@@ -4,24 +4,16 @@ namespace App\Livewire\Personas\Atleta;
 
 use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Services\Personas\AtletaService;
-use App\Models\Atleta;
-use App\Models\AtletaAcademia;
-use App\Models\AtletaMorfologico;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Models\Genero;
 use App\Models\Nacionalidad;
 use App\Models\Persona;
 use App\Models\Prefijo;
-use App\Models\Role;
-use App\Models\User;
 use App\Models\Disciplina;
 use App\Models\Entrenador;
 use App\Models\EscuelasClubes;
-use App\Models\Representante;
 use App\Models\Comunidad;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Computed;
@@ -39,6 +31,7 @@ class Create extends Component
 
     public $nacionalidad_collection, $genero_collection, $prefijo_collection;
     public $disciplina_collection, $escuela_club_collection, $entrenador_collection;
+    public $instituciones_educativas;
 
     // PASO 1
     public $nacionalidad_id = '1', $cedula, $nombre, $apellido, $correo, $fecha_nacimiento;
@@ -53,7 +46,7 @@ class Create extends Component
 
     // PASO 3
     public $omitir_academia = false;
-    public $nivel_academico, $nombre_institucion, $grado, $turno, $maestro_guia;
+    public $nivel_academico, $grado, $turno, $institucion_id;
 
     // PASO 4 (Solo representantes)
     public $omitir_socioeconomico = false;
@@ -97,6 +90,9 @@ class Create extends Component
         $this->disciplina_collection = Disciplina::all();
         $this->escuela_club_collection = EscuelasClubes::all();
         $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
+        $this->instituciones_educativas = EscuelasClubes::whereHas('tipoOrganizacion', function ($q) {
+        $q->where('nombre', 'Escuela Educativa'); 
+    })->orderBy('nombre_escuela', 'asc')->get();
     }
 
     public function updatedEscuelaClubId($value)
@@ -469,9 +465,8 @@ class Create extends Component
             'entrenadores_atleta.*.entrenador_id.exists' => 'El entrenador seleccionado no es válido.',
 
             // ========== PASO 3 ==========
-            'nombre_institucion.required' => 'El nombre de la institución educativa es obligatorio.',
-            'nombre_institucion.string' => 'El nombre de la institución debe ser una cadena de texto.',
-            'nombre_institucion.max' => 'El nombre de la institución no puede tener más de 100 caracteres.',
+            'institucion_id.required' => 'La institución educativa es obligatoria.',
+            'institucion_id.exists' => 'La institución educativa seleccionada no es válida.',
 
             'nivel_academico.required' => 'El nivel académico es obligatorio.',
             'nivel_academico.string' => 'El nivel académico debe ser una cadena de texto.',
@@ -539,13 +534,17 @@ class Create extends Component
         ];
 
         if (!$this->omitir_academia) {
-            $reglas['nombre_institucion'] = 'required|string|max:100';
+            $reglas['institucion_id'] = 'required|exists:escuelas_clubes,id';
             $reglas['nivel_academico'] = 'required|string|max:30';
         }
 
         if (!$this->omitir_socioeconomico || !$this->es_mayor_de_edad) {
+            $hayDatos = false;
+            
             foreach ($this->representantes_atleta as $index => $rep) {
-                if (!empty($rep['nombre'])) {
+                if (!empty($rep['nombre']) || !empty($rep['apellido']) || !empty($rep['cedula'])) {
+                    $hayDatos = true;
+                    
                     $reglas["representantes_atleta.{$index}.cedula"] = [
                         'nullable', 'numeric', 'digits_between:6,11',
                         Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
@@ -559,6 +558,13 @@ class Create extends Component
                     $reglas["representantes_atleta.{$index}.apellido"] = 'required|string|max:100';
                     $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:50';
                 }
+            }
+
+            // Si es menor de edad y todo está vacío, forzamos error en la primera fila
+            if (!$this->es_mayor_de_edad && !$hayDatos && isset($this->representantes_atleta[0])) {
+                $reglas["representantes_atleta.0.nombre"] = 'required|string|max:100';
+                $reglas["representantes_atleta.0.apellido"] = 'required|string|max:100';
+                $reglas["representantes_atleta.0.parentesco"] = 'required|string|max:50';
             }
         }
 
@@ -604,13 +610,18 @@ class Create extends Component
             ]);
         } elseif ($this->currentStep === 3) {
             $this->validate([
-                'nombre_institucion' => 'required|string|max:100',
+                'institucion_id' => 'required|exists:escuelas_clubes,id',
                 'nivel_academico' => 'required|string|max:30',
             ]);
         } elseif ($this->currentStep === 4) {
             $reglas = [];
+            $hayDatos = false;
+
             foreach ($this->representantes_atleta as $index => $rep) {
-                if (!empty($rep['nombre'])) {
+                // Si llenan cualquier campo, aplicamos las reglas a esa fila
+                if (!empty($rep['nombre']) || !empty($rep['apellido']) || !empty($rep['cedula'])) {
+                    $hayDatos = true;
+                    
                     $reglas["representantes_atleta.{$index}.cedula"] = [
                         'nullable', 'numeric', 'digits_between:6,11',
                         Rule::unique('personas', 'cedula')->ignore($rep['personaId'])->withoutTrashed(),
@@ -625,8 +636,17 @@ class Create extends Component
                     $reglas["representantes_atleta.{$index}.parentesco"] = 'required|string|max:50';
                 }
             }
-            $this->validate($reglas);
-        } elseif ($this->currentStep === 5) {
+
+            if (!$this->es_mayor_de_edad && !$hayDatos && isset($this->representantes_atleta[0])) {
+                $reglas["representantes_atleta.0.nombre"] = 'required|string|max:100';
+                $reglas["representantes_atleta.0.apellido"] = 'required|string|max:100';
+                $reglas["representantes_atleta.0.parentesco"] = 'required|string|max:50';
+            }
+
+            if (!empty($reglas)) {
+                $this->validate($reglas); 
+            }
+        }elseif ($this->currentStep === 5) {
             $this->validate([
                 'tipo_sangre' => 'nullable|string|max:3',
                 'lateralidad'     => 'nullable|in:Diestro,Zurdo,Ambidiestro',
@@ -670,7 +690,7 @@ class Create extends Component
             $camposPorPaso = [
                 1 => ['nacionalidad_id', 'cedula', 'nombre', 'apellido', 'fecha_nacimiento', 'genero_id', 'prefijo_id', 'telefono', 'comunidad_id', 'direccion', 'foto_perfil'],
                 2 => ['disciplinas_atleta', 'entrenadores_atleta'],
-                3 => ['nombre_institucion', 'nivel_academico', 'grado', 'turno', 'maestro_guia'],
+                3 => ['institucion_id', 'nivel_academico', 'grado', 'turno'],
                 4 => ['representantes_atleta'],
                 5 => ['tipo_sangre', 'lateralidad', 'talla_zapato', 'talla_mono', 'talla_franela', 'talla_short', 'talla_chaqueta', 'alergico_medicamentos', 'especificacion_alergia'],
             ];

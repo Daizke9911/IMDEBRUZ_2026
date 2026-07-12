@@ -42,10 +42,9 @@ class AtletaController extends Controller
             'entrenadores_atleta.*.rol' => 'nullable|string|max:100',
 
             'nivel_academico' => 'nullable|string|max:30',
-            'nombre_institucion' => 'nullable|string|max:100',
+            'institucion_id' => 'nullable|exists:escuelas_clubes,id',
             'grado' => 'nullable|string|max:50',
             'turno' => 'nullable|string|max:20',
-            'maestro_guia' => 'nullable|string|max:100',
 
             'representantes_atleta' => 'nullable|array',
             'representantes_atleta.*.cedula' => 'nullable|numeric|digits_between:6,11',

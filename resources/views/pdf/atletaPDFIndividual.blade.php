@@ -119,15 +119,11 @@
     <table class="tabla-seccion">
         <tr>
             <th>Institución</th>
-            <td>{{ mb_strtoupper($atleta->atleta->academia->nombre_institucion ?? 'NO REGISTRADA') }}</td>
+            <td>{{ mb_strtoupper($atleta->atleta->academia->institucion->nombre_escuela ?? 'NO REGISTRADA') }}</td>
         </tr>
         <tr>
             <th>Nivel / Grado / Turno</th>
             <td>{{ mb_strtoupper($atleta->atleta->academia->nivel_academico ?? 'N/A') }} | {{ mb_strtoupper($atleta->atleta->academia->grado ?? 'N/A') }} | {{ mb_strtoupper($atleta->atleta->academia->turno ?? 'N/A') }}</td>
-        </tr>
-        <tr>
-            <th>Maestro Guía</th>
-            <td>{{ mb_strtoupper($atleta->atleta->academia->maestro_guia ?? 'NO REGISTRADO') }}</td>
         </tr>
     </table>
 

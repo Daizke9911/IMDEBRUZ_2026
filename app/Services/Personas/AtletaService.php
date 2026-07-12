@@ -107,13 +107,13 @@ class AtletaService
         $perPage = $filtros['perPage'] ?? 10;
         $page = LengthAwarePaginator::resolveCurrentPage();
         $items = $atletas->forPage($page, $perPage);
-        $paginator = new LengthAwarePaginator(
+        $paginator = (new LengthAwarePaginator(
             $items,
             $atletas->count(),
             $perPage,
             $page,
             ['path' => LengthAwarePaginator::resolveCurrentPath()]
-        );
+        ))->onEachSide(-2);
 
         return $paginator;
     }
@@ -135,7 +135,7 @@ class AtletaService
                 'atleta.escuelasClubes',
                 'atleta.entrenadores.persona',
                 'atleta.entrenadores.disciplina',
-                'atleta.academia',
+                'atleta.academia.institucion',
                 'atleta.morfologico',
                 'atleta.representantes.persona.telefono.prefijo',
                 'user' => fn($q) => $q->withTrashed()
@@ -216,20 +216,25 @@ class AtletaService
             }
 
             // 8. Datos académicos
-            if (empty($data['omitir_academia']) && !empty($data['nombre_institucion'])) {
+            if (empty($data['omitir_academia']) && !empty($data['institucion_id'])) {
                 AtletaAcademia::create([
                     'atleta_id' => $atleta->id,
                     'nivel_academico' => $data['nivel_academico'] ?? null,
-                    'nombre_institucion' => $data['nombre_institucion'] ?? null,
+                    'institucion_id' => $data['institucion_id'],
                     'grado' => $data['grado'] ?? null,
                     'turno' => $data['turno'] ?? null,
-                    'maestro_guia' => $data['maestro_guia'] ?? null,
                 ]);
             }
 
             // 9. Representantes
             if (empty($data['omitir_socioeconomico']) && !empty($data['representantes_atleta'])) {
                 foreach ($data['representantes_atleta'] as $repInput) {
+                    
+                    // Si la fila del representante está vacía, la ignoramos.
+                    if (empty($repInput['nombre'])) {
+                        continue;
+                    }
+
                     $repPersona = $this->crearOActualizarRepresentante($repInput);
                     $this->guardarTelefonoRepresentante($repPersona, $repInput);
 
@@ -343,10 +348,9 @@ class AtletaService
                     ['atleta_id' => $persona->atleta->id],
                     [
                         'nivel_academico' => $data['nivel_academico'],
-                        'nombre_institucion' => $data['nombre_institucion'] ?? null,
+                        'institucion_id' => $data['institucion_id'] ?? null,
                         'grado' => $data['grado'] ?? null,
                         'turno' => $data['turno'] ?? null,
-                        'maestro_guia' => $data['maestro_guia'] ?? null,
                     ]
                 );
             } else {
@@ -473,15 +477,15 @@ class AtletaService
         }
 
         $datosPersona = [
-            'nacionalidad_id' => $data['nacionalidad_id'] ?? null,
-            'cedula' => $data['cedula'] ?? null,
+            'nacionalidad_id' => !empty($data['nacionalidad_id']) ? $data['nacionalidad_id'] : null,
+            'cedula' => !empty($data['cedula']) ? $data['cedula'] : null,
             'nombre' => $data['nombre'],
             'apellido' => $data['apellido'],
-            'correo' => $data['correo'] ?? null,
+            'correo' => !empty($data['correo']) ? $data['correo'] : null,
             'fecha_nacimiento' => $data['fecha_nacimiento'],
-            'genero_id' => $data['genero_id'] ?? null,
-            'comunidad_id' => $data['comunidad_id'] ?? null,
-            'direccion' => $data['direccion'] ?? null,
+            'genero_id' => !empty($data['genero_id']) ? $data['genero_id'] : null,
+            'comunidad_id' => !empty($data['comunidad_id']) ? $data['comunidad_id'] : null,
+            'direccion' => !empty($data['direccion']) ? $data['direccion'] : null,
         ];
 
         if ($rutaFoto) {
@@ -550,13 +554,12 @@ class AtletaService
     protected function crearOActualizarRepresentante(array $repInput): Persona
     {
         $datosRep = [
-            'nacionalidad_id' => $repInput['nacionalidad_id'] ?? null,
-            'cedula' => $repInput['cedula'] ?? null,
+            'nacionalidad_id' => !empty($repInput['nacionalidad_id']) ? $repInput['nacionalidad_id'] : null,
+            'cedula' => !empty($repInput['cedula']) ? $repInput['cedula'] : null,
             'nombre' => $repInput['nombre'],
             'apellido' => $repInput['apellido'],
         ];
 
-        // Soporta tanto 'personaId' (desde Livewire) como 'persona_id'
         $personaId = $repInput['persona_id'] ?? $repInput['personaId'] ?? null;
         if ($personaId) {
             $persona = Persona::withTrashed()->findOrFail($personaId);

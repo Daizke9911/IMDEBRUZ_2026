@@ -236,10 +236,43 @@
                         <div x-data x-transition.opacity>
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bxs-graduation mr-2 text-teal-600'></i>Información Académica</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                <div><x-input-label value="Nivel Académico" /><select wire:model="nivel_academico" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">No cursa / Seleccione...</option><option value="primaria">Primaria</option><option value="secundaria">Secundaria</option><option value="bachillerato">Bachillerato</option><option value="universidad">Universidad</option></select></div>
-                                <div><x-input-label value="Nombre de la Institución" /><x-text-input wire:model="nombre_institucion" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Grado / Año" /><x-text-input wire:model="grado" type="text" class="block mt-1 w-full" /></div>
-                                <div><x-input-label value="Turno" /><select wire:model="turno" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm"><option value="">Seleccione...</option><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="integral">Integral</option><option value="noche">Noche</option></select></div>
+                                <div>
+                                    <x-input-label value="Nivel Académico" />
+                                    <select wire:model="nivel_academico" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm">
+                                        <option value="">No cursa / Seleccione...</option>
+                                        <option value="primaria">Primaria</option>
+                                        <option value="secundaria">Secundaria</option>
+                                        <option value="bachillerato">Bachillerato</option>
+                                        <option value="universidad">Universidad</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <x-input-label value="Nombre de la Institución" />
+                                    <select wire:model="institucion_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                        <option value="">Seleccione...</option>
+                                        @foreach($instituciones_educativas as $institucion)
+                                            <option value="{{ $institucion->id }}">{{ strtoupper($institucion->nombre_escuela) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-input-error :messages="$errors->get('institucion_id')" class="mt-2" />
+                                </div>
+                                
+                                <div>
+                                    <x-input-label value="Grado / Año" />
+                                    <x-text-input wire:model="grado" type="text" class="block mt-1 w-full" />
+                                </div>
+                                
+                                <div>
+                                    <x-input-label value="Turno" />
+                                    <select wire:model="turno" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm">
+                                        <option value="">Seleccione...</option>
+                                        <option value="manana">Mañana</option>
+                                        <option value="tarde">Tarde</option>
+                                        <option value="integral">Integral</option>
+                                        <option value="noche">Noche</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     @endif
@@ -357,7 +390,7 @@
                                     </label>
                                     @if($alergico_medicamentos)
                                         <div class="mt-3">
-                                            <x-input-label value="Especifique las allergies *" />
+                                            <x-input-label value="Especifique las alergias *" />
                                             <x-text-input wire:model="especificacion_alergia" type="text" class="block mt-1 w-full border-red-300 focus:border-red-500" />
                                             <x-input-error :messages="$errors->get('especificacion_alergia')" class="mt-2" />
                                         </div>

@@ -12,6 +12,7 @@ use App\Models\AtletaAcademia;
 use App\Models\AtletaMorfologico;
 use App\Models\Disciplina;
 use App\Models\EscuelasClubes;
+use App\Models\TipoOrganizacion;
 use App\Models\Genero;
 use App\Models\Nacionalidad;
 
@@ -25,7 +26,7 @@ class AtletaPruebaSeeder extends Seeder
         $generoIds = Genero::pluck('id')->toArray();
         $nacionalidadId = Nacionalidad::first()->id ?? 1;
 
-        // Aseguramos que existan Disciplinas
+        // 1. Aseguramos que existan Disciplinas
         if (Disciplina::count() === 0) {
             $nombresDisciplinas = ['Fútbol', 'Baloncesto', 'Voleibol', 'Atletismo', 'Natación', 'Béisbol', 'Gimnasia'];
             foreach ($nombresDisciplinas as $d) {
@@ -33,23 +34,44 @@ class AtletaPruebaSeeder extends Seeder
             }
         }
 
-        // Aseguramos que existan Clubes/Escuelas
-        if (EscuelasClubes::count() === 0) {
+        // 2. Aseguramos que exista el Tipo de Organización "Escuela Educativa"
+        $tipoEscuela = TipoOrganizacion::firstOrCreate(
+            ['nombre' => 'Escuela Educativa'],
+            ['descripcion' => 'Institución académica formal']
+        );
+
+        // 3. Aseguramos que existan Clubes/Escuelas Deportivas
+        if (EscuelasClubes::where('tipo_organizacion_id', '!=', $tipoEscuela->id)->count() === 0) {
             for ($i = 1; $i <= 4; $i++) {
-                EscuelasClubes::create(['nombre_escuela' => "Escuela de Talentos IMDEBRUZ $i", 'estatus' => 'activo']);
+                EscuelasClubes::create([
+                    'nombre_escuela' => "Escuela de Talentos IMDEBRUZ $i", 
+                    'estatus' => 'activo'
+                ]);
             }
         }
 
-        $disciplinasIds = Disciplina::pluck('id')->toArray();
-        $escuelasIds = EscuelasClubes::pluck('id')->toArray();
+        // 4. Creamos los Colegios en el catálogo de EscuelasClubes
+        $nombresColegios = ['U.E.N. Juan Antonio Sucre', 'Liceo Bolivariano Bruzual', 'Escuela Básica El Centro', 'Colegio Privado San José', 'U.E. Ezequiel Zamora'];
+        $escuelasEducativasIds = [];
         
-        // Nombres de instituciones educativas simuladas para el Top Colegios
-        $colegios = ['U.E.N. Juan Antonio Sucre', 'Liceo Bolivariano Bruzual', 'Escuela Básica El Centro', 'Colegio Privado San José', 'U.E. Ezequiel Zamora'];
+        foreach ($nombresColegios as $colegio) {
+            $escuela = EscuelasClubes::firstOrCreate(
+                ['nombre_escuela' => $colegio],
+                ['tipo_organizacion_id' => $tipoEscuela->id, 'estatus' => 'activo']
+            );
+            $escuelasEducativasIds[] = $escuela->id;
+        }
+
+        $disciplinasIds = Disciplina::pluck('id')->toArray();
+        $clubesDeportivosIds = EscuelasClubes::where('tipo_organizacion_id', '!=', $tipoEscuela->id)
+                                             ->orWhereNull('tipo_organizacion_id')
+                                             ->pluck('id')->toArray();
+        
         $nivelesAcademicos = ['primaria', 'secundaria', 'preparatoria', 'universidad'];
 
         for ($i = 0; $i < 15; $i++) {
             
-            // 1. DEMOGRAFÍA: Generamos edades entre 6 y 25 años para cubrir Sub-10, Sub-15, Sub-20 y Adultos
+            // DEMOGRAFÍA
             $fechaNacimiento = Carbon::now()->subYears($faker->numberBetween(6, 25))->subDays($faker->numberBetween(1, 300));
             
             $persona = Persona::create([
@@ -59,34 +81,35 @@ class AtletaPruebaSeeder extends Seeder
                 'nacionalidad_id' => $nacionalidadId,
                 'correo' => $faker->unique()->safeEmail,
                 'fecha_nacimiento' => $fechaNacimiento->format('Y-m-d'),
-                'genero_id' => $faker->randomElement($generoIds) ?? 1,
+                'genero_id' => !empty($generoIds) ? $faker->randomElement($generoIds) : 1,
             ]);
 
-            // 2. REGISTRO DEL ATLETA E HISTÓRICO: Distribuimos las fechas de registro en los últimos 8 meses
+            // REGISTRO DEL ATLETA
             $fechaRegistro = Carbon::now()->subDays($faker->numberBetween(1, 240));
             
             $atleta = Atleta::create([
                 'persona_id' => $persona->id,
                 'observaciones' => $faker->sentence(),
-                'created_at' => $fechaRegistro, // Manipulamos created_at para la gráfica de Línea de Tiempo
+                'created_at' => $fechaRegistro,
                 'updated_at' => $fechaRegistro,
             ]);
 
-            // 3. ASIGNACIÓN DEPORTIVA (Disciplinas y Clubes)
-            // Le asignamos 1 o 2 disciplinas
-            $atleta->disciplinas()->attach($faker->randomElements($disciplinasIds, rand(1, 2)));
-            // Le asignamos 1 escuela o club
-            $atleta->escuelasClubes()->attach($faker->randomElement($escuelasIds));
+            // ASIGNACIÓN DEPORTIVA (Disciplinas y Clubes)
+            if (!empty($disciplinasIds)) {
+                $atleta->disciplinas()->attach($faker->randomElements($disciplinasIds, rand(1, 2)));
+            }
+            if (!empty($clubesDeportivosIds)) {
+                $atleta->escuelasClubes()->attach($faker->randomElement($clubesDeportivosIds));
+            }
 
-            // 4. PERFIL ACADÉMICO (Alimenta el Nivel Académico y Top Colegios)
-            // PERFIL ACADÉMICO
+            // PERFIL ACADÉMICO (Vínculo relacional)
             $nivel = $faker->randomElement($nivelesAcademicos);
             AtletaAcademia::create([
                 'atleta_id' => $atleta->id,
                 'nivel_academico' => $nivel,
-                'nombre_institucion' => $nivel === 'ninguno' ? null : $faker->randomElement($colegios),
-                'grado' => $nivel === 'ninguno' ? null : $faker->randomElement(['1er Año', '3er Año', '5to Grado', '6to Grado']),
-                'turno' => $nivel === 'ninguno' ? null : $faker->randomElement(['manana', 'tarde', 'integral', 'noche']),
+                'institucion_id' => $faker->randomElement($escuelasEducativasIds), // <- Nuevo vínculo relacional
+                'grado' => $faker->randomElement(['1er Año', '3er Año', '5to Grado', '6to Grado']),
+                'turno' => $faker->randomElement(['manana', 'tarde', 'integral', 'noche']),
             ]);
         }
     }

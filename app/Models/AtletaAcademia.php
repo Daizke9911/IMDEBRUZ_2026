@@ -10,25 +10,27 @@ class AtletaAcademia extends Model implements \OwenIt\Auditing\Contracts\Auditab
     protected $fillable = [
         'atleta_id',
         'nivel_academico',
-        'nombre_institucion',
+        'institucion_id',
         'grado',
         'turno',
-        'maestro_guia',
     ];
 
     protected function casts(): array
     {
         return [
             'nivel_academico' => 'string',
-            'nombre_institucion' => 'string',
             'grado' => 'string',
             'turno' => 'string',
-            'maestro_guia' => 'string',
         ];
     }
 
     public function atleta()
     {
         return $this->belongsTo(Atleta::class);
+    }
+
+    public function institucion()
+    {
+        return $this->belongsTo(EscuelasClubes::class, 'institucion_id');
     }
 }

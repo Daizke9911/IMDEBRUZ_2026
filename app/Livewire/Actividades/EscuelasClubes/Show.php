@@ -42,21 +42,6 @@ class Show extends Component
         }
     }
 
-    public function updatingSearchAtleta()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingDisciplinaFiltro()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingMostrarSoloNoCubiertas()
-    {
-        $this->resetPage();
-    }
-
     public function generarFichaInstitucion()
     {
         $escuela = EscuelasClubes::with([
@@ -81,6 +66,22 @@ class Show extends Component
         }, 'Expediente_Institucion_' . str_replace(' ', '_', $escuela->nombre_escuela) . '.pdf');
     }
 
+    public function updatingSearchAtleta()
+    {
+        $this->resetPage('pageAtletas');
+        $this->resetPage('pageEstudiantes');
+    }
+
+    public function updatingDisciplinaFiltro()
+    {
+        $this->resetPage('pageAtletas');
+    }
+
+    public function updatingMostrarSoloNoCubiertas()
+    {
+        $this->resetPage('pageAtletas');
+    }
+
     public function render()
     {
         $escuela = EscuelasClubes::with([
@@ -90,16 +91,18 @@ class Show extends Component
             'encargado.persona',
             'disciplinas',
             'entrenadores.persona',
-            'entrenadores.disciplina'
+            'entrenadores.disciplina',
         ])
-        ->withCount('atletas')
+        ->withCount(['atletas', 'academias'])
         ->findOrFail($this->escuelaId);
 
+        $todasDisciplinas = Disciplina::orderBy('nombre_disciplina')->get();
         $disciplinasClub = $escuela->disciplinas->pluck('id')->toArray();
 
-        $todasDisciplinas = Disciplina::orderBy('nombre_disciplina')->get();
-
-        $atletas = $escuela->atletas()
+        // ==========================================
+        // 1. CONSULTA DE ATLETAS (CLUB DEPORTIVO)
+        // ==========================================
+        $atletasQuery = $escuela->atletas()
             ->with(['disciplinas', 'persona'])
             ->whereHas('persona', function ($q) {
                 $q->when($this->searchAtleta, function ($q) {
@@ -110,36 +113,77 @@ class Show extends Component
             })
             ->when($this->disciplinaFiltro, function ($q) {
                 $q->whereHas('disciplinas', function ($q) {
-                    $q->where('disciplina_id', $this->disciplinaFiltro);
+                    $q->where('disciplinas.id', $this->disciplinaFiltro);
                 });
             })
             ->when($this->mostrarSoloNoCubiertas, function ($q) use ($disciplinasClub) {
                 $q->whereDoesntHave('disciplinas', function ($q) use ($disciplinasClub) {
-                    $q->whereIn('disciplina_id', $disciplinasClub);
+                    $q->whereIn('disciplinas.id', $disciplinasClub);
                 });
-            })
-            ->get()
-            ->map(function ($atleta) use ($disciplinasClub) {
-                $atleta->disciplinas_no_cubiertas = $atleta->disciplinas->contains(function ($disc) use ($disciplinasClub) {
-                    return !in_array($disc->id, $disciplinasClub);
-                });
-                $atleta->edad = \Carbon\Carbon::parse($atleta->persona->fecha_nacimiento)->age;
-                return $atleta;
             });
 
-        $atletas = $atletas->sortBy([
-            [$this->sortField, $this->sortDirection]
+        $atletasCol = $atletasQuery->get()->map(function ($atleta) use ($disciplinasClub) {
+            $atleta->disciplinas_no_cubiertas = $atleta->disciplinas->contains(function ($disc) use ($disciplinasClub) {
+                return !in_array($disc->id, $disciplinasClub);
+            });
+            $atleta->edad = \Carbon\Carbon::parse($atleta->persona->fecha_nacimiento)->age;
+            return $atleta;
+        });
+
+        $atletasCol = $atletasCol->sortBy([
+            [$this->sortField === 'edad' ? 'edad' : 'persona.' . $this->sortField, $this->sortDirection]
         ]);
 
-        $atletas = new \Illuminate\Pagination\LengthAwarePaginator(
-            $atletas->forPage(\Illuminate\Pagination\Paginator::resolveCurrentPage(), 10),
-            $atletas->count(),
+        $pageAtletas = $this->getPage('pageAtletas');
+        $atletasPaginados = (new \Illuminate\Pagination\LengthAwarePaginator(
+            $atletasCol->forPage($pageAtletas, 10),
+            $atletasCol->count(),
             10,
-            null,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
+            $pageAtletas,
+            ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(), 'pageName' => 'pageAtletas']
+        ))->onEachSide(-2);
 
-        return view('livewire.actividades.escuelas-clubes.show', compact('escuela', 'atletas', 'todasDisciplinas', 'disciplinasClub'))
-            ->layout('layouts.app');
+        // ==========================================
+        // 2. CONSULTA DE ESTUDIANTES (ACADEMIA)
+        // ==========================================
+        $estudiantesQuery = \App\Models\AtletaAcademia::with(['atleta.persona'])
+            ->where('institucion_id', $this->escuelaId)
+            ->whereHas('atleta.persona', function ($q) {
+                $q->when($this->searchAtleta, function ($q) {
+                    $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . strtolower($this->searchAtleta) . '%'])
+                      ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . strtolower($this->searchAtleta) . '%'])
+                      ->orWhere('cedula', 'LIKE', '%' . $this->searchAtleta . '%');
+                });
+            });
+
+        $estudiantesCol = $estudiantesQuery->get()->map(function ($registro) {
+            $atleta = $registro->atleta;
+            $atleta->grado_academico = $registro->grado ?? 'N/A';
+            $atleta->nivel_academico = $registro->nivel_academico ?? 'N/A';
+            $atleta->turno_academico = $registro->turno ?? 'N/A';
+            $atleta->edad = \Carbon\Carbon::parse($atleta->persona->fecha_nacimiento)->age;
+            return $atleta;
+        });
+
+        $estudiantesCol = $estudiantesCol->sortBy([
+            [$this->sortField === 'edad' ? 'edad' : 'persona.' . $this->sortField, $this->sortDirection]
+        ]);
+
+        $pageEstudiantes = $this->getPage('pageEstudiantes');
+        $estudiantesPaginados = (new \Illuminate\Pagination\LengthAwarePaginator(
+            $estudiantesCol->forPage($pageEstudiantes, 10),
+            $estudiantesCol->count(),
+            10,
+            $pageEstudiantes,
+            ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(), 'pageName' => 'pageEstudiantes']
+        ))->onEachSide(-2);
+
+        return view('livewire.actividades.escuelas-clubes.show', [
+            'escuela' => $escuela,
+            'atletas' => $atletasPaginados,
+            'estudiantes' => $estudiantesPaginados,
+            'todasDisciplinas' => $todasDisciplinas,
+            'disciplinasClub' => $disciplinasClub,
+        ])->layout('layouts.app');
     }
 }

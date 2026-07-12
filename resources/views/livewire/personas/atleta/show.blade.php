@@ -245,7 +245,7 @@
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50 p-5 rounded-xl border border-gray-100">
                         <div class="col-span-2 lg:col-span-4">
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Institución</span>
-                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->academia->nombre_institucion ?? 'No registrada' }}</div>
+                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->academia->institucion->nombre_escuela ?? 'No registrada' }}</div>
                         </div>
                         <div>
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nivel</span>
@@ -258,10 +258,6 @@
                         <div>
                             <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Turno</span>
                             <div class="text-gray-900 font-medium capitalize">{{ $atleta->atleta->academia->turno ?? '-' }}</div>
-                        </div>
-                        <div>
-                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Maestro Guía</span>
-                            <div class="text-gray-900 font-medium">{{ $atleta->atleta->academia->maestro_guia ?? '-' }}</div>
                         </div>
                     </div>
                 </div>

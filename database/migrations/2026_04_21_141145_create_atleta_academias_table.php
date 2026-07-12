@@ -13,13 +13,12 @@ return new class extends Migration
     {
         Schema::create('atleta_academias', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('atleta_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
     
-            $table->enum('nivel_academico', ['primaria', 'secundaria', 'preparatoria', 'universidad']);
-            $table->string('nombre_institucion');
-            $table->string('grado'); //GRADO, SECCION, AÑO
-            $table->enum('turno', ['manana', 'tarde', 'integral', 'noche']);
-            $table->string('maestro_guia')->nullable();
+            $table->enum('nivel_academico', ['primaria', 'secundaria', 'preparatoria', 'universidad'])->nullable();
+            $table->foreignId('institucion_id')->nullable()->constrained('escuelas_clubes')->nullOnDelete();
+            $table->string('grado')->nullable(); //GRADO, SECCION, AÑO
+            $table->enum('turno', ['manana', 'tarde', 'integral', 'noche'])->nullable();
 
             $table->timestamps();
         });

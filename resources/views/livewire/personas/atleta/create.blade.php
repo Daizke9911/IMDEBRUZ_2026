@@ -345,8 +345,13 @@
                                     
                                     <div>
                                         <x-input-label value="Nombre de la Institución *" />
-                                        <x-text-input wire:model="nombre_institucion" type="text" class="block mt-1 w-full" />
-                                        <x-input-error :messages="$errors->get('nombre_institucion')" class="mt-2" />
+                                        <select wire:model="institucion_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                            <option value="">Seleccione...</option>
+                                            @foreach($instituciones_educativas as $institucion)
+                                                <option value="{{ $institucion->id }}">{{ strtoupper($institucion->nombre_escuela) }}</option>
+                                            @endforeach
+                                        </select>
+                                        <x-input-error :messages="$errors->get('institucion_id')" class="mt-2" />
                                     </div>
                                     
                                     <div>

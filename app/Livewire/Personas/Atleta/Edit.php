@@ -48,7 +48,8 @@ class Edit extends Component
     public $disciplinas_ids_del_club = [];  // IDs de disciplinas del club seleccionado
 
     // --- PASO 3: ACADEMIA ---
-    public $nivel_academico, $nombre_institucion, $grado, $turno, $maestro_guia;
+    public $nivel_academico, $institucion_id, $grado, $turno;
+    public $instituciones_educativas = [];
 
     // --- PASO 4: REPRESENTANTES (solo familiares, se eliminó socioeconómico) ---
     public $representantes_atleta = [];
@@ -79,6 +80,9 @@ class Edit extends Component
         $this->disciplina_collection = Disciplina::all();
         $this->escuela_club_collection = EscuelasClubes::all();
         $this->entrenador_collection = Entrenador::with('persona', 'disciplina')->get();
+        $this->instituciones_educativas = EscuelasClubes::whereHas('tipoOrganizacion', function ($q) {
+            $q->where('nombre', 'Escuela Educativa'); 
+        })->orderBy('nombre_escuela', 'asc')->get();
     }
 
     // --- Muestra las disciplinas del club seleccionado ---
@@ -227,13 +231,12 @@ class Edit extends Component
         if ($aca = $persona->atleta->academia) {
             $this->fill([
                 'nivel_academico' => $aca->nivel_academico,
-                'nombre_institucion' => $aca->nombre_institucion,
+                'institucion_id' => $aca->institucion_id,
                 'grado' => $aca->grado,
                 'turno' => $aca->turno,
-                'maestro_guia' => $aca->maestro_guia,
             ]);
         } else {
-            $this->reset(['nivel_academico', 'nombre_institucion', 'grado', 'turno', 'maestro_guia']);
+            $this->reset(['nivel_academico', 'institucion_id', 'grado', 'turno']);
         }
 
         // PASO 4 – Representantes (se eliminó socioeconómico)
@@ -356,7 +359,7 @@ class Edit extends Component
             'disciplinas_atleta.*' => 'exists:disciplinas,id',
             'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
 
-            'nombre_institucion' => 'nullable|string|max:100',
+            'institucion_id' => 'nullable|exists:escuelas_clubes,id',
             'nivel_academico' => 'nullable|string|max:30',
 
             'tipo_sangre' => 'nullable|string|max:3',

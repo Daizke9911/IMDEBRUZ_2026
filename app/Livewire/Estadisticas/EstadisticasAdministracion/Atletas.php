@@ -167,13 +167,20 @@ class Atletas extends Component
     #[Computed]
     public function topInstitucionesEducativas()
     {
-        return AtletaAcademia::selectRaw('nombre_institucion, count(*) as total')
-            ->whereNotNull('nombre_institucion')
-            ->where('nombre_institucion', '!=', '')
-            ->groupBy('nombre_institucion')
-            ->orderByDesc('total')
+        return EscuelasClubes::withCount('academias')
+            ->has('academias')
+            ->whereHas('tipoOrganizacion', function ($q) {
+                $q->where('nombre', 'Escuela Educativa');
+            })
+            ->orderByDesc('academias_count')
             ->take(5)
-            ->get();
+            ->get()
+            ->map(function ($escuela) {
+                return (object) [
+                    'nombre_institucion' => $escuela->nombre_escuela,
+                    'total' => $escuela->academias_count
+                ];
+            });
     }
 
     #[Computed]

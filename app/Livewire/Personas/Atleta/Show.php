@@ -34,7 +34,7 @@ class Show extends Component
             'atleta.disciplinas',
             'atleta.escuelasClubes',
             'atleta.entrenadores.persona',
-            'atleta.academia',
+            'atleta.academia.institucion',
             'atleta.morfologico',
             'atleta.representantes.persona.telefono.prefijo',
             'user' => function ($query) {
