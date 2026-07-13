@@ -171,10 +171,18 @@
                     <label for="fecha_inicio" class="block text-sm font-bold text-slate-700 mb-2">
                         Fecha de Inicio <span class="text-red-500">*</span>
                     </label>
-                    <input wire:model.blur="fecha_inicio" id="fecha_inicio" type="date"
-                        class="block w-full rounded-lg border-gray-300 py-2.5 focus:border-teal-500 focus:ring-teal-500 sm:text-sm shadow-sm cursor-pointer">
+                    
+                    <x-date-picker-wheel 
+                        wireModel="fecha_inicio" 
+                        name="fecha_inicio"
+                        yearStart="2020" 
+                        yearEnd="2130" 
+                    />
+
                     @error('fecha_inicio') 
-                        <p class="text-red-500 text-xs mt-1.5 font-medium"><i class='bx bx-error-circle'></i> {{ $message }}</p> 
+                        <p class="text-red-500 text-xs mt-1.5 font-medium">
+                            <i class='bx bx-error-circle'></i> {{ $message }}
+                        </p> 
                     @enderror
                 </div>
 
@@ -183,10 +191,18 @@
                     <label for="fecha_fin" class="block text-sm font-bold text-slate-700 mb-2">
                         Fecha de Finalización <span class="text-red-500">*</span>
                     </label>
-                    <input wire:model.blur="fecha_fin" id="fecha_fin" type="date"
-                        class="block w-full rounded-lg border-gray-300 py-2.5 focus:border-teal-500 focus:ring-teal-500 sm:text-sm shadow-sm cursor-pointer">
+                    
+                    <x-date-picker-wheel 
+                        wireModel="fecha_fin" 
+                        name="fecha_fin"
+                        yearStart="2020" 
+                        yearEnd="2130" 
+                    />
+
                     @error('fecha_fin') 
-                        <p class="text-red-500 text-xs mt-1.5 font-medium"><i class='bx bx-error-circle'></i> {{ $message }}</p> 
+                        <p class="text-red-500 text-xs mt-1.5 font-medium">
+                            <i class='bx bx-error-circle'></i> {{ $message }}
+                        </p> 
                     @enderror
                 </div>
 
