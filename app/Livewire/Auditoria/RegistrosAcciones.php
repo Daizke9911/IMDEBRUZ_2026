@@ -71,7 +71,7 @@ class RegistrosAcciones extends Component
         }
 
         return view('livewire.auditoria.registros-acciones', [
-            'auditorias' => $query->paginate(15)->onEachSide(-2)
+            'auditorias' => $query->paginate(15)->onEachSide(0)
         ])->layout('layouts.app');
     }
 }

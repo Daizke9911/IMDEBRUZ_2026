@@ -36,4 +36,9 @@ class PlanNutricional extends Model implements \OwenIt\Auditing\Contracts\Audita
     {
         return $this->belongsTo(Atleta::class);
     }
+
+    public function entrenador()
+    {
+        return $this->belongsTo(Entrenador::class);
+    }
 }

@@ -110,7 +110,7 @@ class Index extends Component
                 });
             })
             ->orderBy($this->sortField === 'comunidad' ? 'comunidad_id' : $this->sortField, $this->sortDirection)
-            ->paginate(10)->onEachSide(-2);
+            ->paginate(10)->onEachSide(0);
 
         return view('livewire.actividades.verificaciones-club.index', [
             'verificaciones' => $verificaciones

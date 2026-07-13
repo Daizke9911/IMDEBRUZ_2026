@@ -412,7 +412,7 @@ class Index extends Component
             $paginaActual,
             ['path' => request()->url(), 'query' => request()->query()]
         );
-        $paginator->onEachSide(-2);
+        $paginator->onEachSide(0);
         
         return view('livewire.personas.entrenador.index', [ 
             'entrenadores' => $paginator

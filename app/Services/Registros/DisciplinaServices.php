@@ -34,7 +34,7 @@ class DisciplinaServices
 
         // Paginación
         $perPage = $filtros['perPage'] ?? 10;
-        return $query->paginate($perPage);
+        return $query->paginate($perPage)->onEachSide(0);
     }
 
     /**

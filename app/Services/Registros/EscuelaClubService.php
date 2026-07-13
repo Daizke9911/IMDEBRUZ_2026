@@ -128,7 +128,7 @@ class EscuelaClubService
             $perPage, 
             $currentPage, 
             ['path' => Paginator::resolveCurrentPath(), 'pageName' => $pageName] 
-        ))->onEachSide(-2); 
+        ))->onEachSide(0); 
     }
 
     public function getEstudiantesPaginados(int $escuelaId, array $filters, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
@@ -168,7 +168,7 @@ class EscuelaClubService
             $perPage, 
             $currentPage, 
             ['path' => Paginator::resolveCurrentPath(), 'pageName' => $pageName] 
-        ))->onEachSide(-2); 
+        ))->onEachSide(0); 
     }
 
     public function create(array $data)

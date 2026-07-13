@@ -20,7 +20,7 @@ class LogrosService
         $this->applyFilters($query, $search, $filtroNivel);
         $this->applySorting($query, $sortField, $sortDirection);
 
-        return $query->paginate($perPage)->onEachSide(-2);
+        return $query->paginate($perPage)->onEachSide(0);
     }
 
     /**

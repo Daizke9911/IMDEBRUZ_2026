@@ -47,21 +47,21 @@ class RankingService
     {
         $query = Atleta::withTrashed()->with('persona.nacionalidad');
         $query = $this->buildRankingQuery($query, $anio, $nivel, $posicion);
-        return $paginate ? $query->paginate($perPage, ['*'], 'atletasPage')->onEachSide(-2) : $query->get();
+        return $paginate ? $query->paginate($perPage, ['*'], 'atletasPage')->onEachSide(0) : $query->get();
     }
 
     public function getRankingEntrenadores(?string $anio, ?string $nivel, ?string $posicion, bool $paginate = true, int $perPage = 15)
     {
         $query = Entrenador::withTrashed()->with('persona');
         $query = $this->buildRankingQuery($query, $anio, $nivel, $posicion);
-        return $paginate ? $query->paginate($perPage, ['*'], 'entrenadoresPage')->onEachSide(-2) : $query->get();
+        return $paginate ? $query->paginate($perPage, ['*'], 'entrenadoresPage')->onEachSide(0) : $query->get();
     }
 
     public function getRankingClubes(?string $anio, ?string $nivel, ?string $posicion, bool $paginate = true, int $perPage = 15)
     {
         $query = EscuelasClubes::withTrashed();
         $query = $this->buildRankingQuery($query, $anio, $nivel, $posicion);
-        return $paginate ? $query->paginate($perPage, ['*'], 'clubesPage')->onEachSide(-2) : $query->get();
+        return $paginate ? $query->paginate($perPage, ['*'], 'clubesPage')->onEachSide(0) : $query->get();
     }
 
     // --- MÉTODOS PARA DETALLES DE MODALES ---

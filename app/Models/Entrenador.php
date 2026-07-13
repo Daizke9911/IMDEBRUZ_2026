@@ -60,4 +60,9 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasMany(Logro::class);
     }
+
+    public function planesNutricionales()
+    {
+        return $this->hasMany(PlanNutricional::class);
+    }
 }

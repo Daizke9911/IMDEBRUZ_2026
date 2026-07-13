@@ -113,7 +113,7 @@ class AtletaService
             $perPage,
             $page,
             ['path' => LengthAwarePaginator::resolveCurrentPath()]
-        ))->onEachSide(-2);
+        ))->onEachSide(0);
 
         return $paginator;
     }

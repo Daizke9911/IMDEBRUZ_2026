@@ -205,8 +205,8 @@
                             </div>
 
                             <div class="relative z-10">
-                                <div class="flex justify-between items-start mb-1">
-                                    <div class="flex items-center gap-2">
+                                <div class="flex flex-col mb-1">
+                                    <div class="flex items-center justify-between gap-2">
                                         @if(\Carbon\Carbon::parse($plan->fecha_inicio)->isFuture())
                                             <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase" title="Plan programado para el futuro">
                                                 <i class='bx bx-time-five'></i> En Cola: {{ $plan->tipo_dieta }}
@@ -216,14 +216,22 @@
                                                 <i class='bx bx-play-circle'></i> Activo: {{ $plan->tipo_dieta }}
                                             </span>
                                         @endif
+                                        <div class="flex gap-2">
+                                            {{-- BOTÓN CLONAR PLAN ACTIVO (Seguro dentro del if) --}}
+                                            <a href="{{ route('nucleo-nutricional.create', ['atleta' => $this->atleta_id, 'clone' => $plan->id]) }}" wire:navigate
+                                                class="text-slate-400 hover:text-teal-600 bg-white hover:bg-teal-50 px-1.5 py-0.5 border border-slate-200 hover:border-teal-200 rounded transition-colors focus:outline-none" title="Clonar este plan">
+                                                <i class='bx bx-copy text-sm'></i>
+                                            </a>
 
-                                        {{-- BOTÓN CLONAR PLAN ACTIVO (Seguro dentro del if) --}}
-                                        <a href="{{ route('nucleo-nutricional.create', ['atleta' => $this->atleta_id, 'clone' => $plan->id]) }}" wire:navigate
-                                            class="text-slate-400 hover:text-teal-600 bg-white hover:bg-teal-50 px-1.5 py-0.5 border border-slate-200 hover:border-teal-200 rounded transition-colors focus:outline-none" title="Clonar este plan">
-                                            <i class='bx bx-copy text-sm'></i>
-                                        </a>
+                                            {{-- BOTÓN ELIMINAR PLAN ACTIVO --}}
+                                            <button type="button" wire:click="confirmarEliminacionPlan({{ $plan->id }})" 
+                                                class="flex items-center justify-center p-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-700 transition-colors focus:outline-none border border-red-100 shadow-sm" 
+                                                title="Eliminar este plan activo">
+                                                <i class='bx bx-trash text-sm'></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                    <span class="text-xs text-gray-500 font-medium">Fin: {{ \Carbon\Carbon::parse($plan->fecha_fin)->format('d/m/Y') }}</span>
+                                    <span class="text-xs text-gray-500 font-medium mt-2">Fin: {{ \Carbon\Carbon::parse($plan->fecha_fin)->format('d/m/Y') }}</span>
                                 </div>
                                 <h5 class="text-3xl font-black text-slate-800 mt-2">{{ number_format($totalKcal, 0, ',', '.') }} <span class="text-lg font-medium text-gray-500">kcal</span></h5>
                                 <p class="text-xs text-gray-500 font-medium line-clamp-1 mb-5" title="{{ $plan->titulo_plan }}">{{ $plan->titulo_plan }}</p>
@@ -870,7 +878,6 @@
             </div>
         </div>
     </div>
-
 
     {{-- MODAL: CONFIRMAR ELIMINACIÓN DE EVALUACIÓN (Alpine.js) --}}
     <div x-data="{ show: @entangle('modalEliminarEvaluacion') }" x-show="show" x-cloak

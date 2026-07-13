@@ -28,7 +28,7 @@ class DiccionarioAlimentosService
             })
             ->orderBy('nombre')
             ->paginate($perPage)
-            ->onEachSide(-2);
+            ->onEachSide(0);
     }
 
     /**

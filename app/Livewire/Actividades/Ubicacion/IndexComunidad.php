@@ -124,7 +124,7 @@ class IndexComunidad extends Component
                       });
             })
             ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(8)->onEachSide(-2);
+            ->paginate(8)->onEachSide(0);
     
         return view('livewire.actividades.ubicacion.index-comunidad', compact('comunidades'))->layout('layouts.app');
     }

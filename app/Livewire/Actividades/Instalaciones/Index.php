@@ -188,7 +188,7 @@ class Index extends Component
                         $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->search) . '%']);
                     });
             })->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(10)->onEachSide(-2);
+            ->paginate(10)->onEachSide(0);
 
         return view('livewire.actividades.instalaciones.index', compact('instalaciones'))
             ->layout('layouts.app');

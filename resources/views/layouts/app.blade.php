@@ -14,6 +14,40 @@
 
         <style>
             [x-cloak] { display: none !important; }
+
+            /*ESTILOS PARA EL NUEVO FORMATO DE SELECCIONAR FECHA*/
+            .wheel-col {
+                height: 150px;
+                overflow-y: scroll;
+                scroll-snap-type: y mandatory;
+                scroll-behavior: smooth;
+                /* Firefox */
+                scrollbar-width: none; 
+                /* IE y Edge */
+                -ms-overflow-style: none; 
+                cursor: grab;
+            }
+            /* Chrome, Safari y Opera */
+            .wheel-col::-webkit-scrollbar {
+                display: none; 
+            }
+            .wheel-col:active {
+                cursor: grabbing;
+            }
+            
+            .wheel-item {
+                height: 50px;
+                scroll-snap-align: center;
+            }
+            
+            .fade-overlay {
+                background: linear-gradient(180deg, 
+                    var(--tw-gradient-from) 0%, 
+                    transparent 40%, 
+                    transparent 60%, 
+                    var(--tw-gradient-to) 100%);
+                pointer-events: none;
+            }
         </style>
     </head>
 

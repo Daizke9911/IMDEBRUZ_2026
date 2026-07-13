@@ -111,7 +111,7 @@ class IndexParroquia extends Component
                 $query->whereRaw('LOWER(parroquia) LIKE ?', ['%' . strtolower($this->search) . '%']);
             })
             ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(8)->onEachSide(-2);
+            ->paginate(8)->onEachSide(0);
     
         return view('livewire.actividades.ubicacion.index-parroquia', compact('parroquias'))->layout('layouts.app');
     }

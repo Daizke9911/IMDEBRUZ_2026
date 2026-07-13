@@ -24,7 +24,7 @@ class Index extends Component
     public $modalEliminarEvaluacion = false;
     public $evaluacion_a_eliminar_id = null;
     
-    // Modal de Planes
+    // Modal de Planes (Limpio y unificado)
     public $modalEliminarPlan = false;
     public $plan_a_eliminar_id = null;
 
@@ -127,11 +127,16 @@ class Index extends Component
     public function eliminarPlan()
     {
         if ($this->plan_a_eliminar_id) {
-            app(NucleoNutricionalService::class)->eliminarPlan($this->plan_a_eliminar_id);
+            $plan = \App\Models\PlanNutricional::find($this->plan_a_eliminar_id);
+            
+            if ($plan) {
+                $plan->delete();
+                session()->flash('message', 'Plan nutricional descartado exitosamente.');
+            }
+
+            $this->modalEliminarPlan = false;
+            $this->plan_a_eliminar_id = null;
         }
-        
-        $this->modalEliminarPlan = false;
-        $this->plan_a_eliminar_id = null;
     }
 
     public function verEvaluacion($id)
