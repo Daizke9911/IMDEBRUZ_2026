@@ -89,7 +89,7 @@
                     <x-sidebar.submenu-item routePrefix="personas.trabajadores" route="personas.trabajadores.index" icon="bx-user-circle">
                         Trabajadores
                     </x-sidebar.submenu-item>
-                    <x-sidebar.submenu-item routePrefix="personas.estrenadores" route="personas.entrenadores.index" icon="bx-stopwatch">
+                    <x-sidebar.submenu-item routePrefix="personas.entrenadores" route="personas.entrenadores.index" icon="bx-stopwatch">
                         Entrenadores
                     </x-sidebar.submenu-item>
                     <x-sidebar.submenu-item routePrefix="personas.atletas" route="personas.atletas.index" icon="bx-run">

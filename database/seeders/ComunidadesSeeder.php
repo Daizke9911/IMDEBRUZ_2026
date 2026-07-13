@@ -13,7 +13,6 @@ class ComunidadesSeeder extends Seeder
     public function run(): void
     {
         $comunidades = [
-            ['comunidad' => 'OTRO', 'parroquia_id' => 1],
             ['comunidad' => '19 DE ABRIL', 'parroquia_id' => 1],
             ['comunidad' => '19 DE JULIO', 'parroquia_id' => 1],
             ['comunidad' => '23 DE ENERO', 'parroquia_id' => 1],
@@ -169,7 +168,6 @@ class ComunidadesSeeder extends Seeder
             ['comunidad' => 'SANTA EDUVIGES', 'parroquia_id' => 1],
 
             // Campo Elias
-            ['comunidad' => 'OTRO', 'parroquia_id' => 2],
             ['comunidad' => 'ALTO DEL RIO', 'parroquia_id' => 2],
             ['comunidad' => 'BARRIO NUEVO', 'parroquia_id' => 2],
             ['comunidad' => 'BELLA VISTA', 'parroquia_id' => 2],
