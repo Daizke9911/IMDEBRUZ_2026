@@ -66,22 +66,23 @@
                 {{-- BUSCADOR DE CÉDULA --}}
                 <div class="bg-slate-50 rounded-xl border border-gray-200 p-6 shadow-sm">
                     <x-input-label value="Documento de Identidad *" class="text-sm font-bold text-gray-700 uppercase mb-2" />
-                    <div class="flex mb-2">
-                        <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white w-24" @if($mostrarFormulario) disabled @endif>
+                    <div class="flex flex-col lg:flex-row mb-2 gap-2 lg:gap-0">
+                        <select wire:model="nacionalidad_id" class="rounded-md lg:rounded-r-none lg:rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white w-full lg:w-24" @if($mostrarFormulario) disabled @endif>
                             <option value="">Nac.</option>
                             @foreach($nacionalidad_collection as $nacionalidad)
                                 <option value="{{ $nacionalidad->id }}">{{ $nacionalidad->id === 1 ? 'V' : 'E' }}</option>
                             @endforeach
                         </select>
-                        <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" type="text" class="rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
+                        
+                        <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" maxlength="11" type="text" class="rounded-md lg:rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
                         
                         @if(!$mostrarFormulario)
-                            <button type="button" wire:click="buscarPersona" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-r-md font-bold transition flex items-center shadow-sm" wire:loading.attr="disabled" wire:target="buscarPersona">
+                            <button type="button" wire:click="buscarPersona" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-md lg:rounded-l-none lg:rounded-r-md font-bold transition flex justify-center items-center shadow-sm w-full lg:w-auto" wire:loading.attr="disabled" wire:target="buscarPersona">
                                 <span wire:loading.remove wire:target="buscarPersona" class="flex items-center"><i class='bx bx-search mr-2'></i> Buscar</span>
                                 <span wire:loading wire:target="buscarPersona"><i class='bx bx-loader-alt animate-spin'></i></span>
                             </button>
                         @else
-                            <button type="button" wire:click="$set('mostrarFormulario', false)" class="bg-amber-500 hover:bg-amber-600 text-white px-6 py-2 rounded-r-md font-bold transition flex items-center shadow-sm">
+                            <button type="button" wire:click="$set('mostrarFormulario', false)" class="bg-amber-500 hover:bg-amber-600 text-white px-6 py-2 rounded-md lg:rounded-l-none lg:rounded-r-md font-bold transition flex justify-center items-center shadow-sm w-full lg:w-auto">
                                 <i class='bx bx-x mr-2'></i> Cambiar
                             </button>
                         @endif

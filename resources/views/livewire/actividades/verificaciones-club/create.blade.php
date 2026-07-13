@@ -33,12 +33,59 @@
                 {{-- Club --}}
                 <div class="col-span-1 md:col-span-2">
                     <x-input-label value="Nombre del Club o Escuela Deportiva *" />
-                    <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                        <option value="">Seleccione el club inspeccionado...</option>
-                        @foreach($clubes_collection as $club)
-                            <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option>
-                        @endforeach
-                    </select>
+                    
+                    <div class="relative mt-1" 
+                        x-data="{
+                            open: false,
+                            search: '',
+                            selectedId: @entangle('escuela_club_id').live,
+                            items: [
+                                @foreach($clubes_collection as $club)
+                                    { id: {{ $club->id }}, nombre: '{{ addslashes($club->nombre_escuela) }}' },
+                                @endforeach
+                            ],
+                            get selectedName() {
+                                if (!this.selectedId) return 'Seleccione el club inspeccionado...';
+                                let item = this.items.find(i => i.id == this.selectedId);
+                                return item ? item.nombre : 'Seleccione el club inspeccionado...';
+                            },
+                            get filtered() {
+                                if (this.search === '') return this.items;
+                                return this.items.filter(i => i.nombre.toLowerCase().includes(this.search.toLowerCase()));
+                            },
+                            selectItem(id) {
+                                this.selectedId = id;
+                                this.open = false;
+                                this.search = '';
+                            }
+                        }"
+                        @click.outside="open = false">
+                        
+                        <!-- Botón del Select -->
+                        <button type="button" @click="open = !open" class="flex justify-between items-center w-full bg-white border border-gray-300 rounded-md shadow-sm px-3 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
+                            <span class="block truncate" x-text="selectedName" :class="{ 'text-gray-500': !selectedId }"></span>
+                            <span class="pointer-events-none flex items-center">
+                                <i class='bx bx-chevron-down text-gray-400 text-lg'></i>
+                            </span>
+                        </button>
+
+                        <!-- Menú Desplegable con Buscador -->
+                        <div x-show="open" style="display: none;" class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-hidden flex flex-col">
+                            <div class="px-2 pb-2 pt-1 border-b border-gray-100">
+                                <input type="text" x-model="search" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-sm" placeholder="Buscar club..." x-ref="searchInput" x-init="$watch('open', value => { if(value) setTimeout(() => $refs.searchInput.focus(), 50) })">
+                            </div>
+                            <ul class="overflow-y-auto max-h-48">
+                                <template x-for="item in filtered" :key="item.id">
+                                    <li @click="selectItem(item.id)" class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-teal-50 text-gray-900" :class="{ 'bg-teal-100 font-bold': selectedId === item.id }">
+                                        <span class="block truncate" x-text="item.nombre"></span>
+                                    </li>
+                                </template>
+                                <li x-show="filtered.length === 0" class="cursor-default select-none relative py-2 pl-3 text-gray-500 text-sm">
+                                    No se encontraron resultados
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                     <x-input-error :messages="$errors->get('escuela_club_id')" class="mt-2" />
                 </div>
 
@@ -49,7 +96,7 @@
                     <x-input-error :messages="$errors->get('fecha_visita')" class="mt-2" />
                 </div>
 
-                {{-- Comunidad (desde tabla comunidades) con botón añadir --}}
+                {{-- Comunidad con Buscador --}}
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <x-input-label value="Comunidad Visitada *" class="mb-0" />
@@ -57,12 +104,57 @@
                             <i class='bx bx-plus mr-1'></i> Añadir Comunidad
                         </button>
                     </div>
-                    <select wire:model="comunidad_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                        <option value="">Seleccione una comunidad...</option>
-                        @foreach($comunidades_collection as $com)
-                            <option value="{{ $com->id }}">{{ $com->comunidad }} ({{ $com->parroquia->parroquia ?? 'Sin parroquia' }})</option>
-                        @endforeach
-                    </select>
+                    
+                    <div class="relative mt-1" 
+                        x-data="{
+                            open: false,
+                            search: '',
+                            selectedId: @entangle('comunidad_id'),
+                            items: [
+                                @foreach($comunidades_collection as $com)
+                                    { id: {{ $com->id }}, nombre: '{{ addslashes($com->comunidad) }} ({{ addslashes($com->parroquia->parroquia ?? 'Sin parroquia') }})' },
+                                @endforeach
+                            ],
+                            get selectedName() {
+                                if (!this.selectedId) return 'Seleccione una comunidad...';
+                                let item = this.items.find(i => i.id == this.selectedId);
+                                return item ? item.nombre : 'Seleccione una comunidad...';
+                            },
+                            get filtered() {
+                                if (this.search === '') return this.items;
+                                return this.items.filter(i => i.nombre.toLowerCase().includes(this.search.toLowerCase()));
+                            },
+                            selectItem(id) {
+                                this.selectedId = id;
+                                this.open = false;
+                                this.search = '';
+                            }
+                        }"
+                        @click.outside="open = false">
+                        
+                        <button type="button" @click="open = !open" class="flex justify-between items-center w-full bg-white border border-gray-300 rounded-md shadow-sm px-3 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
+                            <span class="block truncate" x-text="selectedName" :class="{ 'text-gray-500': !selectedId }"></span>
+                            <span class="pointer-events-none flex items-center">
+                                <i class='bx bx-chevron-down text-gray-400 text-lg'></i>
+                            </span>
+                        </button>
+
+                        <div x-show="open" style="display: none;" class="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-hidden flex flex-col">
+                            <div class="px-2 pb-2 pt-1 border-b border-gray-100">
+                                <input type="text" x-model="search" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-sm" placeholder="Buscar comunidad..." x-ref="searchComunidad" x-init="$watch('open', value => { if(value) setTimeout(() => $refs.searchComunidad.focus(), 50) })">
+                            </div>
+                            <ul class="overflow-y-auto max-h-48">
+                                <template x-for="item in filtered" :key="item.id">
+                                    <li @click="selectItem(item.id)" class="cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-teal-50 text-gray-900" :class="{ 'bg-teal-100 font-bold': selectedId === item.id }">
+                                        <span class="block truncate" x-text="item.nombre"></span>
+                                    </li>
+                                </template>
+                                <li x-show="filtered.length === 0" class="cursor-default select-none relative py-2 pl-3 text-gray-500 text-sm">
+                                    No se encontraron resultados
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                     <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                 </div>
 
