@@ -54,7 +54,9 @@ class Index extends Component
     //ABRIR MODAL DE CONFIRMACION DE ELIMINACION
     public function confirmarEliminacion($id)
     {
-        $persona = Persona::findOrFail($id);
+        $persona = Persona::with('trabajador')->findOrFail($id);
+
+        $this->authorize('delete', $persona->trabajador);
 
         $this->trabajadorAEliminar = $persona->id;
         $this->nombreTrabajadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
@@ -105,6 +107,8 @@ class Index extends Component
     protected function eliminar()
     {
         $persona = Persona::with(['user.roles', 'trabajador', 'telefono'])->findOrFail($this->trabajadorAEliminar);
+
+        $this->authorize('delete', $persona->trabajador);
 
         if ($persona->user) {
             if ($persona->user->id === Auth::id()) {

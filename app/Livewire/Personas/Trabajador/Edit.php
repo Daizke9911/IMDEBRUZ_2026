@@ -16,10 +16,11 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class Edit extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, AuthorizesRequests;
 
     public $abierto = false;
 
@@ -107,6 +108,8 @@ class Edit extends Component
             $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: 'El registro seleccionado no pertenece a un trabajador válido.');
             return;
         }
+
+        $this->authorize('update', $persona->trabajador); //POLICY
 
         $this->personaId = $persona->id;
         $this->userId = $persona->user ? $persona->user->id : null; 
@@ -208,6 +211,8 @@ class Edit extends Component
         if (!$persona->trabajador) {
             abort(403, 'La persona seleccionada no es un trabajador.');
         }
+
+        $this->authorize('update', $persona->trabajador);
 
         $this->validate([
             'nacionalidad_id' => 'required|exists:nacionalidads,id',

@@ -4,18 +4,24 @@ namespace App\Livewire\Personas\Trabajador;
 
 use App\Livewire\Utils\ManejaUrlAnterior;
 use App\Models\Persona;
+use App\Models\Trabajador;
 use Livewire\Component;
 use Livewire\Attributes\On;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class Show extends Component
 {
-    use ManejaUrlAnterior;
+    use ManejaUrlAnterior, AuthorizesRequests;
 
     public $trabajadorId;
 
     public function mount($id)
     {
         $this->trabajadorId = $id;
+
+        $persona = Persona::with('trabajador')->findOrFail($id);
+        
+        $this->authorize('view', $persona->trabajador);
     }
 
     public function generarFichaTrabajador()

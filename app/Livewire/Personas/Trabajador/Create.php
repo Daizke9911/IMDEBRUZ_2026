@@ -234,7 +234,7 @@ class Create extends Component
             $this->nombre = $persona->nombre;
             $this->apellido = $persona->apellido;
             $this->correo = $persona->correo;
-            $this->fecha_nacimiento = $persona->fecha_nacimiento->format('Y-m-d');
+            $this->fecha_nacimiento = $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null;
             $this->genero_id = $persona->genero_id;
             $this->comunidad_id = $persona->comunidad_id;
             $this->direccion = $persona->direccion;
