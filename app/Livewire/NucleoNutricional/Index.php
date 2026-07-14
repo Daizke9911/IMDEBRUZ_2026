@@ -12,8 +12,6 @@ class Index extends Component
 {
     // Búsqueda y Filtros
     public $search = '';
-    public $searchEntrenador = '';
-    public $searchAtleta = '';
     public $entrenador_id = '';
     public $atleta_id = '';
 
@@ -46,26 +44,11 @@ class Index extends Component
         $this->atleta_id = '';
     }
 
-    /**
-     * Autocompleta el entrenador si se selecciona un atleta directamente.
-     */
-    public function updatedAtletaId($value)
-    {
-        if (!empty($value) && empty($this->entrenador_id)) {
-            $atleta = $this->atletaSeleccionado;
-            $entrenador = $atleta->entrenadores()->first();
-            
-            if ($entrenador) {
-                $this->entrenador_id = $entrenador->id;
-            }
-        }
-    }
-
     #[Computed]
     public function entrenadores()
     {
         return app(NucleoNutricionalService::class)->getEntrenadores(
-            $this->searchEntrenador ?: $this->search
+            $this->search
         );
     }
 
@@ -73,7 +56,7 @@ class Index extends Component
     public function atletas()
     {
         return app(NucleoNutricionalService::class)->getAtletas(
-            $this->searchAtleta ?: $this->search,
+            $this->search,
             $this->entrenador_id ?: null
         );
     }

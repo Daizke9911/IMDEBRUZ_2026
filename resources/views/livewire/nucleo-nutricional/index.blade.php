@@ -89,62 +89,35 @@
         {{-- SELECTORES EN CASCADA --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {{-- SELECTOR DE ENTRENADOR (Diseño Híbrido) --}}
+            {{-- SELECTOR ENTRENADOR (Optimizado) --}}
             <div class="relative">
-                <label for="entrenador_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-group text-teal-500 text-lg'></i> Entrenador Responsable
                 </label>
-                
-                <div class="border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
-                    {{-- Buscador Interno --}}
-                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                        <input wire:model.live.debounce.300ms="searchEntrenador" type="text" 
-                            class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 placeholder:text-gray-400" 
-                            placeholder="Filtrar entrenador..." />
-                    </div>
-                    
-                    {{-- Select Nativo --}}
-                    <select wire:model.live="entrenador_id" id="entrenador_id" 
-                        class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-3 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
-                        <option value="">-- Todos los entrenadores --</option>
-                        @foreach($this->entrenadores as $entrenador)
-                            <option value="{{ $entrenador->id }}" wire:key="entrenador-{{ $entrenador->id }}">
-                                {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-select-search 
+                    wire:model.live="entrenador_id" 
+                    :options="$this->entrenadores->map(fn($e) => ['id' => $e->id, 'nombre' => $e->persona->nombre . ' ' . $e->persona->apellido])->prepend(['id' => '', 'nombre' => '-- Todos los entrenadores --'])" 
+                    placeholder="-- Todos los entrenadores --"
+                    searchPlaceholder="Filtrar entrenador..."
+                    color="teal" 
+                    wire:key="select-entrenador-dash-{{ count($this->entrenadores) }}"
+                />
             </div>
 
-            {{-- SELECTOR DE ATLETA (Diseño Híbrido) --}}
+            {{-- SELECTOR ATLETA (Optimizado) --}}
             <div class="relative">
-                <label for="atleta_id" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-run text-teal-500 text-lg'></i> Atleta a Gestionar
                 </label>
-                
-                <div class="border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
-                    {{-- Buscador Interno --}}
-                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                        <input wire:model.live.debounce.300ms="searchAtleta" type="text" 
-                            class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 placeholder:text-gray-400" 
-                            placeholder="Filtrar atleta..." />
-                    </div>
-                    
-                    {{-- Select Nativo --}}
-                    <select wire:model.live="atleta_id" id="atleta_id" 
-                        class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-3 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
-                        <option value="">-- Seleccione un atleta --</option>
-                        @foreach($this->atletas as $atleta)
-                            <option value="{{ $atleta->id }}" wire:key="atleta-{{ $atleta->id }}">
-                                {{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <x-select-search 
+                    wire:model.live="atleta_id" 
+                    :options="$this->atletas->map(fn($a) => ['id' => $a->id, 'nombre' => $a->persona->nombre . ' ' . $a->persona->apellido])->prepend(['id' => '', 'nombre' => '-- Seleccione un atleta --'])" 
+                    placeholder="-- Seleccione un atleta --"
+                    searchPlaceholder="Filtrar atleta..."
+                    color="teal" 
+                    wire:key="select-atleta-dash-{{ count($this->atletas) }}"
+                />
             </div>
-
         </div>
     </div>
 

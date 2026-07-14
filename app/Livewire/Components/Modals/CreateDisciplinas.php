@@ -22,6 +22,8 @@ class CreateDisciplinas extends Component
 
     public function guardar()
     {
+        $this->nombre_disciplina = ucfirst(strtolower(trim($this->nombre_disciplina)));
+        
         $this->validate([
             'nombre_disciplina' => 'required|string|max:100|unique:disciplinas,nombre_disciplina',
         ], [

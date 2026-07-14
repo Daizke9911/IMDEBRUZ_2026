@@ -41,7 +41,6 @@ class Create extends Component
     // --- PASO 3: PERFIL DEPORTIVO (Múltiples) ---
     public $disciplinas_club = [];
     public $entrenadores_club = [];
-    public $searchDisciplina = '';
     public $disciplina_seleccionada = '';
 
     // --- COLECCIONES ---
@@ -90,7 +89,6 @@ class Create extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = '';
         if (!in_array($id, $this->disciplinas_club)) {
             $this->disciplinas_club[] = $id;
         }
@@ -100,9 +98,7 @@ class Create extends Component
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::when($this->searchDisciplina, function($query) {
-            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
-        })->orderBy('nombre_disciplina', 'asc')->get();
+        return Disciplina::orderBy('nombre_disciplina', 'asc')->get();
     }
 
     public function updatedDisciplinaSeleccionada($value)

@@ -67,7 +67,15 @@
     <div class="space-y-4">
         @forelse($this->catalogo as $grupo)
             
-            <div x-data="{ open: {{ $search ? 'true' : 'false' }} }" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200">
+            <div wire:key="grupo-{{ $grupo->id }}-{{ $grupo->alimentos->count() }}" 
+                        x-data="{ 
+                            open: {{ $search ? 'true' : 'false' }},
+                            page: 1,
+                            perPage: 15,
+                            total: {{ $grupo->alimentos->count() }},
+                            get totalPages() { return Math.ceil(this.total / this.perPage); }
+                        }" 
+                        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200">
                 
                 {{-- CABECERA DEL GRUPO (Clickable + Botones de Acción) --}}
                 <div @click="open = !open" class="w-full bg-slate-50 px-6 py-4 flex justify-between items-center hover:bg-slate-100 transition-colors cursor-pointer select-none">
@@ -100,7 +108,7 @@
                 <div x-show="open" x-collapse style="display: none;" class="border-t border-gray-200">
                     @if($grupo->alimentos->count() > 0)
                         
-                        <x-tabla>
+                        <x-tabla class="mb-0">
                             <x-slot name="head">
                                 <x-tabla.heading class="text-left">Alimento</x-tabla.heading>
                                 <x-tabla.heading class="text-center">Porción Sugerida</x-tabla.heading>
@@ -112,8 +120,11 @@
                                 <x-tabla.heading class="text-center">Acciones</x-tabla.heading>
                             </x-slot>
 
-                            @foreach($grupo->alimentos as $alimento)
-                                <x-tabla.row>
+                            @foreach($grupo->alimentos as $index => $alimento)
+                                @php $pageOfItem = ceil(($index + 1) / 15); @endphp
+                                
+                                <x-tabla.row x-show="page === {{ $pageOfItem }}" 
+                                            style="{{ $pageOfItem == 1 ? '' : 'display: none;' }}">
                                     
                                     <x-tabla.cell mobileLabel="Alimento">
                                         <div class="text-sm font-bold text-slate-900">{{ $alimento->nombre }}</div>
@@ -174,6 +185,31 @@
                                 </x-tabla.row>
                             @endforeach
                         </x-tabla>
+                        
+                        {{-- PAGINACIÓN INTERNA CON ALPINE --}}
+                        @if($grupo->alimentos->count() > 15)
+                            <div class="px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <span class="text-sm text-gray-500">
+                                    Mostrando <span class="font-medium text-gray-700" x-text="(page - 1) * perPage + 1"></span> a 
+                                    <span class="font-medium text-gray-700" x-text="Math.min(page * perPage, total)"></span> de 
+                                    <span class="font-medium text-gray-700">{{ $grupo->alimentos->count() }}</span> alimentos
+                                </span>
+                                
+                                <div class="flex items-center gap-2">
+                                    <button type="button" @click="page > 1 ? page-- : null" :disabled="page === 1" 
+                                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                                        <i class='bx bx-chevron-left text-lg mr-1'></i> Anterior
+                                    </button>
+                                    <div class="text-sm font-medium text-gray-600 px-2">
+                                        Pág <span x-text="page"></span> / <span x-text="totalPages"></span>
+                                    </div>
+                                    <button type="button" @click="page < totalPages ? page++ : null" :disabled="page === totalPages" 
+                                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                                        Siguiente <i class='bx bx-chevron-right text-lg ml-1'></i>
+                                    </button>
+                                </div>
+                            </div>
+                        @endif
 
                     @else
                         <div class="p-8 text-center text-gray-500 text-sm bg-white">
@@ -262,12 +298,14 @@
                     
                     <div class="md:col-span-2">
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Grupo Alimenticio <span class="text-red-500">*</span></label>
-                        <select wire:model="alimento_grupo_id" class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm bg-gray-50">
-                            <option value="">-- Seleccione un grupo --</option>
-                            @foreach($this->gruposSelect as $g)
-                                <option value="{{ $g->id }}">{{ $g->nombre }}</option>
-                            @endforeach
-                        </select>
+                        <x-select-search 
+                            wire:model="alimento_grupo_id" 
+                            :options="$this->gruposSelect->map(fn($g) => ['id' => $g->id, 'nombre' => $g->nombre])" 
+                            placeholder="-- Seleccione un grupo --"
+                            searchPlaceholder="Buscar grupo..."
+                            color="teal" 
+                            wire:key="select-grupo-{{ count($this->gruposSelect) }}"
+                        />
                         @error('alimento_grupo_id') <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p> @enderror
                     </div>
 

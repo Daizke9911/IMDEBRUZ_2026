@@ -15,7 +15,7 @@
 
     {{-- PANTALLA DE SELECCIÓN DE TIPO DE REGISTRO --}}
     @if(!$tipoRegistro)
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12 max-w-3xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 mx-auto">
             <button type="button" wire:click="setTipoRegistro('cedulado')" class="bg-white p-8 rounded-2xl border-2 border-gray-100 hover:border-teal-500 shadow-sm hover:shadow-md transition group text-left">
                 <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition duration-300">
                     <i class='bx bx-id-card text-3xl text-teal-600'></i>
@@ -35,36 +35,42 @@
     @else
 
         {{-- BOTÓN PARA VOLVER A SELECCIONAR MODO --}}
-        <div class="mb-4 bg-white rounded-xl px-2 w-fit">
-            <button wire:click="cambiarTipoRegistro" class="text-sm text-gray-500 hover:text-teal-600 font-medium flex items-center transition">
-                <i class='bx bx-undo mr-1 text-lg'></i> Cambiar método de registro
-            </button>
+        <div class="w-full flex justify-end">
+            <div class="mb-4 bg-white rounded-xl px-2 w-fit">
+                <button wire:click="verificarCambioRegistro" class="text-sm text-gray-500 hover:text-teal-600 font-medium flex items-center transition">
+                    <i class='bx bx-undo mr-1 text-lg'></i> Cambiar método de registro
+                </button>
+            </div>
         </div>
 
         {{-- STEPPER DE PROGRESO --}}
-        @if($mostrarFormulario)
-            <div class="mb-12 relative w-full bg-white rounded-xl px-6 py-1">
-                <div class="flex items-start justify-between relative w-full mx-auto">
-                    <div class="absolute left-0 top-5 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
-                    <div class="absolute left-0 top-5 transform -translate-y-1/2 h-1 bg-teal-500 z-0 transition-all duration-300" style="width: {{ ($currentStep - 1) * 25 }}%"></div>
-                    
+        <div class="mb-4 relative bg-white rounded-xl w-full px-4 pt-4 pb-10 border border-gray-100 shadow-sm">
+            <div class="max-w-2xl mx-auto relative">
+                <div class="absolute left-0 top-5 w-full h-1 bg-gray-200 z-0 rounded"></div>
+                <div class="absolute left-0 top-5 h-1 bg-teal-500 z-0 transition-all duration-500 rounded" style="width: {{ ($currentStep - 1) * 25 }}%"></div>
+                
+                <div class="flex justify-between relative z-10">
                     @foreach(['Personales', 'Deportivos', 'Académicos', 'Socioeconómico', 'Morfología'] as $index => $label)
-                        <div class="relative z-10 flex flex-col items-center w-20 sm:w-24">
-                            <div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-gray-200 text-gray-500') }}">
-                                @if($currentStep > ($index + 1)) <i class='bx bx-check text-xl'></i> @else {{ $index + 1 }} @endif
+                        <div class="flex flex-col items-center relative">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-white border-2 border-gray-200 text-gray-400') }}">
+                                @if($currentStep > ($index + 1))
+                                    <i class='bx bx-check text-xl'></i>
+                                @else
+                                    {{ $index + 1 }}
+                                @endif
                             </div>
-                            <span class="text-xs font-medium mt-2 hidden sm:block text-center leading-tight {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-500' }}">{{ $label }}</span>
+                            <span class="max-lg:hidden text-[10px] font-bold mt-2 uppercase tracking-wider absolute top-12 whitespace-nowrap {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-400' }}">{{ $label }}</span>
                         </div>
                     @endforeach
                 </div>
             </div>
-        @endif
+        </div>
 
-        <form wire:submit="guardar" class="space-y-6">
+        <form wire:submit="guardar">
             
             @if($tipoRegistro === 'cedulado')
                 {{-- BUSCADOR DE CÉDULA --}}
-                <div class="bg-slate-50 rounded-xl border border-gray-200 p-6 shadow-sm">
+                <div class="bg-slate-50 border border-gray-200 p-6 shadow-sm {{ $mostrarFormulario ? 'rounded-t-xl' : 'rounded-xl'}}">
                     <x-input-label value="Documento de Identidad *" class="text-sm font-bold text-gray-700 uppercase mb-2" />
                     <div class="flex flex-col lg:flex-row mb-2 gap-2 lg:gap-0">
                         <select wire:model="nacionalidad_id" class="rounded-md lg:rounded-r-none lg:rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white w-full lg:w-24" @if($mostrarFormulario) disabled @endif>
@@ -74,7 +80,7 @@
                             @endforeach
                         </select>
                         
-                        <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" maxlength="11" type="text" class="rounded-md lg:rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
+                        <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" maxlength="11" type="number" class="rounded-md lg:rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
                         
                         @if(!$mostrarFormulario)
                             <button type="button" wire:click="buscarPersona" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-md lg:rounded-l-none lg:rounded-r-md font-bold transition flex justify-center items-center shadow-sm w-full lg:w-auto" wire:loading.attr="disabled" wire:target="buscarPersona">
@@ -109,7 +115,7 @@
                 </div>
             @else
                 {{-- AVISO NO CEDULADO --}}
-                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md shadow-sm">
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-md shadow-sm mb-1">
                     <div class="flex items-center">
                         <i class='bx bx-info-circle text-blue-500 text-2xl mr-3'></i>
                         <p class="text-sm text-blue-800 font-medium pt-0.5">Modo de registro para menores sin cédula. Los datos del representante (Paso 4) son obligatorios.</p>
@@ -118,7 +124,7 @@
             @endif
 
             @if($mostrarFormulario)
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" x-data x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                <div class="bg-white {{$tipoRegistro === 'cedulado' ? 'rounded-b-xl' : 'rounded-xl'}} shadow-sm border border-gray-200 overflow-hidden" x-data x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
                     <div class="p-6 sm:p-8">
 
                         {{-- ==================== PASO 1: DATOS PERSONALES ==================== --}}
@@ -193,25 +199,23 @@
                                                 <i class='bx bx-plus mr-1'></i> Añadir
                                             </button>
                                         </div>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                            </div>
-                                            <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                                <option value="">Seleccione una comunidad...</option>
-                                                @foreach($this->comunidades as $comunidad)
-                                                    <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{ $comunidad->parroquia->parroquia }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        
+                                        <x-select-search 
+                                            wire:model="comunidad_id" 
+                                            :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                            placeholder="Seleccione una comunidad..."
+                                            searchPlaceholder="Buscar comunidad..."
+                                            color="teal" 
+                                            wire:key="select-comunidad-{{ count($this->comunidades) }}"
+                                        />
+
                                         <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                                     </div>
 
                                     {{-- DIRECCIÓN --}}
                                     <div class="col-span-1">
                                         <x-input-label for="direccion" value="Dirección Específica" />
-                                        <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full h-[88px] pt-2 align-top bg-white" placeholder="Ej: Calle 3, Casa Nro 4..." />
+                                        <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full py-3 align-top bg-white" placeholder="Ej: Calle 3, Casa Nro 4..." />
                                         <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                                     </div>
                                 </div>
@@ -229,7 +233,7 @@
                                         <div class="flex justify-between items-center mb-3">
                                             <x-input-label value="Disciplinas Deportivas del Atleta *" class="mb-0 text-base" />
                                             <button type="button" wire:click="$dispatch('abrir-modal-disciplina')" class="text-[11px] bg-teal-100 text-teal-700 hover:bg-teal-200 px-2 py-1 rounded border border-teal-200 font-bold transition flex items-center">
-                                                <i class='bx bx-plus mr-1'></i> Nueva Disciplina
+                                                <i class='bx bx-plus lg:mr-1'></i> <p class="max-lg:hidden">Nueva Disciplina</p>
                                             </button>
                                         </div>
                                         
@@ -250,33 +254,30 @@
                                             @endforelse
                                         </div>
 
-                                        {{-- Select con Buscador --}}
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                            </div>
-                                            <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                                <option value="">Seleccione para añadir a la lista...</option>
-                                                @foreach($this->disciplinasFiltradas as $disc) 
-                                                    <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_atleta)) disabled @endif>
-                                                        {{ strtoupper($disc->nombre_disciplina) }} @if(in_array($disc->id, $disciplinas_atleta)) (Ya seleccionada) @endif
-                                                    </option> 
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        <x-select-search 
+                                            wire:model.live="disciplina_seleccionada" 
+                                            :options="$disciplina_collection->filter(fn($d) => !in_array($d->id, $disciplinas_atleta))->map(fn($d) => ['id' => $d->id, 'nombre' => mb_strtoupper($d->nombre_disciplina, 'UTF-8')])->values()" 
+                                            placeholder="Seleccione para añadir a la lista..."
+                                            searchPlaceholder="Filtrar disciplinas..."
+                                            color="teal" 
+                                            wire:key="select-disciplina-atleta-{{ count($disciplinas_atleta) }}-{{ count($disciplina_collection) }}"
+                                        />
+
                                         <x-input-error :messages="$errors->get('disciplinas_atleta')" class="mt-3" />
                                     </div>
 
                                     {{-- CLUB --}}
                                     <div>
                                         <x-input-label value="Escuela o Club" />
-                                        <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                            <option value="">Atleta Independiente / Sin Club</option>
-                                            @foreach($escuela_club_collection as $club) 
-                                                <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> 
-                                            @endforeach
-                                        </select>
+                                        
+                                        <x-select-search 
+                                            wire:model.live="escuela_club_id" 
+                                            :options="$escuela_club_collection" 
+                                            labelField="nombre_escuela" 
+                                            placeholder="Atleta Independiente / Sin Club"
+                                            searchPlaceholder="Buscar escuela o club..."
+                                            color="teal" 
+                                        />
                                         
                                         {{-- Mostrar disciplinas del club seleccionado --}}
                                         @if(!empty($disciplinas_del_club))
@@ -303,24 +304,34 @@
                                             <x-input-label value="Entrenadores Asignados" class="mb-0" />
                                             <div class="flex space-x-2">
                                                 <button type="button" wire:click="$dispatch('abrir-modal-entrenador')" class="text-xs bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded hover:bg-indigo-200 font-medium transition flex items-center">
-                                                    <i class='bx bx-user-plus mr-1'></i> Nuevo Entrenador
+                                                    <i class='bx bx-user-plus lg:mr-1'></i> <p class="max-lg:hidden">Nuevo Entrenador</p>
                                                 </button>
                                                 <button type="button" wire:click="addEntrenador" class="text-xs bg-teal-100 text-teal-700 px-3 py-1.5 rounded hover:bg-teal-200 font-medium transition flex items-center">
-                                                    <i class='bx bx-list-plus mr-1'></i> Añadir Fila
+                                                    <i class='bx bx-list-plus lg:mr-1'></i> <p class="max-lg:hidden">Añadir Fila</p>
                                                 </button>
                                             </div>
                                         </div>
                                         
                                         @foreach($entrenadores_atleta as $index => $entrenadorItem)
-                                            <div class="flex items-center space-x-2 mb-2">
-                                                <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm shadow-sm">
-                                                    <option value="">Seleccione entrenador...</option>
-                                                    @foreach($entrenador_collection as $ent) 
-                                                        <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }} ({{ $ent->disciplina->nombre_disciplina ?? 'N/A' }})</option> 
-                                                    @endforeach
-                                                </select>
-                                                <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol (Ej: Principal)" class="w-1/3 text-sm" />
-                                                <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700 transition"><i class='bx bx-trash text-xl'></i></button>
+                                            <div class="flex max-lg:flex-col items-center lg:space-x-2 mb-3">
+                                                <div class="flex-1 max-lg:w-full">
+                                                    <x-select-search 
+                                                        wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" 
+                                                        :options="$entrenador_collection->map(fn($ent) => ['id' => $ent->id, 'nombre' => $ent->persona->nombre . ' ' . $ent->persona->apellido . ' (' . ($ent->disciplina->nombre_disciplina ?? 'N/A') . ')'])" 
+                                                        placeholder="Seleccione entrenador..."
+                                                        searchPlaceholder="Buscar entrenador..."
+                                                        color="teal" 
+                                                        wire:key="select-entrenador-{{ $index }}-{{ count($entrenador_collection) }}"
+                                                    />
+                                                </div>
+                                                <div class="flex space-x-2 w-full lg:w-1/3 items-center">
+                                                    <div>
+                                                        <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol (Ej: Principal)" class="w-full text-md mt-1 py-2" />
+                                                    </div>
+                                                    <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700 transition mt-3">
+                                                        <i class='bx bx-trash text-xl'></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         @endforeach
                                     </div>
@@ -346,12 +357,15 @@
                                     
                                     <div>
                                         <x-input-label value="Nombre de la Institución *" />
-                                        <select wire:model="institucion_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                            <option value="">Seleccione...</option>
-                                            @foreach($instituciones_educativas as $institucion)
-                                                <option value="{{ $institucion->id }}">{{ strtoupper($institucion->nombre_escuela) }}</option>
-                                            @endforeach
-                                        </select>
+                                        <div class="mt-1">
+                                            <x-select-search 
+                                                wire:model="institucion_id" 
+                                                :options="$instituciones_educativas->map(fn($i) => ['id' => $i->id, 'nombre' => mb_strtoupper($i->nombre_escuela, 'UTF-8')])" 
+                                                placeholder="Seleccione..."
+                                                searchPlaceholder="Buscar institución..."
+                                                color="teal" 
+                                            />
+                                        </div>
                                         <x-input-error :messages="$errors->get('institucion_id')" class="mt-2" />
                                     </div>
                                     
@@ -372,7 +386,7 @@
                             </div>
                         @endif
 
-                        {{-- ==================== PASO 4: SOCIOECONÓMICO (Solo representantes) ==================== --}}
+                        {{-- ==================== PASO 4: SOCIOECONÓMICO ==================== --}}
                         @if($currentStep == 4)
                             <div x-data x-transition.opacity>
                                 <div class="flex justify-between items-center border-b pb-2 mb-4">
@@ -404,7 +418,7 @@
                                                 <div class="col-span-1 md:col-span-2">
                                                     <x-input-label value="Cédula del Familiar" />
                                                     <div class="flex mt-1">
-                                                        <select wire:model="representantes_atleta.{{ $index }}.nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white">
+                                                        <select wire:model="representantes_atleta.{{ $index }}.nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white w-24">
                                                             <option value="">Nac.</option>
                                                             @foreach($nacionalidad_collection as $nac) <option value="{{ $nac->id }}">{{ strtoupper($nac->nombre_nacionalidad) }}</option> @endforeach
                                                         </select>
@@ -570,6 +584,60 @@
             @endif
         </form>
     @endif
+
+    <!-- MODAL DE CONFIRMACIÓN: CAMBIO DE MÉTODO DE REGISTRO -->
+    <div x-data="{ modalCambio: false }" 
+         @abrir-modal-confirmar-cambio-registro.window="modalCambio = true"
+         x-show="modalCambio"
+         style="display: none;"
+         class="relative z-[70]" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+         
+        <!-- Fondo oscuro con difuminado -->
+        <div x-show="modalCambio" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+             class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <!-- Panel del Modal -->
+                <div x-show="modalCambio" 
+                     @click.outside="modalCambio = false"
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-gray-100">
+                    
+                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class='bx bx-error text-2xl text-amber-600'></i>
+                            </div>
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+                                <h3 class="text-lg font-bold leading-6 text-gray-900" id="modal-title">¿Cambiar método de registro?</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-500">
+                                        Si cambias el método ahora, perderás todos los datos que has llenado en el formulario actual. ¿Estás seguro de que deseas continuar?
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                        <!-- El botón "Sí, cambiar método" llama a la función de tu componente de Livewire mediante $wire -->
+                        <button type="button" @click="modalCambio = false; $wire.cambiarTipoRegistro()" class="inline-flex w-full justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-amber-700 sm:ml-3 sm:w-auto transition">
+                            Sí, cambiar método
+                        </button>
+                        <button type="button" @click="modalCambio = false" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2 text-sm font-bold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
     <livewire:components.modals.create-comunidades />
     <livewire:components.modals.create-disciplinas />

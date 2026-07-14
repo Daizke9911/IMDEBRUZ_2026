@@ -68,23 +68,27 @@
 
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Tipo de Organización *</label>
-                                    <select wire:model="tipo_organizacion_id" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                                        <option value="">Seleccione...</option>
-                                        @foreach($tipos_organizacion_collection as $tipo)
-                                            <option value="{{ $tipo->id }}">{{ $tipo->nombre }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-select-search 
+                                        wire:model="tipo_organizacion_id" 
+                                        :options="$tipos_organizacion_collection" 
+                                        labelField="nombre" 
+                                        placeholder="Seleccione..."
+                                        searchPlaceholder="Buscar tipo..."
+                                        color="teal" 
+                                    />
                                     @error('tipo_organizacion_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Naturaleza Jurídica / Sector *</label>
-                                    <select wire:model="naturaleza_juridica_id" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
-                                        <option value="">Seleccione...</option>
-                                        @foreach($naturalezas_juridicas_collection as $naturaleza)
-                                            <option value="{{ $naturaleza->id }}">{{ $naturaleza->nombre }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-select-search 
+                                        wire:model="naturaleza_juridica_id" 
+                                        :options="$naturalezas_juridicas_collection" 
+                                        labelField="nombre" 
+                                        placeholder="Seleccione..."
+                                        searchPlaceholder="Buscar sector..."
+                                        color="teal" 
+                                    />
                                     @error('naturaleza_juridica_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
 
@@ -99,25 +103,25 @@
 
                                 <div class="col-span-1 md:col-span-2">
                                     <label class="block text-sm font-medium text-slate-700">Nombre Oficial *</label>
-                                    <input type="text" wire:model="nombre_escuela" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
+                                    <input type="text" wire:model="nombre_escuela" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md">
                                     @error('nombre_escuela') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Identificador Legal (RIF / Código DEA)</label>
-                                    <input type="text" wire:model="identificador_legal" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" placeholder="Ej: J-12345678-9">
+                                    <input type="text" wire:model="identificador_legal" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md" placeholder="Ej: J-12345678-9">
                                     @error('identificador_legal') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Fecha de Fundación</label>
-                                    <input type="date" wire:model="fecha_fundacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
+                                    <input type="date" wire:model="fecha_fundacion" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md">
                                     @error('fecha_fundacion') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="col-span-1 md:col-span-2">
                                     <label class="block text-sm font-medium text-slate-700">Descripción / Reseña</label>
-                                    <textarea wire:model="descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm"></textarea>
+                                    <textarea wire:model="descripcion" rows="2" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -132,39 +136,37 @@
                                 <div class="col-span-1 md:col-span-2">
                                     <div class="flex justify-between items-center mb-1">
                                         <label class="block text-sm font-medium text-slate-700">Instalación Deportiva Base *</label>
-                                        <button type="button" wire:click="$dispatch('abrir-modal-disciplina')" class="text-[11px] bg-teal-100 text-teal-700 hover:bg-teal-200 px-2 py-1 rounded border border-teal-200 font-bold transition flex items-center">
-                                            <i class='bx bx-plus mr-1'></i> Nueva Disciplina
+                                        <button type="button" wire:click="$dispatch('abrir-modal-instalacion')" class="text-[11px] bg-teal-100 text-teal-700 hover:bg-teal-200 px-2 py-1 rounded border border-teal-200 font-bold transition flex items-center">
+                                            <i class='bx bx-plus mr-1'></i> Nueva Instalación
                                         </button>
                                     </div>
-                                    <div class="border border-slate-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
-                                            <i class='bx bx-search text-slate-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchInstalacion" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Buscar instalación deportiva..." />
-                                        </div>
-                                        <select wire:model="instalacion_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione la instalación...</option>
-                                            @foreach($this->instalaciones as $inst)
-                                                <option value="{{ $inst->id }}">{{ $inst->nombre_instalacion }} ({{ $inst->comunidad->comunidad ?? 'Sin Comunidad' }})</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    
+                                    <x-select-search 
+                                        wire:model="instalacion_id" 
+                                        :options="$this->instalaciones->map(fn($i) => ['id' => $i->id, 'nombre' => $i->nombre_instalacion . ' (' . ($i->comunidad->comunidad ?? 'Sin Comunidad') . ')'])" 
+                                        placeholder="Seleccione la instalación..."
+                                        searchPlaceholder="Buscar instalación deportiva..."
+                                        color="teal" 
+                                        wire:key="select-instalacion-{{ count($this->instalaciones) }}"
+                                    />
+
                                     @error('instalacion_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                     <p class="text-[10px] text-slate-500 mt-1">Vincular una instalación asignará automáticamente la Comunidad y Parroquia a la organización.</p>
                                 </div>
 
                                 <div class="col-span-1 md:col-span-2">
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Dirección / Oficina Administrativa</label>
-                                    <input type="text" wire:model="direccion" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm" />
+                                    <input type="text" wire:model="direccion" class="block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md" />
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Teléfono Institucional</label>
-                                    <input type="text" wire:model="telefono_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
+                                    <input type="text" wire:model="telefono_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md">
                                     @error('telefono_contacto') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Correo Electrónico</label>
-                                    <input type="email" wire:model="correo_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm">
+                                    <input type="email" wire:model="correo_contacto" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-md">
                                     @error('correo_contacto') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                                 </div>
                             </div>
@@ -203,21 +205,15 @@
                                         @endforelse
                                     </div>
 
-                                    {{-- Select con Buscador --}}
-                                    <div class="border border-slate-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
-                                            <i class='bx bx-search text-slate-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                        </div>
-                                        <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione para añadir a la lista...</option>
-                                            @foreach($this->disciplinasFiltradas as $disc) 
-                                                <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_club)) disabled @endif>
-                                                    {{ strtoupper($disc->nombre_disciplina) }} @if(in_array($disc->id, $disciplinas_club)) (Ya seleccionada) @endif
-                                                </option> 
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    <x-select-search 
+                                        wire:model.live="disciplina_seleccionada" 
+                                        :options="$disciplinas_collection->filter(fn($d) => !in_array($d->id, $disciplinas_club))->map(fn($d) => ['id' => $d->id, 'nombre' => mb_strtoupper($d->nombre_disciplina, 'UTF-8')])->values()" 
+                                        placeholder="Seleccione para añadir a la lista..."
+                                        searchPlaceholder="Filtrar disciplinas..."
+                                        color="teal" 
+                                        wire:key="select-disciplina-{{ count($disciplinas_club) }}-{{ count($disciplinas_collection) }}"
+                                    />
+                                    
                                     @error('disciplinas_club') <span class="text-red-500 text-xs mt-2 block">{{ $message }}</span> @enderror
                                 </div>
 
@@ -231,12 +227,18 @@
                                         </button>
                                     </div>
                                     <p class="text-xs text-sky-600 mb-3">La persona legal o administrativamente responsable de la institución.</p>
-                                    <select wire:model="encargado_id" class="block w-full md:w-1/2 rounded-md border-slate-300 shadow-sm focus:border-teal-500 sm:text-sm bg-white">
-                                        <option value="">Seleccione un encargado...</option>
-                                        @foreach($entrenadores_collection as $entrenador)
-                                            <option value="{{ $entrenador->id }}">{{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}</option>
-                                        @endforeach
-                                    </select>
+                                    
+                                    <div class="md:w-1/2">
+                                        <x-select-search 
+                                            wire:model="encargado_id" 
+                                            :options="$entrenadores_collection->map(fn($e) => ['id' => $e->id, 'nombre' => $e->persona->nombre . ' ' . $e->persona->apellido])" 
+                                            placeholder="Seleccione un encargado..."
+                                            searchPlaceholder="Buscar director/encargado..."
+                                            color="teal" 
+                                            wire:key="select-encargado-{{ count($entrenadores_collection) }}"
+                                        />
+                                    </div>
+
                                     @error('encargado_id') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                                 </div>
 
@@ -251,12 +253,16 @@
                                         <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-3 bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
                                             <div class="flex-1">
                                                 <label class="block text-xs text-slate-500 mb-1">Entrenador</label>
-                                                <select wire:model="entrenadores_club.{{ $index }}.entrenador_id" class="w-full rounded-md border-slate-300 text-sm focus:border-teal-500">
-                                                    <option value="">Seleccione entrenador...</option>
-                                                    @foreach($entrenadores_collection as $ent) 
-                                                        <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }} ({{ $ent->disciplina->nombre_disciplina ?? 'Multi' }})</option> 
-                                                    @endforeach
-                                                </select>
+                                                
+                                                <x-select-search 
+                                                    wire:model="entrenadores_club.{{ $index }}.entrenador_id" 
+                                                    :options="$entrenadores_collection->map(fn($ent) => ['id' => $ent->id, 'nombre' => $ent->persona->nombre . ' ' . $ent->persona->apellido . ' (' . ($ent->disciplina->nombre_disciplina ?? 'Multi') . ')'])" 
+                                                    placeholder="Seleccione entrenador..."
+                                                    searchPlaceholder="Buscar entrenador..."
+                                                    color="teal" 
+                                                    wire:key="select-entrenador-{{ $index }}-{{ count($entrenadores_collection) }}"
+                                                />
+
                                             </div>
                                             <div class="sm:w-1/3">
                                                 <label class="block text-xs text-slate-500 mb-1">Cargo / Rol</label>

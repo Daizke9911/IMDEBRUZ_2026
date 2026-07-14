@@ -1,6 +1,6 @@
 <div>
     <div x-data="{ open: @entangle('abierto') }" 
-         @keydown.escape.window="open = false" x-show="open" class="relative z-[100]" aria-labelledby="modal-title-edit-logro" role="dialog" aria-modal="true" style="display: none;">
+         x-show="open" class="relative z-[100]" aria-labelledby="modal-title-edit-logro" role="dialog" aria-modal="true" style="display: none;">
         
         <!-- Backdrop oscuro -->
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
@@ -19,14 +19,9 @@
                             <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class='bx bx-edit mr-2 text-teal-600'></i> Editar Logro Deportivo</h3>
                         </div>
                         
-                        <div class="flex items-center gap-3">
-                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
-                                ESC
-                            </span>
-                            <button wire:click="$set('abierto', false)" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
-                                <i class='bx bx-x text-2xl'></i>
-                            </button>
-                        </div>
+                        <button wire:click="$set('abierto', false)" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                            <i class='bx bx-x text-2xl'></i>
+                        </button>
                     </div>
                     
                     <!-- CUERPO DEL MODAL (Formulario) -->
@@ -110,57 +105,47 @@
                                         @endif
                                     </div>
 
-                                    <!-- Entrenador (Corregido) -->
+                                    <!-- Entrenador (Reemplazado por componente) -->
                                     <div class="col-span-1 md:col-span-2 relative">
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Entrenador a Cargo *</label>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchEntrenador" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-1.5" placeholder="Filtrar entrenador del atleta..." />
-                                            </div>
-                                            <select wire:model="entrenador_id" 
-                                                wire:key="select-entrenador-{{ $entrenador_id }}" 
-                                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                                <option value="">Seleccione el entrenador histórico...</option>
-                                                @foreach($this->entrenadoresFiltrados as $entrenador) 
-                                                    <option value="{{ $entrenador->id }}" wire:key="entrenador-{{ $entrenador->id }}">
-                                                        {{ $entrenador->persona->nombre }} {{ $entrenador->persona->apellido }}
-                                                        @if($entrenador->trashed()) (Baja Administrativa) @endif
-                                                    </option> 
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        
+                                        <x-select-search 
+                                            wire:model="entrenador_id" 
+                                            :options="$this->entrenadoresFiltrados->map(fn($e) => ['id' => $e->id, 'nombre' => $e->persona->nombre . ' ' . $e->persona->apellido . ($e->trashed() ? ' (Baja Administrativa)' : '')])->prepend(['id' => '', 'nombre' => '-- Seleccione el entrenador histórico --'])" 
+                                            placeholder="Seleccione el entrenador histórico..."
+                                            searchPlaceholder="Buscar entrenador..."
+                                            color="teal" 
+                                            wire:key="select-entrenador-{{ $entrenador_id ?? 'empty' }}-{{ count($this->entrenadoresFiltrados) }}"
+                                        />
                                         @error('entrenador_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
                                     <!-- Agenda -->
                                     <div>
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Agenda</label>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm overflow-hidden">
-                                            <select wire:model.live="agenda_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2">
-                                                <option value="">No vinculada...</option>
-                                                @foreach($this->agendasFiltradas as $agenda) 
-                                                    <option value="{{ $agenda->id }}">Año {{ $agenda->anio }}</option> 
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        <x-select-search 
+                                            wire:model.live="agenda_id" 
+                                            :options="$this->agendasFiltradas->map(fn($a) => ['id' => $a->id, 'nombre' => 'Año ' . $a->anio])->prepend(['id' => '', 'nombre' => '-- No vinculada --'])" 
+                                            placeholder="No vinculada..."
+                                            searchPlaceholder="Filtrar por año..."
+                                            color="teal" 
+                                            wire:key="select-agenda-{{ count($this->agendasFiltradas) }}"
+                                        />
                                     </div>
 
                                     <!-- Actividad -->
                                     <div class="relative">
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Actividad / Evento</label>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm overflow-hidden {{ empty($agenda_id) ? 'opacity-60 bg-gray-100' : '' }}">
-                                            <select wire:model.live="actividad_id" 
-                                                    wire:key="select-actividad-{{ $actividad_id }}"
-                                                    class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2" 
-                                                    @disabled(empty($agenda_id))>
-                                                <option value="">Seleccione actividad...</option>
-                                                @foreach($this->actividadesFiltradas as $actividad) 
-                                                    <option value="{{ $actividad->id }}">{{ $actividad->titulo }}</option> 
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div wire:loading wire:target="agenda_id" class="absolute right-4 top-8 text-teal-600"><i class='bx bx-loader-alt animate-spin text-xl'></i></div>
+                                        <x-select-search 
+                                            wire:model.live="actividad_id" 
+                                            :options="$this->actividadesFiltradas->map(fn($a) => ['id' => $a->id, 'nombre' => $a->titulo])->prepend(['id' => '', 'nombre' => '-- Sin evento vinculado --'])" 
+                                            :placeholder="empty($agenda_id) ? 'Seleccione una agenda primero...' : 'Seleccione actividad...'"
+                                            searchPlaceholder="Buscar evento..."
+                                            color="teal" 
+                                            :disabled="empty($agenda_id)"
+                                            wire:key="select-actividad-{{ $agenda_id ?? 'empty' }}-{{ count($this->actividadesFiltradas) }}"
+                                        />
+                                        <div wire:loading wire:target="agenda_id" class="absolute right-12 top-8 text-teal-600"><i class='bx bx-loader-alt animate-spin text-xl'></i></div>
                                     </div>
                                 </div>
                             </div>
@@ -178,21 +163,29 @@
 
                                     <div>
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Nivel *</label>
-                                        <select wire:model="nivel_logro_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 text-sm">
-                                            @foreach($niveles as $nivel)
-                                                <option value="{{ $nivel->id }}">{{ $nivel->nombre }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-select-search 
+                                            wire:model="nivel_logro_id" 
+                                            :options="$niveles" 
+                                            labelField="nombre" 
+                                            placeholder="Seleccione..."
+                                            searchPlaceholder="Buscar nivel..."
+                                            color="teal" 
+                                            wire:key="select-nivel-{{ count($niveles ?? []) }}"
+                                        />
                                         @error('nivel_logro_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
                                     <div>
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Posición *</label>
-                                        <select wire:model="posicion_logro_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 text-sm">
-                                            @foreach($posiciones as $posicion)
-                                                <option value="{{ $posicion->id }}">{{ $posicion->nombre }}</option>
-                                            @endforeach
-                                        </select>
+                                        <x-select-search 
+                                            wire:model="posicion_logro_id" 
+                                            :options="$posiciones" 
+                                            labelField="nombre" 
+                                            placeholder="Seleccione..."
+                                            searchPlaceholder="Buscar posición..."
+                                            color="teal" 
+                                            wire:key="select-posicion-{{ count($posiciones ?? []) }}"
+                                        />
                                         @error('posicion_logro_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 
@@ -207,7 +200,7 @@
 
                                     <div class="col-span-1 md:col-span-2">
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Descripción (Opcional)</label>
-                                        <textarea wire:model="descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 text-sm"></textarea>
+                                        <textarea wire:model="descripcion" rows="2" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 text-sm bg-white" placeholder="Contexto, marcas de tiempo, o detalles relevantes..."></textarea>
                                         @error('descripcion') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                                     </div>
 

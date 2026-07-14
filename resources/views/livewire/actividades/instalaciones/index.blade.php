@@ -40,18 +40,17 @@
                                         <i class='bx bx-plus mr-1'></i> Añadir
                                     </button>
                                 </div>
-                                <div class="border border-slate-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
-                                        <i class='bx bx-search text-slate-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                    </div>
-                                    <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione una comunidad...</option>
-                                        @foreach($this->comunidades as $comunidad)
-                                            <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{$comunidad->parroquia->parroquia}}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                
+                                {{-- NUEVO COMPONENTE SELECT SEARCH (CREAR) --}}
+                                <x-select-search 
+                                    wire:model="comunidad_id" 
+                                    :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                    placeholder="Seleccione una comunidad..."
+                                    searchPlaceholder="Buscar comunidad..."
+                                    color="teal"
+                                    wire:key="select-crear-comunidad-{{ count($this->comunidades) }}"
+                                />
+
                                 @error('comunidad_id') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
                             </div>
                             <div>
@@ -96,18 +95,17 @@
                                         <i class='bx bx-plus mr-1'></i> Añadir
                                     </button>
                                 </div>
-                                <div class="border border-slate-300 rounded-lg bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-slate-200 bg-slate-50">
-                                        <i class='bx bx-search text-slate-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                    </div>
-                                    <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione una comunidad...</option>
-                                        @foreach($this->comunidades as $comunidad)
-                                            <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                
+                                {{-- NUEVO COMPONENTE SELECT SEARCH (EDITAR) --}}
+                                <x-select-search 
+                                    wire:model="comunidad_id" 
+                                    :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                    placeholder="Seleccione una comunidad..."
+                                    searchPlaceholder="Buscar comunidad..."
+                                    color="blue"
+                                    wire:key="select-crear-comunidad-{{ count($this->comunidades) }}"
+                                />
+
                                 @error('comunidad_id') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
                             </div>
                             <div>

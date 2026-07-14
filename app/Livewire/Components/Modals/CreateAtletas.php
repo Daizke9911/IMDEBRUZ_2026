@@ -132,7 +132,7 @@ class CreateAtletas extends Component
         }
 
         $this->abierto = false;
-        $this->dispatch('atleta-creado', atleta_id: $atleta->id);
+        $this->dispatch('atleta-creado', id: $atleta->id);
         $this->dispatch('notificacion', tipo: 'success', mensaje: 'Atleta registrado rápidamente con éxito.');
     }
 

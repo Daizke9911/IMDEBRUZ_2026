@@ -50,7 +50,6 @@
 
                                 <div class="flex-1">
                                     <label class="block">
-                                        <span class="sr-only">Cambiar foto</span>
                                         <input type="file" wire:model="foto_perfil_nueva" accept="image/*"
                                             class="block w-full text-sm text-slate-500
                                             file:mr-4 file:py-2 file:px-4
@@ -83,7 +82,7 @@
                                 <x-input-label value="Documento de Identidad" />
                                 <div class="flex mt-1">
                                     <select wire:model="nacionalidad_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
-                                        <option value="">Nacionalidad</option>
+                                        <option value="">Nac.</option>
                                         @foreach($nacionalidad_collection as $nacionalidad)
                                             <option value="{{ $nacionalidad->id }}">{{ $nacionalidad->id === 1 ? 'V' : 'E' }}</option>
                                         @endforeach
@@ -121,7 +120,7 @@
                                 <x-input-label value="Número de Teléfono" />
                                 <div class="flex mt-1">
                                     <select wire:model="prefijo_id" class="rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-gray-50">
-                                        <option value="">Operadora</option>
+                                        <option value="">Op.</option>
                                         @foreach($prefijo_collection as $prefijo)
                                             <option value="{{ $prefijo->id }}">0{{ $prefijo->codigo_operadora }}</option>
                                         @endforeach
@@ -132,7 +131,7 @@
                                 <x-input-error :messages="$errors->get('prefijo_id')" class="mt-2" />
                             </div>
 
-                            {{-- COMUNIDAD CON BUSCADOR --}}
+                            {{-- COMUNIDAD CON COMPONENTE --}}
                             <div class="col-span-1">
                                 <div class="flex justify-between items-center mb-1">
                                     <x-input-label value="Comunidad o Sector" class="mb-0" />
@@ -140,29 +139,25 @@
                                         <i class='bx bx-plus mr-1'></i> Añadir
                                     </button>
                                 </div>
-                                <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                    </div>
-                                    <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione una comunidad...</option>
-                                        @foreach($this->comunidades as $comunidad)
-                                            <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{ $comunidad->parroquia->parroquia }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                <x-select-search 
+                                    wire:model="comunidad_id" 
+                                    :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                    placeholder="Seleccione una comunidad..."
+                                    searchPlaceholder="Buscar comunidad..."
+                                    color="teal" 
+                                    wire:key="select-comunidad-{{ count($this->comunidades) }}"
+                                />
                                 <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                             </div>
 
                             {{-- DIRECCIÓN --}}
                             <div class="col-span-1">
                                 <x-input-label for="direccion" value="Dirección Específica" />
-                                                                <textarea wire:model="direccion" maxlength="150" id="direccion" class="block mt-1 w-full h-[88px] pt-2 align-top rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: Calle 3, Casa Nro 4..." style="max-height: 150px; max-width: 100%;"></textarea>
+                                <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full py-3 align-top" placeholder="Ej: Casa Nro 4..." />
                                 <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                             </div>
 
-                            {{-- DATOS LABORALES (CARGO SELECT) --}}
+                            {{-- DATOS LABORALES (CARGO SELECT CON COMPONENTE) --}}
                             <div class="col-span-1 md:col-span-2 pt-4 border-t border-gray-100">
                                 <h3 class="text-md font-bold text-slate-800 mb-3">Datos Laborales</h3>
                                 
@@ -173,36 +168,34 @@
                                     </button>
                                 </div>
                                 
-                                <div class="mt-1 border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchCargo" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar cargos..." />
-                                    </div>
-                                    <select wire:model="cargo_id" id="cargo_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione un cargo...</option>
-                                        @foreach($this->cargosFiltrados as $cargo_opcion)
-                                            <option value="{{ $cargo_opcion->id }}" 
-                                                @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) disabled @endif>
-                                                {{ ucfirst($cargo_opcion->nombre_cargo) }} 
-                                                @if($cargo_opcion->id == 1 && $existe_presidente && $cargo_opcion->id != $cargo_id) (Ya ocupado) @endif
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                <x-select-search 
+                                    wire:model="cargo_id" 
+                                    :options="$this->cargosFiltrados->map(fn($c) => ['id' => $c->id, 'nombre' => ucfirst($c->nombre_cargo)])" 
+                                    placeholder="Seleccione un cargo..."
+                                    searchPlaceholder="Buscar cargo..."
+                                    color="teal" 
+                                    wire:key="select-cargo-{{ count($this->cargosFiltrados) }}"
+                                />
                                 <x-input-error :messages="$errors->get('cargo_id')" class="mt-2" />
+                            </div>
+
+                            <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" wire:model="crearUsuario" class="rounded border-gray-300 text-teal-600 shadow-sm focus:ring-teal-500 w-5 h-5">
+                                    <div class="ml-3">
+                                        <span class="block font-medium text-slate-700">Otorgar acceso administrativo al sistema</span>
+                                        <span class="block text-sm text-gray-500">Se creará un usuario con rol de Administrador. Su contraseña temporal será su número de cédula.</span>
+                                    </div>
+                                </label>
                             </div>
                         </div>
 
-                    </div>
-
-                    <div class="bg-gray-50 px-6 py-4 flex justify-end space-x-3 border-t border-gray-100">
-                        <button type="button" wire:click="$set('abierto', false)" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                            Cancelar
-                        </button>
-                        <button type="submit" class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors flex items-center" wire:loading.attr="disabled" wire:target="actualizar">
-                            <span wire:loading.remove wire:target="actualizar">Guardar Cambios</span>
-                            <span wire:loading wire:target="actualizar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...</span>
-                        </button>
+                        <div class="flex justify-end pt-4 border-t border-gray-100 mt-6">
+                            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-lg font-bold transition flex items-center shadow-md" wire:loading.attr="disabled">
+                                <span wire:loading.remove wire:target="actualizar"><i class='bx bx-save mr-2'></i> Guardar Cambios</span>
+                                <span wire:loading wire:target="actualizar"><i class='bx bx-loader-alt animate-spin mr-2'></i> Guardando...</span>
+                            </button> 
+                        </div>
                     </div>
                 </form>
 

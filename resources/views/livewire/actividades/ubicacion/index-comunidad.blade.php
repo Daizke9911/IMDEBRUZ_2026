@@ -5,7 +5,6 @@
             <h2 class="text-2xl font-bold text-slate-800">Administración de Comunidades</h2>
             <p class="text-sm text-gray-500 mt-1">Gestiona los sectores, barrios y urbanizaciones de <strong>IMDEBRUZ</strong>.</p>
         </div>
-
     </div>
 
     {{-- PESTAÑAS DE NAVEGACIÓN --}}
@@ -38,12 +37,17 @@
                     <form wire:submit.prevent="guardar" class="space-y-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Parroquia Perteneciente *</label>
-                            <select wire:model="parroquia_id" class="block w-full rounded-lg border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-gray-50 focus:bg-white transition-colors">
-                                <option value="">Seleccione una parroquia...</option>
-                                @foreach($parroquias_collection as $parroquia)
-                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
-                                @endforeach
-                            </select>
+                            
+                            {{-- NUEVO SELECT CON BUSCADOR (CREAR) --}}
+                            <x-select-search 
+                                wire:model="parroquia_id" 
+                                :options="$parroquias_collection" 
+                                labelField="parroquia" 
+                                placeholder="Seleccione una parroquia..."
+                                searchPlaceholder="Buscar parroquia..."
+                                color="teal" 
+                            />
+                            
                             @error('parroquia_id') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
                         </div>
 
@@ -77,12 +81,17 @@
                     <form wire:submit.prevent="guardar" class="space-y-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Parroquia Perteneciente *</label>
-                            <select wire:model="parroquia_id" class="block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm bg-gray-50 focus:bg-white transition-colors">
-                                <option value="">Seleccione una parroquia...</option>
-                                @foreach($parroquias_collection as $parroquia)
-                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
-                                @endforeach
-                            </select>
+                            
+                            {{-- NUEVO SELECT CON BUSCADOR (EDITAR) --}}
+                            <x-select-search 
+                                wire:model="parroquia_id" 
+                                :options="$parroquias_collection" 
+                                labelField="parroquia" 
+                                placeholder="Seleccione una parroquia..."
+                                searchPlaceholder="Buscar parroquia..."
+                                color="blue" 
+                            />
+                            
                             @error('parroquia_id') <span class="text-red-500 text-xs font-medium mt-1 flex items-center"><i class='bx bx-error-circle mr-1'></i>{{ $message }}</span> @enderror
                         </div>
 
@@ -208,6 +217,7 @@
         </div>
     </div>
 
+    {{-- MODAL GUÍA DE COMUNIDADES --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         <div x-show="showHelp" x-transition.opacity @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -228,7 +238,7 @@
                             <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
                                 <i class='bx bx-x text-3xl'></i>
                             </button>
-                            </div>
+                        </div>
                     </div>
 
                     <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto space-y-5">

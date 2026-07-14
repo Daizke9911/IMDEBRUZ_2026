@@ -54,11 +54,6 @@ class Edit extends Component
     public $tipos_organizacion_collection = [];
     public $naturalezas_juridicas_collection = [];
 
-    // --- VARIABLES MODAL INSTALACIÓN RÁPIDA ---
-    public $searchInstalacion = '';
-
-    // --- VARIABLES PARA DISCIPLINAS (estilo chips) ---
-    public $searchDisciplina = '';
     public $disciplina_seleccionada = '';
 
     public function mount()
@@ -78,9 +73,6 @@ class Edit extends Component
     public function instalaciones()
     {
         return Instalaciones::with('comunidad.parroquia')
-            ->when($this->searchInstalacion, function ($query) {
-                $query->whereRaw('LOWER(nombre_instalacion) LIKE ?', ['%' . strtolower($this->searchInstalacion) . '%']);
-            })
             ->orderBy('nombre_instalacion', 'asc')
             ->get();
     }
@@ -90,9 +82,7 @@ class Edit extends Component
     {
         $this->resetValidation(); 
         $this->currentStep = 1; 
-        $this->logo_url_nuevo = null; 
-        $this->searchInstalacion = ''; 
-        $this->searchDisciplina = ''; 
+        $this->logo_url_nuevo = null;
         $this->disciplina_seleccionada = ''; 
 
         $escuela = $service->getByIdWithRelations($id); 
@@ -148,7 +138,6 @@ class Edit extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = '';
         if (!in_array($id, $this->disciplinas_club)) {
             $this->disciplinas_club[] = $id;
         }
@@ -160,9 +149,7 @@ class Edit extends Component
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::when($this->searchDisciplina, function($query) {
-            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
-        })->orderBy('nombre_disciplina', 'asc')->get();
+        return Disciplina::orderBy('nombre_disciplina', 'asc')->get();
     }
 
     public function updatedDisciplinaSeleccionada($value)
@@ -195,7 +182,6 @@ class Edit extends Component
     public function instalacionCreada($id)
     {
         $this->instalacion_id = $id;
-        $this->searchInstalacion = '';
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Instalación seleccionada automáticamente.');
     }
 

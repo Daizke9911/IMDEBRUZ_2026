@@ -22,10 +22,6 @@ class Edit extends Component
     public $abierto = false;
     public $logro_id;
 
-    public $searchEntrenador = '';
-    public $searchAgenda = '';
-    public $searchActividad = '';
-
     public $tipo_logro;
     
     // Si es Club:
@@ -58,10 +54,6 @@ class Edit extends Component
     #[On('editar-logro')]
     public function cargarLogro($id)
     {
-        $this->searchEntrenador = '';
-        $this->searchAgenda = '';
-        $this->searchActividad = '';
-
         $this->resetValidation();
         $this->logro_id = $id;
         
@@ -134,17 +126,13 @@ class Edit extends Component
             }
         }
 
-        return $entrenadoresActuales->filter(function ($entrenador) {
-            $busqueda = strtolower($this->searchEntrenador);
-            $nombreCompleto = strtolower($entrenador->persona->nombre . ' ' . $entrenador->persona->apellido);
-            return empty($busqueda) || str_contains($nombreCompleto, $busqueda);
-        })->values();
+        return $entrenadoresActuales->values();
     }
 
     #[Computed]
     public function agendasFiltradas()
     {
-        return AgendaAnual::where('anio', 'like', '%' . $this->searchAgenda . '%')
+        return AgendaAnual::where('estatus', 'Publicada')
             ->orderBy('anio', 'desc')->get();
     }
 
@@ -155,7 +143,6 @@ class Edit extends Component
         if (empty($this->agenda_id)) return collect();
 
         $actividades = Actividad::where('agenda_anual_id', $this->agenda_id)
-            ->where('titulo', 'ilike', '%' . $this->searchActividad . '%')
             ->orderBy('fecha_inicio', 'desc')
             ->get();
 
@@ -172,7 +159,6 @@ class Edit extends Component
     public function updatedAgendaId($value)
     {
         $this->actividad_id = '';
-        $this->searchActividad = '';
     }
 
     public function updatedActividadId($value)

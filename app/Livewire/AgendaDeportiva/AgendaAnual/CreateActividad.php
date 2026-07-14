@@ -99,7 +99,7 @@ class CreateActividad extends Component
     {
         return Disciplina::whereNotIn('id', $this->disciplinasSeleccionadas)
             ->when($this->busquedaDisciplina, fn($q) => $q->where('nombre_disciplina', 'ilike', '%' . $this->busquedaDisciplina . '%'))
-            ->orderBy('nombre_disciplina')->take(6)->get();
+            ->orderBy('nombre_disciplina')->get();
     }
 
     #[Computed]

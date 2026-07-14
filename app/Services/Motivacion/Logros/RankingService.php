@@ -7,13 +7,14 @@ use App\Models\Entrenador;
 use App\Models\EscuelasClubes;
 use App\Models\Logro;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class RankingService
 {
     /**
      * Aplica los filtros comunes (Año, Nivel, Posición) a un query de logros.
      */
-    private function applyFilters(Builder $query, ?string $anio, ?string $nivel, ?string $posicion, string $tablaPrefijo = ''): void
+    private function applyFilters(Builder|Relation $query, ?string $anio, ?string $nivel, ?string $posicion, string $tablaPrefijo = ''): void
     {
         $prefix = $tablaPrefijo ? $tablaPrefijo . '.' : '';
 

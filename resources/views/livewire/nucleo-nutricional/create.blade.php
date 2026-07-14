@@ -35,40 +35,26 @@
                     @enderror
                 </div>
 
-                {{-- ── Entrenador Responsable (Selector Híbrido) ── --}}
+                {{-- ── Entrenador Responsable ── --}}
                 <div class="col-span-1 md:col-span-2">
-                    <label for="entrenador_id" class="block text-sm font-bold text-slate-700 mb-2">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
                         Entrenador Responsable <span class="text-red-500">*</span>
                     </label>
-                    <div class="flex gap-3 items-end">
-                        
-                        <div class="flex-1 border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
-                            {{-- Buscador Interno --}}
-                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                <input wire:model.live.debounce.300ms="searchEntrenador" type="text" 
-                                    class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2 placeholder:text-gray-400" 
-                                    placeholder="Filtrar entrenador..." />
-                            </div>
-                            
-                            {{-- Select Nativo --}}
-                            <select wire:model="entrenador_id" id="entrenador_id" 
-                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
-                                <option value="">-- Seleccione el entrenador a cargo --</option>
-                                @foreach($this->entrenadores as $e)
-                                    <option value="{{ $e->id }}" wire:key="create-ent-{{ $e->id }}">
-                                        {{ $e->persona->nombre }} {{ $e->persona->apellido }}
-                                    </option>
-                                @endforeach
-                            </select>
+                    <div class="flex gap-3 items-start">
+                        <div class="flex-1">
+                            <x-select-search 
+                                wire:model="entrenador_id" 
+                                :options="$this->entrenadores->map(fn($e) => ['id' => $e->id, 'nombre' => $e->persona->nombre . ' ' . $e->persona->apellido])->prepend(['id' => '', 'nombre' => '-- Seleccione el entrenador a cargo --'])" 
+                                placeholder="-- Seleccione el entrenador a cargo --"
+                                searchPlaceholder="Filtrar entrenador..."
+                                color="teal"
+                                wire:key="select-entrenador-{{ count($this->entrenadores) }}"
+                            />
                         </div>
-
-                        {{-- Botón Nuevo Entrenador (Llama a componente externo) --}}
                         <button type="button" wire:click="$dispatch('abrir-modal-entrenador')"
                             title="Registrar un nuevo entrenador"
-                            class="px-4 py-2 mb-0.5 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold focus:outline-none shrink-0 h-[44px]">
-                            <i class='bx bx-user-plus text-xl'></i>
-                            <span class="hidden sm:inline">Nuevo</span>
+                            class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold h-[42px] shrink-0">
+                            <i class='bx bx-user-plus text-xl'></i> Nuevo
                         </button>
                     </div>
                     @error('entrenador_id')
@@ -76,41 +62,26 @@
                     @enderror
                 </div>
 
-                {{-- ── Atleta Asignado (Selector Híbrido) ── --}}
+                {{-- ── Atleta Asignado ── --}}
                 <div class="col-span-1 md:col-span-2">
-                    <label for="atleta_id" class="block text-sm font-bold text-slate-700 mb-2">
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
                         Atleta Asignado <span class="text-red-500">*</span>
                     </label>
-                    <div class="flex gap-3 items-end">
-                        
-                        <div class="flex-1 border border-gray-300 rounded-lg bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden transition-all">
-                            {{-- Buscador Interno --}}
-                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                <input wire:model.live.debounce.300ms="searchAtleta" type="text" 
-                                    class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2 placeholder:text-gray-400" 
-                                    placeholder="Filtrar atleta..." />
-                            </div>
-                            
-                            {{-- Select Nativo --}}
-                            <select wire:model="atleta_id" id="atleta_id" 
-                                class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5 font-semibold tracking-wide text-slate-700 cursor-pointer hover:bg-gray-50 transition-colors">
-                                <option value="">-- Seleccione un atleta --</option>
-                                @foreach($this->atletas as $a)
-                                    <option value="{{ $a->id }}" wire:key="create-atl-{{ $a->id }}">
-                                        {{ $a->persona->nombre }} {{ $a->persona->apellido }}
-                                        @if($a->persona->cedula) (V-{{ $a->persona->cedula }}) @endif
-                                    </option>
-                                @endforeach
-                            </select>
+                    <div class="flex gap-3 items-start">
+                        <div class="flex-1">
+                            <x-select-search 
+                                wire:model="atleta_id" 
+                                :options="$this->atletas->map(fn($a) => ['id' => $a->id, 'nombre' => $a->persona->nombre . ' ' . $a->persona->apellido . ($a->persona->cedula ? ' (V-' . $a->persona->cedula . ')' : '')])->prepend(['id' => '', 'nombre' => '-- Seleccione un atleta --'])" 
+                                placeholder="-- Seleccione un atleta --"
+                                searchPlaceholder="Filtrar atleta..."
+                                color="teal"
+                                wire:key="select-atleta-{{ count($this->atletas) }}"
+                            />
                         </div>
-
-                        {{-- Botón Nuevo Atleta (Usa la función local existente) --}}
                         <button type="button" wire:click="$dispatch('abrir-modal-atleta')"
                             title="Registrar un nuevo atleta rápidamente"
-                            class="px-4 py-2 mb-0.5 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold focus:outline-none shrink-0 h-[44px]">
-                            <i class='bx bx-user-plus text-xl'></i>
-                            <span class="hidden sm:inline">Nuevo</span>
+                            class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-400 hover:bg-teal-50 transition-all shadow-sm flex items-center justify-center gap-2 text-sm font-bold h-[42px] shrink-0">
+                            <i class='bx bx-user-plus text-xl'></i> Nuevo
                         </button>
                     </div>
                     @error('atleta_id')

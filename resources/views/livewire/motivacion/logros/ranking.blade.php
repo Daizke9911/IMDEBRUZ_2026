@@ -82,7 +82,7 @@
                 <i class='bx bx-run mr-1 text-lg'></i> Top Atletas
             </button>
             <button wire:click="$set('tipoRanking', 'entrenadores')" class="font-bold pb-2 border-b-2 transition-colors flex items-center {{ $tipoRanking === 'entrenadores' ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
-                <i class='bx bx-user-pin mr-1 text-lg'></i> Estrategas (Entrenadores)
+                <i class='bx bx-user-pin mr-1 text-lg'></i> Entrenadores
             </button>
             <button wire:click="$set('tipoRanking', 'clubes')" class="font-bold pb-2 border-b-2 transition-colors flex items-center {{ $tipoRanking === 'clubes' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
                 <i class='bx bx-shield-quarter mr-1 text-lg'></i> Mejores Organizaciones
@@ -166,7 +166,7 @@
                     <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b hidden md:table-header-group">
                         <tr>
                             <th scope="col" class="px-6 py-4 text-center w-16">Rank</th>
-                            <th scope="col" class="px-6 py-4">Entrenador (Estratega)</th>
+                            <th scope="col" class="px-6 py-4">Entrenador</th>
                             <th scope="col" class="px-6 py-4 text-center">Logros Dirigidos</th>
                             <th scope="col" class="px-6 py-4 text-right">Efectividad Total</th>
                         </tr>
@@ -196,7 +196,7 @@
                                                     <span class="text-[10px] text-red-500 font-bold flex items-center bg-red-50 px-1.5 py-0.5 rounded border border-red-100"><i class='bx bx-error-circle mr-1'></i> Baja</span>
                                                 @endif
                                             </div>
-                                            <p class="text-xs text-gray-500 font-normal truncate mb-1"><i class='bx bx-line-chart text-blue-400'></i> Estratega Deportivo</p>
+                                            <p class="text-xs text-gray-500 font-normal truncate mb-1"><i class='bx bx-line-chart text-blue-400'></i> Entrenador Deportivo</p>
                                             
                                             <div class="flex flex-wrap gap-2 mt-1">
                                                 <button wire:click="verAtletasDelEntrenador({{ $entrenador->id }}, '{{ addslashes($entrenador->persona->nombre) }}', '{{ addslashes($entrenador->persona->apellido) }}')" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center transition-colors bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 w-fit">
@@ -308,7 +308,7 @@
         @endif
     </div>
 
-<!-- MODAL: ATLETAS Y LOGROS DEL ENTRENADOR -->
+    <!-- MODAL: ATLETAS Y LOGROS DEL ENTRENADOR -->
     <div x-data="{ open: @entangle('modalAtletasEntrenador') }" @keydown.escape.window="open = false" x-show="open" class="relative z-[60]" style="display: none;">
         <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-0 z-10 flex min-h-full items-center justify-center p-4 text-center sm:p-0">

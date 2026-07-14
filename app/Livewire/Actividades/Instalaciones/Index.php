@@ -34,9 +34,6 @@ class Index extends Component
     // Visualización ('ver')
     public $comunidad_nombre_ver;
 
-    // Buscador Interno de Comunidad
-    public $searchComunidad = '';
-
     // Variables del Modal de Comunidad Rápida
     public $modalComunidad = false;
     public $mostrarFormParroquia = false;
@@ -68,14 +65,11 @@ class Index extends Component
     public function actualizarComunidad($id)
     {
         $this->comunidad_id = $id;
-        $this->searchComunidad = ''; 
     }
     #[Computed]
     public function comunidades()
     {
-        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
-            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
-        })->orderBy('comunidad', 'asc')->get();
+        return Comunidad::with('parroquia')->orderBy('comunidad', 'asc')->get();
     }
 
     public function rules()
@@ -114,7 +108,6 @@ class Index extends Component
         $this->comunidad_id = $instalacion->comunidad_id;
         $this->direccion = $instalacion->direccion;
         $this->descripcion = $instalacion->descripcion;
-        $this->searchComunidad = '';
         
         $this->modo = 'editar';
     }
@@ -154,7 +147,7 @@ class Index extends Component
     {
         $this->reset([
             'instalacion_id', 'nombre_instalacion', 'comunidad_id', 'direccion', 
-            'descripcion', 'searchComunidad', 'comunidad_nombre_ver'
+            'descripcion', 'comunidad_nombre_ver'
         ]);
         $this->resetValidation();
         $this->modo = 'crear';

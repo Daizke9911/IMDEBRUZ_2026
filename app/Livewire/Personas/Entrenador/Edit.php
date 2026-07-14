@@ -79,6 +79,7 @@ class Edit extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
+        $this->disciplina_collection = Disciplina::all();
         $this->searchDisciplina = ''; 
         $this->disciplina_id = $id;
     }

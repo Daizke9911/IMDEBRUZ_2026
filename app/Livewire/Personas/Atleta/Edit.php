@@ -121,7 +121,8 @@ class Edit extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = ''; 
+        $this->disciplina_collection = Disciplina::all();
+
         if (!in_array($id, $this->disciplinas_atleta)) {
             $this->disciplinas_atleta[] = (int) $id;
         }

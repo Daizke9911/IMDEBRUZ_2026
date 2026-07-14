@@ -86,6 +86,7 @@
                                         <x-text-input wire:model="telefono" type="text" class="rounded-l-none block w-full" />
                                     </div>
                                 </div>
+                                
                                 {{-- COMUNIDAD CON BUSCADOR --}}
                                 <div class="col-span-1">
                                     <div class="flex justify-between items-center mb-1">
@@ -94,25 +95,23 @@
                                             <i class='bx bx-plus mr-1'></i> Añadir
                                         </button>
                                     </div>
-                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                            <i class='bx bx-search text-gray-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                        </div>
-                                        <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione una comunidad...</option>
-                                            @foreach($this->comunidades as $comunidad)
-                                                <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{ $comunidad->parroquia->parroquia }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    
+                                    <x-select-search 
+                                        wire:model="comunidad_id" 
+                                        :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                        placeholder="Seleccione una comunidad..."
+                                        searchPlaceholder="Buscar comunidad..."
+                                        color="teal" 
+                                        wire:key="select-comunidad-{{ count($this->comunidades) }}"
+                                    />
+
                                     <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                                 </div>
 
                                 {{-- DIRECCIÓN --}}
                                 <div class="col-span-1">
                                     <x-input-label for="direccion" value="Dirección Específica" />
-                                    <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full h-[88px] pt-2 align-top" placeholder="Ej: Casa Nro 4..." />
+                                    <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full py-3 align-top" placeholder="Ej: Casa Nro 4..." />
                                     <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                                 </div>
                             </div>
@@ -125,7 +124,7 @@
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-run mr-2 text-teal-600'></i>Datos Deportivos</h4>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 
-                                {{-- DISCIPLINAS (igual que en create) --}}
+                                {{-- DISCIPLINAS --}}
                                 <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
                                     <div class="flex justify-between items-center mb-3">
                                         <x-input-label value="Disciplinas Deportivas del Atleta *" class="mb-0 text-base" />
@@ -150,32 +149,32 @@
                                         @endforelse
                                     </div>
 
-                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                            <i class='bx bx-search text-gray-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                        </div>
-                                        <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione para añadir a la lista...</option>
-                                            @foreach($this->disciplinasFiltradas as $disc) 
-                                                <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_atleta)) disabled @endif>
-                                                    {{ strtoupper($disc->nombre_disciplina) }} @if(in_array($disc->id, $disciplinas_atleta)) (Ya seleccionada) @endif
-                                                </option> 
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    <x-select-search 
+                                        wire:model.live="disciplina_seleccionada" 
+                                        :options="$disciplina_collection->filter(fn($d) => !in_array($d->id, $disciplinas_atleta))->map(fn($d) => ['id' => $d->id, 'nombre' => mb_strtoupper($d->nombre_disciplina, 'UTF-8')])->values()" 
+                                        placeholder="Seleccione para añadir a la lista..."
+                                        searchPlaceholder="Filtrar disciplinas..."
+                                        color="teal" 
+                                        wire:key="select-disciplina-{{ count($disciplinas_atleta) }}-{{ count($disciplina_collection) }}"
+                                    />
+
                                     <x-input-error :messages="$errors->get('disciplinas_atleta')" class="mt-3" />
                                 </div>
 
                                 {{-- CLUB con disciplinas asociadas --}}
                                 <div>
                                     <x-input-label value="Escuela o Club" />
-                                    <select wire:model.live="escuela_club_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                        <option value="">Atleta Independiente / Sin Club</option>
-                                        @foreach($escuela_club_collection as $club) 
-                                            <option value="{{ $club->id }}">{{ $club->nombre_escuela }}</option> 
-                                        @endforeach
-                                    </select>
+                                    
+                                    <div class="mt-1">
+                                        <x-select-search 
+                                            wire:model.live="escuela_club_id" 
+                                            :options="$escuela_club_collection" 
+                                            labelField="nombre_escuela" 
+                                            placeholder="Atleta Independiente / Sin Club"
+                                            searchPlaceholder="Buscar escuela o club..."
+                                            color="teal" 
+                                        />
+                                    </div>
                                     
                                     @if(!empty($disciplinas_del_club))
                                         <div class="mt-2">
@@ -210,15 +209,23 @@
                                     </div>
                                     
                                     @foreach($entrenadores_atleta as $index => $entrenadorItem)
-                                        <div class="flex items-center space-x-2 mb-2">
-                                            <select wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" class="flex-1 rounded-md border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                                <option value="">Seleccione entrenador...</option>
-                                                @foreach($entrenador_collection as $ent) 
-                                                    <option value="{{ $ent->id }}">{{ $ent->persona->nombre }} {{ $ent->persona->apellido }} ({{ $ent->disciplina->nombre_disciplina ?? 'N/A' }})</option> 
-                                                @endforeach
-                                            </select>
-                                            <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol (Ej: Principal)" class="w-1/3 text-sm focus:border-teal-500 focus:ring-teal-500" />
-                                            <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700 transition"><i class='bx bx-trash text-xl'></i></button>
+                                        <div class="flex items-start space-x-2 mb-3">
+                                            <div class="flex-1">
+                                                <x-select-search 
+                                                    wire:model="entrenadores_atleta.{{ $index }}.entrenador_id" 
+                                                    :options="$entrenador_collection->map(fn($ent) => ['id' => $ent->id, 'nombre' => $ent->persona->nombre . ' ' . $ent->persona->apellido . ' (' . ($ent->disciplina->nombre_disciplina ?? 'N/A') . ')'])" 
+                                                    placeholder="Seleccione entrenador..."
+                                                    searchPlaceholder="Buscar entrenador..."
+                                                    color="teal" 
+                                                    wire:key="select-entrenador-{{ $index }}-{{ count($entrenador_collection) }}"
+                                                />
+                                            </div>
+                                            <div class="w-1/3">
+                                                <x-text-input wire:model="entrenadores_atleta.{{ $index }}.rol" type="text" placeholder="Rol (Ej: Principal)" class="w-full text-md py-2 focus:border-teal-500 focus:ring-teal-500" />
+                                            </div>
+                                            <button type="button" wire:click="removeEntrenador({{ $index }})" class="text-red-500 hover:text-red-700 transition mt-3">
+                                                <i class='bx bx-trash text-xl'></i>
+                                            </button>
                                         </div>
                                     @endforeach
                                 </div>
@@ -249,12 +256,15 @@
                                 
                                 <div>
                                     <x-input-label value="Nombre de la Institución" />
-                                    <select wire:model="institucion_id" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                        <option value="">Seleccione...</option>
-                                        @foreach($instituciones_educativas as $institucion)
-                                            <option value="{{ $institucion->id }}">{{ strtoupper($institucion->nombre_escuela) }}</option>
-                                        @endforeach
-                                    </select>
+                                    <div class="mt-1">
+                                        <x-select-search 
+                                            wire:model="institucion_id" 
+                                            :options="$instituciones_educativas->map(fn($i) => ['id' => $i->id, 'nombre' => mb_strtoupper($i->nombre_escuela, 'UTF-8')])" 
+                                            placeholder="Seleccione..."
+                                            searchPlaceholder="Buscar institución..."
+                                            color="teal" 
+                                        />
+                                    </div>
                                     <x-input-error :messages="$errors->get('institucion_id')" class="mt-2" />
                                 </div>
                                 
@@ -277,7 +287,7 @@
                         </div>
                     @endif
 
-                    {{-- PASO 4: REPRESENTANTES (se eliminó el bloque de entorno socioeconómico) --}}
+                    {{-- PASO 4: REPRESENTANTES --}}
                     @if($currentStep == 4)
                         <div x-data x-transition.opacity>
                             <h4 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class='bx bx-group mr-2 text-teal-600'></i>Familiares y Representantes</h4>

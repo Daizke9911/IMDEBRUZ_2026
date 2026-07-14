@@ -75,6 +75,7 @@ class Create extends Component
         $this->prefijo_collection = Prefijo::all();$this->cargo_collection = Cargo::all();
         $this->existe_presidente = Trabajador::where('cargo_id', 1)->exists();
     }
+    
     //funciones para crear comunidades y parroquias
     #[On('comunidad-creada')]
     public function actualizarComunidad($id)
@@ -89,6 +90,7 @@ class Create extends Component
             $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
         })->orderBy('comunidad', 'asc')->get();
     }
+
     //modal de create cargos
     #[On('cargo-creado')]
     public function actualizarCargos($id)
@@ -104,6 +106,7 @@ class Create extends Component
             $query->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . strtolower($this->searchCargo) . '%']);
         })->orderBy('nombre_cargo', 'asc')->get();
     }
+    
     //reglas de validaciones
     public function rules()
     {

@@ -85,20 +85,25 @@
             // ----------------------------------
 
             setInitialScroll(targetValue = null) {
-                // Levantamos la bandera: ¡Nadie guarde datos mientras me muevo!
                 this.isProgrammatic = true; 
 
                 let dateToUse = targetValue || this.internalValue;
+                // Si no hay fecha, usa la de hoy
                 let defaultDate = dateToUse ? new Date(dateToUse + 'T00:00:00') : new Date();
                 if (isNaN(defaultDate.getTime())) defaultDate = new Date();
 
                 const d = defaultDate.getDate();
                 const m = defaultDate.getMonth() + 1;
-                const y = defaultDate.getFullYear();
+                let y = defaultDate.getFullYear();
+
+                // 🔥 LA MAGIA: Si el año actual (ej. 2026) no existe en la lista de años permitidos de la agenda, 
+                // forzamos a que use el año inicial de la agenda (ej. 2030).
+                if (!this.years.includes(y)) {
+                    y = this.years[0];
+                }
 
                 const cols = [this.$refs.colDays, this.$refs.colMonths, this.$refs.colYears];
 
-                // APAGAMOS el CSS snap temporalmente para que el navegador no se resista al salto
                 cols.forEach(col => { 
                     if(col) {
                         col.style.scrollSnapType = 'none'; 
@@ -106,12 +111,10 @@
                     }
                 });
 
-                // Mover el scroll a la posición exacta
                 if (this.$refs.colDays) this.$refs.colDays.scrollTop = (this.days.indexOf(d)) * this.itemHeight;
                 if (this.$refs.colMonths) this.$refs.colMonths.scrollTop = (this.months.findIndex(month => month.val === m)) * this.itemHeight;
                 if (this.$refs.colYears) this.$refs.colYears.scrollTop = (this.years.indexOf(y)) * this.itemHeight;
 
-                // VOLVEMOS A ENCENDER el CSS snap tras una milésima de segundo
                 setTimeout(() => {
                     cols.forEach(col => { 
                         if(col) {
@@ -120,8 +123,6 @@
                         }
                     });
 
-                    // Bajamos la bandera un poquito después (150ms) para que el evento @scroll 
-                    // que causó este salto se evapore sin ejecutar updateSelection()
                     setTimeout(() => {
                         this.isProgrammatic = false;
                     }, 150);

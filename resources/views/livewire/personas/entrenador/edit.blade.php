@@ -105,25 +105,21 @@
                                             <i class='bx bx-plus mr-1'></i> Añadir
                                         </button>
                                     </div>
-                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                            <i class='bx bx-search text-gray-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                        </div>
-                                        <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione una comunidad...</option>
-                                            @foreach($this->comunidades as $comunidad)
-                                                <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{ $comunidad->parroquia->parroquia }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    <x-select-search 
+                                        wire:model="comunidad_id" 
+                                        :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                        placeholder="Seleccione comunidad..."
+                                        searchPlaceholder="Buscar comunidad..."
+                                        color="teal" 
+                                        wire:key="select-comunidad-{{ count($this->comunidades) }}"
+                                    />
                                     <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                                 </div>
 
                                 {{-- DIRECCIÓN --}}
                                 <div class="col-span-1">
                                     <x-input-label for="direccion" value="Dirección Específica" />
-                                    <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full h-[88px] pt-2 align-top" placeholder="Ej: Casa Nro 4..." />
+                                    <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full py-3 align-top" placeholder="Ej: Casa Nro 4..." />
                                     <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                                 </div>
                             </div>
@@ -144,18 +140,15 @@
                                             <i class='bx bx-plus mr-1'></i> Nueva Disciplina
                                         </button>
                                     </div>
-                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                            <i class='bx bx-search text-gray-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                        </div>
-                                        <select wire:model="disciplina_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione una disciplina...</option>
-                                            @foreach($this->disciplinasFiltradas as $disc) 
-                                                <option value="{{ $disc->id }}">{{ strtoupper($disc->nombre_disciplina) }}</option> 
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    <x-select-search 
+                                        wire:model="disciplina_id" 
+                                        :options="$disciplina_collection" 
+                                        labelField="nombre_disciplina" 
+                                        placeholder="Seleccione una disciplina..."
+                                        searchPlaceholder="Buscar disciplina..."
+                                        color="teal" 
+                                        wire:key="select-disciplina-{{ count($disciplina_collection) }}"
+                                    />
                                     <x-input-error :messages="$errors->get('disciplina_id')" class="mt-2" />
                                 </div>
 

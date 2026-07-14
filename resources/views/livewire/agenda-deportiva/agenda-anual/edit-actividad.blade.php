@@ -64,31 +64,40 @@
 
                         <div>
                             <label for="nomenclatura_id_edit" class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Evento *</label>
-                            <select wire:model="nomenclatura_id" id="nomenclatura_id_edit"
-                                    class="w-full rounded-lg border border-gray-300 py-2.5 px-3 text-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all bg-white">
-                                <option value="">Seleccione una clasificación...</option>
-                                @foreach($nomenclaturas as $nom)
-                                    <option value="{{ $nom->id }}">{{ $nom->descripcion }} ({{ $nom->codigo }})</option>
-                                @endforeach
-                            </select>
+                            <x-select-search 
+                                wire:model="nomenclatura_id" 
+                                :options="$nomenclaturas->map(fn($n) => ['id' => $n->id, 'nombre' => $n->descripcion . ' (' . $n->codigo . ')'])" 
+                                placeholder="Seleccione una clasificación..."
+                                searchPlaceholder="Buscar clasificación..."
+                                color="blue"
+                                wire:key="select-nomenclatura-{{ count($nomenclaturas) }}"
+                            />
                             @error('nomenclatura_id') <span class="text-red-500 text-xs mt-1"><i class='bx bx-error-circle'></i> {{ $message }}</span> @enderror
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label for="fecha_inicio_edit" class="block text-sm font-semibold text-gray-700 mb-1">Fecha de Inicio</label>
-                            <input type="date" wire:model="fecha_inicio" id="fecha_inicio_edit"
-                                    min="{{ $agendaAnio }}-01-01" max="{{ $agendaAnio }}-12-31"
-                                   class="w-full rounded-lg border border-gray-300 py-2.5 px-3 text-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all" />
+                            <x-date-picker-wheel 
+                                wireModel="fecha_inicio" 
+                                name="fecha_inicio"
+                                label="Fecha de Inicio"
+                                :yearStart="$agendaAnio ?? now()->year" 
+                                :yearEnd="$agendaAnio ?? now()->year" 
+                                wire:key="wheel-inicio-{{ $agendaAnio ?? 'empty' }}"
+                            />
                             @error('fecha_inicio') <span class="text-red-500 text-xs mt-1"><i class='bx bx-error-circle'></i> {{ $message }}</span> @enderror
                         </div>
 
                         <div>
-                            <label for="fecha_fin_edit" class="block text-sm font-semibold text-gray-700 mb-1">Fecha de Culminación</label>
-                            <input type="date" wire:model="fecha_fin" id="fecha_fin_edit"
-                                    min="{{ $agendaAnio }}-01-01" max="{{ $agendaAnio }}-12-31"
-                                   class="w-full rounded-lg border border-gray-300 py-2.5 px-3 text-gray-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all" />
+                            <x-date-picker-wheel 
+                                wireModel="fecha_fin" 
+                                name="fecha_fin"
+                                label="Fecha de Culminación"
+                                :yearStart="$agendaAnio ?? now()->year" 
+                                :yearEnd="$agendaAnio ?? now()->year" 
+                                wire:key="wheel-fin-{{ $agendaAnio ?? 'empty' }}"
+                            />
                             @error('fecha_fin') <span class="text-red-500 text-xs mt-1"><i class='bx bx-error-circle'></i> {{ $message }}</span> @enderror
                         </div>
                     </div>

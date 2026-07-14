@@ -14,39 +14,33 @@
         </button>
     </div>
 
-    {{-- STEPPER DE PROGRESO (BUG VISUAL REPARADO) --}}
-    @if($mostrarFormulario)
-        <div class="mb-12 relative bg-white rounded-xl w-full">
-            <div class="max-w-sm mx-auto">
-                {{-- Barra de fondo gris --}}
-                <div class="absolute left-0 top-5 w-full h-1 bg-gray-200 z-0 rounded"></div>
-                {{-- Barra de progreso animada --}}
-                <div class="absolute left-0 top-5 h-1 bg-teal-500 z-0 transition-all duration-500 rounded" style="width: {{ ($currentStep === 1) ? '0%' : '100%' }}"></div>
-                
-                <div class="flex justify-between relative z-10">
-                    @foreach(['Datos Personales', 'Perfil Profesional'] as $index => $label)
-                        <div class="flex flex-col items-center">
-                            {{-- Círculo --}}
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-gray-200 text-gray-500') }}">
-                                @if($currentStep > ($index + 1))
-                                    <i class='bx bx-check text-xl'></i>
-                                @else
-                                    {{ $index + 1 }}
-                                @endif
-                            </div>
-                            {{-- Texto --}}
-                            <span class="text-xs font-bold mt-2 uppercase tracking-wider absolute top-12 whitespace-nowrap {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-500' }}">{{ $label }}</span>
+    {{-- STEPPER DE PROGRESO --}}
+    <div class="mb-4 relative bg-white rounded-xl w-full px-4 pt-4 pb-10 border border-gray-100 shadow-sm">
+        <div class="max-w-2xl mx-auto relative">
+            <div class="absolute left-0 top-5 w-full h-1 bg-gray-200 z-0 rounded"></div>
+            <div class="absolute left-0 top-5 h-1 bg-teal-500 z-0 transition-all duration-500 rounded" style="width: {{ ($currentStep - 1) * 100 }}%"></div>
+            
+            <div class="flex justify-between relative z-10">
+                @foreach(['Datos Personales', 'Perfil Profesional'] as $index => $label)
+                    <div class="flex flex-col items-center relative">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-white border-2 border-gray-200 text-gray-400') }}">
+                            @if($currentStep > ($index + 1))
+                                <i class='bx bx-check text-xl'></i>
+                            @else
+                                {{ $index + 1 }}
+                            @endif
                         </div>
-                    @endforeach
-                </div>
+                        <span class="max-lg:hidden text-[10px] font-bold mt-2 uppercase tracking-wider absolute top-12 whitespace-nowrap {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-400' }}">{{ $label }}</span>
+                    </div>
+                @endforeach
             </div>
         </div>
-    @endif
+    </div>
 
-    <form wire:submit="guardar" class="space-y-6">
+    <form wire:submit="guardar">
         
-        {{-- SECCIÓN 1: BUSCADOR DE CÉDULA (Siempre visible) --}}
-        <div class="bg-slate-50 rounded-xl border border-gray-200 p-6 mt-6 shadow-sm">
+        {{-- SECCIÓN 1: BUSCADOR DE CÉDULA --}}
+        <div class="bg-slate-50 border border-gray-200 p-6 shadow-sm {{ $mostrarFormulario ? 'rounded-t-xl' : 'rounded-xl'}}">
             <x-input-label value="Documento de Identidad *" class="text-sm font-bold text-gray-700 uppercase mb-2" />
             <div class="flex flex-col lg:flex-row mb-2 gap-2 lg:gap-0">
                 <select wire:model="nacionalidad_id" class="rounded-md lg:rounded-r-none lg:rounded-l-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 bg-white w-full lg:w-24" @if($mostrarFormulario) disabled @endif>
@@ -56,7 +50,7 @@
                     @endforeach
                 </select>
                 
-                <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" maxlength="11" type="text" class="rounded-md lg:rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
+                <x-text-input wire:model="cedula" wire:keydown.enter.prevent="buscarPersona" maxlength="11" type="number" class="rounded-md lg:rounded-none block w-full" placeholder="Ej: 12345678" :disabled="$mostrarFormulario" />
                 
                 @if(!$mostrarFormulario)
                     <button type="button" wire:click="buscarPersona" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-md lg:rounded-l-none lg:rounded-r-md font-bold transition flex justify-center items-center shadow-sm w-full lg:w-auto" wire:loading.attr="disabled" wire:target="buscarPersona">
@@ -92,7 +86,7 @@
 
         {{-- SECCIÓN 2: FORMULARIO DESPLEGABLE (Oculto hasta buscar) --}}
         @if($mostrarFormulario)
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" x-data x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+            <div class="bg-white rounded-b-xl shadow-sm border border-gray-200 overflow-hidden" x-data x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
                 <div class="p-6 sm:p-8">
                     
                     {{-- PASO 1: DATOS PERSONALES --}}
@@ -152,18 +146,15 @@
                                             <i class='bx bx-plus mr-1'></i> Nueva Disciplina
                                         </button>
                                     </div>
-                                    <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                        <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                            <i class='bx bx-search text-gray-400 text-lg'></i>
-                                            <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                        </div>
-                                        <select wire:model="disciplina_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                            <option value="">Seleccione una disciplina...</option>
-                                            @foreach($this->disciplinasFiltradas as $disc) 
-                                                <option value="{{ $disc->id }}">{{ strtoupper($disc->nombre_disciplina) }}</option> 
-                                            @endforeach
-                                        </select>
-                                    </div>
+                                    <x-select-search 
+                                        wire:model="disciplina_id" 
+                                        :options="$disciplina_collection" 
+                                        labelField="nombre_disciplina" 
+                                        placeholder="Seleccione una disciplina..."
+                                        searchPlaceholder="Buscar disciplina..."
+                                        color="teal" 
+                                        wire:key="select-disciplina-{{ count($disciplina_collection) }}"
+                                    />
                                     <x-input-error :messages="$errors->get('disciplina_id')" class="mt-2" />
                                 </div>
 
@@ -235,24 +226,21 @@
                                                 <i class='bx bx-plus mr-1'></i> Añadir
                                             </button>
                                         </div>
-                                        <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                            <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                                <i class='bx bx-search text-gray-400 text-lg'></i>
-                                                <input wire:model.live.debounce.300ms="searchComunidad" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar comunidad..." />
-                                            </div>
-                                            <select wire:model="comunidad_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                                <option value="">Seleccione una comunidad...</option>
-                                                @foreach($this->comunidades as $comunidad)
-                                                    <option value="{{ $comunidad->id }}">{{ $comunidad->comunidad }} - {{$comunidad->parroquia->parroquia}}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        <x-select-search 
+                                            wire:model="comunidad_id" 
+                                            :options="$this->comunidades->map(fn($c) => ['id' => $c->id, 'nombre' => $c->comunidad . ' - ' . ($c->parroquia->parroquia ?? 'Sin parroquia')])" 
+                                            placeholder="Seleccione comunidad..."
+                                            searchPlaceholder="Buscar comunidad..."
+                                            color="teal" 
+                                            wire:key="select-comunidad-{{ count($this->comunidades) }}"
+                                        />
                                         <x-input-error :messages="$errors->get('comunidad_id')" class="mt-2" />
                                     </div>
 
+                                    {{-- DIRECCIÓN --}}
                                     <div class="col-span-1">
                                         <x-input-label for="direccion" value="Dirección Específica" />
-                                        <textarea wire:model="direccion" maxlength="150" id="direccion" class="block mt-1 w-full h-[88px] pt-2 align-top rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500" placeholder="Ej: Calle 3, Casa Nro 4..." style="max-height: 150px; max-width: 100%;"></textarea>
+                                        <x-text-input wire:model="direccion" id="direccion" type="text" class="block mt-1 w-full py-3 align-top" placeholder="Ej: Casa Nro 4..." />
                                         <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
                                     </div>
                                 </div>

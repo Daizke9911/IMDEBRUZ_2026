@@ -58,8 +58,6 @@ class Create extends Component
     public $talla_short, $talla_chaqueta, $alergico_medicamentos = false, $especificacion_alergia;
 
     public $crearUsuario = false;
-    public $searchComunidad = '';
-    public $searchDisciplina = '';
     public $disciplina_seleccionada = '';
 
     public $mostrarFormulario = false;
@@ -91,8 +89,8 @@ class Create extends Component
         $this->escuela_club_collection = EscuelasClubes::all();
         $this->entrenador_collection = Entrenador::with(['persona', 'disciplina'])->get();
         $this->instituciones_educativas = EscuelasClubes::whereHas('tipoOrganizacion', function ($q) {
-        $q->where('nombre', 'Escuela Educativa'); 
-    })->orderBy('nombre_escuela', 'asc')->get();
+            $q->where('nombre', 'Escuela Educativa'); 
+        })->orderBy('nombre_escuela', 'asc')->get();
     }
 
     public function updatedEscuelaClubId($value)
@@ -116,23 +114,21 @@ class Create extends Component
     public function actualizarComunidad($id)
     {
         $this->comunidad_id = $id;
-        $this->searchComunidad = '';
     }
 
     #[Computed]
     public function comunidades()
     {
-        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
-            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
-        })->orderBy('comunidad', 'asc')->get();
+        return Comunidad::with('parroquia')->orderBy('comunidad', 'asc')->get();
     }
 
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = '';
+        $this->disciplina_collection = Disciplina::all();
+
         if (!in_array($id, $this->disciplinas_atleta)) {
-            $this->disciplinas_atleta[] = $id;
+            $this->disciplinas_atleta[] = (int) $id;
         }
         $this->disciplina_seleccionada = '';
     }
@@ -140,9 +136,7 @@ class Create extends Component
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::when($this->searchDisciplina, function($query) {
-            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
-        })->orderBy('nombre_disciplina', 'asc')->get();
+        return Disciplina::orderBy('nombre_disciplina', 'asc')->get();
     }
 
     #[On('entrenador-creado')]
@@ -210,6 +204,7 @@ class Create extends Component
         }
     }
 
+    #[On('confirmar-cambio-registro')]
     public function cambiarTipoRegistro()
     {
         $this->resetPersonaData(true);
@@ -269,8 +264,6 @@ class Create extends Component
                 'direccion' => $persona->direccion,
                 'foto_perfil_existente' => $persona->foto_perfil,
             ]);
-
-            $this->searchComunidad = '';
 
             if ($persona->user) {
                 if ($persona->user->hasRole('administrador')) $this->rolesExistentes[] = 'Administrador/Trabajador';
@@ -535,7 +528,7 @@ class Create extends Component
 
         if (!$this->omitir_academia) {
             $reglas['institucion_id'] = 'required|exists:escuelas_clubes,id';
-            $reglas['nivel_academico'] = 'required|string|max:30';
+            $reglas['nivel_academico'] = 'required|in:primaria,secundaria,bachillerato,universidad';
         }
 
         if (!$this->omitir_socioeconomico || !$this->es_mayor_de_edad) {
@@ -611,7 +604,7 @@ class Create extends Component
         } elseif ($this->currentStep === 3) {
             $this->validate([
                 'institucion_id' => 'required|exists:escuelas_clubes,id',
-                'nivel_academico' => 'required|string|max:30',
+                'nivel_academico' => 'required|in:primaria,secundaria,bachillerato,universidad',
             ]);
         } elseif ($this->currentStep === 4) {
             $reglas = [];
@@ -672,6 +665,21 @@ class Create extends Component
             $this->dispatch('abrir-modal-confirmar-salida', ruta: 'personas.atletas.index');
         } else {
             $this->volver();
+        }
+    }
+
+    public function verificarCambioRegistro()
+    {
+        $tieneDatos = $this->currentStep > 1 ||
+                      !empty($this->cedula) ||
+                      !empty($this->nombre) ||
+                      !empty($this->apellido) ||
+                      !empty($this->fecha_nacimiento);
+
+        if ($this->tipoRegistro !== null && $tieneDatos) {
+            $this->dispatch('abrir-modal-confirmar-cambio-registro');
+        } else {
+            $this->cambiarTipoRegistro();
         }
     }
 

@@ -58,6 +58,11 @@ class DisciplinaServices
      */
     public function crearDisciplina(array $data): Disciplina
     {
+        //normalizacion
+        if (isset($data['nombre_disciplina'])) {
+            $data['nombre_disciplina'] = ucfirst(strtolower(trim($data['nombre_disciplina'])));
+        }
+
         $validated = validator($data, $this->reglasValidacion())->validate();
 
         return Disciplina::create([
@@ -78,6 +83,11 @@ class DisciplinaServices
     public function actualizarDisciplina(int $id, array $data): Disciplina
     {
         $disciplina = Disciplina::findOrFail($id);
+
+        // normalizacion
+        if (isset($data['nombre_disciplina'])) {
+            $data['nombre_disciplina'] = ucfirst(strtolower(trim($data['nombre_disciplina'])));
+        }
 
         $validated = validator($data, $this->reglasValidacion($id))->validate();
 

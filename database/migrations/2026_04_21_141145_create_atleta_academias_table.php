@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
     
-            $table->enum('nivel_academico', ['primaria', 'secundaria', 'preparatoria', 'universidad'])->nullable();
+            $table->enum('nivel_academico', ['primaria', 'secundaria', 'bachillerato', 'universidad'])->nullable();
             $table->foreignId('institucion_id')->nullable()->constrained('escuelas_clubes')->nullOnDelete();
             $table->string('grado')->nullable(); //GRADO, SECCION, AÑO
             $table->enum('turno', ['manana', 'tarde', 'integral', 'noche'])->nullable();

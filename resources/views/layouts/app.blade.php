@@ -41,12 +41,12 @@
             }
             
             .fade-overlay {
+                /* Un gradiente que va de un gris sólido a transparente en el centro, y vuelve a gris abajo */
                 background: linear-gradient(180deg, 
-                    var(--tw-gradient-from) 0%, 
-                    transparent 40%, 
-                    transparent 60%, 
-                    var(--tw-gradient-to) 100%);
-                pointer-events: none;
+                    rgba(249, 250, 251, 1) 0%, 
+                    rgba(249, 250, 251, 0) 35%, 
+                    rgba(249, 250, 251, 0) 65%, 
+                    rgba(249, 250, 251, 1) 100%);
             }
         </style>
     </head>

@@ -138,9 +138,11 @@
                 @if($agendaSeleccionadaId && $this->agendaSeleccionada)
                     <div class="space-y-4 sm:space-y-6 animate-fade-in">
                         
-                        <button wire:click="cerrarVisualizacion" class="flex items-center gap-2 bg-white border border-gray-50 text-gray-500 hover:text-blue-600 transition-colors font-medium text-sm w-fit px-2 py-2 rounded-lg hover:bg-blue-50">
-                            <i class='bx bx-left-arrow-alt text-2xl'></i> Volver
-                        </button>
+                        <div class="flex justify-end items-center">
+                            <button wire:click="cerrarVisualizacion" class="flex items-center gap-2 bg-white border border-gray-50 text-gray-500 hover:text-blue-600 transition-colors font-medium text-sm w-fit px-2 py-2 rounded-lg hover:bg-blue-50">
+                                <i class='bx bx-left-arrow-alt text-2xl'></i> Volver
+                            </button>
+                        </div>
 
                         <div class="border {{ $this->agendaSeleccionada->estatus === 'Reformulación' ? 'border-amber-300 bg-white' : 'border-sky-300 bg-white' }} rounded-xl p-4 sm:p-6 relative overflow-hidden shadow-sm transition-colors">
                             <div class="absolute top-0 left-0 w-1.5 h-full {{ $this->agendaSeleccionada->estatus === 'Reformulación' ? 'bg-amber-500' : 'bg-sky-500' }}"></div>

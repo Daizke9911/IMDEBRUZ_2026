@@ -77,10 +77,15 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+                    <div class="grid grid-cols-1 gap-5 mb-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">Fecha límite (Opcional)</label>
-                            <input type="datetime-local" wire:model.live="expira_el" class="block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                            <x-date-picker-wheel 
+                                wireModel="expira_el" 
+                                name="expira_el"
+                                yearStart="2020" 
+                                yearEnd="2130" 
+                            />
                         </div>
 
                         <div>

@@ -4,6 +4,7 @@ namespace App\Livewire\Motivacion\Logros;
 
 use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use App\Models\Logro;
 use App\Models\Atleta;
 use App\Models\Entrenador;
@@ -24,9 +25,6 @@ class Create extends Component
     public $modalConfirmarSalida = false;
 
     // --- BÚSQUEDAS ---
-    public $searchAtleta = '';
-    public $searchEntrenador = '';
-    public $searchClub = '';
     public $searchAgenda = '';
     public $searchActividad = '';
 
@@ -83,23 +81,25 @@ class Create extends Component
         }
     }
 
+    #[On('atleta-creado')]
+    public function actualizarAtleta($id)
+    {
+        $this->atletasFiltrados();
+        $this->atleta_id = $id;
+    }
+
     // --- MÉTODOS COMPUTADOS ---
 
     #[Computed]
     public function atletasFiltrados()
     {
-        return Atleta::with('persona')
-            ->whereHas('persona', function ($query) {
-                $query->where('nombre', 'ilike', '%' . $this->searchAtleta . '%')
-                      ->orWhere('apellido', 'ilike', '%' . $this->searchAtleta . '%')
-                      ->orWhere('cedula', 'ilike', '%' . $this->searchAtleta . '%');
-            })->get();
+        return Atleta::with('persona')->get();
     }
 
     #[Computed]
     public function clubesFiltrados()
     {
-        return EscuelasClubes::where('nombre_escuela', 'ilike', '%' . $this->searchClub . '%')->get();
+        return EscuelasClubes::get();
     }
 
     #[Computed]
@@ -143,17 +143,15 @@ class Create extends Component
 
         if (!$modelo) return collect();
 
-        return collect($modelo->entrenadores)->filter(function ($entrenador) {
-            $busqueda = strtolower($this->searchEntrenador);
-            $nombreCompleto = strtolower($entrenador->persona->nombre . ' ' . $entrenador->persona->apellido);
-            return empty($busqueda) || str_contains($nombreCompleto, $busqueda);
-        })->values();
+        return collect($modelo->entrenadores)->values();
     }
 
     #[Computed]
     public function agendasFiltradas()
     {
-        return AgendaAnual::where('anio', 'like', '%' . $this->searchAgenda . '%')->orderByDesc('anio')->get();
+        return AgendaAnual::where('anio', 'like', '%' . $this->searchAgenda . '%')
+        ->where('estatus', 'Publicada')
+        ->orderByDesc('anio')->get();
     }
 
     #[Computed]
@@ -176,17 +174,6 @@ class Create extends Component
         $this->logro_institucional = false;
         $this->seleccionarTodos = false;
         $this->atletas_seleccionados = [];
-        $this->searchEntrenador = '';
-    }
-
-    public function updatedAtletaId($value)
-    {
-        $this->entrenador_id = '';
-        $this->searchEntrenador = ''; 
-        if (!empty($value)) {
-            $entrenadores = $this->entrenadoresFiltrados;
-            if ($entrenadores->count() > 0) $this->entrenador_id = $entrenadores->first()->id;
-        }
     }
 
     public function updatedEscuelaClubId($value)
@@ -196,7 +183,6 @@ class Create extends Component
         $this->logro_institucional = false;
         $this->seleccionarTodos = false;
         $this->atletas_seleccionados = [];
-        $this->searchEntrenador = '';
         
         if (!empty($value)) {
             $entrenadores = $this->entrenadoresFiltrados;

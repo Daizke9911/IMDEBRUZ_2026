@@ -43,8 +43,6 @@ class Create extends Component
     public $disciplina_id, $experiencia_anios, $fecha_ingreso_entrenador, $certificaciones;
 
     public $crearUsuario = false;
-    public $searchComunidad = '';
-    public $searchDisciplina = '';
 
     public $mostrarFormulario = false;
     public $rolesExistentes = [];
@@ -68,30 +66,26 @@ class Create extends Component
     public function actualizarComunidad($id)
     {
         $this->comunidad_id = $id;
-        $this->searchComunidad = ''; 
     }
 
     #[Computed]
     public function comunidades()
     {
-        return Comunidad::with('parroquia')->when($this->searchComunidad, function($query) {
-            $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->searchComunidad) . '%']);
-        })->orderBy('comunidad', 'asc')->get();
+        return Comunidad::with('parroquia')->orderBy('comunidad', 'asc')->get();
     }
 
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = ''; 
+        $this->disciplina_collection = Disciplina::all();
+        
         $this->disciplina_id = $id;
     }
 
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::when($this->searchDisciplina, function($query) {
-            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
-        })->orderBy('nombre_disciplina', 'asc')->get();
+        return Disciplina::orderBy('nombre_disciplina', 'asc')->get();
     }
 
     public function buscarPersona()
@@ -132,8 +126,6 @@ class Create extends Component
             $this->comunidad_id = $persona->comunidad_id;
             $this->direccion = $persona->direccion;
             $this->foto_perfil_existente = $persona->foto_perfil;
-
-            $this->searchComunidad = '';
 
             $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection 
                 ? $persona->telefono->first() 

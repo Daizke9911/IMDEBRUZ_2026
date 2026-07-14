@@ -100,7 +100,7 @@ class EditActividad extends Component
             ->when($this->busquedaDisciplina, function ($query) {
                 $query->where('nombre_disciplina', 'ilike', '%' . $this->busquedaDisciplina . '%');
             })
-            ->orderBy('nombre_disciplina')->take(6)->get();
+            ->orderBy('nombre_disciplina')->get();
     }
 
     #[Computed]
