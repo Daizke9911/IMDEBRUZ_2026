@@ -106,6 +106,14 @@
         <x-alertas-tostadas />
         <x-scroll-to-top />
 
+    {{--MODALES GLOBALES--}}
+    <livewire:components.modals.create-atletas />
+    <livewire:components.modals.create-cargos />
+    <livewire:components.modals.create-comunidades />
+    <livewire:components.modals.create-disciplinas />
+    <livewire:components.modals.create-entrenadores />
+    <livewire:components.modals.create-instalaciones />
+    <livewire:components.modals.confirmar-salida />
     @include('components.scripts') {{--Script para hacer scroll automaticamente al campo que fallo validaciones--}}
     @stack('scripts-personalizados') {{----Espacio para scripts personalizados en cada vista--}}
     </body>

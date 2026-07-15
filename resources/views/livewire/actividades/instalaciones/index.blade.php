@@ -1,7 +1,6 @@
 <div x-data="{ showHelp: false }" class="max-w-7xl mx-auto">
 
     {{-- INYECCIÓN DEL COMPONENTE EXTERNO --}}
-    <livewire:components.modals.create-comunidades />
 
     <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 gap-4">
         <div>

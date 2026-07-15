@@ -461,15 +461,31 @@
         </div>
     </div>
 
-    {{-- MODAL: GUÍA DEL DICCIONARIO (Alpine.js) --}}
+    {{-- ========================================== --}}
+    {{-- MODAL: GUÍA DEL DICCIONARIO (Alpine.js)    --}}
+    {{-- ========================================== --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
-         class="relative z-[100]" aria-labelledby="modal-title-ayuda" role="dialog" aria-modal="true" style="display: none;">
+         class="relative z-[100]" 
+         aria-labelledby="modal-title-ayuda" role="dialog" aria-modal="true" 
+         style="display: none;">
         
-        <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+        {{-- Backdrop con desenfoque --}}
+        <div x-show="showHelp" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             @click="showHelp = false"
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-                <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100 flex flex-col max-h-[85vh]">
+                
+                {{-- Contenedor del Modal --}}
+                <div x-show="showHelp" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100 flex flex-col max-h-[85vh]">
                     
+                    {{-- Cabecera Fija --}}
                     <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
                         <div class="flex items-center gap-3">
                             <div class="bg-teal-100 p-2.5 rounded-xl border border-teal-200">
@@ -477,9 +493,10 @@
                             </div>
                             <div>
                                 <h3 class="text-lg font-black text-slate-900">Guía del Diccionario de Alimentos</h3>
-                                <p class="text-xs text-gray-500 font-medium">Instrucciones de uso del catálogo nutricional.</p>
+                                <p class="text-xs text-gray-500 font-medium">Instrucciones y Visión Estratégica del Catálogo.</p>
                             </div>
                         </div>
+
                         <div class="flex items-center gap-3">
                             <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
                                 ESC
@@ -490,46 +507,97 @@
                         </div>
                     </div>
 
+                    {{-- Cuerpo del Modal (Scrolleable) --}}
                     <div class="p-6 overflow-y-auto bg-slate-50">
                         <div class="space-y-6">
-                            <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl flex gap-3 text-sm text-blue-800 shadow-sm">
-                                <i class='bx bx-info-circle text-xl shrink-0'></i>
-                                <p class="leading-relaxed">El <strong>Diccionario de Alimentos</strong> es la base de datos central de IMDEBRUZ. Aquí se registran los ingredientes y comidas locales que los atletas seleccionarán desde su celular para registrar su alimentación diaria.</p>
+                            
+                            {{-- 🎯 NUEVA SECCIÓN: ENFOQUE ESTRATÉGICO --}}
+                            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
+                                <div class="absolute -right-5 -top-5 text-slate-100 text-7xl font-black select-none pointer-events-none">
+                                    <i class='bx bx-target-lock text-slate-100/50 text-8xl'></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                    <i class='bx bx-compass text-teal-500 text-lg'></i> Propósito Estratégico
+                                </h4 >
+                                <p class="text-sm text-gray-600 leading-relaxed">
+                                    La existencia de este diccionario responde a la necesidad de <strong>estandarizar la gestión nutricional institucional</strong>. Su función principal es unificar los criterios calóricos y de macronutrientes del instituto, garantizando que todos los planes prescritos estén validados bajo la ciencia de la nutrición deportiva, eliminando anotaciones informales y empíricas.
+                                </p>
                             </div>
 
+                            {{-- 🤖 NUEVA SECCIÓN: VINCULACIÓN CON EL CHATBOT DE IA --}}
+                            <div class="bg-gradient-to-br from-teal-600 to-cyan-700 p-5 rounded-xl text-white shadow-md border border-teal-700/30 relative overflow-hidden">
+                                <div class="absolute right-2 top-2 opacity-10 text-9xl pointer-events-none">
+                                    <i class='bx bx-bot'></i>
+                                </div>
+                                <h4 class="font-bold flex items-center gap-2 mb-2 text-white text-base">
+                                    <i class='bx bx-bot text-xl'></i> Alimentación del Chatbot Móvil (IA)
+                                </h4>
+                                <p class="text-sm text-teal-50/90 leading-relaxed">
+                                    <strong>¡Muy importante!</strong> Cada grupo y alimento registrado aquí actúa como el <strong>Dataset de Entrenamiento</strong> del Asistente Virtual Inteligente (Chatbot) integrado en la aplicación móvil de los atletas. Cuando un deportista interactúe con la IA para consultar equivalencias o registrar sus comidas diarias, el Chatbot utilizará de manera estricta los macronutrientes, porciones y fibras de este diccionario para responder con precisión matemática. ¡Una data limpia asegura un chatbot inteligente!
+                                </p>
+                            </div>
+
+                            {{-- Organización Jerárquica --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3"><i class='bx bx-sitemap text-teal-500 text-lg'></i> ¿Cómo se organiza?</h4>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
+                                    <i class='bx bx-sitemap text-teal-500 text-lg'></i> ¿Cómo se organiza?
+                                </h4>
                                 <ul class="space-y-4 text-sm text-gray-600">
                                     <li class="flex items-start gap-2.5">
                                         <i class='bx bxs-folder text-teal-500 mt-0.5 text-lg'></i>
-                                        <div><strong class="text-slate-800 block mb-0.5">Grupos Alimenticios (Carpetas)</strong> Son las categorías principales. Debes crear al menos un grupo antes de poder registrar un alimento.</div>
+                                        <div>
+                                            <strong class="text-slate-800 block mb-0.5">Grupos Alimenticios (Carpetas)</strong>
+                                            Son las categorías principales (Ej: <em>Proteínas Magras, Frutas, Lácteos</em>). Debes crear al menos un grupo antes de poder registrar un alimento.
+                                        </div>
                                     </li>
                                     <li class="flex items-start gap-2.5">
                                         <i class='bx bxs-food-menu text-teal-500 mt-0.5 text-lg'></i>
-                                        <div><strong class="text-slate-800 block mb-0.5">Alimentos (Registros)</strong> Son los items individuales. Se guardan dentro de un grupo y contienen los valores nutricionales reales.</div>
+                                        <div>
+                                            <strong class="text-slate-800 block mb-0.5">Alimentos (Registros basados en 100g)</strong>
+                                            Son los ítems individuales extraídos de la Tabla de Composición de Alimentos (TCA). Contienen los valores reales de calorías, proteínas, carbohidratos, grasas y fibra.
+                                        </div>
                                     </li>
                                 </ul>
                             </div>
 
+                            {{-- Medidas y Macros --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
-                                <div class="absolute -right-4 -bottom-4 opacity-[0.03] pointer-events-none"><i class='bx bx-pie-chart-alt-2 text-9xl'></i></div>
-                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3"><i class='bx bx-ruler text-amber-500 text-lg'></i> Medidas y Macronutrientes</h4>
-                                <p class="text-sm text-gray-600 mb-4 leading-relaxed">Al registrar un alimento, es vital definir con precisión su <strong>Porción Sugerida</strong> porque las calorías y los macronutrientes que ingreses se calcularán exactamente en base a esa porción.</p>
-                                <div class="grid grid-cols-3 gap-3 text-center">
-                                    <div class="bg-red-50 py-2.5 px-2 rounded-lg border border-red-100"><span class="block text-xs font-bold text-red-700 uppercase tracking-wider">Proteínas</span></div>
-                                    <div class="bg-amber-50 py-2.5 px-2 rounded-lg border border-amber-100"><span class="block text-xs font-bold text-amber-700 uppercase tracking-wider">Carbohidratos</span></div>
-                                    <div class="bg-blue-50 py-2.5 px-2 rounded-lg border border-blue-100"><span class="block text-xs font-bold text-blue-700 uppercase tracking-wider">Grasas</span></div>
+                                <div class="absolute -right-4 -bottom-4 opacity-[0.03] pointer-events-none">
+                                    <i class='bx bx-pie-chart-alt-2 text-9xl'></i>
+                                </div>
+                                <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
+                                    <i class='bx bx-ruler text-amber-500 text-lg'></i> Control Glucémico y Macros
+                                </h4>
+                                <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                                    Además de los tres macronutrientes energéticos clásicos, este catálogo incorpora el registro obligatorio de la <strong>Fibra Alimentaria</strong>, un parámetro crítico para el control de la carga glucémica y la salud intestinal de los atletas de alta competencia.
+                                </p>
+                                <div class="grid grid-cols-4 gap-2 text-center">
+                                    <div class="bg-red-50 py-2 px-1 rounded-lg border border-red-100">
+                                        <span class="block text-[10px] font-bold text-red-700 uppercase tracking-wider">Proteínas</span>
+                                    </div>
+                                    <div class="bg-amber-50 py-2 px-1 rounded-lg border border-amber-100">
+                                        <span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider">Carbs</span>
+                                    </div>
+                                    <div class="bg-blue-50 py-2 px-1 rounded-lg border border-blue-100">
+                                        <span class="block text-[10px] font-bold text-blue-700 uppercase tracking-wider">Grasas</span>
+                                    </div>
+                                    <div class="bg-green-50 py-2 px-1 rounded-lg border border-green-100">
+                                        <span class="block text-[10px] font-bold text-green-700 uppercase tracking-wider">Fibra</span>
+                                    </div>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                     
+                    {{-- Pie Fijo --}}
                     <div class="bg-white px-6 py-4 flex justify-end border-t border-gray-100 shrink-0">
                         <button @click="showHelp = false" type="button" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg transition-colors shadow-sm focus:outline-none">
                             Entendido
                         </button>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>

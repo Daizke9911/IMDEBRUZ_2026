@@ -308,6 +308,6 @@
     </div>
 
     {{-- MODAL EXTERNO PARA CREAR INSTALACIONES --}}
-    <livewire:components.modals.create-instalaciones />
-    <livewire:components.modals.create-entrenadores />
+
+
 </div>

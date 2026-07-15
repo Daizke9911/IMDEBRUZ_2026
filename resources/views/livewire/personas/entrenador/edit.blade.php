@@ -211,6 +211,6 @@
             </div>
         </div>
     </div>
-    <livewire:components.modals.create-comunidades />
-    <livewire:components.modals.create-disciplinas />
+
+
 </div>

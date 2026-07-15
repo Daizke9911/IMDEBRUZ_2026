@@ -340,5 +340,4 @@
         @endif
     </form>
 
-    <livewire:components.modals.create-atletas />
 </div>

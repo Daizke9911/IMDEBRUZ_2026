@@ -121,5 +121,4 @@
         </form>
     </div>
 
-    <livewire:components.modals.create-comunidades />
 </div>

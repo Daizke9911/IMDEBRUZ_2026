@@ -1,8 +1,6 @@
 <div class="max-w-4xl mx-auto">
-    
-    <livewire:components.modals.create-cargos />
-    <livewire:components.modals.create-comunidades />
-    <livewire:components.modals.confirmar-salida />
+
+
 
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-3">

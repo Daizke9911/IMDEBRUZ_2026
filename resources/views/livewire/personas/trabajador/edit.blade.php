@@ -1,7 +1,5 @@
 <div x-data="{ open: @entangle('abierto') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
 
-    <livewire:components.modals.create-cargos />
-    <livewire:components.modals.create-comunidades />
 
     <div x-show="open" 
          x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 

@@ -285,6 +285,5 @@
         </div>
     </div>
 
-    <livewire:components.modals.create-entrenadores />
-    <livewire:components.modals.create-atletas />
+
 </div>

@@ -65,17 +65,17 @@
                 </x-sidebar.submenu>
 
                 {{-- Núcleo Nutricional --}}
-                <x-sidebar.menu-button route="nucleo-nutricional.index" icon="bx-leaf">
+                <x-sidebar.menu-button routePrefix="nucleo-nutricional" route="nucleo-nutricional.index" icon="bx-leaf">
                     Núcleo Nutricional
                 </x-sidebar.menu-button>
 
                 {{-- Planes Físicos --}}
-                <x-sidebar.menu-button route="planes-fisicos.index" icon="bx-dumbbell">
+                <x-sidebar.menu-button routePrefix="planes-fisicos" route="planes-fisicos.index" icon="bx-dumbbell">
                     Planes Físicos
                 </x-sidebar.menu-button>
 
                 {{-- Estadísticas Deportivas --}}
-                <x-sidebar.menu-button route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
+                <x-sidebar.menu-button routePrefix="estadisticas.estadisticas-gestion-deportiva" route="estadisticas.estadisticas-gestion-deportiva.index" icon="bx-bar-chart">
                     Estadísticas Deportivas
                 </x-sidebar.menu-button>
 
@@ -127,7 +127,7 @@
                 </x-sidebar.submenu>
 
                 {{-- Estadísticas Administrativas --}}
-                <x-sidebar.menu-button route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
+                <x-sidebar.menu-button routePrefix="estadisticas.estadisticas-administracion" route="estadisticas.estadisticas-administracion.index" icon="bx-pie-chart">
                     Estadísticas Administrativa
                 </x-sidebar.menu-button>
             </div>

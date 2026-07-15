@@ -152,6 +152,5 @@
     </div>
 
     {{-- Modal para crear comunidades rápidas --}}
-    <livewire:components.modals.create-comunidades />
 
 </div>

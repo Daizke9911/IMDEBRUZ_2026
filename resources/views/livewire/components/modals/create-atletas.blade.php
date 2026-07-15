@@ -130,5 +130,4 @@
         </div>
     </div>
 
-    <livewire:components.modals.create-disciplinas />
 </div>

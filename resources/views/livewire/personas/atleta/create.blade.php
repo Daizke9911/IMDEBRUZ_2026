@@ -639,9 +639,7 @@
         </div>
     </div>
 
-    <livewire:components.modals.create-comunidades />
-    <livewire:components.modals.create-disciplinas />
-    <livewire:components.modals.create-entrenadores />
-    <livewire:components.modals.confirmar-salida />
+
+
 
 </div>

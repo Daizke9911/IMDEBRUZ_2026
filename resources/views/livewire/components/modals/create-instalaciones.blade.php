@@ -76,5 +76,5 @@
     </div>
     
     {{-- Modal para crear comunidad (integrado) --}}
-    <livewire:components.modals.create-comunidades />
+
 </div>

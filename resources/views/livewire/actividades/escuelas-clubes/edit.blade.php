@@ -314,7 +314,7 @@
             </div>
         </div>
     </div>
-    <livewire:components.modals.create-instalaciones />
-    <livewire:components.modals.create-entrenadores />
-    <livewire:components.modals.create-disciplinas />
+
+
+
 </div>

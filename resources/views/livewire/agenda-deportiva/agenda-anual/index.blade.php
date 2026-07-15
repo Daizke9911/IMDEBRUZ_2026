@@ -385,7 +385,6 @@
     <livewire:agenda-deportiva.agenda-anual.edit />
     <livewire:agenda-deportiva.agenda-anual.edit-actividad />
     <livewire:agenda-deportiva.agenda-anual.show-actividad />
-    <livewire:components.modals.create-disciplinas />
 
     <!-- MODAL CONFIRMAR PUBLICACIÓN -->
     <div x-data="{ open: @entangle('modalPublicarAgenda') }" @keydown.escape.window="open = false">
