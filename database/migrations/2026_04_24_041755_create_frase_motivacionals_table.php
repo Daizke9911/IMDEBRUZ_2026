@@ -15,7 +15,7 @@ return new class extends Migration
         $table->id();
         $table->text('frase');
         $table->string('autor')->default('Anónimo');
-        $table->string('categoria'); // Disciplina, Esfuerzo, etc.
+        $table->foreignId('categoria_id')->constrained('categorias')->onDelete('cascade');
         $table->boolean('activa')->default(true);
         $table->timestamps();
     });
