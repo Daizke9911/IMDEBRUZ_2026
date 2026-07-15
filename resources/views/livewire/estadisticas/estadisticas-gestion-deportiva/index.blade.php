@@ -43,11 +43,25 @@
             <i class='bx bx-trophy mr-2 text-lg'></i> Logros
         </button>
 
-        <!-- Pestaña: Nucle Nutricional -->
+        <!-- Pestaña: Nucleo Nutricional -->
         <button @click="activeTab = 'nucleo-nutricional'"
             class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
             :class="activeTab === 'nucleo-nutricional' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
-            <i class='bx bx-leaf mr-2 text-lg'></i> Nucleo Nutricional
+            <i class='bx bx-leaf mr-2 text-lg'></i> Núcleo Nutricional
+        </button>
+
+        <!-- Pestaña: Nucleo Motivacional -->
+        <button @click="activeTab = 'nucleo-motivacional'"
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+            :class="activeTab === 'nucleo-motivacional' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-heart mr-2 text-lg'></i> Núcleo Motivacional
+        </button>
+
+        <!-- Pestaña: Plan Fisico -->
+        <button @click="activeTab = 'plan-fisico'"
+            class="flex items-center px-5 py-2.5 rounded-lg text-sm transition-all duration-300"
+            :class="activeTab === 'plan-fisico' ? 'bg-white text-blue-600 font-bold shadow-sm' : 'text-gray-500 font-medium hover:text-gray-700 hover:bg-white/50'">
+            <i class='bx bx-dumbbell mr-2 text-lg'></i> Plan Físico
         </button>
 
     </div>
@@ -81,7 +95,25 @@
         <livewire:estadisticas.estadisticas-gestion-deportiva.nucleo-nutricional />
     </div>
 
-{{-- ========================================== --}}
+    <!-- Bloque Nucleo Motivacional -->
+    <div x-show="activeTab === 'nucleo-motivacional'"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-4"
+         x-transition:enter-end="opacity-100 transform translate-y-0">
+        
+        <livewire:estadisticas.estadisticas-gestion-deportiva.motivacion-estadisticas />
+    </div>
+
+    <!-- Bloque Nucleo Motivacional -->
+    <div x-show="activeTab === 'plan-fisico'"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-y-4"
+         x-transition:enter-end="opacity-100 transform translate-y-0">
+        
+        <livewire:estadisticas.estadisticas-gestion-deportiva.plan-fisico-estadisticas />
+    </div>
+
+    {{-- ========================================== --}}
     {{-- MODAL: GUÍA GENERAL DE ESTADÍSTICAS        --}}
     {{-- ========================================== --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"

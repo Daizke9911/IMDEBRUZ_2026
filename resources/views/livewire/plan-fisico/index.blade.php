@@ -1,27 +1,72 @@
-<div>
-    {{-- HEADER --}}
-    <div class="flex justify-between items-center mb-6">
+<div x-data="{ showHelp: false }">
+    {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
+    <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Planes Físicos</h2>
-            <p class="text-sm text-gray-500 mt-1">Gestión de programas de entrenamiento de IMDEBRUZ</p>
+            <p class="text-sm text-gray-500 mt-1">Gestión de programas de entrenamiento de <strong>IMDEBRUZ</strong></p>
         </div>
-        <div class="flex items-center space-x-3">
-            <div class="p-4 border-b border-gray-200">
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class='bx bx-search text-gray-400'></i>
-                    </div>
-                    <input wire:model.live.debounce.300ms="search" type="text"
-                        class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                        placeholder="Buscar por plan, atleta o entrenador...">
-                </div>
+        
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+                {{-- BOTÓN REPORTE PDF --}}
+                <button wire:click="generarReporte" wire:loading.attr="disabled" 
+                    class="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                    <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Reporte</span>
+                    </span>
+                    <span wire:loading wire:target="generarReporte" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin text-xl md:mr-2'></i>
+                        <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                    </span>
+                </button>
+
+                {{-- BOTÓN NUEVO PLAN --}}
+                @can('crear-plan-fisico')
+                <a href="{{ route('planes-fisicos.create') }}" wire:navigate 
+                    class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                    <i class='bx bx-plus text-xl md:mr-2'></i>
+                    <span class="whitespace-nowrap max-md:hidden">Nuevo Plan</span>
+                </a>
+                @endcan
             </div>
-            @can('crear-plan-fisico')
-            <a href="{{ route('planes-fisicos.create') }}" wire:navigate
-                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm whitespace-nowrap">
-                <i class='bx bx-plus text-xl mr-2'></i> Nuevo Plan
-            </a>
-            @endcan
+        </div>
+    </div>
+
+    {{-- TABS --}}
+    <div wire:ignore>
+        <x-tabs.index>
+            <x-tabs.link route="planes-fisicos.index" icon="bx bx-dumbbell">
+                Planes Físicos
+            </x-tabs.link>
+
+            <x-tabs.link route="planes-fisicos.estadisticas" icon="bx bx-pie-chart">
+                Estadísticas
+            </x-tabs.link>
+        </x-tabs.index>
+    </div>
+
+    {{-- PANEL DE FILTROS Y BÚSQUEDA --}}
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
+        {{-- BUSCADOR GENERAL --}}
+        <div>
+            <label for="search" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                <i class='bx bx-search text-blue-500 text-lg'></i> Búsqueda Rápida
+            </label>
+            <div class="relative w-full md:w-1/2">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class='bx bx-search text-gray-400 text-lg'></i>
+                </div>
+                <input wire:model.live.debounce.300ms="search" type="text" id="search" 
+                    class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-colors" 
+                    placeholder="Buscar por plan, atleta o entrenador...">
+                
+                @if($search)
+                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
+                        <i class='bx bx-x text-xl'></i>
+                    </button>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -46,7 +91,12 @@
                             <p class="font-semibold text-slate-800">{{ $plan->nombre_plan }}</p>
                         </td>
                         <td class="p-4 text-gray-700">
-                            {{ $plan->atleta?->persona?->nombre }} {{ $plan->atleta?->persona?->apellido }}
+                            <div class="text-sm text-gray-900 font-medium">
+                                {{ $plan->atleta?->persona?->nombre }} {{ $plan->atleta?->persona?->apellido }}
+                            </div>
+                            <div class="text-xs text-gray-500 flex items-center mt-1">
+                                <i class='bx bx-id-card mr-1'></i> {{ $plan->atleta?->persona?->cedula ?? 'N/A' }}
+                            </div>
                         </td>
                         <td class="p-4 text-gray-600 hidden md:table-cell">
                             {{ $plan->entrenador?->persona?->nombre }} {{ $plan->entrenador?->persona?->apellido }}
@@ -102,190 +152,9 @@
         @endif
     </div>
 
-    {{-- MODAL FORMULARIO (Crear / Editar) --}}
-    @if($modalFormulario)
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"
-         x-data x-init="$el.querySelector('[data-modal]').classList.remove('opacity-0','scale-95')">
-        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" wire:click="$set('modalFormulario',false)"></div>
-        <div data-modal class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transition-all duration-200 opacity-0 scale-95">
-            <div class="flex items-center justify-between p-6 border-b border-gray-100">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">
-                        {{ $modoFormulario === 'crear' ? 'Nuevo Plan Físico' : 'Editar Plan Físico' }}
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-0.5">
-                        {{ $modoFormulario === 'crear' ? 'Complete los campos para registrar el plan.' : 'Modifique los campos necesarios.' }}
-                    </p>
-                </div>
-                <button wire:click="$set('modalFormulario',false)" class="text-gray-400 hover:text-gray-600 p-1">
-                    <i class='bx bx-x text-2xl'></i>
-                </button>
-            </div>
 
-            <form wire:submit.prevent="{{ $modoFormulario === 'crear' ? 'guardar' : 'actualizar' }}" class="p-6 space-y-4">
-                {{-- Nombre --}}
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Nombre del Plan <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nombre_plan" placeholder="Ej: Plan de fuerza explosiva 2026"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    @error('nombre_plan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                </div>
 
-                {{-- Atleta + Botón rápido --}}
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Atleta <span class="text-red-500">*</span></label>
-                    <div class="mt-1 flex gap-2">
-                        <select wire:model="atleta_id" class="flex-1 rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                            <option value="">-- Seleccione un atleta --</option>
-                            @foreach($atletas as $a)
-                            <option value="{{ $a->id }}">{{ $a->persona?->nombre }} {{ $a->persona?->apellido }}</option>
-                            @endforeach
-                        </select>
-                        <button type="button" wire:click="abrirModalNuevoAtleta" title="Registrar nuevo atleta"
-                            class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-500 hover:text-blue-600 hover:border-blue-400 transition-colors shadow-sm">
-                            <i class='bx bx-user-plus text-lg'></i>
-                        </button>
-                    </div>
-                    @error('atleta_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    <p class="text-xs text-gray-400 mt-1">¿No está el atleta? Pulsa <i class='bx bx-user-plus'></i> para añadirlo sin salir.</p>
-                </div>
 
-                {{-- Entrenador --}}
-                <div>
-                    <label class="block text-sm font-medium text-slate-700">Entrenador Responsable <span class="text-red-500">*</span></label>
-                    <select wire:model="entrenador_id" class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                        <option value="">-- Seleccione un entrenador --</option>
-                        @foreach($entrenadores as $e)
-                        <option value="{{ $e->id }}">{{ $e->persona?->nombre }} {{ $e->persona?->apellido }}</option>
-                        @endforeach
-                    </select>
-                    @error('entrenador_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                </div>
-
-                {{-- Descripción y Objetivos --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Descripción</label>
-                        <textarea wire:model="descripcion" rows="3" placeholder="Descripción general..."
-                            class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Objetivos</label>
-                        <textarea wire:model="objetivos" rows="3" placeholder="Metas a alcanzar..."
-                            class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
-                    </div>
-                </div>
-
-                {{-- Fechas --}}
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Fecha Inicio <span class="text-red-500">*</span></label>
-                        <input type="date" wire:model="fecha_inicio"
-                            class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                        @error('fecha_inicio') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Fecha Fin <span class="text-red-500">*</span></label>
-                        <input type="date" wire:model="fecha_fin"
-                            class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                        @error('fecha_fin') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                    </div>
-                </div>
-
-                {{-- Estado y Observaciones --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Estado <span class="text-red-500">*</span></label>
-                        <select wire:model="estado" class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                            <option value="activo">Activo</option>
-                            <option value="inactivo">Inactivo</option>
-                            <option value="completado">Completado</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Observaciones</label>
-                        <textarea wire:model="observaciones" rows="2" placeholder="Notas adicionales..."
-                            class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
-                    </div>
-                </div>
-
-                <div class="flex justify-end space-x-3 pt-2 border-t border-gray-100">
-                    <button type="button" wire:click="$set('modalFormulario',false)"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-                        Cancelar
-                    </button>
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm font-medium text-white shadow-sm transition-colors" wire:loading.attr="disabled">
-                        <span wire:loading.remove>{{ $modoFormulario === 'crear' ? 'Guardar Plan' : 'Actualizar Plan' }}</span>
-                        <span wire:loading><i class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-    @endif
-
-    {{-- MODAL VER --}}
-    @if($modalVer && $planVer)
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" wire:click="$set('modalVer',false)"></div>
-        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg">
-            <div class="flex items-center justify-between p-6 border-b border-gray-100">
-                <h3 class="text-lg font-bold text-slate-900">Detalle del Plan</h3>
-                <button wire:click="$set('modalVer',false)" class="text-gray-400 hover:text-gray-600"><i class='bx bx-x text-2xl'></i></button>
-            </div>
-            <div class="p-6 space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="col-span-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Plan</p>
-                        <p class="mt-1 font-semibold text-slate-900">{{ $planVer['nombre_plan'] }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Atleta</p>
-                        <p class="mt-1 text-slate-700">{{ $planVer['atleta'] }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Entrenador</p>
-                        <p class="mt-1 text-slate-700">{{ $planVer['entrenador'] }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fecha Inicio</p>
-                        <p class="mt-1 text-slate-700">{{ $planVer['fecha_inicio'] }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Fecha Fin</p>
-                        <p class="mt-1 text-slate-700">{{ $planVer['fecha_fin'] }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Estado</p>
-                        <span class="mt-1 inline-block px-2 py-0.5 rounded-full text-xs font-semibold
-                            {{ $planVer['estado'] === 'activo' ? 'bg-green-100 text-green-800' : ($planVer['estado'] === 'completado' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600') }}">
-                            {{ ucfirst($planVer['estado']) }}
-                        </span>
-                    </div>
-                    <div class="col-span-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Descripción</p>
-                        <p class="mt-1 text-slate-700 text-sm">{{ $planVer['descripcion'] }}</p>
-                    </div>
-                    <div class="col-span-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Objetivos</p>
-                        <p class="mt-1 text-slate-700 text-sm whitespace-pre-line">{{ $planVer['objetivos'] }}</p>
-                    </div>
-                    <div class="col-span-2">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Observaciones</p>
-                        <p class="mt-1 text-slate-700 text-sm">{{ $planVer['observaciones'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="px-6 py-4 border-t border-gray-100 flex justify-end">
-                <button wire:click="$set('modalVer',false)"
-                    class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    </div>
-    @endif
 
     {{-- MODAL ELIMINAR --}}
     <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" style="display:none;">
@@ -394,6 +263,82 @@
                     <span wire:loading.remove wire:target="guardarNuevoAtleta"><i class='bx bx-user-plus mr-1'></i> Crear y Seleccionar</span>
                     <span wire:loading wire:target="guardarNuevoAtleta"><i class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
                 </button>
+            </div>
+    {{-- MODAL DE AYUDA (ALPINE.JS) --}}
+    <div x-show="showHelp" @keydown.escape.window="showHelp = false"
+         class="relative z-[60]" 
+         aria-labelledby="modal-title" role="dialog" aria-modal="true" 
+         style="display: none;">
+        
+        <div x-show="showHelp" 
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
+             @click="showHelp = false"
+             class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                
+                <div x-show="showHelp" 
+                     x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                     x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                     class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100">
+                    
+                    <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-blue-100 p-2 rounded-lg">
+                                <i class='bx bx-info-circle text-2xl text-blue-600'></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Guía del Módulo Planes Físicos</h3>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                                ESC
+                            </span>
+                            <button @click="showHelp = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <i class='bx bx-x text-3xl'></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
+                        <div class="space-y-8">
+                            
+                            {{-- Introducción --}}
+                            <section>
+                                <p class="text-sm text-gray-600 leading-relaxed bg-blue-50/50 p-4 rounded-lg border border-blue-100">
+                                    Este módulo te permite estructurar y gestionar los planes de entrenamiento físico de los atletas de <strong>IMDEBRUZ</strong>.
+                                </p>
+                            </section>
+
+                            {{-- Herramientas Avanzadas --}}
+                            <section class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class='bx bx-wrench text-slate-500'></i> Herramientas Disponibles
+                                </h4>
+                                <div class="grid sm:grid-cols-2 gap-4">
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-red-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bxs-file-pdf text-red-500'></i> Reportes PDF</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Haz clic en "Reporte" en la esquina superior derecha para generar un listado de los planes físicos.</p>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm hover:border-blue-300 transition-colors">
+                                        <h5 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i class='bx bx-plus text-blue-500'></i> Nuevo Plan</h5>
+                                        <p class="text-[11px] text-gray-500 mt-1">Crea un nuevo programa de entrenamiento para los atletas.</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end border-t border-gray-100">
+                        <button @click="showHelp = false" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">
+                            Entendido
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>

@@ -15,13 +15,14 @@ return new class extends Migration
         Schema::create('planes_fisicos', function (Blueprint $table) {
             $table->id();
 
-            // Regla de Integridad Relacional: Todo plan debe tener un Entrenador y un Atleta.
-            $table->foreignId('atleta_id')
-                  ->constrained('atletas')
-                  ->onDelete('cascade');
+            // Regla de Integridad Relacional: Todo plan debe tener un Entrenador.
 
             $table->foreignId('entrenador_id')
                   ->constrained('entrenadors')
+                  ->onDelete('cascade');
+
+            $table->foreignId('atleta_id')
+                  ->constrained('atletas')
                   ->onDelete('cascade');
 
             $table->string('nombre_plan');
@@ -32,7 +33,7 @@ return new class extends Migration
             $table->date('fecha_inicio');
             $table->date('fecha_fin');
 
-            $table->enum('estado', ['activo', 'inactivo', 'completado'])->default('activo');
+            $table->enum('estado', ['activo', 'inactivo', 'completado', 'finalizado'])->default('activo');
             $table->text('observaciones')->nullable();
 
             $table->softDeletes();

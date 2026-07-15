@@ -8,7 +8,9 @@ use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\DiccionarioAlimentosController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\NucleoNutricionalController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
+use App\Http\Controllers\Api\V1\PlanFisico\PlanFisicoApiController;
 use App\Http\Controllers\Api\V1\Registros\EscuelaClubController;
+use App\Livewire\Motivacion\Frases\GestionFrases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -105,6 +107,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
         Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store'])
             ->middleware('idempotent');
+        //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
 
         //RUTAS PARA LOGROS
         Route::get('motivacion/logros', [LogrosController::class, 'index'])->name('api.v1.logros.index');
@@ -112,6 +115,12 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::get('motivacion/ranking/atletas', [RankingController::class, 'rankingAtletas']);
         Route::get('motivacion/ranking/entrenadores', [RankingController::class, 'rankingEntrenadores']);
         Route::get('motivacion/ranking/clubes', [RankingController::class, 'rankingClubes']);
+
+        Route::get('planes-fisicos', [PlanFisicoApiController::class, 'index']);
+        Route::get('planes-fisicos/{id}', [PlanFisicoApiController::class, 'show']);
+        Route::post('planes-fisicos/{planId}/pruebas/{pruebaId}/resultados', [PlanFisicoApiController::class, 'registrarResultado']);
+        Route::post('planes-fisicos/{id}/finalizar', [PlanFisicoApiController::class, 'finalizarPlan']);
+        Route::get('planes-fisicos/atleta/{atletaId}/historial', [PlanFisicoApiController::class, 'historialAtleta']);
         
     });
 });

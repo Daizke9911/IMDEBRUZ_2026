@@ -18,6 +18,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
         ->name('profile');
 
     //PLANES FISICOS
+    Route::get('planes-fisicos/estadisticas', \App\Livewire\PlanFisico\Estadisticas::class)
+        ->name('planes-fisicos.estadisticas');
     Route::get('planes-fisicos', \App\Livewire\PlanFisico\Index::class)
         ->name('planes-fisicos.index');
     Route::get('planes-fisicos/formulario', \App\Livewire\PlanFisico\Create::class)
@@ -48,6 +50,8 @@ Route::middleware(['auth', 'role:administrador|super_administrador'])->group(fun
     //Nucleo motivacional
     Route::get('motivacion/nucleo-motivacional', \App\Livewire\Motivacion\NucleoMotivacional\NucleoMotivacional::class)
         ->name('motivacion.nucleo-motivacional.index');
+    Route::get('motivacion/nucleo-motivacional/estadisticas', \App\Livewire\Motivacion\NucleoMotivacional\Estadisticas::class)
+        ->name('motivacion.nucleo-motivacional.estadisticas');
     //Gestion de frases
     Route::get('motivacion/frases', \App\Livewire\Motivacion\Frases\GestionFrases::class)
         ->name('motivacion.frases.index');

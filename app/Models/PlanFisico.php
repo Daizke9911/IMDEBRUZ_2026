@@ -13,8 +13,8 @@ class PlanFisico extends Model implements \OwenIt\Auditing\Contracts\Auditable
     protected $table = 'planes_fisicos';
 
     protected $fillable = [
-        'atleta_id',
         'entrenador_id',
+        'atleta_id',
         'nombre_plan',
         'descripcion',
         'objetivos',
@@ -32,11 +32,19 @@ class PlanFisico extends Model implements \OwenIt\Auditing\Contracts\Auditable
     // ── Relaciones ────────────────────────────────────────────────────────────
 
     /**
-     * Regla de Integridad Relacional: Pertenece a un único Atleta.
+     * El plan físico pertenece a un único atleta asignado.
      */
     public function atleta()
     {
-        return $this->belongsTo(Atleta::class);
+        return $this->belongsTo(Atleta::class, 'atleta_id');
+    }
+
+    /**
+     * Relación: Un plan está compuesto por múltiples pruebas.
+     */
+    public function pruebas()
+    {
+        return $this->hasMany(PlanFisicoPrueba::class);
     }
 
     /**

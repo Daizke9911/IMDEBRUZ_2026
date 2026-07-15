@@ -93,4 +93,14 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasMany(RegistroConsumo::class);
     }
+
+        public function planesFisicos()
+    {
+        return $this->hasMany(PlanFisico::class);
+    }
+
+    public function resultadosFisicos()
+    {
+        return $this->hasMany(PlanFisicoResultado::class);
+    }
 }

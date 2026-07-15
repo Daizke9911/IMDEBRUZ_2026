@@ -9,7 +9,6 @@ use Faker\Factory as Faker;
 use App\Models\Persona;
 use App\Models\Atleta;
 use App\Models\AtletaAcademia;
-use App\Models\AtletaMorfologico;
 use App\Models\Disciplina;
 use App\Models\EscuelasClubes;
 use App\Models\TipoOrganizacion;
@@ -67,7 +66,7 @@ class AtletaPruebaSeeder extends Seeder
                                              ->orWhereNull('tipo_organizacion_id')
                                              ->pluck('id')->toArray();
         
-        $nivelesAcademicos = ['primaria', 'secundaria', 'preparatoria', 'universidad'];
+        $nivelesAcademicos = ['primaria', 'secundaria', 'bachillerato', 'universidad'];
 
         for ($i = 0; $i < 15; $i++) {
             

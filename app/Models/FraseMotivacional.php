@@ -17,10 +17,14 @@ class FraseMotivacional extends Model implements \OwenIt\Auditing\Contracts\Audi
     protected $fillable = [
         'frase',
         'autor',
-        'categoria',
+        'categoria_id',
         'activa',
     ];
 
+    public function categoria()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
     // Regla de Negocio en el Modelo: 
     // Si quieres que siempre formatee el autor con la primera letra en mayúscula
     public function setAutorAttribute($value)

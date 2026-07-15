@@ -39,7 +39,7 @@
                             class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm bg-gray-50">
                             <option value="">-- Seleccione un atleta --</option>
                             @foreach($atletas as $a)
-                                <option value="{{ $a->id }}" @selected($atleta_id == $a->id)>
+                                <option value="{{ $a->id }}">
                                     {{ $a->persona?->nombre }} {{ $a->persona?->apellido }}
                                     @if($a->persona?->cedula) · {{ $a->persona->cedula }} @endif
                                 </option>
@@ -66,7 +66,7 @@
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm bg-gray-50">
                         <option value="">-- Seleccione un entrenador --</option>
                         @foreach($entrenadores as $e)
-                            <option value="{{ $e->id }}" @selected($entrenador_id == $e->id)>
+                            <option value="{{ $e->id }}">
                                 {{ $e->persona?->nombre }} {{ $e->persona?->apellido }}
                             </option>
                         @endforeach
@@ -74,6 +74,42 @@
                     @error('entrenador_id')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
+                </div>
+
+                {{-- ── Pruebas Físicas ── --}}
+                <div class="col-span-1 md:col-span-2 border-t border-gray-200 pt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-base font-bold text-slate-700">Pruebas a Evaluar</h3>
+                        <button type="button" wire:click="addPrueba" class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full hover:bg-blue-200 font-semibold transition">
+                            <i class='bx bx-plus'></i> Añadir Prueba
+                        </button>
+                    </div>
+                    
+                    @if(count($pruebas) === 0)
+                        <div class="text-center p-4 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+                            <p class="text-sm text-gray-500">No hay pruebas agregadas. Haz clic en "Añadir Prueba".</p>
+                        </div>
+                    @endif
+
+                    @error('pruebas') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+
+                    <div class="space-y-3">
+                        @foreach($pruebas as $index => $prueba)
+                            <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                <div class="flex-1">
+                                    <input type="text" wire:model="pruebas.{{ $index }}.nombre_prueba" placeholder="Nombre de la prueba (Ej: Flexiones, Test de Cooper)" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                    @error('pruebas.'.$index.'.nombre_prueba') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                </div>
+                                <div class="w-1/3">
+                                    <input type="text" wire:model="pruebas.{{ $index }}.unidad_medida" placeholder="Unidad (Ej: reps, seg, km)" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                    @error('pruebas.'.$index.'.unidad_medida') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                </div>
+                                <button type="button" wire:click="removePrueba({{ $index }})" class="text-red-500 hover:bg-red-100 p-2 rounded-lg transition" title="Eliminar prueba">
+                                    <i class='bx bx-trash text-lg'></i>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 {{-- ── Separador ── --}}

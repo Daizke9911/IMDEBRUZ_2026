@@ -70,6 +70,7 @@
                     <div class="text-gray-900 font-medium flex items-center">
                         <i class='bx bx-run text-gray-400 mr-2 text-lg'></i>
                         {{ $plan->atleta?->persona?->nombre }} {{ $plan->atleta?->persona?->apellido ?? 'No asignado' }}
+                        @if($plan->atleta?->persona?->cedula) <span class="text-gray-400 text-sm ml-1">({{ $plan->atleta->persona->cedula }})</span> @endif
                     </div>
                 </div>
 
@@ -82,6 +83,129 @@
                 </div>
 
             </div>
+        </div>
+
+        {{-- SECCIÓN: Estadísticas de Progreso --}}
+        <div class="p-8 border-b border-gray-100 bg-white">
+            <h3 class="text-lg font-semibold text-gray-800 border-b border-gray-100 pb-3 mb-5">Monitoreo y Progreso</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {{-- Anillo de Progreso --}}
+                <div class="bg-slate-50 rounded-xl p-6 border border-gray-100 flex flex-col items-center justify-center text-center">
+                    <div class="relative w-32 h-32 flex items-center justify-center">
+                        {{-- Círculo de fondo --}}
+                        <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-gray-200" stroke-width="3" stroke="currentColor" fill="none"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            {{-- Círculo de progreso --}}
+                            <path class="{{ $progreso == 100 ? 'text-green-500' : 'text-blue-500' }}" stroke-dasharray="{{ $progreso }}, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute flex flex-col items-center justify-center">
+                            <span class="text-3xl font-bold text-gray-800">{{ $progreso }}%</span>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-600 mt-4 uppercase tracking-wider">Avance del Plan</p>
+                </div>
+
+                {{-- Tarjetas de Stats --}}
+                <div class="md:col-span-2 grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center text-2xl mr-4">
+                            <i class='bx bx-list-ol'></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total de Pruebas</p>
+                            <p class="text-2xl font-bold text-gray-800">{{ $totalPruebas }}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-green-50 text-green-500 flex items-center justify-center text-2xl mr-4">
+                            <i class='bx bx-check-double'></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Completadas</p>
+                            <p class="text-2xl font-bold text-gray-800">{{ $pruebasCompletadas }}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center text-2xl mr-4">
+                            <i class='bx bx-time-five'></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pendientes</p>
+                            <p class="text-2xl font-bold text-gray-800">{{ $pruebasPendientes }}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex items-center">
+                        <div class="h-12 w-12 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center text-2xl mr-4">
+                            <i class='bx bx-line-chart'></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Estado de Evaluación</p>
+                            <p class="text-sm font-bold {{ $progreso == 100 ? 'text-green-600' : 'text-purple-600' }}">
+                                {{ $progreso == 100 ? 'Finalizado' : 'En Progreso' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- SECCIÓN: Pruebas Físicas --}}
+        <div class="p-8 border-b border-gray-100 bg-slate-50/50">
+            <h3 class="text-lg font-semibold text-gray-800 border-b border-gray-100 pb-3 mb-5">Pruebas Físicas Evaluadas</h3>
+            
+            @if($plan->pruebas->count() > 0)
+                <div class="overflow-x-auto bg-white rounded-lg border border-gray-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                                <th class="p-3 font-semibold">Prueba</th>
+                                <th class="p-3 font-semibold">Unidad de Medida</th>
+                                <th class="p-3 font-semibold">Marca Registrada</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach($plan->pruebas as $prueba)
+                                @php
+                                    $resultado = $prueba->resultados->first();
+                                @endphp
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="p-3 text-gray-800 font-medium flex items-center gap-2">
+                                        @if($resultado)
+                                            <i class='bx bx-check-circle text-green-500'></i>
+                                        @else
+                                            <i class='bx bx-time text-amber-500'></i>
+                                        @endif
+                                        {{ $prueba->nombre_prueba }}
+                                    </td>
+                                    <td class="p-3 text-gray-600">{{ $prueba->unidad_medida ?? 'N/A' }}</td>
+                                    <td class="p-3">
+                                        @if($resultado)
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-bold bg-green-100 text-green-800 border border-green-200">
+                                                {{ $resultado->resultado }} {{ $prueba->unidad_medida }}
+                                            </span>
+                                            <div class="text-[10px] text-gray-400 mt-1">Registrado el {{ $resultado->fecha_registro?->format('d/m/Y') }}</div>
+                                        @else
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-amber-50 text-amber-600 border border-amber-200">
+                                                Pendiente de evaluación
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="text-center p-6 bg-white rounded-lg border border-dashed border-gray-300">
+                    <p class="text-gray-500">No hay pruebas físicas configuradas para este plan.</p>
+                </div>
+            @endif
         </div>
 
         {{-- SECCIÓN: Detalles del Plan --}}

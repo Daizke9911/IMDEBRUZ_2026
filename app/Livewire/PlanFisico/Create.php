@@ -22,6 +22,22 @@ class Create extends Component
     public string $estado = 'activo';
     public string $observaciones = '';
 
+    // ── Pruebas dinámicas ────────────────────────────────────────────────────
+    public array $pruebas = [
+        ['nombre_prueba' => '', 'unidad_medida' => '']
+    ];
+
+    public function addPrueba()
+    {
+        $this->pruebas[] = ['nombre_prueba' => '', 'unidad_medida' => ''];
+    }
+
+    public function removePrueba($index)
+    {
+        unset($this->pruebas[$index]);
+        $this->pruebas = array_values($this->pruebas);
+    }
+
     // ── Reutilización de Planes Genéricos en Memoria (Plantillas Estilo Hoja de Word) ──
     public static array $planesGenericos = [
         1 => [
@@ -76,39 +92,45 @@ class Create extends Component
     {
         return [
             'nombre_plan' => 'required|string|max:255',
-            'atleta_id' => 'required|integer|exists:atletas,id',
             'entrenador_id' => 'required|integer|exists:entrenadors,id',
+            'atleta_id' => 'required|exists:atletas,id',
+            'pruebas' => 'required|array|min:1',
+            'pruebas.*.nombre_prueba' => 'required|string|max:255',
+            'pruebas.*.unidad_medida' => 'nullable|string|max:50',
             'descripcion' => 'nullable|string',
             'objetivos' => 'nullable|string',
             'fecha_inicio' => 'required|date',
             'fecha_fin' => 'required|date|after:fecha_inicio',
-            'estado' => 'required|in:activo,inactivo,completado',
+            'estado' => 'required|in:activo,inactivo,completado,finalizado',
             'observaciones' => 'nullable|string',
         ];
     }
 
     protected $messages = [
         'nombre_plan.required' => 'El nombre del plan es obligatorio.',
-        'atleta_id.required' => 'Debe seleccionar un atleta.',
-        'atleta_id.exists' => 'El atleta seleccionado no es válido.',
         'entrenador_id.required' => 'Debe seleccionar un entrenador.',
         'entrenador_id.exists' => 'El entrenador seleccionado no es válido.',
+        'atleta_id.required' => 'Debe seleccionar un atleta.',
+        'atleta_id.exists' => 'El atleta seleccionado no es válido.',
+        'pruebas.required' => 'Debe agregar al menos una prueba.',
+        'pruebas.min' => 'Debe agregar al menos una prueba.',
+        'pruebas.*.nombre_prueba.required' => 'El nombre de la prueba es obligatorio.',
         'fecha_inicio.required' => 'La fecha de inicio es obligatoria.',
         'fecha_fin.required' => 'La fecha de finalización es obligatoria.',
         'fecha_fin.after' => 'La fecha fin debe ser posterior a la fecha de inicio.',
     ];
 
     // ── Guardar ───────────────────────────────────────────────────────────────
-    public function guardar(): void
+    public function guardar(\App\Services\PlanFisicoService $planFisicoService): void
     {
         // Regla de Exclusividad de Creación: doble validación (frontend @can + backend authorize)
         $this->authorize('crear-plan-fisico');
 
         $this->validate();
 
-        PlanFisico::create([
-            'atleta_id' => $this->atleta_id,
+        $data = [
             'entrenador_id' => $this->entrenador_id,
+            'atleta_id' => $this->atleta_id,
             'nombre_plan' => $this->nombre_plan,
             'descripcion' => $this->descripcion,
             'objetivos' => $this->objetivos,
@@ -116,7 +138,9 @@ class Create extends Component
             'fecha_fin' => $this->fecha_fin,
             'estado' => $this->estado,
             'observaciones' => $this->observaciones,
-        ]);
+        ];
+
+        $planFisicoService->crearPlan($data, $this->pruebas);
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Plan físico registrado correctamente.');
         $this->redirect(route('planes-fisicos.index'), navigate: true);
@@ -156,7 +180,7 @@ class Create extends Component
                 'persona_id' => $persona->id,
                 'fecha_ingreso' => now()->toDateString(),
             ]);
-            $this->atleta_id = $atleta->id;
+            $this->atletas_ids[] = $atleta->id;
         });
 
         $this->modalNuevoAtleta = false;

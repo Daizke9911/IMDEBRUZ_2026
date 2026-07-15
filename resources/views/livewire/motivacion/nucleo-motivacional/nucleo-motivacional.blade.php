@@ -1,9 +1,22 @@
 <x-app-layout>
-<div class="py-5">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+<div class="py-5" style="font-family: 'Nunito', sans-serif;">
+    <div class="max-w-7xl mx-auto">
+
+        <div wire:ignore>
+            <x-tabs.index>
+                <x-tabs.link route="motivacion.nucleo-motivacional.index" icon="bx bx-heart">
+                    Núcleo Motivacional
+                </x-tabs.link>
+
+                <x-tabs.link route="motivacion.nucleo-motivacional.estadisticas" icon="bx bx-pie-chart">
+                    Estadísticas
+                </x-tabs.link>
+            </x-tabs.index>
+        </div>
+
         <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg p-6 border border-gray-100">
             
-            {{-- Encabezado: Título y Botón a la derecha --}}
+            {{-- Encabezado: Título y Botones a la derecha --}}
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                 <div class="flex justify-between w-full items-center">
                     <div>
@@ -11,12 +24,17 @@
                         <p class="text-sm text-slate-500">Gestión de estados de ánimo y energía de los atletas</p>
                     </div>
                     
-                    {{-- Botón Azul a la derecha --}}
-                    <a href="{{ route('motivacion.frases.index') }}" 
-   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center transition-all shadow-sm font-medium">
-    <i class='bx bx-plus text-xl mr-2'></i>
-    Nueva Frase
-</a>
+                    {{-- Grupo de Botones a la derecha --}}
+                    {{--<div class="flex items-center gap-3">
+                        {{-- Botón de Estadísticas Generales 
+                        <a href="{{ route('motivacion.nucleo-motivacional.estadisticas') }}" 
+                           class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg flex items-center transition-all shadow-sm font-medium">
+                            <i class='bx bx-bar-chart-alt-2 text-xl mr-2'></i>
+                            Ver Estadísticas
+                        </a>
+
+ 
+                    </div>--}}
                 </div>
             </div>
 
@@ -45,6 +63,7 @@
                             <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-b">Estatus de Ánimo</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-b">Comentarios</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-b">Fecha y Hora</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider border-b">Acciones</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -76,10 +95,19 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                                     {{ $reporte->created_at->format('d/m/Y h:i A') }}
                                 </td>
+                                {{-- Nueva columna de Acciones --}}
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                    <a href="{{ route('admin.estadisticas', ['atletaSeleccionado' => $reporte->nombre_atleta]) }}" 
+                                       class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 px-3 py-1.5 rounded-lg transition-all duration-200"
+                                       title="Ver rendimiento gráfico de {{ $reporte->nombre_atleta }}">
+                                        <i class='bx bx-bar-chart-alt-2 text-base'></i>
+                                        <span class="font-bold">Ver Rendimiento</span>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-10 text-center text-slate-500">
+                                <td colspan="6" class="px-6 py-10 text-center text-slate-500">
                                     No se encontraron reportes de motivación actualmente.
                                 </td>
                             </tr>
