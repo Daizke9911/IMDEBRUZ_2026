@@ -138,9 +138,6 @@ class Edit extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        if (!in_array($id, $this->disciplinas_club)) {
-            $this->disciplinas_club[] = $id;
-        }
         $this->disciplina_seleccionada = '';
         // Refrescar colección para que aparezca en el buscador
         $this->disciplinas_collection = Disciplina::orderBy('nombre_disciplina', 'asc')->get();

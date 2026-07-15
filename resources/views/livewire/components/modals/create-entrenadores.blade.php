@@ -72,18 +72,16 @@
                                         <i class='bx bx-plus mr-1'></i> Nueva
                                     </button>
                                 </div>
-                                <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Buscar disciplina..." />
-                                    </div>
-                                    <select wire:model="disciplina_id" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione una disciplina...</option>
-                                        @foreach($this->disciplinasFiltradas as $disc) 
-                                            <option value="{{ $disc->id }}">{{ strtoupper($disc->nombre_disciplina) }}</option> 
-                                        @endforeach
-                                    </select>
-                                </div>
+                                
+                                <x-select-search 
+                                    :options="$this->disciplinasFiltradas" 
+                                    wire:model="disciplina_id" 
+                                    labelField="nombre_disciplina" 
+                                    placeholder="Seleccione una disciplina..." 
+                                    searchPlaceholder="Buscar disciplina..." 
+                                    color="teal" 
+                                    wire:key="select-disciplina-{{ count($this->disciplinasFiltradas()) }}"
+                                />
                                 @error('disciplina_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                             </div>
 

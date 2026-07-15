@@ -24,7 +24,6 @@ class CreateAtletas extends Component
 
     public $persona_encontrada = false;
     public $persona_id = null;
-    public $searchDisciplina = '';
 
     #[On('abrir-modal-atleta')]
     public function abrir()
@@ -38,7 +37,7 @@ class CreateAtletas extends Component
         $this->reset([
             'nacionalidad_id', 'cedula', 'nombre', 'apellido', 
             'disciplinas_atleta', 'disciplina_seleccionada', 
-            'persona_encontrada', 'persona_id', 'searchDisciplina'
+            'persona_encontrada', 'persona_id'
         ]);
     }
 
@@ -57,7 +56,19 @@ class CreateAtletas extends Component
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::where('nombre_disciplina', 'ilike', '%' . $this->searchDisciplina . '%')->get();
+        return Disciplina::get();
+    }
+
+    #[On('disciplina-creada')]
+    public function actualizarDisciplina($id)
+    {
+        $this->disciplinasFiltradas();
+
+        if (!in_array($id, $this->disciplinas_atleta)) {
+            $this->disciplinas_atleta[] = (int) $id;
+        }
+        
+        $this->disciplina_seleccionada = '';
     }
 
     public function updatedCedula($value)
@@ -86,7 +97,6 @@ class CreateAtletas extends Component
         }
         
         $this->disciplina_seleccionada = '';
-        $this->searchDisciplina = '';
     }
 
     public function removerDisciplina($id)

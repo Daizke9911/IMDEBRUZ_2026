@@ -127,9 +127,6 @@ class Create extends Component
     {
         $this->disciplina_collection = Disciplina::all();
 
-        if (!in_array($id, $this->disciplinas_atleta)) {
-            $this->disciplinas_atleta[] = (int) $id;
-        }
         $this->disciplina_seleccionada = '';
     }
 

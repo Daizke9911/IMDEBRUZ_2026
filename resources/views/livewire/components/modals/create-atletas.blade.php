@@ -96,20 +96,14 @@
                                 </div>
 
                                 {{-- Select con Buscador --}}
-                                <div class="border border-gray-300 rounded-md bg-white shadow-sm focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500 overflow-hidden">
-                                    <div class="flex items-center px-3 border-b border-gray-200 bg-gray-50">
-                                        <i class='bx bx-search text-gray-400 text-lg'></i>
-                                        <input wire:model.live.debounce.300ms="searchDisciplina" type="text" class="w-full border-0 bg-transparent focus:ring-0 text-sm py-2" placeholder="Filtrar disciplinas..." />
-                                    </div>
-                                    <select wire:model.live="disciplina_seleccionada" class="block w-full border-0 bg-transparent focus:ring-0 text-sm py-2.5">
-                                        <option value="">Seleccione para añadir a la lista...</option>
-                                        @foreach($this->disciplinasFiltradas as $disc) 
-                                            <option value="{{ $disc->id }}" @if(in_array($disc->id, $disciplinas_atleta)) disabled @endif>
-                                                {{ strtoupper($disc->nombre_disciplina ?? $disc->nombre) }} @if(in_array($disc->id, $disciplinas_atleta)) (Ya seleccionada) @endif
-                                            </option> 
-                                        @endforeach
-                                    </select>
-                                </div>
+                                <x-select-search 
+                                    wire:model.live="disciplina_seleccionada" 
+                                    :options="$this->disciplinasFiltradas()->filter(fn($d) => !in_array($d->id, $disciplinas_atleta))->map(fn($d) => ['id' => $d->id, 'nombre' => mb_strtoupper($d->nombre_disciplina, 'UTF-8')])->values()" 
+                                    placeholder="Seleccione para añadir a la lista..."
+                                    searchPlaceholder="Filtrar disciplinas..."
+                                    color="teal" 
+                                    wire:key="select-disciplina-atleta-{{ count($disciplinas_atleta) }}-{{ count($this->disciplinasFiltradas()) }}"
+                                />
                                 @if ($errors->has('disciplinas_atleta') || $errors->has('disciplinas_atleta.*'))
                                     <span class="text-red-500 text-xs mt-1 block">
                                         {{ $errors->first('disciplinas_atleta') ?: $errors->first('disciplinas_atleta.*') }}

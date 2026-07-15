@@ -67,12 +67,15 @@
                                 </div>
                             </div>
 
-                            <select wire:model="nueva_parroquia_id" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
-                                <option value="">Seleccione una parroquia...</option>
-                                @foreach($parroquias_collection as $parroquia)
-                                    <option value="{{ $parroquia->id }}">{{ $parroquia->parroquia }}</option>
-                                @endforeach
-                            </select>
+                            <x-select-search 
+                                wire:model="nueva_parroquia_id" 
+                                :options="$this->parroquias_collection" 
+                                labelField="parroquia" 
+                                placeholder="Seleccione una parroquia..."
+                                searchPlaceholder="Buscar parroquia..."
+                                color="teal"
+                                wire:key="select-parroquia-{{ count($this->parroquias_collection) }}"
+                            />
                             @error('nueva_parroquia_id') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                         </div>
 

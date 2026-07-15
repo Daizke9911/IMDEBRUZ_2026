@@ -21,7 +21,6 @@ class CreateEntrenadores extends Component
     public $apellido = '';
     public $disciplina_id = '';
     
-    public $searchDisciplina = '';
     public $nacionalidad_collection = [];
     
     public $persona_encontrada = false; // Nuevo: indica si la cédula existe
@@ -34,7 +33,7 @@ class CreateEntrenadores extends Component
     #[On('abrir-modal-entrenador')]
     public function abrir()
     {
-        $this->reset(['nacionalidad_id', 'cedula', 'nombre', 'apellido', 'disciplina_id', 'searchDisciplina', 'persona_encontrada']);
+        $this->reset(['nacionalidad_id', 'cedula', 'nombre', 'apellido', 'disciplina_id', 'persona_encontrada']);
         $this->resetErrorBag();
         $this->abierto = true;
     }
@@ -43,16 +42,14 @@ class CreateEntrenadores extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        $this->searchDisciplina = ''; 
+        $this->disciplinasFiltradas();
         $this->disciplina_id = $id;
     }
 
     #[Computed]
     public function disciplinasFiltradas()
     {
-        return Disciplina::when($this->searchDisciplina, function($query) {
-            $query->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . strtolower($this->searchDisciplina) . '%']);
-        })->orderBy('nombre_disciplina', 'asc')->get();
+        return Disciplina::orderBy('nombre_disciplina', 'asc')->get();
     }
 
     // Método que se ejecuta cada vez que cambia la cédula

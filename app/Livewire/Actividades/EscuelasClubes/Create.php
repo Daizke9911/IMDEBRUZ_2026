@@ -89,9 +89,6 @@ class Create extends Component
     #[On('disciplina-creada')]
     public function actualizarDisciplina($id)
     {
-        if (!in_array($id, $this->disciplinas_club)) {
-            $this->disciplinas_club[] = $id;
-        }
         $this->disciplina_seleccionada = '';
     }
 

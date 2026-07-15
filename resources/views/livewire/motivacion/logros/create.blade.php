@@ -93,7 +93,7 @@
                                         
                                         <x-select-search 
                                             wire:model.live="atleta_id" 
-                                            :options="$this->atletasFiltrados->map(fn($a) => ['id' => $a->id, 'nombre' => $a->persona->nombre . ' ' . $a->persona->apellido . ' (V-' . $a->persona->cedula . ')'])" 
+                                            :options="$this->atletasFiltrados->map(fn($a) => ['id' => $a->id, 'nombre' => $a->persona->nombre . ' ' . $a->persona->apellido . ($a->persona->cedula ? ' (V-' . $a->persona->cedula . ')' : ' (Sin Cédula)')])" 
                                             placeholder="Seleccione un atleta..."
                                             searchPlaceholder="Buscar atleta..."
                                             color="teal" 
