@@ -29,6 +29,11 @@
                     <span class="whitespace-nowrap max-md:hidden">Nuevo Plan</span>
                 </a>
                 @endcan
+
+                {{-- BOTÓN DE AYUDA --}}
+                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                    <i class='bx bx-info-circle text-xl p-1'></i>
+                </button>
             </div>
         </div>
     </div>
@@ -264,7 +269,9 @@
                     <span wire:loading wire:target="guardarNuevoAtleta"><i class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
                 </button>
             </div>
-    {{-- MODAL DE AYUDA (ALPINE.JS) --}}
+        </div>
+    </div>
+       {{-- MODAL DE AYUDA (ALPINE.JS) --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
          class="relative z-[60]" 
          aria-labelledby="modal-title" role="dialog" aria-modal="true" 
@@ -342,5 +349,6 @@
             </div>
         </div>
     </div>
+
 </div>
 
