@@ -82,6 +82,70 @@
             margin-right: 0.5rem !important;
         }
     </style>
+{{-- ==========================================
+         BANDA CORREDIZA DE FRASES (ALPINE.JS)
+         ========================================== --}}
+    @if($frases->isNotEmpty())
+        <div x-data="{ 
+                position: 0,
+                speed: 1, /* Ajusta este número para cambiar la velocidad (ej: 0.5 o 1.5) */
+                contentWidth: 0,
+                animating: true,
+                start() {
+                    this.$nextTick(() => {
+                        // Calcula el ancho exacto del primer bloque
+                        this.contentWidth = this.$refs.content.offsetWidth;
+                        this.animate();
+                    });
+                },
+                animate() {
+                    if (this.animating) {
+                        this.position -= this.speed;
+                        // Si ya se desplazó todo el ancho del primer bloque, reinicia a 0
+                        if (Math.abs(this.position) >= this.contentWidth) {
+                            this.position = 0;
+                        }
+                    }
+                    requestAnimationFrame(() => this.animate());
+                }
+             }" 
+             x-init="start()"
+             @mouseenter="animating = false"
+             @mouseleave="animating = true"
+             @touchstart="animating = false"
+             @touchend="animating = true"
+             @touchcancel="animating = true"
+             class="relative flex overflow-hidden mb-2 w-full select-none"
+             style="-webkit-touch-callout: none;">
+            
+            <!-- Contenedor que se desplaza -->
+            <div class="flex whitespace-nowrap will-change-transform" :style="`transform: translateX(${position}px)`">
+                
+                <!-- Primer bloque (Original) -->
+                <div x-ref="content" class="flex items-center gap-12 px-6 py-2.5">
+                    @foreach($frases as $frase)
+                        <span wire:key="marquee-1-{{ $frase->id }}" class="text-sm font-medium tracking-wide flex items-center gap-2">
+                            <i class='bx bxs-quote-alt-left text-blue-400'></i>
+                            {{ $frase->frase }} 
+                            <span class="text-blue-300 italic font-bold"> - {{ $frase->autor }}</span>
+                        </span>
+                    @endforeach
+                </div>
+
+                <!-- Segundo bloque (Clon exacto para evitar espacios en blanco) -->
+                <div class="flex items-center gap-12 px-6 py-2.5">
+                    @foreach($frases as $frase)
+                        <span wire:key="marquee-2-{{ $frase->id }}" class="text-sm font-medium tracking-wide flex items-center gap-2">
+                            <i class='bx bxs-quote-alt-left text-blue-400'></i>
+                            {{ $frase->frase }} 
+                            <span class="text-blue-300 italic font-bold"> - {{ $frase->autor }}</span>
+                        </span>
+                    @endforeach
+                </div>
+                
+            </div>
+        </div>
+    @endif
     {{-- AVISO CRÍTICO DE SEGURIDAD --}}
     @if($faltaSeguridad)
         <div class="mb-8 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between animate-pulse">

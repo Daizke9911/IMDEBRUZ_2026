@@ -86,7 +86,7 @@
             {{--BARRA LATERAL--}}
             <livewire:layout.sidebar />
 
-            <div class="flex-1 flex flex-col md:ml-72 transition-all duration-300 ease-in-out h-screen w-screen md:border-b-8 md:border-r-8"
+            <div class="flex-1 flex flex-col md:pl-72 transition-all duration-300 ease-in-out h-screen w-screen md:border-b-8 md:border-r-8"
             :class="temas[tema].border">
 
                 {{--PARTE SUPERIOR--}}

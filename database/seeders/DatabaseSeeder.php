@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             LogrosSeeder::class,
             ModuloNutricionalSeeder::class,
             ConsumoSimuladoSeeder::class,
+            FraseMotivacionalSeeder::class,
         ]);
     }
 }

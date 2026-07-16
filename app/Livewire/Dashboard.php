@@ -15,6 +15,7 @@ use App\Models\PlanFisico;
 use App\Models\PlanNutricional;
 use App\Models\ClubVerificacion;
 use App\Models\EscuelasClubes;
+use App\Models\FraseMotivacional;
 use Carbon\Carbon;
 
 class Dashboard extends Component
@@ -32,6 +33,7 @@ class Dashboard extends Component
     public $totalAnunciosPorVencer = 0;
     public $atletasNuevosMes = 0;
     public $clubesNuevosMes = 0;
+    public $frases;
 
     public $ultimosAtletas;
     public $anunciosActivos;
@@ -101,6 +103,11 @@ class Dashboard extends Component
             })
             ->whereDate('fecha_inicio', '>=', Carbon::today())
             ->orderBy('fecha_inicio', 'asc')
+            ->take(5)
+            ->get();
+
+        $this->frases = FraseMotivacional::where('activa', true)
+            ->inRandomOrder()
             ->take(5)
             ->get();
     }
