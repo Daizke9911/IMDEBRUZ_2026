@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('titulo_plan');
             $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
-            $table->foreignId('entrenador_id')->constrained('entrenadors')->cascadeOnDelete();
+            $table->foreignId('entrenador_id')->constrained('entrenadores')->cascadeOnDelete();
             $table->string('tipo_dieta');
             $table->integer('calorias_objetivo');
             $table->integer('proteinas_g');

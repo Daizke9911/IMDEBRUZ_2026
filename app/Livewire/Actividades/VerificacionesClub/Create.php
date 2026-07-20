@@ -70,7 +70,7 @@ class Create extends Component
         $this->validate([
             'escuela_club_id' => 'required|exists:escuelas_clubes,id',
             'fecha_visita' => 'required|date|before_or_equal:today',
-            'comunidad_id' => 'required|exists:comunidads,id',
+            'comunidad_id' => 'required|exists:comunidades,id',
             'disciplina_id' => 'required|exists:disciplinas,id',
             'visitador_nombre' => 'required|string|max:255',
             'representante_club_nombre' => 'nullable|string|max:255',

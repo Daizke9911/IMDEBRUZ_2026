@@ -10,7 +10,7 @@ class PreguntasSeguridad extends Model implements \OwenIt\Auditing\Contracts\Aud
     use \OwenIt\Auditing\Auditable;
     use SoftDeletes;
 
-    protected $table = 'preguntas_seguridads';
+    protected $table = 'preguntas_seguridades';
 
     protected $fillable = [
         'user_id',

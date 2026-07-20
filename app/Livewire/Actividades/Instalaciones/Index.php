@@ -76,7 +76,7 @@ class Index extends Component
     {
         return [
             'nombre_instalacion' => 'required|string|max:255',
-            'comunidad_id' => 'required|exists:comunidads,id',
+            'comunidad_id' => 'required|exists:comunidades,id',
             'direccion' => 'nullable|string|max:255',
             'descripcion' => 'nullable|string',
         ];

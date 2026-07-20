@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes;
-    use \OwenIt\Auditing\Auditable;
+    use SoftDeletes, \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
         'persona_id',
@@ -22,21 +21,21 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function entrenadores()
     {
-        return $this->belongsToMany(Entrenador::class, 'atleta_entrenadors')
+        return $this->belongsToMany(Entrenador::class, 'atleta_entrenadores', 'atleta_id', 'entrenador_id')
                     ->withPivot('rol')
                     ->withTimestamps();
     }
 
     public function representantes()
     {
-        return $this->belongsToMany(Representante::class, 'atleta_representantes')
+        return $this->belongsToMany(Representante::class, 'atleta_representantes', 'atleta_id', 'representante_id')
                     ->withPivot('parentesco', 'es_representante_legal')
                     ->withTimestamps();
     }
 
     public function disciplinas()
     {
-        return $this->belongsToMany(Disciplina::class, 'disciplina_atletas')
+        return $this->belongsToMany(Disciplina::class, 'disciplina_atletas', 'atleta_id', 'disciplina_id')
                     ->withTimestamps();
     }
 
@@ -54,13 +53,6 @@ class Atleta extends Model implements \OwenIt\Auditing\Contracts\Auditable
     public function morfologico()
     {
         return $this->hasOne(AtletaMorfologico::class);
-    }
-
-    public function actividades()
-    {
-        return $this->belongsToMany(Actividad::class, 'actividad_atleta')
-                    ->withPivot('estatus', 'nota_asistencia')
-                    ->withTimestamps();
     }
 
     public function asistencias()

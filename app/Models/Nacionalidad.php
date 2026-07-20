@@ -10,6 +10,8 @@ class Nacionalidad extends Model implements \OwenIt\Auditing\Contracts\Auditable
     use \OwenIt\Auditing\Auditable;
     use SoftDeletes;
 
+    protected $table = 'nacionalidades';
+
     protected $fillable = [
         'nombre_nacionalidad',
         'descripcion'

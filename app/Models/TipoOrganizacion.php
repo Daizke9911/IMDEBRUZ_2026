@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class TipoOrganizacion extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
     use \OwenIt\Auditing\Auditable;
-    protected $table = 'tipo_organizacions';
+    protected $table = 'tipo_organizaciones';
 
     protected $fillable = [
         'nombre',

@@ -35,15 +35,16 @@ class PreguntasSeguridad extends Component
     public function solicitarConfirmacion()
     {
         $this->validate([
-            'pregunta_1' => 'required|string|max:255',
+            'pregunta_1' => 'required|string|max:255|different:pregunta_2|different:pregunta_3',
             'respuesta_1' => 'required|string|max:255',
             
-            'pregunta_2' => 'required|string|max:255|different:pregunta_1',
+            'pregunta_2' => 'required|string|max:255|different:pregunta_1|different:pregunta_3',
             'respuesta_2' => 'required|string|max:255',
             
             'pregunta_3' => 'required|string|max:255|different:pregunta_1|different:pregunta_2',
             'respuesta_3' => 'required|string|max:255',
         ], [
+            'pregunta_1.different' => 'No puedes repetir la misma pregunta de seguridad.',
             'pregunta_2.different' => 'No puedes repetir la misma pregunta de seguridad.',
             'pregunta_3.different' => 'No puedes repetir la misma pregunta de seguridad.',
         ]);

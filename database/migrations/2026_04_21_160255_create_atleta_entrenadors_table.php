@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('atleta_entrenadors', function (Blueprint $table) {
+        Schema::create('atleta_entrenadores', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('atleta_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('entrenador_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
+            $table->foreignId('entrenador_id')->constrained('entrenadores')->cascadeOnDelete();
             
             $table->string('rol')->default('Principal'); // Ejemplo: Principal, Asistente, Prep. Físico
 
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('atleta_entrenadors');
+        Schema::dropIfExists('atleta_entrenadores');
     }
 };

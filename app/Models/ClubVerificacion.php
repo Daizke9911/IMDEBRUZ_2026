@@ -10,7 +10,7 @@ class ClubVerificacion extends Model implements \OwenIt\Auditing\Contracts\Audit
     use \OwenIt\Auditing\Auditable;
     use SoftDeletes;
 
-    protected $table = 'club_verificacions';
+    protected $table = 'club_verificaciones';
 
     protected $fillable = [
         'escuela_club_id',

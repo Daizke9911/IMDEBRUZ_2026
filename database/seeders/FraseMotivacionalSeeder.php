@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Categoria;
 use Illuminate\Database\Seeder;
 use App\Models\FraseMotivacional;
 
@@ -12,6 +13,16 @@ class FraseMotivacionalSeeder extends Seeder
      */
     public function run(): void
     {
+        $categorias = [
+            ['nombre' => 'Deportiva'],
+            ['nombre' => 'Informativa']
+        ];
+
+        foreach($categorias as $categoria)
+        {
+            Categoria::create($categoria);
+        }
+
         $frases = [
             [
                 'frase' => 'He fallado más de 9000 tiros en mi carrera. He perdido casi 300 juegos. Y es por eso que tengo éxito.',

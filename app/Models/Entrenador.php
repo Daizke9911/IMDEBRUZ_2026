@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes;
-    use \OwenIt\Auditing\Auditable;
+    use SoftDeletes, \OwenIt\Auditing\Auditable;
+
+    protected $table = 'entrenadores';
 
     protected $fillable = [
         'persona_id',
@@ -30,7 +31,7 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function atletas()
     {
-        return $this->belongsToMany(Atleta::class, 'atleta_entrenadors')
+        return $this->belongsToMany(Atleta::class, 'atleta_entrenadores', 'entrenador_id', 'atleta_id')
                     ->withTimestamps();
     }
 
@@ -64,5 +65,10 @@ class Entrenador extends Model implements \OwenIt\Auditing\Contracts\Auditable
     public function planesNutricionales()
     {
         return $this->hasMany(PlanNutricional::class);
+    }
+
+    public function planFisico()
+    {
+        return $this->hasMany(PlanFisico::class);
     }
 }

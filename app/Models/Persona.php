@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use SoftDeletes;
-    use \OwenIt\Auditing\Auditable;
+    use SoftDeletes, \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
         'nombre',
@@ -91,7 +90,7 @@ class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
 
     public function asistenciasComoExterno()
     {
-        return $this->belongsToMany(Asistencia::class, 'asistencia_persona')
+        return $this->belongsToMany(Asistencia::class, 'asistencia_persona', 'persona_id', 'asistencia_id')
                     ->withTimestamps();
     }
 }

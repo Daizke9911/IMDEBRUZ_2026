@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('asistencias', function (Blueprint $table) {
             $table->id();
             $table->foreignId('actividad_id')->constrained('actividades')->onDelete('cascade');
-            $table->foreignId('entrenador_id')->constrained('entrenadors')->onDelete('cascade');
+            $table->foreignId('entrenador_id')->constrained('entrenadores')->onDelete('cascade');
             $table->integer('cantidad_externos')->default(0);
             $table->timestamps();
             

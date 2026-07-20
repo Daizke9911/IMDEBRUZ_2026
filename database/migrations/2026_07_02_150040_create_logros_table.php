@@ -18,7 +18,7 @@ return new class extends Migration
             
             $table->foreignId('escuela_club_id')->nullable()->constrained('escuelas_clubes')->onDelete('set null');
             $table->foreignId('disciplina_id')->nullable()->constrained('disciplinas')->onDelete('set null');
-            $table->foreignId('entrenador_id')->nullable()->constrained('entrenadors')->nullOnDelete(); 
+            $table->foreignId('entrenador_id')->nullable()->constrained('entrenadores')->nullOnDelete(); 
             $table->foreignId('actividad_id')->nullable()->constrained('actividades')->nullOnDelete();
 
             $table->foreignId('nivel_logro_id')->constrained('niveles_logro')->restrictOnDelete();

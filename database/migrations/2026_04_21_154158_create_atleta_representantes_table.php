@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('atleta_representantes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('atleta_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('representante_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
+            $table->foreignId('representante_id')->constrained('representantes')->cascadeOnDelete();
             
             // El parentesco: 'Madre', 'Padre', 'Abuelo', 'Tío', etc.
             $table->string('parentesco'); 

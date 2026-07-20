@@ -59,14 +59,7 @@ class Actividad extends Model
 
     public function disciplinas()
     {
-        return $this->belongsToMany(Disciplina::class, 'actividad_disciplina')
-                    ->withTimestamps();
-    }
-
-    public function atletas()
-    {
-        return $this->belongsToMany(Atleta::class, 'actividad_atleta')
-                    ->withPivot('estatus', 'nota_asistencia')
+        return $this->belongsToMany(Disciplina::class, 'actividad_disciplina', 'actividad_id', 'disciplina_id')
                     ->withTimestamps();
     }
 

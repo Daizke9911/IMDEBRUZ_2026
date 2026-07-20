@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nombre_instalacion');
             $table->string('descripcion')->nullable();
-            $table->foreignId('comunidad_id')->constrained('comunidads')->onDelete('cascade');
+            $table->foreignId('comunidad_id')->constrained('comunidades')->onDelete('cascade');
             $table->string('direccion')->nullable();
             $table->timestamps();
         });

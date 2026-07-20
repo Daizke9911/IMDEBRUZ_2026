@@ -92,7 +92,7 @@ class Create extends Component
     {
         return [
             'nombre_plan' => 'required|string|max:255',
-            'entrenador_id' => 'required|integer|exists:entrenadors,id',
+            'entrenador_id' => 'required|integer|exists:entrenadores,id',
             'atleta_id' => 'required|exists:atletas,id',
             'pruebas' => 'required|array|min:1',
             'pruebas.*.nombre_prueba' => 'required|string|max:255',

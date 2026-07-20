@@ -208,7 +208,7 @@ class Escuelas extends Component
         $auditados = EscuelasClubes::where('estatus', 'activo')
             ->whereIn('id', function($query) {
                 $query->select('escuela_club_id')
-                      ->from('club_verificacions')
+                      ->from('club_verificaciones')
                       ->where('fecha_visita', '>=', now()->subYear());
             })->count();
 

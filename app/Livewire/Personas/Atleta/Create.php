@@ -506,7 +506,7 @@ class Create extends Component
     public function validateAllSteps()
     {
         $reglas = [
-            'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidads,id' : 'nullable|exists:nacionalidads,id',
+            'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidades,id' : 'nullable|exists:nacionalidades,id',
             'cedula' => $this->tipoRegistro === 'cedulado' ? ['required', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()] : 'nullable',
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
@@ -514,13 +514,13 @@ class Create extends Component
             'genero_id' => 'nullable|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
-            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'comunidad_id' => 'nullable|exists:comunidades,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil' => 'nullable|image|max:2048',
 
             'disciplinas_atleta' => 'required|array|min:1',
             'disciplinas_atleta.*' => 'exists:disciplinas,id',
-            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadores,id',
         ];
 
         if (!$this->omitir_academia) {
@@ -578,7 +578,7 @@ class Create extends Component
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidads,id' : 'nullable|exists:nacionalidads,id',
+                'nacionalidad_id' => $this->tipoRegistro === 'cedulado' ? 'required|exists:nacionalidades,id' : 'nullable|exists:nacionalidades,id',
                 'cedula' => $this->tipoRegistro === 'cedulado' ? ['required', 'numeric', 'digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()] : 'nullable',
                 'nombre' => 'required|string|max:100',
                 'apellido' => 'required|string|max:100',
@@ -586,7 +586,7 @@ class Create extends Component
                 'genero_id' => 'nullable|exists:generos,id',
                 'prefijo_id' => 'nullable|exists:prefijos,id',
                 'telefono' => 'nullable|numeric|digits_between:6,8',
-                'comunidad_id' => 'nullable|exists:comunidads,id',
+                'comunidad_id' => 'nullable|exists:comunidades,id',
                 'direccion' => 'nullable|string|max:150',
                 'foto_perfil' => 'nullable|image|max:2048',
             ]);
@@ -594,7 +594,7 @@ class Create extends Component
             $this->validate([
                 'disciplinas_atleta' => 'required|array|min:1',
                 'disciplinas_atleta.*' => 'exists:disciplinas,id',
-                'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+                'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadores,id',
             ], [
                 'disciplinas_atleta.required' => 'Debe seleccionar al menos una disciplina deportiva.'
             ]);

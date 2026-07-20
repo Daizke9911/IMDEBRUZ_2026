@@ -49,7 +49,7 @@ class IndexComunidad extends Component
         return [
             'comunidad' => [
                 'required', 'string', 'max:100',
-                Rule::unique('comunidads', 'comunidad')->ignore($this->comunidad_id)
+                Rule::unique('comunidades', 'comunidad')->ignore($this->comunidad_id)
             ],
             'parroquia_id' => 'required|exists:parroquias,id',
             'descripcion' => 'nullable|string|max:255',

@@ -203,7 +203,7 @@ class Edit extends Component
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
+                'tipo_organizacion_id' => 'required|exists:tipo_organizaciones,id',
                 'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
                 'club_legal' => 'nullable|boolean',
                 'nombre_escuela' => 'required|string|max:255',
@@ -233,7 +233,7 @@ class Edit extends Component
     public function actualizar(EscuelaClubService $service)
     {
         $this->validate([
-            'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id', 
+            'tipo_organizacion_id' => 'required|exists:tipo_organizaciones,id', 
             'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id', 
             'club_legal' => 'nullable|boolean', 
             'nombre_escuela' => 'required|string|max:255', 

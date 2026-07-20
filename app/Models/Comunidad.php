@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Comunidad extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
     use \OwenIt\Auditing\Auditable;
+
+    protected $table = 'comunidades';
+
     protected $fillable = [
         'comunidad',
         'descripcion',

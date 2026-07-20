@@ -17,12 +17,12 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('apellido');
             $table->string('cedula')->nullable()->unique();
-            $table->foreignId('nacionalidad_id')->nullable()->constrained('nacionalidads')->restrictOnDelete()->cascadeOnUpdate();
+            $table->foreignId('nacionalidad_id')->nullable()->constrained('nacionalidades')->restrictOnDelete()->cascadeOnUpdate();
             $table->string('correo')->unique()->nullable();
             $table->date('fecha_nacimiento')->nullable();
             $table->string('lugar_nacimiento')->nullable();
             $table->foreignId('genero_id')->nullable()->constrained('generos')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('comunidad_id')->nullable()->constrained('comunidads')->restrictOnDelete()->cascadeOnUpdate();
+            $table->foreignId('comunidad_id')->nullable()->constrained('comunidades')->restrictOnDelete()->cascadeOnUpdate();
             $table->string('direccion')->nullable();
             $table->string('foto_perfil')->nullable();
             $table->softDeletes();

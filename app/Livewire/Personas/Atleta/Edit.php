@@ -352,13 +352,13 @@ class Edit extends Component
             'genero_id' => 'nullable|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
-            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'comunidad_id' => 'nullable|exists:comunidades,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil_nueva' => 'nullable|image|max:2048',
 
             'disciplinas_atleta' => 'required|array|min:1',
             'disciplinas_atleta.*' => 'exists:disciplinas,id',
-            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadores,id',
 
             'institucion_id' => 'nullable|exists:escuelas_clubes,id',
             'nivel_academico' => 'nullable|string|max:30',

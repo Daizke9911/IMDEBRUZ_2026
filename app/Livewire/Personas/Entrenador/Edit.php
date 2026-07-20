@@ -218,7 +218,7 @@ class Edit extends Component
     public function validateAllSteps()
     {
         $this->validate([
-            'nacionalidad_id' => 'required|exists:nacionalidads,id',
+            'nacionalidad_id' => 'required|exists:nacionalidades,id',
             'cedula' => ['required', 'numeric', 'digits_between:7,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
@@ -227,7 +227,7 @@ class Edit extends Component
             'genero_id' => 'nullable|exists:generos,id',
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
-            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'comunidad_id' => 'nullable|exists:comunidades,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil_nueva' => 'nullable|image|max:2048',
             'disciplina_id' => 'required|exists:disciplinas,id',

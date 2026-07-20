@@ -18,7 +18,7 @@ return new class extends Migration
             // Regla de Integridad Relacional: Todo plan debe tener un Entrenador.
 
             $table->foreignId('entrenador_id')
-                  ->constrained('entrenadors')
+                  ->constrained('entrenadores')
                   ->onDelete('cascade');
 
             $table->foreignId('atleta_id')

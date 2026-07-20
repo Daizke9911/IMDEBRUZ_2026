@@ -141,7 +141,7 @@ class Create extends Component
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
+                'tipo_organizacion_id' => 'required|exists:tipo_organizaciones,id',
                 'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
                 'nombre_escuela' => 'required|string|max:255',
                 'identificador_legal' => 'nullable|string|max:50',
@@ -159,10 +159,10 @@ class Create extends Component
             ]);
         } elseif ($this->currentStep === 3) {
             $this->validate([
-                'encargado_id' => 'required|exists:entrenadors,id',
+                'encargado_id' => 'required|exists:entrenadores,id',
                 'disciplinas_club' => 'required|array|min:1',
                 'disciplinas_club.*' => 'exists:disciplinas,id',
-                'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+                'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadores,id',
                 'entrenadores_club.*.rol' => 'nullable|string|max:100',
             ]);
         }
@@ -171,7 +171,7 @@ class Create extends Component
     public function guardar(EscuelaClubService $service)
     {
         $this->validate([
-            'tipo_organizacion_id' => 'required|exists:tipo_organizacions,id',
+            'tipo_organizacion_id' => 'required|exists:tipo_organizaciones,id',
             'naturaleza_juridica_id' => 'required|exists:naturaleza_juridicas,id',
             'nombre_escuela' => 'required|string|max:255',
             'identificador_legal' => 'nullable|string|max:50',
@@ -180,12 +180,12 @@ class Create extends Component
             'direccion' => 'nullable|string|max:255',
             'telefono_contacto' => 'nullable|string|max:20',
             'correo_contacto' => 'nullable|email|max:255',
-            'encargado_id' => 'required|exists:entrenadors,id',
+            'encargado_id' => 'required|exists:entrenadores,id',
             'club_legal' => 'nullable|boolean',
             'logo_url' => 'nullable|image|max:2048',
             'disciplinas_club' => 'required|array|min:1', 
             'disciplinas_club.*' => 'exists:disciplinas,id',
-            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadores,id',
             'entrenadores_club.*.rol' => 'nullable|string|max:100',
         ]);
 

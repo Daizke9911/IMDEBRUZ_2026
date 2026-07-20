@@ -111,7 +111,7 @@ class Create extends Component
     public function rules()
     {
         return [
-            'nacionalidad_id' => 'required|exists:nacionalidads,id',
+            'nacionalidad_id' => 'required|exists:nacionalidades,id',
             'cedula' => [
                 'required',
                 'numeric',
@@ -131,7 +131,7 @@ class Create extends Component
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
             
-            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'comunidad_id' => 'nullable|exists:comunidades,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil' => 'nullable|image|max:2048',
 

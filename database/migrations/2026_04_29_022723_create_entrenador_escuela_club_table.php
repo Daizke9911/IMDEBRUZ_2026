@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('entrenador_escuela_club', function (Blueprint $table) {
             $table->id();
             
-            $table->foreignId('entrenador_id')->constrained('entrenadors')->cascadeOnDelete();
+            $table->foreignId('entrenador_id')->constrained('entrenadores')->cascadeOnDelete();
             $table->foreignId('escuela_club_id')->constrained('escuelas_clubes')->cascadeOnDelete();
             
             // Saber qué hace este entrenador exactamente en este club

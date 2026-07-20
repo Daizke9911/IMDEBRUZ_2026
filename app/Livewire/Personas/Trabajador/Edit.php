@@ -215,7 +215,7 @@ class Edit extends Component
         $this->authorize('update', $persona->trabajador);
 
         $this->validate([
-            'nacionalidad_id' => 'required|exists:nacionalidads,id',
+            'nacionalidad_id' => 'required|exists:nacionalidades,id',
             'cedula' => ['required','numeric','digits_between:6,11', Rule::unique('personas', 'cedula')->ignore($this->personaId)->withoutTrashed()],
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
@@ -225,7 +225,7 @@ class Edit extends Component
             'prefijo_id' => 'nullable|exists:prefijos,id',
             'telefono' => 'nullable|numeric|digits_between:6,8',
             
-            'comunidad_id' => 'nullable|exists:comunidads,id',
+            'comunidad_id' => 'nullable|exists:comunidades,id',
             'direccion' => 'nullable|string|max:150',
             'foto_perfil_nueva' => 'nullable|image|max:2048',
             
