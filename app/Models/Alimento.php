@@ -32,4 +32,14 @@ class Alimento extends Model implements \OwenIt\Auditing\Contracts\Auditable
     {
         return $this->hasMany(PreferenciaAtleta::class);
     }
+
+    public function registroConsumos()
+    {
+        return $this->hasMany(RegistroConsumo::class);
+    }
+
+    public function consumoDiario()
+    {
+        return $this->hasMany(ConsumoDiario::class);
+    }
 }
