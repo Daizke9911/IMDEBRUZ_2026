@@ -81,23 +81,10 @@
                 </div>
 
                 {{-- TARJETA DE SOPORTE Y CRÉDITOS --}}
-                <div class="col-span-1 md:col-span-2 bg-blue-50/50 p-6 rounded-xl border border-blue-100 flex flex-col items-center justify-between transition-colors duration-300" :class="temas[tema].bg + ' bg-opacity-5 border-opacity-20'">
-                    
-                    <div class="flex items-center mb-4 md:mb-0">
-                        <div class="h-12 w-12 rounded-full flex items-center justify-center mr-4 text-white shadow-sm transition-colors duration-300" :class="temas[tema].bg">
-                            <i class='bx bx-support text-2xl'></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-gray-800 text-lg">¿Necesitas ayuda con el sistema?</h4>
-                            <p class="text-sm text-gray-600">Contacta al administrador general o al equipo de soporte técnico.</p>
-                        </div>
-                    </div>
+                <div class="col-span-1 md:col-span-2 flex flex-col items-center justify-between">
 
                     <div class="flex flex-col space-y-2 w-full md:w-auto">
-                        <a href="mailto:soporte@tudominio.com" class="bg-white hover:bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center justify-center transition-colors shadow-sm">
-                            <i class='bx bx-phone mr-2 text-gray-400'></i> 0424-5443085
-                        </a>
-                        <div class="text-center md:text-right mt-1">
+                        <div class="text-center md:text-right">
                             <span class="text-[10px] text-gray-400 font-medium">Desarrollado por <b class="text-gray-500">Universitarios del Trayecto IV / Universidad Politécnica Territorial de Yaracuy "Aristides Bastidas"</b></span>
                         </div>
                     </div>
