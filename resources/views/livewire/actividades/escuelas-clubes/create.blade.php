@@ -15,23 +15,25 @@
     </div>
 
     {{-- STEPPER DE PROGRESO --}}
-    <div class="mb-8">
-        <div class="flex items-center justify-between relative max-w-3xl mx-auto">
-            <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
-            <div class="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-teal-500 z-0 transition-all duration-500" style="width: {{ ($currentStep - 1) * 50 }}%"></div>
+    <div class="mb-4 relative bg-white rounded-xl w-full px-4 pt-4 pb-10 border border-gray-100 shadow-sm">
+        <div class="max-w-2xl mx-auto relative">
+            <div class="absolute left-0 top-5 w-full h-1 bg-gray-200 z-0 rounded"></div>
+            <div class="absolute left-0 top-5 h-1 bg-teal-500 z-0 transition-all duration-500 rounded" style="width: {{ ($currentStep - 1) * 50 }}%"></div>
             
-            @foreach(['Identificación', 'Ubicación y Contacto', 'Perfil Deportivo'] as $index => $label)
-                <div class="relative z-10 flex flex-col items-center">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-500 {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-gray-200 text-gray-500') }}">
-                        @if($currentStep > ($index + 1))
-                            <i class='bx bx-check text-xl'></i>
-                        @else
-                            {{ $index + 1 }}
-                        @endif
+            <div class="flex justify-between relative z-10">
+                @foreach(['Identificación', 'Ubicación y Contacto', 'Perfil Deportivo'] as $index => $label)
+                    <div class="flex flex-col items-center relative">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm {{ $currentStep > ($index + 1) ? 'bg-teal-600 text-white' : ($currentStep == ($index + 1) ? 'bg-teal-500 text-white ring-4 ring-teal-100' : 'bg-white border-2 border-gray-200 text-gray-400') }}">
+                            @if($currentStep > ($index + 1))
+                                <i class='bx bx-check text-xl'></i>
+                            @else
+                                {{ $index + 1 }}
+                            @endif
+                        </div>
+                        <span class="max-lg:hidden text-[10px] font-bold mt-2 uppercase tracking-wider absolute top-12 whitespace-nowrap {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-400' }}">{{ $label }}</span>
                     </div>
-                    <span class="text-xs font-medium mt-2 hidden sm:block {{ $currentStep == ($index + 1) ? 'text-teal-700' : 'text-gray-500' }}">{{ $label }}</span>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
     </div>
 
