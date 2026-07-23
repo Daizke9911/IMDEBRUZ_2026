@@ -14,24 +14,26 @@
         x-transition:leave="transition ease-in duration-700"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-[999999] flex flex-col items-center justify-center text-white bg-white"
+        class="fixed inset-0 z-[999999] flex flex-col items-center justify-center text-white bg-white overflow-hidden"
         :class="temas[tema].bgFour">
         
-        <div class="flex flex-col items-center">
-            <img src="{{ asset('img/logo_imdebruz_antorcha_blanco.png') }}" alt="Logo Institucional" width="600" height="200" class="absolute opacity-30 [mask-image:linear-gradient(to_right,black_10%,transparent_100%)] -left-32 -bottom-24">
+        <!-- CAPA DE TEXTURA: Matriz de puntos sutiles -->
+        <div class="absolute inset-0 pointer-events-none z-0 bg-[radial-gradient(#ffffff33_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        
+        <!-- El z-10 asegura que las imágenes y textos queden por encima de la textura -->
+        <div class="flex flex-col items-center z-10">
             <img src="{{ asset('img/imdebruz_logo_blanco_texto.png') }}" alt="Logo Institucional" width="250" height="200" class="absolute top-5">
-            <img src="{{ asset('img/maria_lionza.png') }}" alt="Logo Institucional" width="1200" height="200" class="absolute opacity-40 [mask-image:linear-gradient(to_bottom,black_20%,transparent_100%)] -right-24 md:-right-52 bottom-0 transform -scale-x-100">
+            <img src="{{ asset('img/maria_lionza.png') }}" alt="Logo Institucional" width="1200" height="200" class="absolute opacity-40 [mask-image:linear-gradient(to_bottom,black_20%,transparent_100%)] -right-24 md:-right-52 bottom-0 transform -scale-x-100 z-0">
             
-            <h1 class="text-5xl font-bold mb-2">¡Bienvenido!</h1>
-            <h2 class="text-xl font-light mb-8">{{ auth()->user()->persona->nombre }} {{ auth()->user()->persona->apellido }}</h2>
+            <h1 class="text-5xl font-bold mb-2 z-10">¡Bienvenido!</h1>
+            <h2 class="text-xl font-light mb-8 z-10">{{ auth()->user()->persona->nombre }} {{ auth()->user()->persona->apellido }}</h2>
             
-            <svg class="w-10 h-10 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+            <svg class="w-10 h-10 animate-spin text-white z-10" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <p class="mt-4 text-sm font-medium text-white tracking-widest uppercase">Preparando tu entorno...</p>
-            <div class="absolute bottom-0 flex space-x-6 mt-8">
-                <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" alt="Logo Olympus" class="h-40 w-auto">
+            <div class="absolute bottom-0 flex space-x-6 mt-8 z-10">
+                <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" alt="Logo Olympus" class="h-20 lg:h-40 w-auto">
             </div>
         </div>
     </div>

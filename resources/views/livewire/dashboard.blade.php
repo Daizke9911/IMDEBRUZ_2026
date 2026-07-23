@@ -164,16 +164,30 @@
         </div>
     @endif
 
-    {{-- CABECERA DE BIENVENIDA --}}
-    <div id="tour-bienvenida" class="mb-8 flex flex-col md:flex-row md:items-end justify-between">
-        <div>
-            <h2 class="text-3xl font-bold text-slate-800">Bienvenido, {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}</h2>
-            <p class="text-sm text-gray-500 mt-1">Este es el resumen general de tu gestión en IMDEBRUZ.</p>
-        </div>
-        <div class="mt-4 md:mt-0 text-sm font-medium text-gray-500 flex items-center">
+{{-- CABECERA DE BIENVENIDA --}}
+<div id="tour-bienvenida" class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    
+    {{-- Bloque Izquierdo: Textos --}}
+    <div class="flex-1">
+        <h2 class="text-2xl md:text-3xl font-bold text-slate-800 leading-tight break-words">
+            Bienvenido, {{ Auth::user()->persona->nombre }} {{ Auth::user()->persona->apellido }}
+        </h2>
+        <p class="text-sm text-gray-500 mt-2">
+            Este es el resumen general de tu gestión en IMDEBRUZ.
+        </p>
+    </div>
+
+    {{-- Bloque Derecho (PC) / Inferior (Móvil): Fecha y Logo --}}
+    <div class="flex flex-row md:flex-col items-center justify-between md:items-end shrink-0">
+        {{-- Fecha --}}
+        <div class="text-sm font-medium text-gray-500 flex items-center md:order-2">
             <i class='bx bx-calendar mr-2'></i> {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
         </div>
+        {{-- Logo --}}
+        <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" title="Logo del Sistema" alt="Logo Olympus" class="h-12 md:h-20 w-auto md:order-1 object-contain drop-shadow-sm">
+        
     </div>
+</div>
 
 {{-- TARJETAS DE INDICADORES (KPIs) --}}
     <div id="tour-kpis" class="grid grid-cols-1 w-full">
@@ -361,7 +375,7 @@
     {{-- ==========================================
          PRÓXIMOS EVENTOS DEPORTIVOS
          ========================================== --}}
-    <div id="tour-eventos" class="mb-8">
+    <div id="tour-eventos" class="md:bg-white md:rounded-3xl md:border md:border-gray-200 md:shadow-sm md:p-6 mb-8">
         <div class="flex items-center justify-between mb-5 px-1">
             <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <i class='bx bx-calendar-star text-blue-600'></i> Próximos Eventos Deportivos
