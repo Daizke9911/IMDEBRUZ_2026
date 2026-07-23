@@ -82,7 +82,7 @@
                 </div>
                 
                 {{-- TARJETA DE VERSIÓN Y ESTADO --}}
-                <div class="bg-gray-50 p-2 lg:p-6 rounded-xl border border-gray-100 relative overflow-hidden">
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 relative overflow-hidden">
                     <div class="absolute -right-4 -top-4 opacity-5">
                         <i class='bx bx-rocket text-9xl'></i>
                     </div>
@@ -109,7 +109,7 @@
                 </div>
 
                 {{-- TARJETA DE NÚCLEO TÉCNICO --}}
-                <div class="bg-gray-50 p-2 lg:p-6 rounded-xl border border-gray-100 relative overflow-hidden">
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 relative overflow-hidden">
                     <div class="absolute -right-4 -top-4 opacity-5">
                         <i class='bx bx-code-block text-9xl'></i>
                     </div>
