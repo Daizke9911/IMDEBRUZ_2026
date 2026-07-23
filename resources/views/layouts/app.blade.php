@@ -7,7 +7,7 @@
 
         <link rel="icon" type="image/png" href="{{ asset('img/logo_imdebruz_antorcha_azul.png') }}">
 
-        <title>{{ $title ?? 'IMDEBRUZ WEB' }}</title>
+        <title>{{ $title ?? 'OLYMPUS WEB' }}</title>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])

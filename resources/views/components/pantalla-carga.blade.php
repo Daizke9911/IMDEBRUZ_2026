@@ -30,10 +30,8 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
             <p class="mt-4 text-sm font-medium text-white tracking-widest uppercase">Preparando tu entorno...</p>
-            <div class="absolute bottom-0 flex space-x-6 mt-8 animate-bounce">
-                <i class="bx bx-dumbbell text-4xl text-white mb-4 opacity-50"></i>
-                <i class="bx bx-run text-4xl text-white mb-4 opacity-50"></i>
-                <i class="bx bx-medal text-4xl text-white mb-4 opacity-50"></i>
+            <div class="absolute bottom-0 flex space-x-6 mt-8">
+                <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" alt="Logo Olympus" class="h-40 w-auto">
             </div>
         </div>
     </div>
