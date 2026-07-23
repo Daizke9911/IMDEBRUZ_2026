@@ -208,65 +208,75 @@
          x-show="show"
          x-cloak
          class="fixed inset-0 z-[60] flex items-center justify-center p-4"
-         style="display:none;">
+         style="display:none;"
+         aria-labelledby="modal-atleta-index" role="dialog" aria-modal="true">
 
-        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-             @click="show = false"></div>
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+             @click="show = false"
+             x-show="show"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        </div>
 
         <div x-show="show"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-95"
-             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+             x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md border border-gray-100 overflow-hidden">
 
-            <div class="flex items-center justify-between">
+            {{-- Cabecera --}}
+            <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Registrar Atleta Rápido</h3>
-                    <p class="text-xs text-slate-400">Se creará y seleccionará automáticamente.</p>
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-atleta-index">
+                        <i class='bx bx-user-plus text-teal-600 text-xl'></i> Atleta Exprés
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Se creará y seleccionará automáticamente.</p>
                 </div>
-                <button type="button" @click="show = false" class="text-gray-400 hover:text-gray-600">
-                    <i class='bx bx-x text-2xl'></i>
+                <button type="button" @click="show = false" class="text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                    <i class='bx bx-x text-3xl'></i>
                 </button>
             </div>
 
-            <div class="space-y-3">
+            {{-- Cuerpo --}}
+            <div class="p-6 space-y-5">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">Nombre <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_nombre"
-                        placeholder="Ej: Carlos"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    @error('nuevo_atleta_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Nombre <span class="text-red-500">*</span></label>
+                    <input type="text" wire:model="nuevo_atleta_nombre" placeholder="Ej: Carlos Eduardo"
+                        class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
+                    @error('nuevo_atleta_nombre') <p class="text-red-500 text-xs mt-1.5 font-medium">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">Apellido <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_apellido"
-                        placeholder="Ej: González"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    @error('nuevo_atleta_apellido') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Apellido <span class="text-red-500">*</span></label>
+                    <input type="text" wire:model="nuevo_atleta_apellido" placeholder="Ej: González Pérez"
+                        class="block w-full rounded-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
+                    @error('nuevo_atleta_apellido') <p class="text-red-500 text-xs mt-1.5 font-medium">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">Cédula <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="nuevo_atleta_cedula"
-                        inputmode="numeric" pattern="[0-9]*" maxlength="10"
-                        placeholder="Ej: 12345678"
-                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
-                    <p class="text-xs text-gray-400 mt-0.5">Solo números, entre 6 y 10 dígitos.</p>
-                    @error('nuevo_atleta_cedula') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Cédula de Identidad <span class="text-red-500">*</span></label>
+                    <div class="flex">
+                        <span class="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 text-gray-500 font-bold sm:text-sm">
+                            V-
+                        </span>
+                        <input type="text" wire:model="nuevo_atleta_cedula" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="12345678"
+                            class="block w-full flex-1 rounded-none rounded-r-lg border-gray-300 focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2.5 shadow-sm">
+                    </div>
+                    @error('nuevo_atleta_cedula') <p class="text-red-500 text-xs mt-1.5 font-medium">{{ $message }}</p> @enderror
                 </div>
             </div>
 
-            <div class="flex justify-end space-x-3 pt-2">
+            {{-- Pie --}}
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
                 <button type="button" @click="show = false"
-                    class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-slate-700 hover:bg-gray-50 transition-colors shadow-sm focus:outline-none">
                     Cancelar
                 </button>
                 <button type="button" wire:click="guardarNuevoAtleta" wire:loading.attr="disabled"
-                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-sm font-medium text-white transition-colors">
-                    <span wire:loading.remove wire:target="guardarNuevoAtleta"><i class='bx bx-user-plus mr-1'></i> Crear y Seleccionar</span>
-                    <span wire:loading wire:target="guardarNuevoAtleta"><i class='bx bx-loader-alt animate-spin mr-1'></i> Guardando...</span>
+                    class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-sm font-bold text-white shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500">
+                    <span wire:loading.remove wire:target="guardarNuevoAtleta" class="flex items-center">
+                        <i class='bx bx-check mr-2 text-lg'></i> Crear y Seleccionar
+                    </span>
+                    <span wire:loading wire:target="guardarNuevoAtleta" class="flex items-center">
+                        <i class='bx bx-loader-alt animate-spin mr-2 text-lg'></i> Guardando...
+                    </span>
                 </button>
             </div>
         </div>

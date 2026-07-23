@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 class Create extends Component
 {
     // ── Formulario ───────────────────────────────────────────────────────────
-    public ?int $atleta_id = null;
-    public ?int $entrenador_id = null;
+    public $atleta_id = null;
+    public $entrenador_id = null;
     public string $nombre_plan = '';
     public string $descripcion = '';
     public string $objetivos = '';
@@ -92,8 +92,8 @@ class Create extends Component
     {
         return [
             'nombre_plan' => 'required|string|max:255',
-            'entrenador_id' => 'required|integer|exists:entrenadores,id',
-            'atleta_id' => 'required|exists:atletas,id',
+            'entrenador_id' => 'required|numeric|exists:entrenadores,id',
+            'atleta_id' => 'required|numeric|exists:atletas,id',
             'pruebas' => 'required|array|min:1',
             'pruebas.*.nombre_prueba' => 'required|string|max:255',
             'pruebas.*.unidad_medida' => 'nullable|string|max:50',
