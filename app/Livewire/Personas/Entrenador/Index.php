@@ -260,8 +260,8 @@ class Index extends Component
         if ($this->sortField === 'disciplina') {
             $query->orderBy(
                 \App\Models\Disciplina::select('nombre_disciplina')
-                    ->join('entrenadors', 'disciplinas.id', '=', 'entrenadors.disciplina_id')
-                    ->whereColumn('entrenadors.persona_id', 'personas.id')
+                    ->join('entrenadores', 'disciplinas.id', '=', 'entrenadores.disciplina_id')
+                    ->whereColumn('entrenadores.persona_id', 'personas.id')
                     ->limit(1),
                 $this->sortDirection
             );
@@ -344,8 +344,8 @@ class Index extends Component
         if ($this->sortField === 'disciplina') {
             $query->orderBy(
                 \App\Models\Disciplina::select('nombre_disciplina')
-                    ->join('entrenadors', 'disciplinas.id', '=', 'entrenadors.disciplina_id')
-                    ->whereColumn('entrenadors.persona_id', 'personas.id')
+                    ->join('entrenadores', 'disciplinas.id', '=', 'entrenadores.disciplina_id')
+                    ->whereColumn('entrenadores.persona_id', 'personas.id')
                     ->limit(1),
                 $this->sortDirection
             );

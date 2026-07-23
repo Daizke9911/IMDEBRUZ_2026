@@ -1,4 +1,4 @@
-<div class="max-w-5xl mx-auto">
+<div class="max-w-5xl mx-auto" x-data="{ modalImagen: false }" @keydown.escape.window="modalImagen = false">
     
     <div class="mb-6 flex items-center justify-between">
         <div>
@@ -19,7 +19,9 @@
         {{-- CABECERA DEL PERFIL --}}
         <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-8 py-8 border-b border-gray-200 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 relative">
             
-            <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white">
+            <div class="shrink-0 h-32 w-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-white {{ $entrenador->foto_perfil ? 'cursor-pointer hover:scale-105 transition-transform duration-300 ring-2 ring-transparent hover:ring-teal-300' : '' }}" 
+                @if($entrenador->foto_perfil) @click="modalImagen = true" title="Ver foto ampliada" @endif>
+                
                 @if ($entrenador->foto_perfil)
                     <img src="{{ asset('storage/' . $entrenador->foto_perfil) }}" alt="Foto de {{ $entrenador->nombre }}" class="h-full w-full object-cover">
                 @else
@@ -194,5 +196,45 @@
 
     {{-- MODAL DE EDICIÓN --}}
     <livewire:personas.entrenador.edit />
+
+    {{-- MODAL PARA VER IMAGEN EXPANDIDA (NUEVO) --}}
+    @if ($entrenador->foto_perfil)
+        <template x-teleport="body">
+            <div x-show="modalImagen" 
+                 style="display: none;"
+                 class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0">
+                 
+                <!-- Botón de cerrar -->
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex absolute top-[calc(37px)] right-20 items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                        ESC
+                    </span>
+                    <button @click="modalImagen = false" class="absolute top-6 right-6 text-white hover:text-teal-400 transition transform hover:scale-110 focus:outline-none">
+                        <i class='bx bx-x text-5xl'></i>
+                    </button>
+                </div>
+
+                <!-- Imagen agrandada -->
+                <img @click.outside="modalImagen = false" 
+                     @keydown.window.escape="modalImagen = false"
+                     src="{{ asset('storage/' . $entrenador->foto_perfil) }}" 
+                     alt="Foto de {{ $entrenador->nombre }}" 
+                     class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl ring-4 ring-white/10"
+                     x-show="modalImagen"
+                     x-transition:enter="transition ease-out duration-300 delay-75"
+                     x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95">
+            </div>
+        </template>
+    @endif
 
 </div>

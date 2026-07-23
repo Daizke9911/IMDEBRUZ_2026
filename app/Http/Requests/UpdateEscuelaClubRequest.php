@@ -28,10 +28,10 @@ class UpdateEscuelaClubRequest extends FormRequest
             'telefono_contacto' => 'nullable|string|max:20', 
             'correo_contacto' => 'nullable|email|max:100', 
             
-            'encargado_id' => 'required|exists:entrenadors,id', 
+            'encargado_id' => 'required|exists:entrenadores,id', 
             'disciplinas_club' => 'required|array|min:1', 
             'disciplinas_club.*' => 'exists:disciplinas,id', 
-            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadors,id', 
+            'entrenadores_club.*.entrenador_id' => 'nullable|exists:entrenadores,id', 
             'entrenadores_club.*.rol' => 'nullable|string|max:100', 
         ];
     }

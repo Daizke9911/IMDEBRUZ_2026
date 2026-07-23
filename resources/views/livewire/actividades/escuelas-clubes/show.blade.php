@@ -1,4 +1,4 @@
-<div class="max-w-7xl mx-auto">
+<div class="max-w-7xl mx-auto" x-data="{ modalImagen: false }" @keydown.escape.window="modalImagen = false">
     
     {{-- CABECERA GLOBAL CON BOTÓN VOLVER --}}
     <div class="mb-6 flex items-center justify-between">
@@ -24,11 +24,15 @@
         <div class="bg-gradient-to-r from-slate-800 to-slate-700 h-32 w-full"></div>
         <div class="px-6 sm:px-10 pb-8">
             <div class="relative flex justify-between items-end -mt-12 mb-4">
-                <div class="h-24 w-24 sm:h-32 sm:w-32 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex items-center justify-center shrink-0">
-                    @if($escuela->logo_url)
-                        <img src="{{ asset('storage/' . $escuela->logo_url) }}" alt="Logo" class="h-full w-full object-cover">
+                <div class="h-24 w-24 sm:h-32 sm:w-32 rounded-full border-4 border-white bg-white shadow-md overflow-hidden flex items-center justify-center shrink-0 {{ $escuela->logo_url ? 'cursor-pointer hover:scale-105 transition-transform duration-300 ring-2 ring-transparent hover:ring-teal-300' : '' }}"
+                    @if($escuela->logo_url) @click="modalImagen = true" title="Ver foto ampliada" @endif>
+                
+                    @if ($escuela->logo_url)
+                        <img src="{{ asset('storage/' . $escuela->logo_url) }}" alt="Foto de {{ $escuela->nombre_escuela }}" class="h-full w-full object-cover">
                     @else
-                        <i class='bx bx-buildings text-5xl text-slate-300'></i>
+                        <div class="h-full w-full flex items-center justify-center bg-gray-100 text-gray-400">
+                            <i class='bx bx-user text-6xl'></i>
+                        </div>
                     @endif
                 </div>
                 
@@ -507,4 +511,43 @@
     {{-- INYECTAMOS EL MODAL DE EDICIÓN --}}
     <livewire:actividades.escuelas-clubes.edit />
 
+    {{-- MODAL PARA VER IMAGEN EXPANDIDA (NUEVO) --}}
+    @if ($escuela->logo_url)
+        <template x-teleport="body">
+            <div x-show="modalImagen" 
+                 style="display: none;"
+                 class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0">
+                 
+                <!-- Botón de cerrar -->
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex absolute top-[calc(37px)] right-20 items-center justify-center px-1.5 py-0.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-300 rounded shadow-sm cursor-default">
+                        ESC
+                    </span>
+                    <button @click="modalImagen = false" class="absolute top-6 right-6 text-white hover:text-teal-400 transition transform hover:scale-110 focus:outline-none">
+                        <i class='bx bx-x text-5xl'></i>
+                    </button>
+                </div>
+
+                <!-- Imagen agrandada -->
+                <img @click.outside="modalImagen = false" 
+                     @keydown.window.escape="modalImagen = false"
+                     src="{{ asset('storage/' . $escuela->logo_url) }}" 
+                     alt="Foto de {{ $escuela->nombre_escuela }}" 
+                     class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl ring-4 ring-white/10"
+                     x-show="modalImagen"
+                     x-transition:enter="transition ease-out duration-300 delay-75"
+                     x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95">
+            </div>
+        </template>
+    @endif
 </div>

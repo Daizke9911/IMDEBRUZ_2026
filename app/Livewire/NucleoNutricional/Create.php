@@ -86,7 +86,7 @@ class Create extends Component
         $validatedData = $this->validate([
             'titulo_plan' => 'required|string|max:255',
             'atleta_id' => 'required|exists:atletas,id',
-            'entrenador_id' => 'required|exists:entrenadors,id',
+            'entrenador_id' => 'required|exists:entrenadores,id',
             'tipo_dieta' => 'required|string',
             'calorias_diarias' => 'required|integer|min:1001',
             'fecha_inicio' => 'required|date',

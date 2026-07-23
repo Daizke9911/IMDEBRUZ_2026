@@ -304,8 +304,8 @@ class AtletaService
             ];
 
             // Manejo de foto (si se envía una nueva)
-            if (isset($data['foto_perfil']) && $data['foto_perfil'] instanceof \Illuminate\Http\UploadedFile) {
-                $rutaFoto = $data['foto_perfil']->store('fotos_perfil', 'public');
+            if (isset($data['foto_perfil_nueva']) && $data['foto_perfil_nueva'] instanceof \Illuminate\Http\UploadedFile) {
+                $rutaFoto = $data['foto_perfil_nueva']->store('fotos_perfil', 'public');
                 $datosPersona['foto_perfil'] = $rutaFoto;
             }
             $persona->update($datosPersona);

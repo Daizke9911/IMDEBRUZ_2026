@@ -1,9 +1,15 @@
 @if (session('mostrar_bienvenida'))
-    <div id="pantalla-carga" x-data="{ showSplash: true }" 
-        x-init="setTimeout(() => { 
-            showSplash = false; 
-            setTimeout(() => window.dispatchEvent(new Event('carga-terminada')), 750); 
-        }, 2500)" 
+    <div id="pantalla-carga" 
+        x-data="{ showSplash: !window.splashYaMostrado }" 
+        x-init="
+            if (showSplash) {
+                window.splashYaMostrado = true;
+                setTimeout(() => { 
+                    showSplash = false; 
+                    setTimeout(() => window.dispatchEvent(new Event('carga-terminada')), 750); 
+                }, 2500);
+            }
+        " 
         x-show="showSplash"
         x-transition:leave="transition ease-in duration-700"
         x-transition:leave-start="opacity-100"

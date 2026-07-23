@@ -38,7 +38,7 @@ class AtletaController extends Controller
             'disciplinas_atleta' => 'required|array|min:1',
             'disciplinas_atleta.*' => 'exists:disciplinas,id',
             'escuela_club_id' => 'nullable|exists:escuelas_clubes,id',
-            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadors,id',
+            'entrenadores_atleta.*.entrenador_id' => 'nullable|exists:entrenadores,id',
             'entrenadores_atleta.*.rol' => 'nullable|string|max:100',
 
             'nivel_academico' => 'nullable|string|max:30',

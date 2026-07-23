@@ -24,7 +24,7 @@ class StoreEscuelaClubRequest extends FormRequest
             'fecha_fundacion' => 'nullable|date', // 'before_or_equal:today' dependía de tu requerimiento original
             'club_legal' => 'nullable|boolean',
             'logo_url' => 'nullable|image|max:2048', // Nota: para APIs, a veces es mejor recibir base64.
-            'encargado_id' => 'required|exists:entrenadors,id',
+            'encargado_id' => 'required|exists:entrenadores,id',
             
             // Paso 2: Ubicación
             'instalacion_id' => 'nullable|exists:instalaciones,id',
@@ -37,7 +37,7 @@ class StoreEscuelaClubRequest extends FormRequest
             'disciplinas_club.*' => 'exists:disciplinas,id',
             
             'entrenadores_club' => 'nullable|array',
-            'entrenadores_club.*.entrenador_id' => 'required_with:entrenadores_club|exists:entrenadors,id',
+            'entrenadores_club.*.entrenador_id' => 'required_with:entrenadores_club|exists:entrenadores,id',
             'entrenadores_club.*.rol' => 'nullable|string|max:100',
         ];
     }

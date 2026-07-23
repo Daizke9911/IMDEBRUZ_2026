@@ -39,7 +39,7 @@ class NucleoNutricionalService
         return Atleta::with('persona')
             ->when($entrenadorId, function ($query) use ($entrenadorId) {
                 $query->whereHas('entrenadores', function ($q) use ($entrenadorId) {
-                    $q->where('entrenadors.id', $entrenadorId);
+                    $q->where('entrenadores.id', $entrenadorId);
                 });
             })
             ->when($searchTerm, function ($query) use ($searchTerm) {
