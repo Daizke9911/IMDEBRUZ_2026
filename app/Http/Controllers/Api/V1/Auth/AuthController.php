@@ -39,9 +39,13 @@ class AuthController extends Controller
                 'token' => $token,
                 'user' => [
                     'id' => $user->id,
-                    'nombre' => $persona->nombre,
-                    'apellido' => $persona->apellido,
                     'rol' => $rolUsuario,
+                ],
+                'persona' => [
+                    'id' => $persona->id,
+                    'nombre' => $persona->nombre, 
+                    'apellido' => $persona->apellido,
+                    'cedula' => $persona->cedula,
                 ]
             ], 200);
         } catch (ValidationException $e) {

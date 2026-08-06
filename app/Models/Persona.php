@@ -93,4 +93,9 @@ class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
         return $this->belongsToMany(Asistencia::class, 'asistencia_persona', 'persona_id', 'asistencia_id')
                     ->withTimestamps();
     }
+
+    public function reportesAnimo()
+    {
+        return $this->hasMany(ReporteAnimo::class);
+    }
 }

@@ -64,7 +64,10 @@
                         @forelse($reportes as $reporte)
                             <tr class="hover:bg-slate-50 transition-colors duration-200">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-semibold text-slate-900">{{ $reporte->nombre_atleta }}</div>
+                                    {{-- CORREGIDO: Usando la relación persona para mostrar nombre y apellido --}}
+                                    <div class="text-sm font-semibold text-slate-900">
+                                        {{ $reporte->persona->nombre ?? 'Sin Asignar' }} {{ $reporte->persona->apellido ?? '' }}
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center justify-center">
@@ -90,9 +93,10 @@
                                     {{ $reporte->created_at->format('d/m/Y h:i A') }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                                    <a href="{{ route('admin.estadisticas', ['atletaSeleccionado' => $reporte->nombre_atleta]) }}" 
+                                    {{-- CORREGIDO: Apuntando a la ruta de estadísticas con el ID de la persona --}}
+                                    <a href="{{ route('motivacion.nucleo-motivacional.estadisticas', ['atletaSeleccionado' => $reporte->persona_id]) }}" 
                                        class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 px-3 py-1.5 rounded-lg transition-all duration-200"
-                                       title="Ver rendimiento gráfico de {{ $reporte->nombre_atleta }}">
+                                       title="Ver rendimiento gráfico de {{ $reporte->persona->nombre ?? 'Atleta' }}">
                                         <i class='bx bx-bar-chart-alt-2 text-base'></i>
                                         <span class="font-bold">Ver Rendimiento</span>
                                     </a>

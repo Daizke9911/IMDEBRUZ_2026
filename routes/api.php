@@ -3,8 +3,10 @@
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AnuncioController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Motivacion\EstadisticasAtletaController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\LogrosController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
+use App\Http\Controllers\Api\V1\MotivacionController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\DiccionarioAlimentosController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\NucleoNutricionalController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
@@ -105,8 +107,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS COMPARTIDAS ENTRENADOR / ATLETA
     Route::middleware(['role:entrenador|atleta'])->group(function () {  
 
-        Route::post('/enviar-motivacion', [App\Http\Controllers\Api\MotivacionController::class, 'store'])
-            ->middleware('idempotent');
+        Route::post('/enviar-motivacion', [MotivacionController::class, 'store']);
+        Route::get('/motivacion/atleta/estadisticas', [EstadisticasAtletaController::class, 'index']);
         //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
 
         //RUTAS PARA LOGROS

@@ -20,7 +20,7 @@ class NucleoMotivacional extends Component
 
     public function render()
     {
-        $reportes = ReporteAnimo::where('nombre_atleta', 'ilike', '%' . $this->search . '%')
+        $reportes = ReporteAnimo::with('persona')
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
