@@ -53,27 +53,61 @@
 
     {{-- PANEL DE FILTROS Y BÚSQUEDA --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
-        {{-- BUSCADOR GENERAL --}}
-        <div>
-            <label for="search" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <i class='bx bx-search text-blue-500 text-lg'></i> Búsqueda Rápida
-            </label>
-            <div class="relative w-full md:w-1/2">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class='bx bx-search text-gray-400 text-lg'></i>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {{-- BUSCADOR GENERAL --}}
+            <div>
+                <label for="search" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class='bx bx-search text-blue-500 text-lg'></i> Búsqueda Rápida
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class='bx bx-search text-gray-400 text-lg'></i>
+                    </div>
+                    <input wire:model.live.debounce.300ms="search" type="text" id="search" 
+                        class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-colors" 
+                        placeholder="Buscar por plan, atleta o entrenador...">
+                    @if($search)
+                        <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
+                            <i class='bx bx-x text-xl'></i>
+                        </button>
+                    @endif
                 </div>
-                <input wire:model.live.debounce.300ms="search" type="text" id="search" 
-                    class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-colors" 
-                    placeholder="Buscar por plan, atleta o entrenador...">
-                
-                @if($search)
-                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
-                        <i class='bx bx-x text-xl'></i>
-                    </button>
-                @endif
+            </div>
+            {{-- FILTRO POR ESTADO --}}
+            <div>
+                <label for="estadoFiltro" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <i class='bx bx-filter-alt text-teal-500 text-lg'></i> Filtrar por Estado
+                </label>
+                <select wire:model.live="estadoFiltro" id="estadoFiltro"
+                    class="block w-full py-2.5 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors cursor-pointer">
+                    <option value="">Todos los estados</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                    <option value="completado">Completado</option>
+                    <option value="finalizado">Finalizado</option>
+                </select>
             </div>
         </div>
     </div>
+
+    {{-- BARRA DE ACCIONES MASIVAS --}}
+    @if(count($seleccionados) > 0)
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pulse-once">
+        <p class="text-sm font-bold text-blue-800">
+            <i class='bx bx-check-square mr-1'></i> {{ count($seleccionados) }} plan(es) seleccionado(s)
+        </p>
+        <div class="flex items-center gap-2">
+            @can('editar-plan-fisico')
+            <button wire:click="abrirModalMasivo" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition-colors flex items-center gap-1">
+                <i class='bx bx-edit text-lg'></i> Cambiar Estado
+            </button>
+            @endcan
+            <button wire:click="$set('seleccionados', [])" class="bg-white border border-gray-300 text-slate-600 text-sm font-bold px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                Deseleccionar
+            </button>
+        </div>
+    </div>
+    @endif
 
     {{-- TABLE --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -81,6 +115,9 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
+                        <th class="p-4 font-semibold w-10">
+                            <input type="checkbox" wire:click="toggleTodos({{ json_encode($planes->pluck('id')->toArray()) }})" {{ count($seleccionados) === $planes->count() && $planes->count() > 0 ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer">
+                        </th>
                         <th class="p-4 font-semibold">Plan</th>
                         <th class="p-4 font-semibold">Atleta</th>
                         <th class="p-4 font-semibold hidden md:table-cell">Entrenador</th>
@@ -91,7 +128,10 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse($planes as $plan)
-                    <tr class="hover:bg-slate-50 transition-colors">
+                    <tr class="hover:bg-slate-50 transition-colors {{ in_array($plan->id, $seleccionados) ? 'bg-blue-50/50' : '' }}">
+                        <td class="p-4">
+                            <input type="checkbox" wire:click="toggleSeleccion({{ $plan->id }})" {{ in_array($plan->id, $seleccionados) ? 'checked' : '' }} class="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer">
+                        </td>
                         <td class="p-4">
                             <p class="font-semibold text-slate-800">{{ $plan->nombre_plan }}</p>
                         </td>
@@ -125,10 +165,12 @@
                                     class="text-slate-500 hover:text-slate-800 transition-colors p-1" title="Ver">
                                     <i class='bx bx-show text-xl'></i>
                                 </a>
+                                @can('editar-plan-fisico')
                                 <a href="{{ route('planes-fisicos.edit', $plan->id) }}" wire:navigate
                                     class="text-blue-500 hover:text-blue-700 transition-colors p-1" title="Editar">
                                     <i class='bx bx-edit text-xl'></i>
                                 </a>
+                                @endcan
                                 @can('eliminar-plan-fisico')
                                 <button wire:click="confirmarEliminacion({{ $plan->id }})"
                                     class="text-red-400 hover:text-red-600 transition-colors p-1" title="Eliminar">
@@ -140,7 +182,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="p-12 text-center text-gray-500">
+                        <td colspan="7" class="p-12 text-center text-gray-500">
                             <div class="flex flex-col items-center">
                                 <i class='bx bx-dumbbell text-5xl mb-3 text-blue-200'></i>
                                 <p class="text-lg font-medium text-gray-700">No hay planes físicos registrados</p>
@@ -157,8 +199,46 @@
         @endif
     </div>
 
-
-
+    {{-- MODAL ACTUALIZACIÓN MASIVA --}}
+    <div x-data="{ open: @entangle('modalMasivo') }" x-show="open" class="relative z-50" style="display:none;">
+        <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"></div>
+        <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-gray-100">
+                    <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-teal-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <i class='bx bx-edit text-2xl text-teal-600'></i>
+                            </div>
+                            <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left flex-1">
+                                <h3 class="text-lg font-bold text-gray-900">Actualización Masiva de Estado</h3>
+                                <p class="text-sm text-gray-500 mt-2">
+                                    Se actualizarán <strong>{{ count($seleccionados) }} plan(es)</strong> al estado seleccionado.
+                                </p>
+                                <div class="mt-4">
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Nuevo Estado</label>
+                                    <select wire:model="estadoMasivo" class="block w-full rounded-lg border-gray-300 py-2.5 focus:border-teal-500 focus:ring-teal-500 sm:text-sm bg-white cursor-pointer shadow-sm">
+                                        <option value="activo">Activo</option>
+                                        <option value="inactivo">Inactivo</option>
+                                        <option value="completado">Completado</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 border-t border-gray-100">
+                        <button wire:click="actualizarMasivo" type="button" wire:loading.attr="disabled" class="inline-flex w-full justify-center rounded-lg bg-teal-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 sm:ml-3 sm:w-auto transition-colors">
+                            <span wire:loading.remove wire:target="actualizarMasivo">Actualizar Todos</span>
+                            <span wire:loading wire:target="actualizarMasivo"><i class='bx bx-loader-alt animate-spin mr-2'></i>Procesando...</span>
+                        </button>
+                        <button wire:click="$set('modalMasivo',false)" type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto transition-colors">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
     {{-- MODAL ELIMINAR --}}

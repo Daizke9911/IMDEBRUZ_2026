@@ -9,6 +9,7 @@ use App\Models\Persona;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class Index extends Component
 {
@@ -22,10 +23,67 @@ class Index extends Component
     public ?int   $planAEliminar  = null;
     public ?string $nombrePlanAEliminar = null;
 
+    // ── Actualización Masiva ─────────────────────────────────────────────────
+    public array  $seleccionados   = [];
+    public string $estadoMasivo    = 'activo';
+    public bool   $modalMasivo     = false;
+
     // ── Lifecycle ────────────────────────────────────────────────────────────
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedEstadoFiltro(): void
+    {
+        $this->resetPage();
+    }
+
+    // ── Selección Masiva ─────────────────────────────────────────────────────
+    public function toggleSeleccion(int $id): void
+    {
+        if (in_array($id, $this->seleccionados)) {
+            $this->seleccionados = array_values(array_diff($this->seleccionados, [$id]));
+        } else {
+            $this->seleccionados[] = $id;
+        }
+    }
+
+    public function toggleTodos(array $ids): void
+    {
+        if (count($this->seleccionados) === count($ids)) {
+            $this->seleccionados = [];
+        } else {
+            $this->seleccionados = $ids;
+        }
+    }
+
+    public function abrirModalMasivo(): void
+    {
+        if (empty($this->seleccionados)) {
+            $this->dispatch('mostrar-alerta', tipo: 'warning', mensaje: 'Seleccione al menos un plan para actualizar.');
+            return;
+        }
+        $this->estadoMasivo = 'activo';
+        $this->modalMasivo = true;
+    }
+
+    public function actualizarMasivo(): void
+    {
+        $this->authorize('editar-plan-fisico');
+
+        $this->validate([
+            'estadoMasivo' => 'required|in:activo,inactivo,completado',
+            'seleccionados' => 'required|array|min:1',
+        ]);
+
+        $cantidad = PlanFisico::whereIn('id', $this->seleccionados)
+            ->where('estado', '!=', 'finalizado')
+            ->update(['estado' => $this->estadoMasivo]);
+
+        $this->modalMasivo = false;
+        $this->seleccionados = [];
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: "Estado actualizado en {$cantidad} plan(es) simultáneamente.");
     }
 
 
@@ -39,6 +97,8 @@ class Index extends Component
 
     public function eliminar(): void
     {
+        $this->authorize('eliminar-plan-fisico');
+
         PlanFisico::findOrFail($this->planAEliminar)->delete();
         $this->modalEliminar       = false;
         $this->planAEliminar       = null;
@@ -49,7 +109,34 @@ class Index extends Component
     // ── Reportes ─────────────────────────────────────────────────────────────
     public function generarReporte()
     {
-        $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'Generación de reporte PDF en desarrollo para planes físicos.');
+        $planes = PlanFisico::query()
+            ->with(['atleta.persona', 'entrenador.persona', 'pruebas'])
+            ->when($this->search, function ($q) {
+                $q->where(function ($query) {
+                    $query->where('nombre_plan', 'ilike', '%' . $this->search . '%')
+                          ->orWhereHas('atleta.persona', function ($qPersona) {
+                              $qPersona->where('nombre', 'ilike', '%' . $this->search . '%')
+                                       ->orWhere('apellido', 'ilike', '%' . $this->search . '%')
+                                       ->orWhere('cedula', 'ilike', '%' . $this->search . '%');
+                          });
+                });
+            })
+            ->when($this->estadoFiltro, function ($q) {
+                $q->where('estado', $this->estadoFiltro);
+            })
+            ->orderBy('id', 'desc')
+            ->get();
+
+        $pdf = Pdf::loadView('pdf.planFisicoPDFGeneral', [
+            'planes' => $planes,
+            'fecha_reporte' => now()->format('d/m/Y h:i A'),
+        ]);
+
+        $pdf->setPaper('A4', 'landscape');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'Directorio_Planes_Fisicos_' . now()->format('d_m_Y') . '.pdf');
     }
 
     // ── Render ───────────────────────────────────────────────────────────────

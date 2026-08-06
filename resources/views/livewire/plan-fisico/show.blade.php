@@ -6,10 +6,25 @@
             <h2 class="text-2xl font-bold text-slate-800">Detalle del Plan Físico</h2>
             <p class="text-sm text-gray-500 mt-1">Información completa del programa de entrenamiento</p>
         </div>
-        <a href="{{ route('planes-fisicos.index') }}" wire:navigate
-            class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
-            <i class='bx bx-arrow-back mr-2'></i> Volver a la lista
-        </a>
+        <div class="flex items-center gap-2">
+            {{-- BOTÓN PDF INDIVIDUAL --}}
+            <button wire:click="generarReportePDF" wire:loading.attr="disabled"
+                class="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg flex items-center transition-colors shadow-sm font-medium">
+                <span wire:loading.remove wire:target="generarReportePDF" class="flex items-center">
+                    <i class='bx bxs-file-pdf text-xl mr-2'></i>
+                    <span class="whitespace-nowrap max-md:hidden">Exportar PDF</span>
+                </span>
+                <span wire:loading wire:target="generarReportePDF" class="flex items-center">
+                    <i class='bx bx-loader-alt animate-spin text-xl mr-2'></i>
+                    <span class="whitespace-nowrap max-md:hidden">Generando...</span>
+                </span>
+            </button>
+            {{-- VOLVER --}}
+            <a href="{{ route('planes-fisicos.index') }}" wire:navigate
+                class="text-gray-500 hover:text-gray-700 transition flex items-center bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
+                <i class='bx bx-arrow-back mr-2'></i> Volver a la lista
+            </a>
+        </div>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">

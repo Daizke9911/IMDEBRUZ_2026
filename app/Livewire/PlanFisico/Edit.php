@@ -109,6 +109,8 @@ class Edit extends Component
     // ── Actualizar ────────────────────────────────────────────────────────────
     public function actualizar(): void
     {
+        $this->authorize('editar-plan-fisico');
+
         $this->validate();
 
         $plan = PlanFisico::findOrFail($this->planId);

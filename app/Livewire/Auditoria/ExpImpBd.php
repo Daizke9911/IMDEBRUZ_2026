@@ -78,7 +78,7 @@ class ExpImpBd extends Component
             //  LÓGICA PARA EXPORTAR EN FORMATO SQL
             // ==========================================
             else {
-                $this->checkCommandExists($this->pgDumpPath, 'pg_dump');
+                $pgDumpPath = $this->resolveBinaryPath('pg_dump');
 
                 $filename = "backup_{$dbName}_{$timestamp}.sql";
                 $filepath = "{$backupDir}/{$filename}";
@@ -90,7 +90,7 @@ class ExpImpBd extends Component
 
                 $command = sprintf(
                     '%s --clean --if-exists -h %s -p %s -U %s -d %s -f %s',
-                    escapeshellarg($this->pgDumpPath),
+                    escapeshellarg($pgDumpPath),
                     escapeshellarg($dbHost),
                     escapeshellarg($dbPort),
                     escapeshellarg($dbUser),
@@ -148,7 +148,6 @@ class ExpImpBd extends Component
             if ($this->importFormat === 'sql') {
                 
                 // Si es SQL, usamos el comando nativo psql
-                $this->checkCommandExists($this->psqlPath, 'psql');
                 $this->executeSqlImport($fullPath);
                 
             } elseif ($this->importFormat === 'json') {
@@ -205,10 +204,12 @@ class ExpImpBd extends Component
             throw new \Exception('El nombre de la base de datos no puede estar vacío en la configuración.');
         }
 
+        $psqlPath = $this->resolveBinaryPath('psql');
+
         // Construir comando: psql -v ON_ERROR_STOP=1 -h host -p puerto -U usuario -d basedatos < archivo.sql
         $command = sprintf(
             '%s -v ON_ERROR_STOP=1 -h %s -p %s -U %s -d %s < %s',
-            escapeshellarg($this->psqlPath),
+            escapeshellarg($psqlPath),
             escapeshellarg($dbHost),
             escapeshellarg($dbPort),
             escapeshellarg($dbUser),
@@ -322,24 +323,56 @@ class ExpImpBd extends Component
     }
 
     /**
-     * Verifica que el comando requerido esté disponible en el sistema (Multiplataforma).
+     * Resuelve y verifica la ruta del binario (pg_dump o psql).
+     * Soporta .env (PG_DUMP_PATH / PSQL_PATH), PATH del sistema, y autodetección en Windows.
      *
-     * @param string $commandPath
      * @param string $commandName
+     * @return string
      * @throws \Exception
      */
-    private function checkCommandExists($commandPath, $commandName)
+    private function resolveBinaryPath(string $commandName): string
     {
-        // Detectamos automáticamente si el servidor es Windows o basado en Unix (Linux/macOS)
-        $isWindows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
-        $comandoBusqueda = $isWindows ? "where {$commandPath}" : "which {$commandPath}";
-
-        $check = Process::fromShellCommandline($comandoBusqueda);
-        $check->run();
-        
-        if (!$check->isSuccessful()) {
-            throw new \Exception("Comando '{$commandName}' no encontrado. Si estás en Windows, asegúrate de que la carpeta bin/ de PostgreSQL esté en las Variables de Entorno (PATH).");
+        $envKey = strtoupper($commandName) . '_PATH';
+        if ($envPath = env($envKey)) {
+            if (file_exists($envPath)) {
+                return $envPath;
+            }
         }
+
+        // 1. Probar en PATH del sistema usando where (Windows) o which (Unix)
+        $isWindows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
+        $searchCmd = $isWindows ? "where {$commandName}" : "which {$commandName}";
+
+        $check = Process::fromShellCommandline($searchCmd);
+        $check->run();
+
+        if ($check->isSuccessful()) {
+            $outputLines = explode("\n", trim($check->getOutput()));
+            if (!empty($outputLines[0])) {
+                return trim($outputLines[0]);
+            }
+        }
+
+        // 2. Autodetección de rutas estándar de PostgreSQL en Windows si no está en PATH
+        if ($isWindows) {
+            $commonPaths = glob("C:\\Program Files\\PostgreSQL\\*\\bin\\{$commandName}.exe");
+            if (!empty($commonPaths)) {
+                rsort($commonPaths);
+                if (file_exists($commonPaths[0])) {
+                    return $commonPaths[0];
+                }
+            }
+
+            $commonPathsX86 = glob("C:\\Program Files (x86)\\PostgreSQL\\*\\bin\\{$commandName}.exe");
+            if (!empty($commonPathsX86)) {
+                rsort($commonPathsX86);
+                if (file_exists($commonPathsX86[0])) {
+                    return $commonPathsX86[0];
+                }
+            }
+        }
+
+        throw new \Exception("Comando '{$commandName}' no encontrado. Si estás en Windows, asegúrate de que la carpeta bin/ de PostgreSQL esté en las Variables de Entorno (PATH) o define {$envKey} en tu archivo .env.");
     }
 
     /**

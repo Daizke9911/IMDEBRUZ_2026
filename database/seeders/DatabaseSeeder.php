@@ -56,6 +56,7 @@ class DatabaseSeeder extends Seeder
             ModuloNutricionalSeeder::class,
             ConsumoSimuladoSeeder::class,
             FraseMotivacionalSeeder::class,
+            DemoPlanFisicoSeeder::class,
         ]);
     }
 }
