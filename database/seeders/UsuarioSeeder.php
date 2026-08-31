@@ -51,9 +51,16 @@ class UsuarioSeeder extends Seeder
                 'persona' => ['nombre' => 'Usuario', 'apellido' => 'Dos', 'cedula' => '2345678', 'nacionalidad_id' => 1, 'correo' => 'usuario2@example.com', 'fecha_nacimiento' => '1991-02-02', 'genero_id' => 2, 'comunidad_id' => 2, 'direccion' => 'Calle Secundaria 2'],
                 'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '2234567'],
                 'credenciales' => ['password' => 'password123', 'primera_sesion' => false, 'cambiar_contrasena' => false],
-                'rol' => 'entrenador',
-                'perfil' => 'entrenador',
-                'datos_perfil' => ['disciplina_id' => $disciplinaFutbolId, 'experiencia_anios' => null, 'fecha_ingreso' => null, 'certificaciones' => null],
+                // Roles múltiples y perfiles múltiples
+                'rol' => ['entrenador', 'atleta'],
+                'perfil' => ['entrenador', 'atleta'],
+                'datos_perfil' => [
+                    'disciplina_id' => $disciplinaFutbolId,
+                    'disciplina_ids' => [$disciplinaFutbolId],
+                    'experiencia_anios' => null,
+                    'fecha_ingreso' => null,
+                    'certificaciones' => null,
+                ],
             ],
             [
                 'persona' => ['nombre' => 'Usuario', 'apellido' => 'Tres', 'cedula' => '3456789', 'nacionalidad_id' => 1, 'correo' => 'usuario3@example.com', 'fecha_nacimiento' => '1992-03-03', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Boulevard Tercero 3'],
@@ -169,9 +176,9 @@ class UsuarioSeeder extends Seeder
             ],
         ];
 
-        DB::transaction(function () use ($usuariosSeed, $roles) {
+        DB::transaction(function () use ($usuariosSeed) {
+
             foreach ($usuariosSeed as $data) {
-                
                 $persona = Persona::create($data['persona']);
 
                 Telefono::create([
@@ -187,22 +194,40 @@ class UsuarioSeeder extends Seeder
                     'cambiar_contrasena' => $data['credenciales']['cambiar_contrasena'],
                 ]);
 
-                $user->assignRole($roles[$data['rol']]);
+                // Asignar roles (soporta string o array)
+                $user->assignRole((array) $data['rol']);
 
-                $perfilDatos = array_merge(['persona_id' => $persona->id], $data['datos_perfil']);
+                // Crear perfiles según corresponda
+                $perfiles = (array) $data['perfil'];
 
-                if ($data['perfil'] === 'trabajador') {
-                    Trabajador::create($perfilDatos);
-                } elseif ($data['perfil'] === 'entrenador') {
-                    Entrenador::create($perfilDatos);
-                } elseif ($data['perfil'] === 'atleta') {
-                    $disciplinaIds = $perfilDatos['disciplina_ids'] ?? null;
-                    unset($perfilDatos['disciplina_ids']);
+                foreach ($perfiles as $perfil) {
+                    if ($perfil === 'trabajador') {
+                        Trabajador::create([
+                            'persona_id' => $persona->id,
+                            'cargo_id'   => $data['datos_perfil']['cargo_id'] ?? null,
+                        ]);
+                    } 
+                    elseif ($perfil === 'entrenador') {
+                        Entrenador::create([
+                            'persona_id'        => $persona->id,
+                            'disciplina_id'     => $data['datos_perfil']['disciplina_id'] ?? $disciplinaFutbolId,
+                            'experiencia_anios' => $data['datos_perfil']['experiencia_anios'] ?? null,
+                            'fecha_ingreso'     => $data['datos_perfil']['fecha_ingreso'] ?? null,
+                            'certificaciones'   => $data['datos_perfil']['certificaciones'] ?? null,
+                        ]);
+                    } 
+                    elseif ($perfil === 'atleta') {
+                        $atleta = Atleta::create([
+                            'persona_id' => $persona->id,
+                        ]);
 
-                    $atleta = Atleta::create($perfilDatos);
+                        // Obtener IDs de disciplinas para la tabla pivote
+                        $disciplinasSync = $data['datos_perfil']['disciplina_ids'] 
+                            ?? (isset($data['datos_perfil']['disciplina_id']) ? [$data['datos_perfil']['disciplina_id']] : []);
 
-                    if (!empty($disciplinaIds)) {
-                        $atleta->disciplinas()->sync($disciplinaIds);
+                        if (!empty($disciplinasSync)) {
+                            $atleta->disciplinas()->sync($disciplinasSync);
+                        }
                     }
                 }
             }

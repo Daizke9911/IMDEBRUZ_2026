@@ -27,6 +27,8 @@ Route::prefix('v1')->group(function () {
 //RUTAS PROTEGIDAS
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
+    Route::post('/auth/forzar-cambio-clave', [AuthController::class, 'forzarCambioClave']);
+
     Route::post('/logout', [AuthController::class, 'logout']);
 
     //RUTA PARA LOS DATOS DE USUARIO AL INICIAR SESION
