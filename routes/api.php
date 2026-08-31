@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AnuncioController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\Auth\RecuperarContrasenaController;
 use App\Http\Controllers\Api\V1\Motivacion\EstadisticasAtletaController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\LogrosController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
@@ -16,12 +17,18 @@ use App\Livewire\Motivacion\Frases\GestionFrases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-//RUTAS PUBLICAS    //TAMBIEN SE PUEDE UTILIZAR PARA HACER PRUEBAS DE RUTA
+//RUTAS PUBLICAS    //TAMBIEN SE PUEDE UTILIZAR PARA HACER PRUEBAS DE RUTA SIN AUTENTICAR NADA
 Route::prefix('v1')->group(function () {
     
     Route::post('/auth/login-movil', [AuthController::class, 'login']);
 
-    
+    //RECUPERAR CONTRASEÑA
+    Route::prefix('auth/recuperar')->group(function () {
+        Route::post('/buscar-pregunta', [RecuperarContrasenaController::class, 'buscarPregunta']);
+        Route::post('/verificar-respuesta', [RecuperarContrasenaController::class, 'verificarRespuesta']);
+        Route::post('/restablecer-clave', [RecuperarContrasenaController::class, 'resetPassword']);
+    });
+
 });
 
 //RUTAS PROTEGIDAS
