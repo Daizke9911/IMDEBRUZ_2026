@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\MotivacionController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\DiccionarioAlimentosController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\NucleoNutricionalController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
+use App\Http\Controllers\Api\V1\Personas\PerfilController;
 use App\Http\Controllers\Api\V1\PlanFisico\PlanFisicoApiController;
 use App\Http\Controllers\Api\V1\Registros\EscuelaClubController;
 use App\Livewire\Motivacion\Frases\GestionFrases;
@@ -109,6 +110,9 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS PARA LOS ATLETAS
     Route::middleware(['role:atleta'])->group(function () {
 
+        Route::post('/enviar-motivacion', [MotivacionController::class, 'store']);
+        Route::get('/motivacion/atleta/estadisticas', [EstadisticasAtletaController::class, 'index']);
+        //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
         //
 
     });
@@ -116,9 +120,9 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS COMPARTIDAS ENTRENADOR / ATLETA
     Route::middleware(['role:entrenador|atleta'])->group(function () {  
 
-        Route::post('/enviar-motivacion', [MotivacionController::class, 'store']);
-        Route::get('/motivacion/atleta/estadisticas', [EstadisticasAtletaController::class, 'index']);
-        //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
+        // PERFIL DE USUARIO
+        Route::get('/perfil', [PerfilController::class, 'show']);
+        Route::post('/perfil', [PerfilController::class, 'update']);
 
         //RUTAS PARA LOGROS
         Route::get('motivacion/logros', [LogrosController::class, 'index'])->name('api.v1.logros.index');
