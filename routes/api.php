@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AgendaAnualController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AnuncioController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\AsistenciaActividadController;
+use App\Http\Controllers\Api\V1\AgendaDeportiva\EstadisticasAgendaEntrenadorController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\RecuperarContrasenaController;
 use App\Http\Controllers\Api\V1\Motivacion\EstadisticasAtletaController;
@@ -54,6 +55,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     //RUTAS PARA LOS ENTRENADORES
     Route::middleware(['role:entrenador'])->group(function () {
         //RUTAS PARA LOS ATLETAS
+        Route::get('personas/atletas/catalogos', [AtletaController::class, 'catalogos']);
         Route::get('personas/atletas', [AtletaController::class, 'index']);
         Route::get('personas/atletas/{id}', [AtletaController::class, 'show']);
         Route::post('personas/atletas', [AtletaController::class, 'store']);
@@ -69,6 +71,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         // CONTROL DE ASISTENCIA DE ACTIVIDADES DE CAMPO
         Route::get('agenda-deportiva/actividades/{id}/asistencia-formulario', [AsistenciaActividadController::class, 'formulario']);
         Route::post('agenda-deportiva/actividades/{id}/asistencia', [AsistenciaActividadController::class, 'guardar']);
+        Route::get('agenda-deportiva/entrenador/estadisticas', [EstadisticasAgendaEntrenadorController::class, 'index']);
 
         //RUTAS PARA ANUNCIOS
         Route::get('agenda-deportiva/anuncio', [AnuncioController::class, 'index']);
