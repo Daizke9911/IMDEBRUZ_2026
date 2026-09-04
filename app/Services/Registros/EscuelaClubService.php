@@ -3,16 +3,19 @@
 namespace App\Services\Registros;
 
 use App\Models\EscuelasClubes;
+use App\Models\Persona;
+use App\Models\Atleta;
+use App\Models\Entrenador;
+use App\Models\AtletaAcademia;
+use App\Models\Disciplina;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Arr;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-use Exception;
-use App\Models\AtletaAcademia;
-use App\Models\Disciplina;
 use Illuminate\Pagination\Paginator;
 use Carbon\Carbon;
+use Exception;
 
 class EscuelaClubService
 {
@@ -32,7 +35,6 @@ class EscuelaClubService
         if (!empty($filters['search'])) {
             $termino = strtolower($filters['search']);
             $query->where(function ($q) use ($termino) {
-                // Compatible con PostgreSQL
                 $q->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%'])
                   ->orWhereRaw('LOWER(identificador_legal) LIKE ?', ['%' . $termino . '%'])
                   ->orWhereHas('tipoOrganizacion', function ($subq) use ($termino) {
@@ -75,6 +77,96 @@ class EscuelaClubService
         ])
         ->withCount(['atletas', 'academias']) 
         ->findOrFail($id); 
+    }
+
+    /**
+     * Obtiene el club al que pertenece el entrenador autenticado.
+     */
+    public function getClubDelEntrenador(int $personaId)
+    {
+        $entrenador = Entrenador::where('persona_id', $personaId)->first();
+
+        if (!$entrenador) {
+            return null;
+        }
+
+        return EscuelasClubes::with([
+                'tipoOrganizacion',
+                'naturalezaJuridica',
+                'instalacion.comunidad.parroquia',
+                'disciplinas',
+                'entrenadores.persona',
+            ])
+            ->withCount(['atletas', 'academias'])
+            ->where(function ($q) use ($entrenador) {
+                $q->where('encargado_id', $entrenador->id)
+                  ->orWhereHas('entrenadores', function ($sub) use ($entrenador) {
+                      $sub->where('entrenador_escuela_club.entrenador_id', $entrenador->id);
+                  });
+            })
+            ->first();
+    }
+
+    /**
+     * Lista atletas del sistema que aún no están inscritos en este club.
+     */
+    public function getAtletasDisponibles(int $escuelaId, string $search = '', int $perPage = 15)
+    {
+        // 1. Obtener los IDs de atletas ya vinculados al club
+        $atletasDelClubIds = DB::table('atleta_escuelas_clubes')
+            ->where('escuela_club_id', $escuelaId)
+            ->pluck('atleta_id')
+            ->filter()
+            ->values()
+            ->toArray();
+
+        // 2. Traer personas que tengan expediente de atleta y no estén en este club
+        $query = Persona::whereHas('atleta', function ($q) use ($atletasDelClubIds) {
+                if (!empty($atletasDelClubIds)) {
+                    $q->whereNotIn('id', $atletasDelClubIds);
+                }
+            })
+            ->with(['atleta.disciplinas']);
+
+        // 3. Búsqueda insensible a mayúsculas y segura contra nulos
+        if (!empty($search)) {
+            $termino = strtolower(trim($search));
+            $query->where(function ($q) use ($termino) {
+                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
+                  ->orWhereRaw('LOWER(COALESCE(cedula, \'\')) LIKE ?', ['%' . $termino . '%']);
+            });
+        }
+
+        return $query->orderBy('nombre', 'asc')->paginate($perPage);
+    }
+
+    /**
+     * Vincula un atleta a la plantilla del club.
+     */
+    public function vincularAtleta(int $escuelaId, int $atletaId): void
+    {
+        $escuela = EscuelasClubes::findOrFail($escuelaId);
+
+        $atleta = Atleta::where('id', $atletaId)
+            ->orWhere('persona_id', $atletaId)
+            ->firstOrFail();
+
+        $escuela->atletas()->syncWithoutDetaching([$atleta->id]);
+    }
+
+    /**
+     * Retira un atleta de la plantilla del club.
+     */
+    public function desvincularAtleta(int $escuelaId, int $atletaId): void
+    {
+        $escuela = EscuelasClubes::findOrFail($escuelaId);
+
+        $atleta = Atleta::where('id', $atletaId)
+            ->orWhere('persona_id', $atletaId)
+            ->firstOrFail();
+
+        $escuela->atletas()->detach($atleta->id);
     }
 
     public function getAtletasPaginados(int $escuelaId, array $filters, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
@@ -174,25 +266,18 @@ class EscuelaClubService
     public function create(array $data)
     {
         return DB::transaction(function () use ($data) {
-            
-            // Extraer las relaciones muchos a muchos antes de crear el modelo principal
             $disciplinas = Arr::pull($data, 'disciplinas_club', []);
             $entrenadores = Arr::pull($data, 'entrenadores_club', []);
-            
-            // Si viene un archivo (instancia de UploadedFile), lo guardamos.
-            // Si el frontend envía un base64 u otro formato, esta lógica variará.
+
             if (isset($data['logo_url']) && $data['logo_url'] instanceof \Illuminate\Http\UploadedFile) {
                 $data['logo_url'] = $data['logo_url']->store('logos_clubes', 'public');
             }
 
-            // Asegurar que club_legal se guarde como '1' o '0' como lo tenías en tu código original
             $data['club_legal'] = !empty($data['club_legal']) ? '1' : '0';
             $data['estatus'] = 'activo';
 
-            // Crear el registro principal
-            $club = \App\Models\EscuelasClubes::create($data);
+            $club = EscuelasClubes::create($data);
 
-            // Relaciones Muchos a Muchos
             if (!empty($disciplinas)) {
                 $club->disciplinas()->attach($disciplinas);
             }
@@ -207,50 +292,37 @@ class EscuelaClubService
         });
     }
 
-    /**
-     * Obtiene una escuela específica con todas las relaciones necesarias para edición.
-     */
     public function getByIdWithRelations(int $id)
     {
-        return \App\Models\EscuelasClubes::with([
+        return EscuelasClubes::with([
             'disciplinas', 
             'entrenadores', 
             'tipoOrganizacion', 
             'naturalezaJuridica'
-        ])->findOrFail($id); //
+        ])->findOrFail($id);
     }
 
-    /**
-     * Actualiza un registro y sus relaciones.
-     */
     public function update(int $id, array $data)
     {
         return DB::transaction(function () use ($id, $data) {
             $escuela = $this->getByIdWithRelations($id);
 
-            // Extraer las relaciones
             $disciplinas = Arr::pull($data, 'disciplinas_club', []);
             $entrenadores = Arr::pull($data, 'entrenadores_club', []);
 
-            // Manejo de la nueva imagen
             if (isset($data['logo_url_nuevo']) && $data['logo_url_nuevo'] instanceof \Illuminate\Http\UploadedFile) {
-                // Eliminar el logo anterior si existe
                 if ($escuela->logo_url) {
                     Storage::disk('public')->delete($escuela->logo_url); 
                 }
                 $data['logo_url'] = $data['logo_url_nuevo']->store('logos_clubes', 'public'); 
             }
-            // Limpiamos el campo virtual 'logo_url_nuevo' para que no rompa el update de Eloquent
             unset($data['logo_url_nuevo']);
 
             if (isset($data['club_legal'])) {
                 $data['club_legal'] = !empty($data['club_legal']) ? '1' : '0'; 
             }
 
-            // Actualizar datos principales
             $escuela->update($data);
-
-            // Sincronizar relaciones Muchos a Muchos (elimina las que no estén y agrega las nuevas)
             $escuela->disciplinas()->sync($disciplinas); 
 
             $entrenadoresSync = [];
@@ -265,12 +337,9 @@ class EscuelaClubService
         });
     }
 
-    /**
-     * Obtiene una escuela específica con el conteo de atletas.
-     */
     public function getByIdWithAtletasCount(int $id)
     {
-        return \App\Models\EscuelasClubes::withCount('atletas')->findOrFail($id);
+        return EscuelasClubes::withCount('atletas')->findOrFail($id);
     }
 
     public function delete(int $id): bool
@@ -278,7 +347,6 @@ class EscuelaClubService
         $escuela = EscuelasClubes::withCount('atletas')->findOrFail($id); 
 
         if ($escuela->atletas_count > 0) {
-            // Lanzamos excepción para que el controlador maneje el error HTTP
             throw new Exception("No puedes eliminar esta institución porque tiene {$escuela->atletas_count} atleta(s) inscrito(s)."); 
         }
 

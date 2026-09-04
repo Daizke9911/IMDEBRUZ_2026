@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
-use App\Http\Requests\StoreEscuelaClubRequest;
-use App\Http\Requests\UpdateEscuelaClubRequest;
 
 class EscuelaClubController extends Controller
 {
@@ -26,18 +24,44 @@ class EscuelaClubController extends Controller
         ];
         
         $perPage = $request->input('per_page', 10);
-
         $escuelas = $this->escuelaClubService->getPaginated($filters, $perPage);
 
         return response()->json($escuelas, 200);
     }
 
+    /**
+     * Consulta el club asignado al entrenador autenticado.
+     */
+    public function miClub(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $club = $this->escuelaClubService->getClubDelEntrenador($user->persona_id);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $club
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => true,
+                'data'    => null,
+                'message' => $e->getMessage()
+            ], 200);
+        }
+    }
+
+    /**
+     * Ficha completa de una institución.
+     */
     public function show(int $id): JsonResponse
     {
-        // En el paso anterior lo usamos para Edit, pero ahora getProfileFull trae todo lo necesario
-        $escuela = $this->escuelaClubService->getProfileFull($id);
-        
-        return response()->json(['data' => $escuela], 200);
+        try {
+            $escuela = $this->escuelaClubService->getProfileFull($id);
+            return response()->json(['data' => $escuela], 200);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Club no encontrado.'], 404);
+        }
     }
 
     public function getAtletas(Request $request, int $id): JsonResponse
@@ -50,9 +74,74 @@ class EscuelaClubController extends Controller
             'sort_direction' => $request->input('sort_direction', 'asc'),
         ];
 
-        $atletas = $this->escuelaClubService->getAtletasPaginados($id, $filters, $request->input('per_page', 10));
+        $atletas = $this->escuelaClubService->getAtletasPaginados($id, $filters, $request->input('per_page', 15));
 
         return response()->json($atletas, 200);
+    }
+
+    /**
+     * Atletas candidatos para incorporar al club.
+     */
+    public function getAtletasDisponibles(Request $request, int $id): JsonResponse
+    {
+        try {
+            $search = (string) $request->input('search', '');
+            $perPage = (int) $request->input('per_page', 15);
+            $disponibles = $this->escuelaClubService->getAtletasDisponibles($id, $search, $perPage);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $disponibles->items(),
+                'total'   => $disponibles->total()
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener atletas disponibles: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Vincula un atleta a la nómina del club.
+     */
+    public function vincularAtleta(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'atleta_id' => 'required|integer'
+        ]);
+
+        try {
+            $this->escuelaClubService->vincularAtleta($id, $request->atleta_id);
+            return response()->json([
+                'success' => true,
+                'message' => 'Atleta incorporado a la plantilla del club exitosamente.'
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * Retira un atleta de la nómina del club.
+     */
+    public function desvincularAtleta(int $id, int $atletaId): JsonResponse
+    {
+        try {
+            $this->escuelaClubService->desvincularAtleta($id, $atletaId);
+            return response()->json([
+                'success' => true,
+                'message' => 'Atleta retirado del club.'
+            ], 200);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 422);
+        }
     }
 
     public function getEstudiantes(Request $request, int $id): JsonResponse
@@ -72,7 +161,7 @@ class EscuelaClubController extends Controller
     {
         $escuela = $this->escuelaClubService->getProfileFull($id); 
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.escuelasClubesPDFIndividual', [ 
+        $pdf = Pdf::loadView('pdf.escuelasClubesPDFIndividual', [ 
             'escuela' => $escuela, 
             'fecha_reporte' => now()->format('d/m/Y h:i A') 
         ]);
@@ -80,90 +169,5 @@ class EscuelaClubController extends Controller
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output(); 
         }, 'Expediente_Institucion_' . str_replace(' ', '_', $escuela->nombre_escuela) . '.pdf'); 
-    }
-
-    public function store(StoreEscuelaClubRequest $request): JsonResponse
-    {
-        try {
-            // El request ya viene validado gracias a StoreEscuelaClubRequest
-            $club = $this->escuelaClubService->create($request->validated());
-
-            return response()->json([
-                'message' => 'Institución/Club registrado exitosamente con su clasificación legal.',
-                'data' => $club
-            ], 201); // 201 Created
-            
-        } catch (Exception $e) {
-            // Captura errores de base de datos o lógica no previstos
-            return response()->json([
-                'message' => 'Error al registrar la institución/club.',
-                'error' => $e->getMessage()
-            ], 500); 
-        }
-    }
-
-    public function show(int $id): JsonResponse
-    {
-        // Útil si un frontend externo necesita cargar el formulario de edición
-        $escuela = $this->escuelaClubService->getByIdWithRelations($id);
-        
-        return response()->json([
-            'data' => $escuela
-        ], 200);
-    }
-
-    public function update(UpdateEscuelaClubRequest $request, int $id): JsonResponse
-    {
-        try {
-            $escuela = $this->escuelaClubService->update($id, $request->validated());
-
-            return response()->json([
-                'message' => 'Institución actualizada correctamente.',
-                'data' => $escuela
-            ], 200);
-            
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Error al actualizar la institución/club.',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-    public function destroy(int $id): JsonResponse
-    {
-        try {
-            $this->escuelaClubService->delete($id);
-            
-            return response()->json([
-                'message' => 'Institución eliminada correctamente.' //[cite: 3]
-            ], 200);
-            
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage()
-            ], 422); 
-        }
-    }
-
-    public function report(Request $request)
-    {
-        $filters = [
-            'search' => $request->input('search', ''),
-            'sort_field' => $request->input('sort_field', 'id'),
-            'sort_direction' => $request->input('sort_direction', 'desc'),
-        ];
-
-        $escuelas = $this->escuelaClubService->getAllForReport($filters);
-
-        // Se mantiene la misma estructura del PDF[cite: 3]
-        $pdf = Pdf::loadView('pdf.escuelasClubesPDFGeneral', [
-            'escuelas' => $escuelas,
-            'fecha_reporte' => now()->format('d/m/Y h:i A') //[cite: 3]
-        ]);
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output(); //[cite: 3]
-        }, 'Directorio_Instituciones_' . now()->format('d_m_Y') . '.pdf'); //[cite: 3]
     }
 }
