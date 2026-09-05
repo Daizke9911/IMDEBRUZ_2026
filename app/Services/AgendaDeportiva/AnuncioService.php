@@ -82,4 +82,19 @@ class AnuncioService
 
         return $anuncio->delete();
     }
+
+    /**
+     * Obtiene anuncios vigentes para la aplicación móvil.
+     */
+    public function obtenerAnunciosActivos(int $limite = 10)
+    {
+        return Anuncio::where('esta_activo', true)
+            ->where(function ($query) {
+                $query->whereNull('expira_el')
+                      ->orWhere('expira_el', '>=', now());
+            })
+            ->latest()
+            ->take($limite)
+            ->get();
+    }
 }
