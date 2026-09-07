@@ -15,10 +15,11 @@ return new class extends Migration
             $table->id();
             
             $table->foreignId('atleta_id')->constrained('atletas')->cascadeOnDelete();
-            $table->foreignId('alimento_id')->constrained('alimentos')->cascadeOnDelete();
             
-            $table->enum('tipo_comida', ['Desayuno', 'Almuerzo', 'Cena', 'Snack', 'Hidratación']);
-            $table->decimal('cantidad_porciones', 8, 2);
+            $table->foreignId('alimento_id')->nullable()->constrained('alimentos')->nullOnDelete();
+            
+            $table->enum('tipo_comida', ['Desayuno', 'Almuerzo', 'Cena', 'Merienda', 'Snack', 'Hidratación']);
+            $table->decimal('cantidad_porciones', 8, 2)->default(1);
             $table->date('fecha_consumo');
             
             $table->decimal('kcal_totales', 8, 2);
@@ -35,6 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('consumo_diarios');
+        Schema::dropIfExists('consumos_diarios');
     }
 };

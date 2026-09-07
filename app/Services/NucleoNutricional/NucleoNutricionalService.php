@@ -32,14 +32,22 @@ class NucleoNutricionalService
     }
 
     /**
-     * Obtiene y filtra la lista de atletas (puede depender de un entrenador).
+     * Obtiene y filtra la lista de atletas vinculados al entrenador.
      */
     public function getAtletas(string $searchTerm = '', ?int $entrenadorId = null)
     {
         return Atleta::with('persona')
             ->when($entrenadorId, function ($query) use ($entrenadorId) {
-                $query->whereHas('entrenadores', function ($q) use ($entrenadorId) {
-                    $q->where('entrenadores.id', $entrenadorId);
+                $query->where(function ($subQ) use ($entrenadorId) {
+                    $subQ->whereHas('entrenadores', function ($q) use ($entrenadorId) {
+                        $q->where('entrenadores.id', $entrenadorId);
+                    })
+                    ->orWhereHas('escuelasClubes', function ($q) use ($entrenadorId) {
+                        $q->where('encargado_id', $entrenadorId)
+                          ->orWhereHas('entrenadores', function ($sub) use ($entrenadorId) {
+                              $sub->where('entrenadores.id', $entrenadorId);
+                          });
+                    });
                 });
             })
             ->when($searchTerm, function ($query) use ($searchTerm) {
@@ -50,6 +58,7 @@ class NucleoNutricionalService
                       ->orWhereRaw("unaccent(cedula) ILIKE unaccent(?)", [$search]);
                 });
             })
+            ->orderBy('id', 'desc')
             ->get();
     }
 

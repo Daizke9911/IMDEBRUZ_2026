@@ -6,10 +6,12 @@ use App\Http\Controllers\Api\V1\AgendaDeportiva\AsistenciaActividadController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\EstadisticasAgendaEntrenadorController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\RecuperarContrasenaController;
+use App\Http\Controllers\Api\V1\ChatBot\ChatBotController;
 use App\Http\Controllers\Api\V1\Motivacion\EstadisticasAtletaController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\LogrosController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\RankingController;
 use App\Http\Controllers\Api\V1\MotivacionController;
+use App\Http\Controllers\Api\V1\NucleoNutricional\AtletaNutricionController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\DiccionarioAlimentosController;
 use App\Http\Controllers\Api\V1\NucleoNutricional\NucleoNutricionalController;
 use App\Http\Controllers\Api\V1\Personas\AtletaController;
@@ -125,6 +127,14 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
         //
 
+        // RUTAS PARA EL NUCLEO NUTRICIONAL
+        Route::prefix('atleta-nutricion')->group(function () {
+            Route::get('mi-plan', [AtletaNutricionController::class, 'miPlan']);
+            Route::post('consumos', [AtletaNutricionController::class, 'registrarConsumo']);
+            Route::delete('consumos/{id}', [AtletaNutricionController::class, 'eliminarConsumo']);
+        });
+
+        Route::post('/chatbot/mensaje', [ChatBotController::class, 'enviarMensaje']);
     });
 
     //RUTAS COMPARTIDAS ENTRENADOR / ATLETA

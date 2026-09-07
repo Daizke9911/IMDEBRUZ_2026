@@ -29,9 +29,15 @@ class NucleoNutricionalController extends Controller
 
     public function getAtletas(Request $request): JsonResponse
     {
+        $user = $request->user();
+        
+        $entrenador = \App\Models\Entrenador::where('persona_id', $user->persona_id)->first();
+
+        $entrenadorId = $request->query('entrenador_id') ?: $entrenador?->id;
+
         $atletas = $this->service->getAtletas(
             $request->query('search', ''),
-            $request->query('entrenador_id')
+            $entrenadorId ? (int) $entrenadorId : null
         );
 
         return response()->json([
