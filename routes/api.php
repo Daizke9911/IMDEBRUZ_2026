@@ -117,6 +117,19 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
             Route::get('{id}/estudiantes', [EscuelaClubController::class, 'getEstudiantes']);
             Route::get('{id}/pdf', [EscuelaClubController::class, 'fichaPdf']);
         });
+
+        // RUTAS PARA LOGROS DE LOS ENTRENADORES (LOGROS PERSONALES, LOGROS DE ATLETAS Y LOGROS DEL CLUB)
+        Route::prefix('motivacion/logros-entrenador')->group(function () {
+            Route::get('personales', [LogrosController::class, 'personales']);
+            Route::get('club', [LogrosController::class, 'club']);
+            Route::get('atletas', [LogrosController::class, 'atletas']);
+            Route::get('{id}', [LogrosController::class, 'show']);
+        });
+
+        Route::prefix('motivacion/ranking-entrenador')->group(function () {
+            Route::get('mis-atletas', [RankingController::class, 'misAtletas']);
+            Route::get('atletas-club', [RankingController::class, 'atletasClub']);
+        });
     });
 
     //RUTAS PARA LOS ATLETAS
@@ -125,7 +138,6 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('/enviar-motivacion', [MotivacionController::class, 'store']);
         Route::get('/motivacion/atleta/estadisticas', [EstadisticasAtletaController::class, 'index']);
         //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
-        //
 
         // RUTAS PARA EL NUCLEO NUTRICIONAL
         Route::prefix('atleta-nutricion')->group(function () {
@@ -135,6 +147,12 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         });
 
         Route::post('/chatbot/mensaje', [ChatBotController::class, 'enviarMensaje']);
+
+        Route::get('logro/mis-logros', [LogrosController::class, 'misLogros']);
+        Route::prefix('motivacion/ranking-atleta')->group(function () {
+            Route::get('companeros', [RankingController::class, 'companeros']);
+            Route::get('club', [RankingController::class, 'clubAtleta']);
+        });
     });
 
     //RUTAS COMPARTIDAS ENTRENADOR / ATLETA
@@ -145,11 +163,16 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('/perfil', [PerfilController::class, 'update']);
 
         //RUTAS PARA LOGROS
-        Route::get('motivacion/logros', [LogrosController::class, 'index'])->name('api.v1.logros.index');
-        Route::get('motivacion/logros/{id}', [LogrosController::class, 'show'])->name('api.v1.logros.show');
-        Route::get('motivacion/ranking/atletas', [RankingController::class, 'rankingAtletas']);
-        Route::get('motivacion/ranking/entrenadores', [RankingController::class, 'rankingEntrenadores']);
-        Route::get('motivacion/ranking/clubes', [RankingController::class, 'rankingClubes']);
+        Route::prefix('motivacion')->group(function () {
+            Route::get('logros', [LogrosController::class, 'index'])->name('api.v1.logros.index');
+            Route::get('logros/{id}', [LogrosController::class, 'show'])->name('api.v1.logros.show');
+            Route::get('ranking/atletas', [RankingController::class, 'rankingAtletas']);
+            Route::get('ranking/entrenadores', [RankingController::class, 'rankingEntrenadores']);
+            Route::get('ranking/clubes', [RankingController::class, 'rankingClubes']);
+            Route::get('ranking/entrenador/resumen', [RankingController::class, 'resumenEntrenador']);
+
+            Route::get('ranking/anios', [RankingController::class, 'aniosDisponibles']);
+        });
 
         Route::get('planes-fisicos', [PlanFisicoApiController::class, 'index']);
         Route::get('planes-fisicos/{id}', [PlanFisicoApiController::class, 'show']);
