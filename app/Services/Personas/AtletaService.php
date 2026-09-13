@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use App\Models\Representante;
 use App\Models\AtletaAcademia;
 use App\Models\AtletaMorfologico;
+use App\Models\EscuelasClubes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ class AtletaService
      * @param array $filtros
      * @return LengthAwarePaginator
      */
+
     public function listarAtletas(array $filtros = []): LengthAwarePaginator
     {
         $query = Persona::with([
@@ -29,9 +31,18 @@ class AtletaService
                 'nacionalidad',
                 'genero',
                 'atleta.disciplinas',
+                'atleta.escuelasClubes:id,nombre_escuela',
                 'user' => fn($q) => $q->withTrashed()
             ])
             ->has('atleta');
+
+        $entrenadorId = $filtros['entrenador_id'] ?? null;
+
+        if (!empty($entrenadorId)) {
+            $query->whereHas('atleta.entrenadores', function ($q) use ($entrenadorId) {
+                $q->where('entrenadores.id', $entrenadorId);
+            });
+        }
 
         if (!empty($filtros['search'])) {
             $termino = $filtros['search'];
@@ -60,7 +71,9 @@ class AtletaService
 
         $atletas = $query->get();
 
-        $atletas->transform(function ($persona) {
+        $clubEntrenador = $this->obtenerClubEntrenador($entrenadorId);
+
+        $atletas->transform(function ($persona) use ($clubEntrenador) {
             $edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;
             $persona->es_mayor_12 = $edad > 12;
             $persona->edad = $edad;
@@ -79,6 +92,18 @@ class AtletaService
             $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
                 ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero
                 : 'No registrado';
+
+            $clubVinculado = null;
+            if ($clubEntrenador && $persona->atleta && $persona->atleta->escuelasClubes) {
+                $enClub = $persona->atleta->escuelasClubes->firstWhere('id', $clubEntrenador->id);
+                if ($enClub) {
+                    $clubVinculado = [
+                        'id' => $enClub->id,
+                        'nombre' => $enClub->nombre_escuela,
+                    ];
+                }
+            }
+            $persona->club_vinculado = $clubVinculado;
 
             return $persona;
         });
@@ -107,15 +132,13 @@ class AtletaService
         $perPage = $filtros['perPage'] ?? 10;
         $page = LengthAwarePaginator::resolveCurrentPage();
         $items = $atletas->forPage($page, $perPage);
-        $paginator = (new LengthAwarePaginator(
+        return (new LengthAwarePaginator(
             $items,
             $atletas->count(),
             $perPage,
             $page,
             ['path' => LengthAwarePaginator::resolveCurrentPath()]
         ))->onEachSide(0);
-
-        return $paginator;
     }
 
     /**
@@ -293,17 +316,22 @@ class AtletaService
             // 1. Actualizar datos básicos de la persona
             $datosPersona = [
                 'nacionalidad_id' => $data['nacionalidad_id'] ?? null,
-                'cedula' => $data['cedula'] ?? null,
-                'nombre' => $data['nombre'],
-                'apellido' => $data['apellido'],
-                'correo' => $data['correo'] ?? null,
-                'fecha_nacimiento' => $data['fecha_nacimiento'],
-                'genero_id' => $data['genero_id'] ?? null,
-                'comunidad_id' => $data['comunidad_id'] ?? null,
-                'direccion' => $data['direccion'] ?? null,
+                'cedula'          => $data['cedula'] ?? null,
+                'nombre'          => $data['nombre'],
+                'apellido'        => $data['apellido'],
+                'correo'          => $data['correo'] ?? null,
+                'fecha_nacimiento'=> $data['fecha_nacimiento'],
+                'genero_id'       => $data['genero_id'] ?? null,
+                'comunidad_id'    => $data['comunidad_id'] ?? null,
+                'direccion'       => $data['direccion'] ?? null,
             ];
 
-            // Manejo de foto (si se envía una nueva)
+            $foto = $data['foto_perfil_nueva'] ?? $data['foto_perfil'] ?? null;
+            if ($foto instanceof \Illuminate\Http\UploadedFile) {
+                $rutaFoto = $foto->store('fotos_perfil', 'public');
+                $datosPersona['foto_perfil'] = $rutaFoto;
+            }
+
             if (isset($data['foto_perfil_nueva']) && $data['foto_perfil_nueva'] instanceof \Illuminate\Http\UploadedFile) {
                 $rutaFoto = $data['foto_perfil_nueva']->store('fotos_perfil', 'public');
                 $datosPersona['foto_perfil'] = $rutaFoto;
@@ -325,22 +353,28 @@ class AtletaService
                 'observaciones' => $data['observaciones'] ?? null,
             ]);
 
-            // Club (relación muchos a muchos)
-            $persona->atleta->escuelasClubes()->sync(
-                !empty($data['escuela_club_id']) ? [$data['escuela_club_id']] : []
-            );
-
-            // Disciplinas
-            $persona->atleta->disciplinas()->sync($data['disciplinas_atleta'] ?? []);
-
-            // Entrenadores con roles
-            $entrenadoresSync = [];
-            foreach ($data['entrenadores_atleta'] ?? [] as $ent) {
-                if (!empty($ent['entrenador_id'])) {
-                    $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Principal'];
-                }
+            // Club: solo sincronizar si vino explícitamente en el payload
+            if (array_key_exists('escuela_club_id', $data)) {
+                $persona->atleta->escuelasClubes()->sync(
+                    !empty($data['escuela_club_id']) ? [$data['escuela_club_id']] : []
+                );
             }
-            $persona->atleta->entrenadores()->sync($entrenadoresSync);
+
+            // Disciplinas: solo sincronizar si vino en el payload
+            if (array_key_exists('disciplinas_atleta', $data)) {
+                $persona->atleta->disciplinas()->sync($data['disciplinas_atleta'] ?? []);
+            }
+
+            // Entrenadores: evita desvincular al entrenador si el formulario móvil no envió la relación
+            if (array_key_exists('entrenadores_atleta', $data)) {
+                $entrenadoresSync = [];
+                foreach ($data['entrenadores_atleta'] ?? [] as $ent) {
+                    if (!empty($ent['entrenador_id'])) {
+                        $entrenadoresSync[$ent['entrenador_id']] = ['rol' => $ent['rol'] ?? 'Principal'];
+                    }
+                }
+                $persona->atleta->entrenadores()->sync($entrenadoresSync);
+            }
 
             // 3. Academia
             if (!empty($data['nivel_academico'])) {
@@ -348,104 +382,109 @@ class AtletaService
                     ['atleta_id' => $persona->atleta->id],
                     [
                         'nivel_academico' => $data['nivel_academico'],
-                        'institucion_id' => $data['institucion_id'] ?? null,
-                        'grado' => $data['grado'] ?? null,
-                        'turno' => $data['turno'] ?? null,
+                        'institucion_id'  => $data['institucion_id'] ?? null,
+                        'grado'           => $data['grado'] ?? null,
+                        'turno'           => $data['turno'] ?? null,
                     ]
                 );
-            } else {
+            } elseif (array_key_exists('omitir_academia', $data) && $data['omitir_academia']) {
                 $persona->atleta->academia()->delete();
             }
 
-            // 4. Representantes (con la lógica anticolisión que ya usas en Edit)
-            $representantesSync = [];
-            foreach ($data['representantes_atleta'] ?? [] as $repInput) {
-                if (!empty($repInput['nombre'])) {
-                    $repPersona = null;
+            // 4. Representantes (único bloque protegido)
+            if (array_key_exists('representantes_atleta', $data)) {
+                $representantesSync = [];
+                foreach ($data['representantes_atleta'] ?? [] as $repInput) {
+                    if (!empty($repInput['nombre'])) {
+                        $repPersona = null;
 
-                    // Buscar por cédula primero
-                    if (!empty($repInput['cedula'])) {
-                        $repPersona = Persona::withTrashed()->where('cedula', $repInput['cedula'])->first();
-                    }
-                    // Si no, por ID de persona (incluyendo eliminados)
-                    if (!$repPersona && !empty($repInput['personaId'])) {
-                        $repPersona = Persona::withTrashed()->find($repInput['personaId']);
-                    }
+                        if (!empty($repInput['cedula'])) {
+                            $repPersona = Persona::withTrashed()->where('cedula', $repInput['cedula'])->first();
+                        }
+                        if (!$repPersona && !empty($repInput['personaId'])) {
+                            $repPersona = Persona::withTrashed()->find($repInput['personaId']);
+                        }
 
-                    if (!$repPersona) {
-                        $repPersona = new Persona();
-                    } elseif ($repPersona->trashed()) {
-                        $repPersona->restore();
-                    }
+                        if (!$repPersona) {
+                            $repPersona = new Persona();
+                        } elseif ($repPersona->trashed()) {
+                            $repPersona->restore();
+                        }
 
-                    if (!$repPersona) {
-                        $repPersona = new Persona();
-                    }
+                        $repPersona->fill([
+                            'nacionalidad_id' => $repInput['nacionalidad_id'] ?? null,
+                            'cedula'          => $repInput['cedula'] ?? null,
+                            'nombre'          => $repInput['nombre'],
+                            'apellido'        => $repInput['apellido'],
+                        ]);
+                        $repPersona->save();
 
-                    $repPersona->fill([
-                        'nacionalidad_id' => $repInput['nacionalidad_id'] ?? null,
-                        'cedula' => $repInput['cedula'] ?? null,
-                        'nombre' => $repInput['nombre'],
-                        'apellido' => $repInput['apellido'],
-                    ]);
-                    $repPersona->save();
+                        if (!empty($repInput['telefono']) && !empty($repInput['prefijo_id'])) {
+                            $repPersona->telefono()->updateOrCreate(
+                                ['persona_id' => $repPersona->id],
+                                ['prefijo_id' => $repInput['prefijo_id'], 'numero' => $repInput['telefono']]
+                            );
+                        } else {
+                            $repPersona->telefono()->delete();
+                        }
 
-                    // Teléfono del representante
-                    if (!empty($repInput['telefono']) && !empty($repInput['prefijo_id'])) {
-                        $repPersona->telefono()->updateOrCreate(
+                        $representante = Representante::firstOrCreate(
                             ['persona_id' => $repPersona->id],
-                            ['prefijo_id' => $repInput['prefijo_id'], 'numero' => $repInput['telefono']]
+                            ['profesion_oficio' => $repInput['profesion_oficio'] ?? '']
                         );
-                    } else {
-                        $repPersona->telefono()->delete();
-                    }
+                        if ($representante->profesion_oficio !== ($repInput['profesion_oficio'] ?? '')) {
+                            $representante->update(['profesion_oficio' => $repInput['profesion_oficio'] ?? '']);
+                        }
 
-                    $representante = Representante::firstOrCreate(
-                        ['persona_id' => $repPersona->id],
-                        ['profesion_oficio' => $repInput['profesion_oficio'] ?? '']
-                    );
-                    if ($representante->profesion_oficio !== ($repInput['profesion_oficio'] ?? '')) {
-                        $representante->update(['profesion_oficio' => $repInput['profesion_oficio'] ?? '']);
+                        $representantesSync[$representante->id] = [
+                            'parentesco'             => $repInput['parentesco'],
+                            'es_representante_legal' => !empty($repInput['es_representante_legal']),
+                        ];
                     }
-
-                    $representantesSync[$representante->id] = [
-                        'parentesco' => $repInput['parentesco'],
-                        'es_representante_legal' => !empty($repInput['es_representante_legal']),
-                    ];
                 }
+                $persona->atleta->representantes()->sync($representantesSync);
             }
-            $persona->atleta->representantes()->sync($representantesSync);
 
             // 5. Morfología
-            $persona->atleta->morfologico()->updateOrCreate(
-                ['atleta_id' => $persona->atleta->id],
-                [
-                    'tipo_sangre' => $data['tipo_sangre'] ?? null,
-                    'lateralidad' => $data['lateralidad'] ?? null,
-                    'talla_zapato' => $data['talla_zapato'] ?? null,
-                    'talla_mono' => $data['talla_mono'] ?? null,
-                    'talla_franela' => $data['talla_franela'] ?? null,
-                    'talla_short' => $data['talla_short'] ?? null,
-                    'talla_chaqueta' => $data['talla_chaqueta'] ?? null,
-                    'alergico_medicamentos' => $data['alergico_medicamentos'] ?? false,
-                    'especificacion_alergia' => ($data['alergico_medicamentos'] ?? false) ? ($data['especificacion_alergia'] ?? null) : null,
-                ]
-            );
+            if (array_key_exists('tipo_sangre', $data) || array_key_exists('talla_zapato', $data)) {
+                $persona->atleta->morfologico()->updateOrCreate(
+                    ['atleta_id' => $persona->atleta->id],
+                    [
+                        'tipo_sangre'            => $data['tipo_sangre'] ?? null,
+                        'lateralidad'            => $data['lateralidad'] ?? null,
+                        'talla_zapato'           => $data['talla_zapato'] ?? null,
+                        'talla_mono'             => $data['talla_mono'] ?? null,
+                        'talla_franela'          => $data['talla_franela'] ?? null,
+                        'talla_short'            => $data['talla_short'] ?? null,
+                        'talla_chaqueta'         => $data['talla_chaqueta'] ?? null,
+                        'alergico_medicamentos'  => $data['alergico_medicamentos'] ?? false,
+                        'especificacion_alergia' => ($data['alergico_medicamentos'] ?? false) ? ($data['especificacion_alergia'] ?? null) : null,
+                    ]
+                );
+            }
 
             return $persona;
         });
     }
 
     /**
-     * Eliminar un atleta completo (persona + expediente deportivo + cuenta si es única).
+     * Eliminar un atleta completo y opcionalmente desvincularlo del club.
      */
-    public function eliminarAtleta(int $personaId): array
+    public function eliminarAtleta(int $personaId, bool $removerClub = false, ?int $entrenadorId = null): array
     {
-        $persona = Persona::with(['user.roles', 'atleta'])->findOrFail($personaId);
+        $persona = Persona::with(['user.roles', 'atleta.escuelasClubes'])->findOrFail($personaId);
         $mensaje = '';
 
-        DB::transaction(function () use ($persona, &$mensaje) {
+        DB::transaction(function () use ($persona, $removerClub, $entrenadorId, &$mensaje) {
             if ($persona->atleta) {
+                // Si se solicitó remover del club del entrenador
+                if ($removerClub && $entrenadorId) {
+                    $club = $this->obtenerClubEntrenador($entrenadorId);
+                    if ($club) {
+                        $persona->atleta->escuelasClubes()->detach($club->id);
+                    }
+                }
+
                 $persona->atleta->delete();
             }
 
@@ -463,6 +502,10 @@ class AtletaService
             } else {
                 $persona->delete();
                 $mensaje = 'Atleta eliminado correctamente del sistema.';
+            }
+
+            if ($removerClub) {
+                $mensaje .= ' Además, fue desvinculado de su club deportivo.';
             }
         });
 
@@ -661,5 +704,20 @@ class AtletaService
         }
 
         return ['message' => $mensaje, 'user' => $user];
+    }
+
+    /**
+     * Obtener el club principal al que pertenece o administra el entrenador.
+     */
+    public function obtenerClubEntrenador(?int $entrenadorId): ?EscuelasClubes
+    {
+        if (!$entrenadorId) {
+            return null;
+        }
+
+        return EscuelasClubes::where('encargado_id', $entrenadorId)->first()
+            ?? EscuelasClubes::whereHas('entrenadores', function ($q) use ($entrenadorId) {
+                $q->where('entrenadores.id', $entrenadorId);
+            })->first();
     }
 }

@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Services\Personas\AtletaService as PersonasAtletaService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use App\Models\Persona;
 
 class AtletaController extends Controller
 {
@@ -76,6 +79,15 @@ class AtletaController extends Controller
     public function index(Request $request)
     {
         $filtros = $request->only(['search', 'sortField', 'sortDirection', 'estatus', 'perPage']);
+
+        $entrenador = $request->user()?->persona?->entrenador;
+
+        if ($entrenador) {
+            $filtros['entrenador_id'] = $entrenador->id;
+        } elseif (!$request->user()?->hasRole('administrador|super_administrador')) {
+            $filtros['entrenador_id'] = -1;
+        }
+
         $atletas = $this->atletaService->listarAtletas($filtros);
 
         return response()->json($atletas);
@@ -97,7 +109,21 @@ class AtletaController extends Controller
     public function store(Request $request)
     {
         try {
-            $atleta = $this->atletaService->registrarAtleta($request->all());
+            $data = $request->all();
+
+            if ($request->hasFile('foto_perfil')) {
+                $data['foto_perfil'] = $request->file('foto_perfil');
+            }
+
+            $entrenador = $request->user()?->persona?->entrenador;
+            if ($entrenador && empty($data['entrenadores_atleta'])) {
+                $data['entrenadores_atleta'] = [
+                    ['entrenador_id' => $entrenador->id, 'rol' => 'Principal']
+                ];
+            }
+
+            $atleta = $this->atletaService->registrarAtleta($data);
+            
             return response()->json([
                 'success' => true,
                 'message' => 'Atleta registrado exitosamente',
@@ -124,6 +150,12 @@ class AtletaController extends Controller
     {
         try {
             $request->validate($this->reglasValidacion($request, $id));
+
+            $data = $request->all();
+            if ($request->hasFile('foto_perfil')) {
+                $data['foto_perfil_nueva'] = $request->file('foto_perfil');
+                $data['foto_perfil'] = $request->file('foto_perfil');
+            }
             
             $persona = $this->atletaService->actualizarAtleta($id, $request->all());
             
@@ -148,36 +180,15 @@ class AtletaController extends Controller
     /**
      * DELETE /api/atletas/{id}
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         try {
-            $result = $this->atletaService->eliminarAtleta($id);
-            return response()->json($result);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
-        }
-    }
+            $removerClub = $request->boolean('remover_club', false);
+            $entrenador = $request->user()?->persona?->entrenador;
+            $entrenadorId = $entrenador?->id;
 
-    /**
-     * POST /api/atletas/{id}/revocar-acceso
-     */
-    public function revocarAcceso($id)
-    {
-        try {
-            $result = $this->atletaService->revocarAccesoAtleta($id);
-            return response()->json($result);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
-        }
-    }
-
-    /**
-     * POST /api/atletas/{id}/regenerar-acceso
-     */
-    public function regenerarAcceso($id)
-    {
-        try {
-            $result = $this->atletaService->regenerarAccesoAtleta($id);
+            $result = $this->atletaService->eliminarAtleta((int)$id, $removerClub, $entrenadorId);
+            
             return response()->json($result);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 422);
@@ -188,9 +199,11 @@ class AtletaController extends Controller
      * GET /api/v1/personas/atletas/catalogos
      * Retorna los catálogos necesarios para los formularios de registro y edición.
      */
-    public function catalogos()
+    public function catalogos(Request $request)
     {
         try {
+            $entrenador = $request->user()?->persona?->entrenador;
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -204,12 +217,180 @@ class AtletaController extends Controller
                     'disciplinas'    => \App\Models\Disciplina::select('id', 'nombre_disciplina')
                         ->orderBy('nombre_disciplina', 'asc')
                         ->get(),
+                    'instituciones_educativas' => \App\Models\EscuelasClubes::whereHas('tipoOrganizacion', function ($q) {
+                        $q->where('nombre', 'Escuela Educativa');
+                    })->select('id', 'nombre_escuela')->orderBy('nombre_escuela', 'asc')->get(),
+                    
+                    // Disciplina del entrenador en sesión
+                    'disciplina_entrenador_id' => $entrenador?->disciplina_id,
                 ]
             ], 200);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error al cargar catálogos: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function verificarCedula(Request $request)
+    {
+        $request->validate([
+            'cedula'      => 'required|numeric|digits_between:6,11',
+            'es_familiar' => 'nullable|boolean',
+        ]);
+
+        $cedula     = $request->input('cedula');
+        $esFamiliar = $request->boolean('es_familiar', false);
+
+        $persona = \App\Models\Persona::withTrashed()
+            ->with([
+                'atleta',
+                'telefono' => fn($q) => $q->withTrashed(),
+                'user.roles'
+            ])
+            ->where('cedula', $cedula)
+            ->first();
+
+        if (!$persona) {
+            return response()->json([
+                'existe'  => false,
+                'message' => 'Documento disponible para nuevo registro.',
+            ], 200);
+        }
+
+        // Si se está verificando un atleta y ya tiene expediente activo o archivado
+        if (!$esFamiliar && $persona->atleta) {
+            return response()->json([
+                'existe'    => true,
+                'es_atleta' => true,
+                'message'   => 'Esta persona ya se encuentra registrada como Atleta en el sistema.',
+            ], 422);
+        }
+
+        $telefonoPrincipal = $persona->telefono instanceof \Illuminate\Support\Collection 
+            ? $persona->telefono->first() 
+            : $persona->telefono;
+
+        // Buscar si ya posee oficio registrado en representantes
+        $profesionOficio = null;
+        $representante = \App\Models\Representante::where('persona_id', $persona->id)->first();
+        if ($representante) {
+            $profesionOficio = $representante->profesion_oficio;
+        }
+
+        return response()->json([
+            'existe'    => true,
+            'es_atleta' => (bool)$persona->atleta,
+            'message'   => 'Persona encontrada en el sistema. Sus datos han sido autocompletados.',
+            'persona'   => [
+                'id'               => $persona->id,
+                'nacionalidad_id'  => $persona->nacionalidad_id,
+                'cedula'           => $persona->cedula,
+                'nombre'           => $persona->nombre,
+                'apellido'         => $persona->apellido,
+                'correo'           => $persona->correo,
+                'fecha_nacimiento' => $persona->fecha_nacimiento ? $persona->fecha_nacimiento->format('Y-m-d') : null,
+                'genero_id'        => $persona->genero_id,
+                'comunidad_id'     => $persona->comunidad_id,
+                'direccion'        => $persona->direccion,
+                'prefijo_id'       => $telefonoPrincipal?->prefijo_id,
+                'telefono'         => $telefonoPrincipal?->numero,
+                'profesion_oficio' => $profesionOficio,
+            ]
+        ], 200);
+    }
+
+    /**
+     * GET /api/v1/personas/atletas/reportes/nomina-pdf
+     * Descargar nómina completa de atletas del entrenador en PDF
+     */
+    public function descargarNominaPdf(Request $request)
+    {
+        try {
+            $entrenador = $request->user()?->persona?->entrenador;
+            $entrenadorId = $entrenador?->id;
+
+            $query = Persona::with([
+                    'telefono.prefijo',
+                    'nacionalidad',
+                    'comunidad',
+                    'atleta.disciplinas'
+                ])
+                ->has('atleta');
+
+            if ($entrenadorId) {
+                $query->whereHas('atleta.entrenadores', function ($q) use ($entrenadorId) {
+                    $q->where('entrenadores.id', $entrenadorId);
+                });
+            } elseif (!$request->user()?->hasRole('administrador|super_administrador')) {
+                $query->whereRaw('1 = 0');
+            }
+
+            $atletas = $query->orderBy('nombre', 'asc')->get();
+
+            $atletas->transform(function ($p) {
+                $p->edad = $p->fecha_nacimiento ? Carbon::parse($p->fecha_nacimiento)->age : 0;
+                return $p;
+            });
+
+            $pdf = Pdf::loadView('pdf.atletaPDFGeneral', [
+                'atletas'       => $atletas,
+                'fecha_reporte' => now()->translatedFormat('d \d\e F \d\e Y, h:i A'),
+            ]);
+
+            $pdf->setPaper('letter', 'portrait');
+
+            return $pdf->download('nomina_atletas_' . now()->format('Ymd_His') . '.pdf');
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al generar el PDF de la nómina: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * GET /api/v1/personas/atletas/{id}/reportes/expediente-pdf
+     * Descargar expediente integral del atleta en PDF
+     */
+    public function descargarExpedientePdf($id)
+    {
+        try {
+            $atleta = $this->atletaService->obtenerAtleta((int)$id);
+
+            $telPrincipal = $atleta->telefono instanceof \Illuminate\Support\Collection 
+                ? $atleta->telefono->first() 
+                : $atleta->telefono;
+
+            $telefono = ($telPrincipal && $telPrincipal->prefijo)
+                ? '0' . $telPrincipal->prefijo->codigo_operadora . '-' . $telPrincipal->numero
+                : 'NO REGISTRADO';
+
+            $user = $atleta->user;
+            if (!$user || $user->trashed() || !$user->hasRole('atleta')) {
+                $estatusCuenta = 'SIN CUENTA DIGITAL';
+            } elseif (!$user->cambiar_contrasena) {
+                $estatusCuenta = 'CUENTA EN ESPERA (PRIMER INICIO)';
+            } else {
+                $estatusCuenta = 'ACTIVO EN PLATAFORMA';
+            }
+
+            $pdf = Pdf::loadView('pdf.atletaPDFIndividual', [
+                'atleta'        => $atleta,
+                'telefono'      => $telefono,
+                'estatusCuenta' => $estatusCuenta,
+                'fecha_reporte' => now()->translatedFormat('d/m/Y h:i A'),
+            ]);
+
+            $pdf->setPaper('letter', 'portrait');
+
+            $cedulaOId = $atleta->cedula ?? $atleta->id;
+            return $pdf->download("expediente_{$cedulaOId}.pdf");
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al generar el expediente: ' . $e->getMessage()
             ], 500);
         }
     }

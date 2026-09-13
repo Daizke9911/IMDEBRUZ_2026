@@ -59,14 +59,16 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
         //RUTAS PARA LOS ATLETAS
         Route::prefix('personas')->group(function () {
+            Route::get('atletas/reportes/nomina-pdf', [AtletaController::class, 'descargarNominaPdf']);
+            Route::get('atletas/{id}/reportes/expediente-pdf', [AtletaController::class, 'descargarExpedientePdf']);
             Route::get('atletas/catalogos', [AtletaController::class, 'catalogos']);
+            Route::post('atletas/verificar-cedula', [AtletaController::class, 'verificarCedula']);
             Route::get('atletas', [AtletaController::class, 'index']);
             Route::get('atletas/{id}', [AtletaController::class, 'show']);
             Route::post('atletas', [AtletaController::class, 'store']);
             Route::put('atletas/{id}', [AtletaController::class, 'update']);
+            Route::post('atletas/{id}', [AtletaController::class, 'update']);
             Route::apiResource('atletas', AtletaController::class)->only(['destroy']);
-            Route::post('atletas/{id}/revocar-acceso', [AtletaController::class, 'revocarAcceso']);
-            Route::post('atletas/{id}/regenerar-acceso', [AtletaController::class, 'regenerarAcceso']);
         });
 
         //RUTAS PARA AGENDA ANUAL
