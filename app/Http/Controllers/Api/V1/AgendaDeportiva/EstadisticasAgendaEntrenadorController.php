@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class EstadisticasAgendaEntrenadorController extends Controller
 {
@@ -25,7 +26,7 @@ class EstadisticasAgendaEntrenadorController extends Controller
         try {
             $user = $request->user();
             
-            // 1. Localizar el entrenador asociado
+            // Localizar el entrenador asociado
             $entrenador = null;
             if ($user->persona_id) {
                 $entrenador = Entrenador::with('disciplina')
@@ -47,7 +48,7 @@ class EstadisticasAgendaEntrenadorController extends Controller
             $disciplinaId = $entrenador->disciplina_id;
             $nombreDisciplina = $entrenador->disciplina?->nombre_disciplina ?? 'General';
 
-            // 2. Obtener la agenda anual publicada vigente
+            // Obtener la agenda anual publicada vigente
             $anioActual = Carbon::now()->year;
             $agenda = AgendaAnual::where('estatus', 'Publicada')
                 ->where('anio', $anioActual)
@@ -69,7 +70,7 @@ class EstadisticasAgendaEntrenadorController extends Controller
                 ], 200);
             }
 
-            // 3. Actividades convocadas para la disciplina (filtradas en memoria para evitar colisiones SQL)
+            // Actividades convocadas para la disciplina
             $actividades = Actividad::with('disciplinas')
                 ->where('agenda_anual_id', $agenda->id)
                 ->where('requiere_asistencia', true)
@@ -85,24 +86,27 @@ class EstadisticasAgendaEntrenadorController extends Controller
             $actividadesIds = $actividadesConvocadas->pluck('id')->toArray();
             $totalEventosConvocados = count($actividadesIds);
 
-            // 4. Obtener nómina base de atletas de forma segura
-            $atletasNomina = collect();
-            try {
-                if ($disciplinaId) {
-                    $atletasNomina = Atleta::with('persona')
-                        ->whereHas('disciplinas', function ($q) use ($disciplinaId) {
+            // Obtener nómina base de atletas vinculados EXCLUSIVAMENTE a este entrenador
+            $atletasNomina = Atleta::with('persona')
+                ->whereHas('persona')
+                ->whereHas('entrenadores', function ($q) use ($entrenador) {
+                    $q->where('entrenadores.id', $entrenador->id);
+                })
+                ->when($disciplinaId, function ($query) use ($disciplinaId) {
+                    $query->where(function ($q) use ($disciplinaId) {
+                        if (Schema::hasColumn('atletas', 'disciplina_id')) {
                             $q->where('disciplina_id', $disciplinaId);
-                        })
-                        ->get();
-                }
-                if ($atletasNomina->isEmpty()) {
-                    $atletasNomina = Atleta::with('persona')->take(40)->get();
-                }
-            } catch (\Throwable $e) {
-                $atletasNomina = collect();
-            }
+                        }
+                        $q->orWhereHas('disciplinas', function ($sub) use ($disciplinaId) {
+                            $sub->where('disciplinas.id', $disciplinaId);
+                        });
+                    });
+                })
+                ->get();
 
-            // 5. Asistencias pasadas por el entrenador en las actividades convocadas
+            $atletasIdsValidos = $atletasNomina->pluck('id')->toArray();
+
+            // Asistencias pasadas por el entrenador en las actividades convocadas
             $asistencias = Asistencia::with([
                 'actividad',
                 'detalles.atleta.persona',
@@ -114,7 +118,7 @@ class EstadisticasAgendaEntrenadorController extends Controller
             $eventosAsistidos = $asistencias->count();
             $totalComunidadExterna = (int) $asistencias->sum('cantidad_externos');
 
-            // 6. Consolidación de atletas con nullsafe en todas las propiedades
+            // Consolidación de atletas del entrenador
             $historialAtletas = [];
             foreach ($atletasNomina as $atleta) {
                 $p = $atleta->persona;
@@ -158,7 +162,10 @@ class EstadisticasAgendaEntrenadorController extends Controller
                 if ($asistencia->detalles) {
                     foreach ($asistencia->detalles as $detalle) {
                         $atletaId = $detalle->atleta_id;
-                        $persona = $detalle->atleta?->persona;
+
+                        if (!in_array($atletaId, $atletasIdsValidos)) {
+                            continue;
+                        }
 
                         $esPresente = ($detalle->estatus === 'Presente');
                         $esAusente = ($detalle->estatus === 'Ausente');
@@ -174,21 +181,6 @@ class EstadisticasAgendaEntrenadorController extends Controller
                             if ($esPresente) {
                                 $asistenciaPorMes[$mesNum]['presentes']++;
                             }
-                        }
-
-                        if (!isset($historialAtletas[$atletaId])) {
-                            $historialAtletas[$atletaId] = [
-                                'atleta_id'       => $atletaId,
-                                'nombre'          => trim(($persona?->nombre ?? 'Atleta') . ' ' . ($persona?->apellido ?? '')),
-                                'cedula'          => $persona?->cedula ?? 'S/C',
-                                'foto_perfil_url' => !empty($persona?->foto_perfil) ? asset('storage/' . $persona->foto_perfil) : null,
-                                'presentes'       => 0,
-                                'ausentes'        => 0,
-                                'justificados'    => 0,
-                                'total_eventos'   => 0,
-                                'porcentaje'      => 0,
-                                'ultima_nota'     => null,
-                            ];
                         }
 
                         $historialAtletas[$atletaId]['total_eventos']++;
@@ -220,7 +212,7 @@ class EstadisticasAgendaEntrenadorController extends Controller
             }
             unset($mesData);
 
-            // 7. Rankings y métricas finales
+            // Rankings y métricas finales
             $topAtletas = collect($historialAtletas)
                 ->where('total_eventos', '>', 0)
                 ->sortByDesc(function ($a) {
@@ -282,8 +274,6 @@ class EstadisticasAgendaEntrenadorController extends Controller
                 'success' => false,
                 'message' => 'Ocurrió un error al calcular las estadísticas: ' . $e->getMessage(),
                 'error'   => $e->getMessage(),
-                'file'    => basename($e->getFile()),
-                'line'    => $e->getLine(),
             ], 500);
         }
     }

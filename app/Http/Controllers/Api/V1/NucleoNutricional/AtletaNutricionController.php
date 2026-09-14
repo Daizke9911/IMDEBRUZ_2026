@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\NucleoNutricional;
 use App\Http\Controllers\Controller;
 use App\Models\Atleta;
 use App\Models\ConsumoDiario;
+use App\Models\EvaluacionAntropometrica;
 use App\Services\NucleoNutricional\NucleoNutricionalService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ class AtletaNutricionController extends Controller
     {
         try {
             $user = $request->user();
-            $atleta = Atleta::where('persona_id', $user->persona_id)->first();
+            $atleta = Atleta::with('morfologico')->where('persona_id', $user->persona_id)->first();
 
             if (!$atleta) {
                 return response()->json([
@@ -46,6 +47,33 @@ class AtletaNutricionController extends Controller
             $kcalConsumidasHoy = (int) $consumosHoy->sum('kcal_totales');
             $metaKcal = $planActivo ? (int) $planActivo->calorias_objetivo : 0;
 
+            // 1. Obtener la última evaluación física realizada por el entrenador
+            $ultimaEval = EvaluacionAntropometrica::where('atleta_id', $atleta->id)
+                ->orderBy('fecha_evaluacion', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $evaluacionData = null;
+
+            if ($ultimaEval) {
+                $evaluacionData = [
+                    'id'               => $ultimaEval->id,
+                    'peso_kg'          => (float) $ultimaEval->peso_kg,
+                    'estatura_cm'      => (float) $ultimaEval->estatura_cm,
+                    'porcentaje_grasa' => $ultimaEval->porcentaje_grasa,
+                    'fecha_evaluacion' => $ultimaEval->fecha_evaluacion,
+                ];
+            } elseif ($atleta->morfologico && ($atleta->morfologico->peso || $atleta->morfologico->estatura)) {
+                // Respaldo en caso de que solo tenga ficha morfológica base
+                $evaluacionData = [
+                    'id'               => null,
+                    'peso_kg'          => (float) ($atleta->morfologico->peso ?? 0),
+                    'estatura_cm'      => (float) ($atleta->morfologico->estatura ?? 0),
+                    'porcentaje_grasa' => null,
+                    'fecha_evaluacion' => $atleta->morfologico->updated_at?->toDateString(),
+                ];
+            }
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -58,6 +86,7 @@ class AtletaNutricionController extends Controller
                     'consumos_hoy'         => $consumosHoy,
                     'cumplimiento_semanal' => $cumplimientoSemanal,
                     'planes_pasados'       => $planesPasados,
+                    'ultima_evaluacion'    => $evaluacionData,
                 ]
             ], 200);
         } catch (\Throwable $e) {
