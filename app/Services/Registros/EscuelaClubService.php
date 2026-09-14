@@ -110,9 +110,8 @@ class EscuelaClubService
     /**
      * Lista atletas del sistema que aún no están inscritos en este club.
      */
-    public function getAtletasDisponibles(int $escuelaId, string $search = '', int $perPage = 15)
+    public function getAtletasDisponibles(int $escuelaId, string $search = '', int $perPage = 15, ?int $entrenadorId = null)
     {
-        // 1. Obtener los IDs de atletas ya vinculados al club
         $atletasDelClubIds = DB::table('atleta_escuelas_clubes')
             ->where('escuela_club_id', $escuelaId)
             ->pluck('atleta_id')
@@ -120,15 +119,20 @@ class EscuelaClubService
             ->values()
             ->toArray();
 
-        // 2. Traer personas que tengan expediente de atleta y no estén en este club
-        $query = Persona::whereHas('atleta', function ($q) use ($atletasDelClubIds) {
+        $query = Persona::whereHas('atleta', function ($q) use ($atletasDelClubIds, $entrenadorId) {
                 if (!empty($atletasDelClubIds)) {
                     $q->whereNotIn('id', $atletasDelClubIds);
+                }
+                if (!empty($entrenadorId) && $entrenadorId !== -1) {
+                    $q->whereHas('entrenadores', function ($subq) use ($entrenadorId) {
+                        $subq->where('entrenadores.id', $entrenadorId);
+                    });
+                } elseif ($entrenadorId === -1) {
+                    $q->whereRaw('1 = 0');
                 }
             })
             ->with(['atleta.disciplinas']);
 
-        // 3. Búsqueda insensible a mayúsculas y segura contra nulos
         if (!empty($search)) {
             $termino = strtolower(trim($search));
             $query->where(function ($q) use ($termino) {

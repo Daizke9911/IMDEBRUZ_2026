@@ -84,6 +84,10 @@ class AsistenciaActividadController extends Controller
 
             // Atletas convocados según la disciplina del entrenador
             $atletas = Atleta::with('persona')
+                ->whereHas('persona')
+                ->whereHas('entrenadores', function ($q) use ($entrenador) {
+                    $q->where('entrenadores.id', $entrenador->id);
+                })
                 ->when($disciplinaId, function ($query) use ($disciplinaId) {
                     $query->where(function ($q) use ($disciplinaId) {
                         if (Schema::hasColumn('atletas', 'disciplina_id')) {
@@ -95,6 +99,8 @@ class AsistenciaActividadController extends Controller
                     });
                 })
                 ->get()
+                ->sortBy(fn($a) => $a->persona->nombre ?? '')
+                ->values()
                 ->map(function ($atleta) use ($asistenciaPrevia) {
                     $detallePrevio = $asistenciaPrevia?->detalles->firstWhere('atleta_id', $atleta->id);
 
@@ -104,7 +110,7 @@ class AsistenciaActividadController extends Controller
                         'apellido'          => $atleta->persona->apellido ?? '',
                         'cedula'            => $atleta->persona->cedula ?? 'S/C',
                         'foto_perfil_url'   => $atleta->persona->foto_perfil ? asset('storage/' . $atleta->persona->foto_perfil) : null,
-                        'estatus'           => $detallePrevio ? $detallePrevio->estatus : 'Presente',
+                        'estatus'           => $detallePrevio ? $detallePrevio->estatus : 'Ausente',
                         'nota_justificacion'=> $detallePrevio ? $detallePrevio->nota_justificacion : null,
                     ];
                 });

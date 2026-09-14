@@ -87,7 +87,17 @@ class EscuelaClubController extends Controller
         try {
             $search = (string) $request->input('search', '');
             $perPage = (int) $request->input('per_page', 15);
-            $disponibles = $this->escuelaClubService->getAtletasDisponibles($id, $search, $perPage);
+            
+            $entrenador = $request->user()?->persona?->entrenador;
+            $entrenadorId = null;
+
+            if ($entrenador) {
+                $entrenadorId = $entrenador->id;
+            } elseif (!$request->user()?->hasRole('administrador|super_administrador')) {
+                $entrenadorId = -1;
+            }
+
+            $disponibles = $this->escuelaClubService->getAtletasDisponibles($id, $search, $perPage, $entrenadorId);
 
             return response()->json([
                 'success' => true,
