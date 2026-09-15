@@ -25,6 +25,9 @@ class PerfilController extends Controller
             'atleta.disciplinas',
             'atleta.escuelasClubes',
             'atleta.entrenadores.persona',
+            'atleta.academia.institucion',
+            'atleta.morfologico',
+            'atleta.representantes.persona.telefono.prefijo',
             'entrenador.disciplina',
             'entrenador.lugaresDeTrabajo',
         ])->find($user->persona_id);
@@ -44,6 +47,9 @@ class PerfilController extends Controller
         $codigoOperadora = $telefonoPrincipal?->prefijo?->codigo_operadora ?? '';
         $roles = $user->getRoleNames()->map(fn($r) => strtolower($r));
 
+        $nombreNacionalidad = strtoupper($persona->nacionalidad?->nombre_nacionalidad ?? 'V');
+        $cedulaCompleta = $nombreNacionalidad . '-' . $persona->cedula;
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -51,7 +57,8 @@ class PerfilController extends Controller
                 'nombre' => $persona->nombre,
                 'apellido' => $persona->apellido,
                 'cedula' => $persona->cedula,
-                'cedula_completa' => ($persona->nacionalidad->nombre_nacionalidad ?? 'V') . '-' . $persona->cedula,
+                'nombre_nacionalidad' => $nombreNacionalidad,
+                'cedula_completa'     => $cedulaCompleta,
                 'correo' => $persona->correo,
                 'direccion' => $persona->direccion,
                 'fecha_nacimiento' => $persona->fecha_nacimiento?->format('Y-m-d'),
@@ -73,11 +80,52 @@ class PerfilController extends Controller
                 'atleta' => $persona->atleta ? [
                     'id' => $persona->atleta->id,
                     'observaciones' => $persona->atleta->observaciones,
-                    'disciplinas' => $persona->atleta->disciplinas->pluck('nombre_disciplina'),
-                    'clubes' => $persona->atleta->escuelasClubes->pluck('nombre_escuela_club'),
+                    'disciplinas' => $persona->atleta->disciplinas->pluck('nombre_disciplina')->filter()->values(),
+                    // Corrección del nombre de columna nombre_escuela
+                    'clubes' => $persona->atleta->escuelasClubes->map(function ($club) {
+                        return $club->nombre_escuela ?? $club->nombre_escuela_club;
+                    })->filter()->values(),
                     'entrenadores' => $persona->atleta->entrenadores->map(function ($ent) {
-                        return ($ent->persona->nombre ?? '') . ' ' . ($ent->persona->apellido ?? '');
-                    }),
+                        return trim(($ent->persona->nombre ?? '') . ' ' . ($ent->persona->apellido ?? ''));
+                    })->filter()->values(),
+                    // Información Académica
+                    'academia' => $persona->atleta->academia ? [
+                        'institucion' => $persona->atleta->academia->institucion->nombre_escuela ?? 'No especificada',
+                        'nivel_academico' => $persona->atleta->academia->nivel_academico ? ucfirst($persona->atleta->academia->nivel_academico) : null,
+                        'grado' => $persona->atleta->academia->grado,
+                        'turno' => $persona->atleta->academia->turno ? ucfirst($persona->atleta->academia->turno) : null,
+                    ] : null,
+                    // Morfología y Salud
+                    'morfologico' => $persona->atleta->morfologico ? [
+                        'tipo_sangre' => $persona->atleta->morfologico->tipo_sangre,
+                        'lateralidad' => $persona->atleta->morfologico->lateralidad,
+                        'talla_zapato' => $persona->atleta->morfologico->talla_zapato,
+                        'talla_mono' => $persona->atleta->morfologico->talla_mono,
+                        'talla_franela' => $persona->atleta->morfologico->talla_franela,
+                        'talla_short' => $persona->atleta->morfologico->talla_short,
+                        'talla_chaqueta' => $persona->atleta->morfologico->talla_chaqueta,
+                        'alergico_medicamentos' => (bool) $persona->atleta->morfologico->alergico_medicamentos,
+                        'especificacion_alergia' => $persona->atleta->morfologico->especificacion_alergia,
+                    ] : null,
+                    // Representantes y Familiares
+                    'representantes' => $persona->atleta->representantes->map(function ($rep) {
+                        $p = $rep->persona;
+                        $tel = $p?->telefono;
+                        $telPrinc = $tel instanceof \Illuminate\Support\Collection ? $tel->first() : $tel;
+                        $telCompleto = ($telPrinc && $telPrinc->prefijo)
+                            ? '0' . $telPrinc->prefijo->codigo_operadora . '-' . $telPrinc->numero
+                            : ($telPrinc?->numero ? (string)$telPrinc->numero : null);
+
+                        return [
+                            'id' => $rep->id,
+                            'nombre' => trim(($p?->nombre ?? '') . ' ' . ($p?->apellido ?? '')),
+                            'cedula' => $p?->cedula ? 'V-' . $p->cedula : 'Sin cédula',
+                            'parentesco' => $rep->pivot?->parentesco ?? 'Representante',
+                            'es_representante_legal' => (bool) ($rep->pivot?->es_representante_legal ?? false),
+                            'telefono' => $telCompleto ?? 'No registrado',
+                            'profesion_oficio' => $rep->profesion_oficio,
+                        ];
+                    })->values(),
                 ] : null,
 
                 'entrenador' => $persona->entrenador ? [
@@ -86,7 +134,9 @@ class PerfilController extends Controller
                     'fecha_ingreso' => $persona->entrenador->fecha_ingreso?->format('Y-m-d'),
                     'certificaciones' => $persona->entrenador->certificaciones,
                     'disciplina' => $persona->entrenador->disciplina->nombre_disciplina ?? 'No asignada',
-                    'sedes' => $persona->entrenador->lugaresDeTrabajo->pluck('nombre_escuela_club'),
+                    'sedes' => $persona->entrenador->lugaresDeTrabajo->map(function ($sede) {
+                        return $sede->nombre_escuela ?? $sede->nombre_escuela_club;
+                    })->filter()->values(),
                 ] : null,
             ],
             'prefijos_disponibles' => Prefijo::select('id', 'codigo_operadora', 'nombre_operadora')->get()->map(function ($item) {
