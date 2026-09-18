@@ -184,7 +184,7 @@
             <i class='bx bx-calendar mr-2'></i> {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
         </div>
         {{-- Logo --}}
-        <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" title="Logo del Sistema" alt="Logo Olympus" class="h-12 md:h-20 w-auto md:order-1 object-contain drop-shadow-sm">
+        <img src="{{ asset('img/olympus_logo_borde_blanco.png') }}" title="Olympus" alt="Logo Olympus" class="h-12 md:h-20 w-auto md:order-1 object-contain drop-shadow-sm">
         
     </div>
 </div>
