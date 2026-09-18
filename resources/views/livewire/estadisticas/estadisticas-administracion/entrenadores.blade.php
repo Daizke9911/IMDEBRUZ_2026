@@ -94,11 +94,11 @@
             </div>
         </div>
         
-        {{--MAYOR ACTIVIDAD (SISTEMA)--}}
+        {{-- MAYOR ACTIVIDAD (APP MÓVIL) --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 border-t-4 border-t-amber-500 p-6 {{ $context === 'modulo' ? 'flex-1 min-w-[250px]' : '' }}">
             <div class="flex items-center gap-2 mb-6">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <h3 class="text-sm font-bold text-gray-800 tracking-wide uppercase">Top Actividad (Sistema)</h3>
+                <h3 class="text-sm font-bold text-gray-800 tracking-wide uppercase">Top Actividad (App Móvil)</h3>
             </div>
 
             <div class="space-y-5">
@@ -115,15 +115,24 @@
                                 <div class="flex items-center gap-3">
                                     <span class="text-sm font-black text-gray-300 w-4">{{ $index + 1 }}</span>
                                     <div class="flex items-center gap-2">
-                                        <div class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500"><i class='bx bx-laptop'></i></div>
+                                        {{-- Icono cambiado a dispositivo móvil --}}
+                                        <div class="w-8 h-8 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                                            <i class='bx bx-mobile-alt text-lg'></i>
+                                        </div>
                                         <div>
-                                            <h4 class="font-semibold text-gray-800 group-hover:text-amber-600 transition-colors leading-tight">{{ $persona->nombre }} {{ $persona->apellido }}</h4>
-                                            <p class="text-xs text-gray-500 mt-0.5">{{ $entrenador->disciplina?->nombre_disciplina ?? 'Multidisciplinario' }}</p>
+                                            <h4 class="font-semibold text-gray-800 group-hover:text-amber-600 transition-colors leading-tight">
+                                                {{ $persona->nombre }} {{ $persona->apellido }}
+                                            </h4>
+                                            <p class="text-xs text-gray-500 mt-0.5">
+                                                {{ $entrenador->disciplina?->nombre_disciplina ?? 'Multidisciplinario' }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="text-right">
-                                    <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-md border border-amber-100 whitespace-nowrap">{{ $auditoria->total_acciones }} acciones</span>
+                                    <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-md border border-amber-100 whitespace-nowrap">
+                                        {{ $auditoria->total_acciones }} acciones
+                                    </span>
                                 </div>
                             </div>
                             <div class="w-[calc(100%-2rem)] bg-gray-50 h-1.5 rounded-full overflow-hidden mt-1 ml-7">
@@ -133,8 +142,8 @@
                     @endif
                 @empty
                     <div class="flex flex-col items-center justify-center py-6 text-gray-400">
-                        <i class='bx bx-history text-4xl mb-2'></i>
-                        <p class="text-sm text-center">No hay actividad registrada.</p>
+                        <i class='bx bx-mobile-vibration text-4xl mb-2'></i>
+                        <p class="text-sm text-center">No hay actividad registrada desde la app.</p>
                     </div>
                 @endforelse
             </div>

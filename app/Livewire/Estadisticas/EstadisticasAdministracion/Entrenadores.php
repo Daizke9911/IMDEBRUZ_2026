@@ -26,6 +26,7 @@ class Entrenadores extends Component
 
         return Audit::selectRaw('user_type, user_id, count(*) as total_acciones')
             ->whereIn('user_id', $entrenadoresIds)
+            ->where('url', 'like', '%/api/%')
             ->with(['user.persona.entrenador.disciplina'])
             ->groupBy('user_type', 'user_id')
             ->orderByDesc('total_acciones')

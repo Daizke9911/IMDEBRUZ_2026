@@ -69,6 +69,8 @@ class Show extends Component
                 'nacionalidad', 
                 'genero',
                 'entrenador.disciplina',
+                'entrenador.atletas.persona.nacionalidad',
+                'entrenador.institucionesDirigidas',
                 'comunidad.parroquia',
                 'user' => function ($query) {
                     $query->withTrashed();
@@ -76,7 +78,7 @@ class Show extends Component
             ])
             ->whereHas('entrenador') 
             ->findOrFail($this->entrenadorId);
-
+            
         $relacionTelefono = $entrenador->telefono;
         $telefonoPrincipal = $relacionTelefono instanceof \Illuminate\Support\Collection 
             ? $relacionTelefono->first() 

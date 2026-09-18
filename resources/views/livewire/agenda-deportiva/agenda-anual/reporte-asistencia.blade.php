@@ -26,12 +26,25 @@
                             <i class='bx bx-help-circle text-2xl'></i>
                         </button>
 
-                        <div x-data="{ openPrint: false, tipoFiltro: 'general', nombreColumna: 'Asistencia', isGenerating: false }" class="relative">
-                            <button @click="openPrint = !openPrint" @click.away="openPrint = false" class="bg-indigo-600 text-white px-4 py-2 h-10 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-indigo-700 transition shadow-sm border border-indigo-700">
+                        <div x-data="{ openPrint: false, tipoFiltro: 'general', nombreColumna: 'Asistencia', isGenerating: false }" 
+                            @click.outside="openPrint = false" 
+                            class="relative">
+                            
+                            <button @click="openPrint = !openPrint" 
+                                    class="bg-indigo-600 text-white px-4 py-2 h-10 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-indigo-700 transition shadow-sm border border-indigo-700">
                                 <i class='bx bx-printer text-lg'></i> <span class="hidden sm:inline">Imprimir PDF</span>
                             </button>
                             
-                            <div x-show="openPrint" style="display: none;" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 z-[150] p-4">
+                            <div x-show="openPrint" 
+                                x-transition:enter="ease-out duration-150"
+                                x-transition:enter-start="opacity-0 scale-95"
+                                x-transition:enter-end="opacity-100 scale-100"
+                                x-transition:leave="ease-in duration-100"
+                                x-transition:leave-start="opacity-100 scale-100"
+                                x-transition:leave-end="opacity-0 scale-95"
+                                style="display: none;" 
+                                class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 z-[150] p-4">
+                                
                                 <h4 class="font-bold text-slate-800 mb-3 text-sm border-b border-slate-100 pb-2 flex items-center gap-2">
                                     <i class='bx bx-cog text-slate-400'></i> Opciones de Impresión
                                 </h4>

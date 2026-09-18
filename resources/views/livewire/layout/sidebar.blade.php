@@ -38,7 +38,7 @@
 
                 {{--GESTIÓN DEPORTIVA////////////////////////////--}}
                 <div class="pt-4">
-                    <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Deportiva</p>
+                    <p class="px-4 pt-2 pb-1 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Gestión Deportiva</p>
                 </div>
 
                 {{-- Agenda Deportiva --}}
@@ -81,7 +81,7 @@
 
                 {{--ADMINISTRACIÓN////////////////////////////--}}
                 <div class="pt-4">
-                    <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Administración</p>
+                    <p class="px-4 pt-2 pb-1 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Administración</p>
                 </div>
 
                 {{-- Personas --}}

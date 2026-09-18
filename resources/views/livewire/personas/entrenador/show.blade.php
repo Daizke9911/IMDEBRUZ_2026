@@ -191,6 +191,120 @@
                 </div>
             </div>
 
+            {{-- ========================================== --}}
+            {{-- SECCIÓN 3: INSTITUCIONES DIRIGIDAS         --}}
+            {{-- ========================================== --}}
+            @if($entrenador->entrenador && $entrenador->entrenador->institucionesDirigidas->isNotEmpty())
+                <div class="mt-8">
+                    <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
+                        <i class='bx bx-building-house text-teal-600 text-xl mr-2'></i> 
+                        {{ $entrenador->entrenador->institucionesDirigidas->count() > 1 ? 'Instituciones Dirigidas' : 'Institución Deportiva' }}
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 {{ $entrenador->entrenador->institucionesDirigidas->count() > 1 ? 'md:grid-cols-2' : '' }} gap-4">
+                        @foreach($entrenador->entrenador->institucionesDirigidas as $club)
+                            <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 flex flex-col justify-between shadow-sm hover:border-gray-300 transition">
+                                <div class="flex items-center mb-4">
+                                    <div class="h-12 w-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mr-4 shrink-0">
+                                        <i class='bx bx-buildings text-2xl'></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <h4 class="text-md font-bold text-gray-900 truncate" title="{{ $club->nombre_escuela }}">
+                                            {{ $club->nombre_escuela }}
+                                        </h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">
+                                            {{ $club->identificador_legal ? 'ID / RIF: ' . $club->identificador_legal : 'Club/Escuela a cargo' }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-t border-gray-200 flex items-center justify-between">
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded {{ $club->estatus ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-700' }}">
+                                        {{ $club->estatus ? 'Activo' : 'Inactivo' }}
+                                    </span>
+
+                                    <a href="{{ route('actividades.escuelas.show', $club->id) }}" 
+                                    class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center shadow-sm">
+                                        <i class='bx bx-link-external mr-1.5'></i> Ver Perfil
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- ========================================== --}}
+            {{-- SECCIÓN 4: LISTADO DE ATLETAS A CARGO      --}}
+            {{-- ========================================== --}}
+            <div class="mt-8">
+                <h3 class="text-lg font-bold text-slate-800 border-b border-gray-200 pb-2 mb-5 flex items-center">
+                    <i class='bx bx-group text-teal-600 text-xl mr-2'></i> Atletas a Cargo
+                </h3>
+                
+                @if($entrenador->entrenador->atletas && $entrenador->entrenador->atletas->isNotEmpty())
+                    <x-tabla>
+                        <x-slot name="head">
+                            <x-tabla.heading>Cédula</x-tabla.heading>
+                            <x-tabla.heading>Atleta</x-tabla.heading>
+                            <x-tabla.heading>Rol en Equipo</x-tabla.heading>
+                            <x-tabla.heading isActions="true">Estatus</x-tabla.heading>
+                        </x-slot>
+                        
+                        @foreach($entrenador->entrenador->atletas as $atleta)
+                            <x-tabla.row>
+                                <x-tabla.cell mobileLabel="Cédula" class="font-medium">
+                                    {{ strtoupper($atleta->persona->nacionalidad->nombre_nacionalidad ?? 'V') }}-{{ $atleta->persona->cedula }}
+                                </x-tabla.cell>
+                                
+                                <x-tabla.cell mobileLabel="Atleta">
+                                    <div class="flex items-center">
+                                        @if($atleta->persona->foto_perfil)
+                                            <img src="{{ asset('storage/' . $atleta->persona->foto_perfil) }}" alt="Foto" class="h-8 w-8 rounded-full object-cover mr-3 border border-gray-200">
+                                        @else
+                                            <div class="h-8 w-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mr-3 border border-gray-200">
+                                                <i class='bx bx-user'></i>
+                                            </div>
+                                        @endif
+                                        <span>{{ $atleta->persona->nombre }} {{ $atleta->persona->apellido }}</span>
+                                    </div>
+                                </x-tabla.cell>
+
+                                <x-tabla.cell mobileLabel="Rol en Equipo">
+                                    {{-- Utilizamos el valor de la tabla pivote --}}
+                                    <span class="px-2 py-1 bg-teal-50 text-teal-700 text-xs font-medium rounded border border-teal-200 inline-block">
+                                        {{ $atleta->pivot->rol ?? 'Asignado' }}
+                                    </span>
+                                </x-tabla.cell>
+
+                                <x-tabla.cell mobileLabel="Estatus" isActions="true">
+                                    @if($atleta->trashed())
+                                        <span class="text-red-500 font-medium text-sm flex items-center justify-end lg:justify-center">
+                                            <i class='bx bx-user-x mr-1'></i> Inactivo
+                                        </span>
+                                    @else
+                                        <span class="text-green-600 font-medium text-sm flex items-center justify-end lg:justify-center">
+                                            <i class='bx bx-user-check mr-1'></i> Activo
+                                        </span>
+                                    @endif
+                                </x-tabla.cell>
+                            </x-tabla.row>
+                        @endforeach
+                    </x-tabla>
+                @else
+                    {{-- Empty State si no tiene atletas manejados directamente --}}
+                    <div class="bg-gray-50 border border-gray-200 border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center">
+                        <div class="h-12 w-12 bg-white rounded-full shadow-sm flex items-center justify-center text-gray-400 mb-3 border border-gray-100">
+                            <i class='bx bx-user-x text-2xl'></i>
+                        </div>
+                        <h4 class="text-gray-900 font-medium mb-1">Sin atletas asignados</h4>
+                        <p class="text-sm text-gray-500 max-w-sm">
+                            Este entrenador no maneja directamente a ningún atleta en este momento.
+                        </p>
+                    </div>
+                @endif
+            </div>
+
         </div>
     </div>
 
