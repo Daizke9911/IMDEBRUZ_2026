@@ -25,10 +25,10 @@ class CreateActividad extends Component
     #[Validate('required|exists:actividad_nomenclaturas,id', message: 'Selecciona un tipo de actividad válido.')]
     public $nomenclatura_id;
 
-    #[Validate('nullable|date')]
+    #[Validate('required|date', message: 'La fecha de inicio es obligatoria.')]
     public $fecha_inicio;
 
-    #[Validate('nullable|date|after_or_equal:fecha_inicio', message: 'La fecha de fin no puede ser anterior a la de inicio.')]
+    #[Validate('required|date|after_or_equal:fecha_inicio', message: 'La fecha de culminación no puede ser anterior a la de inicio.')]
     public $fecha_fin;
 
     #[Validate('boolean')]
@@ -46,9 +46,17 @@ class CreateActividad extends Component
     {
         $this->agendaId = $agendaId;
         $this->actividad_padre_id = $actividadPadreId;
-        $this->agendaAnio = \App\Models\AgendaAnual::find($agendaId)?->anio;
+        $this->agendaAnio = \App\Models\AgendaAnual::find($agendaId)?->anio ?? now()->year;
 
-        $this->reset(['titulo', 'descripcion', 'nomenclatura_id', 'fecha_inicio', 'fecha_fin', 'requiere_asistencia', 'busquedaDisciplina', 'disciplinasSeleccionadas']);
+        $this->reset(['titulo', 'descripcion', 'nomenclatura_id', 'requiere_asistencia', 'busquedaDisciplina', 'disciplinasSeleccionadas']);
+        
+        $fechaDefault = ($this->agendaAnio == now()->year)
+            ? now()->format('Y-m-d')
+            : sprintf('%04d-01-01', $this->agendaAnio);
+
+        $this->fecha_inicio = $fechaDefault;
+        $this->fecha_fin = $fechaDefault;
+
         $this->resetValidation(); 
         $this->open = true;
     }
