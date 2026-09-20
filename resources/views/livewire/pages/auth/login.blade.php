@@ -74,8 +74,9 @@ new #[Layout('layouts.guest')] class extends Component
 
         <div class="w-full md:w-[calc(95%)] lg:w-[calc(80%)] my-auto mx-auto px-6 py-5 flex flex-col bg-gray-50 border-y-8 border-white text-gray-800 shadow-md max-lg:border-2 rounded-xl">
             <div class="flex flex-col items-center mx-auto ">
-                <a href="{{ route('login') }}">
-                    <img src="{{ asset('img/logo_recordato_imdebruz_azul.png') }}" alt="IMDEBRUZ Logo" class="flex h-16 lg:h-20 mb-4 mx-auto px-2">
+                <a href="{{ route('login') }}" class="flex max-lg:flex-col items-center justify-center mb-4">
+                    <img src="{{ asset('img/logo_imdebruz_antorcha_azul.png') }}" alt="IMDEBRUZ Logo" class="flex h-32 mx-auto">
+                    <img src="{{ asset('img/imdebruz_texto.png') }}" alt="IMDEBRUZ Logo" class="flex h-16 mx-auto">
                 </a>
             </div>
             
