@@ -138,10 +138,25 @@ class EscuelaClubController extends Controller
     /**
      * Retira un atleta de la nómina del club.
      */
-    public function desvincularAtleta(int $id, int $atletaId): JsonResponse
+    public function desvincularAtleta(Request $request, int $id, $atletaId = null): JsonResponse
     {
         try {
-            $this->escuelaClubService->desvincularAtleta($id, $atletaId);
+            // Resuelve el ID sin importar el nombre del parámetro en api.php
+            $idAtletaFinal = $atletaId 
+                ?? $request->route('atleta') 
+                ?? $request->route('atleta_id') 
+                ?? $request->route('atletaId') 
+                ?? $request->input('atleta_id');
+
+            if (!$idAtletaFinal) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Identificador de atleta no proporcionado.'
+                ], 400);
+            }
+
+            $this->escuelaClubService->desvincularAtleta($id, (int) $idAtletaFinal);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Atleta retirado del club.'

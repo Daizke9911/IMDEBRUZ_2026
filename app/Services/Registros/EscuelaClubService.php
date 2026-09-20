@@ -146,15 +146,14 @@ class EscuelaClubService
     }
 
     /**
-     * Vincula un atleta a la plantilla del club.
+     * Vincula un atleta a la plantilla del club sin colisiones de ID.
      */
     public function vincularAtleta(int $escuelaId, int $atletaId): void
     {
         $escuela = EscuelasClubes::findOrFail($escuelaId);
 
-        $atleta = Atleta::where('id', $atletaId)
-            ->orWhere('persona_id', $atletaId)
-            ->firstOrFail();
+        $atleta = Atleta::where('id', $atletaId)->first()
+            ?? Atleta::where('persona_id', $atletaId)->firstOrFail();
 
         $escuela->atletas()->syncWithoutDetaching([$atleta->id]);
     }
@@ -166,11 +165,29 @@ class EscuelaClubService
     {
         $escuela = EscuelasClubes::findOrFail($escuelaId);
 
-        $atleta = Atleta::where('id', $atletaId)
-            ->orWhere('persona_id', $atletaId)
-            ->firstOrFail();
+        $atleta = $escuela->atletas()
+            ->where('atletas.id', $atletaId)
+            ->first()
+            ?? $escuela->atletas()
+                ->where('atletas.persona_id', $atletaId)
+                ->first();
 
-        $escuela->atletas()->detach($atleta->id);
+        if (!$atleta) {
+            $atleta = Atleta::where('id', $atletaId)->first()
+                ?? Atleta::where('persona_id', $atletaId)->first();
+        }
+
+        if ($atleta) {
+            $escuela->atletas()->detach($atleta->id);
+        }
+
+        DB::table('atleta_escuelas_clubes')
+            ->where('escuela_club_id', $escuelaId)
+            ->where(function ($q) use ($atletaId, $atleta) {
+                $ids = array_filter([$atletaId, $atleta?->id, $atleta?->persona_id]);
+                $q->whereIn('atleta_id', $ids);
+            })
+            ->delete();
     }
 
     public function getAtletasPaginados(int $escuelaId, array $filters, int $perPage = 10, string $pageName = 'page'): LengthAwarePaginator
