@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AgendaDeportiva\AsistenciaActividadController;
 use App\Http\Controllers\Api\V1\AgendaDeportiva\EstadisticasAgendaEntrenadorController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\RecuperarContrasenaController;
+use App\Http\Controllers\Api\V1\Auth\SeguridadController;
 use App\Http\Controllers\Api\V1\ChatBot\ChatBotController;
 use App\Http\Controllers\Api\V1\Motivacion\EstadisticasAtletaController;
 use App\Http\Controllers\Api\V1\Motivacion\Logros\LogrosController;
@@ -182,5 +183,12 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         Route::post('planes-fisicos/{id}/finalizar', [PlanFisicoApiController::class, 'finalizarPlan']);
         Route::get('planes-fisicos/atleta/{atletaId}/historial', [PlanFisicoApiController::class, 'historialAtleta']);
         
+        Route::prefix('seguridad')->group(function () {
+            Route::post('/verificar-password', [SeguridadController::class, 'verificarPassword']);
+            Route::post('/cambiar-password', [SeguridadController::class, 'cambiarPassword']);
+            Route::get('/preguntas', [SeguridadController::class, 'getPreguntas']);
+            Route::post('/preguntas', [SeguridadController::class, 'guardarPreguntas']);
+        });
+
     });
 });
