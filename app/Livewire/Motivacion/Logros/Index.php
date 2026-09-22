@@ -53,8 +53,10 @@ class Index extends Component
         ]);
     }
 
-    public function generarReporte($tipo, $search = '', $filtroNivel = '', LogrosService $logrosService)
+    public function generarReporte($tipo, $search = '', $filtroNivel = '', ?LogrosService $logrosService = null)
     {
+        $logrosService = $logrosService ?? app(LogrosService::class);
+
         $logros = $logrosService->getLogrosParaReporte(
             $tipo, 
             $search, 
