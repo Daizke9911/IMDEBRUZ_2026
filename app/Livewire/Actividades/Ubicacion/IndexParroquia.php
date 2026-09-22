@@ -4,16 +4,12 @@ namespace App\Livewire\Actividades\Ubicacion;
 
 use Livewire\Component;
 use App\Models\Parroquia;
-use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
 
 class IndexParroquia extends Component
 {
-    use WithPagination;
-
     public $parroquia_id, $parroquia, $descripcion;
 
-    public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'asc';
 
@@ -21,11 +17,6 @@ class IndexParroquia extends Component
     public $modalEliminar = false;
     public $parroquiaAEliminar = null;
     public $nombreParroquiaAEliminar = '';
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
 
     public function sortBy($field)
     {
@@ -54,10 +45,16 @@ class IndexParroquia extends Component
 
         if ($this->modoEdicion) {
             $registro = Parroquia::findOrFail($this->parroquia_id);
-            $registro->update(['parroquia' => strtolower($this->parroquia), 'descripcion' => $this->descripcion]);
+            $registro->update([
+                'parroquia' => strtolower($this->parroquia), 
+                'descripcion' => $this->descripcion
+            ]);
             $mensaje = 'Parroquia actualizada exitosamente.';
         } else {
-            Parroquia::create(['parroquia' => strtolower($this->parroquia), 'descripcion' => $this->descripcion]);
+            Parroquia::create([
+                'parroquia' => strtolower($this->parroquia), 
+                'descripcion' => $this->descripcion
+            ]);
             $mensaje = 'Nueva parroquia registrada exitosamente.';
         }
 
@@ -106,13 +103,12 @@ class IndexParroquia extends Component
 
     public function render()
     {
+        // Se entrega la colección completa para paginación y búsqueda en memoria con Alpine
         $parroquias = Parroquia::withCount('comunidades')
-            ->when($this->search, function ($query) {
-                $query->whereRaw('LOWER(parroquia) LIKE ?', ['%' . strtolower($this->search) . '%']);
-            })
             ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(8)->onEachSide(0);
+            ->get();
     
-        return view('livewire.actividades.ubicacion.index-parroquia', compact('parroquias'))->layout('layouts.app');
+        return view('livewire.actividades.ubicacion.index-parroquia', compact('parroquias'))
+            ->layout('layouts.app');
     }
 }

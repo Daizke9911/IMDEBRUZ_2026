@@ -4,15 +4,11 @@ namespace App\Livewire\Actividades\EscuelasClubes;
 
 use App\Services\Registros\EscuelaClubService;
 use Livewire\Component; 
-use Livewire\WithPagination; 
 use Livewire\Attributes\On; 
 use Exception;
 
 class Index extends Component 
 {
-    use WithPagination; 
-
-    public $search = ''; 
     public $sortField = 'id'; 
     public $sortDirection = 'desc'; 
 
@@ -20,11 +16,6 @@ class Index extends Component
     public $modalEliminar = false; 
     public $escuelaAEliminar = null; 
     public $nombreEscuelaAEliminar = ''; 
-
-    public function updatedSearch() 
-    {
-        $this->resetPage(); 
-    }
 
     public function sortBy($field) 
     {
@@ -34,19 +25,16 @@ class Index extends Component
             $this->sortField = $field; 
             $this->sortDirection = 'asc'; 
         }
-        $this->resetPage(); 
     }
 
     #[On('escuela-actualizada')] 
     public function renderizarTabla() 
     {
-        // Al escuchar el evento, el render se ejecuta automáticamente y refresca la tabla[cite: 3]
+        // Refresca la tabla automáticamente al escuchar el evento
     }
 
-    // Inyectamos el servicio en el método
     public function confirmarEliminacion($id, EscuelaClubService $service) 
     {
-        // Usamos el nuevo método del servicio
         $escuela = $service->getByIdWithAtletasCount($id);
 
         if ($escuela->atletas_count > 0) { 
@@ -59,11 +47,9 @@ class Index extends Component
         $this->modalEliminar = true; 
     }
 
-    // Inyectamos el servicio en el método
     public function eliminar(EscuelaClubService $service) 
     {
         try {
-            // El servicio se encarga de buscar, validar y eliminar
             $service->delete($this->escuelaAEliminar); 
 
             $this->modalEliminar = false; 
@@ -72,23 +58,22 @@ class Index extends Component
             $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Institución eliminada correctamente.'); 
 
         } catch (Exception $e) {
-            // Si por alguna razón el servicio lanza la excepción (doble validación), la atrapamos
             $this->dispatch('mostrar-alerta', tipo: 'error', mensaje: $e->getMessage());
             $this->modalEliminar = false;
         }
     }
 
-    // Inyectamos el servicio en el método
-    public function generarReporte(EscuelaClubService $service) 
+    // Recibe el término de búsqueda enviado desde Alpine
+    public function generarReporte($search = '', EscuelaClubService $service = null) 
     {
-        // Preparamos los filtros exactos que requiere el Service
+        $service = $service ?? app(EscuelaClubService::class);
+
         $filters = [
-            'search' => $this->search,
+            'search' => trim($search),
             'sort_field' => $this->sortField,
             'sort_direction' => $this->sortDirection,
         ];
 
-        // Obtenemos la colección pura desde el Service
         $escuelas = $service->getAllForReport($filters);
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.escuelasClubesPDFGeneral', [ 
@@ -101,18 +86,16 @@ class Index extends Component
         }, 'Directorio_Instituciones_' . now()->format('d_m_Y') . '.pdf'); 
     }
 
-    // Inyectamos el servicio en el render
     public function render(EscuelaClubService $service) 
     {
-        // Empaquetamos el estado actual del componente como un array de filtros
         $filters = [
-            'search' => $this->search,
+            'search' => '',
             'sort_field' => $this->sortField,
             'sort_direction' => $this->sortDirection,
         ];
 
-        // El servicio nos devuelve directamente el Paginator
-        $escuelas = $service->getPaginated($filters, 10);
+        // Se carga el catálogo completo para paginación y búsqueda instantánea en Alpine
+        $escuelas = $service->getPaginated($filters, 10000);
             
         return view('livewire.actividades.escuelas-clubes.index', compact('escuelas')) 
             ->layout('layouts.app'); 

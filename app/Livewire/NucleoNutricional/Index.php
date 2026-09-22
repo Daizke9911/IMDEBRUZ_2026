@@ -10,8 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class Index extends Component
 {
-    // Búsqueda y Filtros
-    public $search = '';
+    // Filtros de estado en Livewire
     public $entrenador_id = '';
     public $atleta_id = '';
 
@@ -22,7 +21,7 @@ class Index extends Component
     public $modalEliminarEvaluacion = false;
     public $evaluacion_a_eliminar_id = null;
     
-    // Modal de Planes (Limpio y unificado)
+    // Modal de Planes
     public $modalEliminarPlan = false;
     public $plan_a_eliminar_id = null;
 
@@ -36,9 +35,6 @@ class Index extends Component
     public $pliegue_abdominal;
     public $fecha_evaluacion;
 
-    /**
-     * Resetea el atleta cuando se cambia el entrenador.
-     */
     public function updatedEntrenadorId()
     {
         $this->atleta_id = '';
@@ -47,18 +43,31 @@ class Index extends Component
     #[Computed]
     public function entrenadores()
     {
-        return app(NucleoNutricionalService::class)->getEntrenadores(
-            $this->search
-        );
+        return app(NucleoNutricionalService::class)->getEntrenadores('');
     }
 
     #[Computed]
     public function atletas()
     {
         return app(NucleoNutricionalService::class)->getAtletas(
-            $this->search,
+            '',
             $this->entrenador_id ?: null
         );
+    }
+
+    #[Computed]
+    public function todosLosAtletasJson()
+    {
+        $todos = app(NucleoNutricionalService::class)->getAtletas('', null);
+        
+        return $todos->map(function($a) {
+            return [
+                'id' => $a->id,
+                'nombre' => trim(($a->persona->nombre ?? '') . ' ' . ($a->persona->apellido ?? '')),
+                'cedula' => $a->persona->cedula ?? '',
+                'entrenador_id' => $a->entrenador_id ?? null,
+            ];
+        })->values();
     }
 
     #[Computed]

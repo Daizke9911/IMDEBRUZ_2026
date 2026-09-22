@@ -7,15 +7,11 @@ use App\Models\Comunidad;
 use App\Models\Parroquia;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Livewire\Attributes\On;
 
 class Index extends Component
 {
-    use WithPagination;
-
-    // Buscador y Paginación
-    public $search = '';
+    // Ordenamiento
     public $sortField = 'id';
     public $sortDirection = 'desc';
 
@@ -44,18 +40,11 @@ class Index extends Component
     public $nueva_comunidad_nombre = '';
     public $nueva_comunidad_descripcion = '';
 
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
     public function sortBy($field)
     {
-        // Si hacemos clic en el mismo campo, invertimos la dirección
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
-            // Si es un campo nuevo, ordenamos de forma ascendente por defecto
             $this->sortDirection = 'asc';
             $this->sortField = $field;
         }
@@ -66,6 +55,7 @@ class Index extends Component
     {
         $this->comunidad_id = $id;
     }
+
     #[Computed]
     public function comunidades()
     {
@@ -173,15 +163,10 @@ class Index extends Component
 
     public function render()
     {
-        $instalaciones = Instalaciones::with('comunidad')
-            ->when($this->search, function ($query) {
-                $query->where('nombre_instalacion', 'like', '%' . $this->search . '%')
-                    ->orWhere('direccion', 'like', '%' . $this->search . '%')
-                    ->orWhereHas('comunidad', function ($q) {
-                        $q->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->search) . '%']);
-                    });
-            })->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(10)->onEachSide(0);
+        // Se carga la colección completa para paginar y buscar instantáneamente en Alpine
+        $instalaciones = Instalaciones::with('comunidad.parroquia')
+            ->orderBy($this->sortField, $this->sortDirection)
+            ->get();
 
         return view('livewire.actividades.instalaciones.index', compact('instalaciones'))
             ->layout('layouts.app');

@@ -4,15 +4,10 @@ namespace App\Livewire\Actividades\Disciplina;
 
 use App\Services\Registros\DisciplinaServices;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
 
 class Index extends Component
 {
-    use WithPagination;
-
-    public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'desc';
     public $modo = 'crear';
@@ -28,11 +23,6 @@ class Index extends Component
     public function boot(DisciplinaServices $disciplinaService)
     {
         $this->disciplinaService = $disciplinaService;
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
     }
 
     public function sortBy($field)
@@ -124,11 +114,14 @@ class Index extends Component
     public function render()
     {
         $filtros = [
-            'search' => $this->search,
+            'search' => '',
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
-            'perPage' => 10,
+            'perPage' => 10000,
+            'per_page' => 10000,
+            'all' => true,
         ];
+        
         $disciplinas = $this->disciplinaService->listarDisciplinas($filtros);
         return view('livewire.actividades.disciplina.index', compact('disciplinas'))->layout('layouts.app');
     }

@@ -4,7 +4,6 @@ namespace App\Livewire\Motivacion\Logros;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Url;
 use App\Services\Motivacion\Logros\LogrosService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
@@ -14,26 +13,12 @@ class Index extends Component
 {
     use WithPagination;
 
-    #[Url]
-    public $search = '';
-    public $filtroNivel = '';
-
     public $sortField = 'fecha_obtencion';
     public $sortDirection = 'desc';
 
     public $modalEliminar = false;
     public $logroIdAEliminar;
     public $tituloLogroAEliminar = '';
-
-    public function updatingSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingFiltroNivel()
-    {
-        $this->resetPage();
-    }
 
     public function sortBy($field)
     {
@@ -45,7 +30,7 @@ class Index extends Component
         }
     }
 
-    public function confirmarEliminacion($id, LogrosService $logrosService)
+    public function confirmarEliminacion($id)
     {
         $logro = \App\Models\Logro::findOrFail($id); 
         $this->logroIdAEliminar = $logro->id;
@@ -68,12 +53,12 @@ class Index extends Component
         ]);
     }
 
-    public function generarReporte($tipo, LogrosService $logrosService)
+    public function generarReporte($tipo, $search = '', $filtroNivel = '', LogrosService $logrosService)
     {
         $logros = $logrosService->getLogrosParaReporte(
             $tipo, 
-            $this->search, 
-            $this->filtroNivel, 
+            $search, 
+            $filtroNivel, 
             $this->sortField, 
             $this->sortDirection
         );
@@ -81,8 +66,8 @@ class Index extends Component
         $pdf = Pdf::loadView('pdf.logrosPDFGeneral', [
             'logros' => $logros,
             'fechaImpresion' => Carbon::now()->format('d/m/Y h:i A'),
-            'filtroBusqueda' => $this->search,
-            'filtroNivel' => $this->filtroNivel,
+            'filtroBusqueda' => $search,
+            'filtroNivel' => $filtroNivel,
             'tipoReporte' => $tipo
         ]);
 
@@ -98,11 +83,11 @@ class Index extends Component
     public function render(LogrosService $logrosService)
     {
         $logros = $logrosService->getLogrosPaginated(
-            $this->search,
-            $this->filtroNivel,
+            '',
+            '',
             $this->sortField,
             $this->sortDirection,
-            10
+            50
         );
 
         return view('livewire.motivacion.logros.index', [

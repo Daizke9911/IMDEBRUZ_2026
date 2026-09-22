@@ -4,14 +4,10 @@ namespace App\Livewire\Actividades\VerificacionesClub;
 
 use App\Models\ClubVerificacion;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class Index extends Component
 {
-    use WithPagination;
-
-    public $search = '';
     public $sortField = 'fecha_visita';
     public $sortDirection = 'desc';
     
@@ -19,11 +15,6 @@ class Index extends Component
     public $actaAEliminarId = null;
     public $nombreClubAEliminar = '';
     public $fechaActaAEliminar = '';
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
 
     public function sortBy($field)
     {
@@ -35,11 +26,12 @@ class Index extends Component
         }
     }
 
-    public function generarPDF()
+    // Recibe el término de búsqueda enviado desde Alpine al exportar
+    public function generarPDF($search = '')
     {
         $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona', 'comunidad', 'disciplina'])
-            ->when($this->search, function ($query) {
-                $termino = strtolower($this->search);
+            ->when($search, function ($query) use ($search) {
+                $termino = strtolower(trim($search));
                 $query->where(function ($q) use ($termino) {
                     $q->whereHas('comunidad', function ($comQuery) use ($termino) {
                         $comQuery->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%']);
@@ -93,24 +85,10 @@ class Index extends Component
 
     public function render()
     {
+        // Se entrega la colección completa para paginación y búsqueda client-side en Alpine
         $verificaciones = ClubVerificacion::with(['escuelaClub', 'registradoPor.persona', 'comunidad', 'disciplina'])
-            ->when($this->search, function ($query) {
-                $termino = strtolower($this->search);
-                $query->where(function ($q) use ($termino) {
-                    $q->whereHas('comunidad', function ($comQuery) use ($termino) {
-                        $comQuery->whereRaw('LOWER(comunidad) LIKE ?', ['%' . $termino . '%']);
-                    })
-                    ->orWhereRaw('LOWER(visitador_nombre) LIKE ?', ['%' . $termino . '%'])
-                    ->orWhereHas('escuelaClub', function ($clubQuery) use ($termino) {
-                        $clubQuery->whereRaw('LOWER(nombre_escuela) LIKE ?', ['%' . $termino . '%']);
-                    })
-                    ->orWhereHas('disciplina', function ($discQuery) use ($termino) {
-                        $discQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
-                    });
-                });
-            })
             ->orderBy($this->sortField === 'comunidad' ? 'comunidad_id' : $this->sortField, $this->sortDirection)
-            ->paginate(10)->onEachSide(0);
+            ->get();
 
         return view('livewire.actividades.verificaciones-club.index', [
             'verificaciones' => $verificaciones

@@ -12,13 +12,10 @@ use App\Notifications\SystemAlert;
 use App\Services\NotificationService;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Livewire\Attributes\On;
 
 class Index extends Component
 {
-    use WithPagination;
-
     public $modalEliminar = false;
     public $tipoModalEliminar = null; // 'trabajador' o 'cuenta'
     public $mensajeModalEliminar = null;
@@ -32,9 +29,6 @@ class Index extends Component
 
     public $sortField = 'id';
     public $sortDirection = 'desc';
-    public $filtroEstatus = '';
-
-    public $search = '';
 
     #[On('entrenador-actualizado')]
     public function recargarTabla()
@@ -42,16 +36,6 @@ class Index extends Component
         // :)
     }
 
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedFiltroEstatus()
-    {
-        $this->resetPage();
-    }
-    //ABRIR MODAL DE CONFIRMACION DE ELIMINACION
     public function confirmarEliminacion($id)
     {
         $persona = Persona::with('trabajador')->findOrFail($id);
@@ -65,7 +49,7 @@ class Index extends Component
         "¿Estás completamente seguro de que deseas eliminar a este trabajador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema.";
         $this->modalEliminar = true;
     }
-    //ABRIR MODAL DE CONFIRMACION DE ELIMINACION SOLO CUENTA
+
     public function confirmarEliminacionCuenta($id)
     {
         $persona = Persona::findOrFail($id);
@@ -77,7 +61,7 @@ class Index extends Component
         "¿Estás completamente seguro de que deseas eliminar solo la cuenta de acceso de este trabajador? Esta acción revocará su acceso al sistema pero mantendrá sus datos personales intactos.";
         $this->modalEliminar = true;
     }
-    //EJECUTAR ELIMINACION SEGUN EL TIPO DE MODAL
+
     public function eliminarRedirect()
     {
         if ($this->tipoModalEliminar === 'trabajador') {
@@ -86,7 +70,7 @@ class Index extends Component
             $this->eliminarCuenta();
         }
     }
-    //ABRIR MODAL DE CONFIRMACION DE REGENERAR ACCESO
+
     public function confirmarRegenerarAcceso($personaId, $nombreCompleto, $tipoAccion)
     {
         $this->trabajadorARegenerarId = $personaId;
@@ -94,7 +78,7 @@ class Index extends Component
         $this->tipoModalRegenerar = $tipoAccion; 
         $this->modalRegenerar = true;
     }
-   //EJECUTAR REGENERACION DE ACCESO
+
     public function ejecutarRegenerarAcceso()
     {
         $this->regenerarAcceso($this->trabajadorARegenerarId);
@@ -103,7 +87,7 @@ class Index extends Component
         $this->trabajadorARegenerarId = null;
         $this->nombreTrabajadorARegenerar = '';
     }
-    //FUNCION DE ELIMINACION DE TRABAJADOR
+
     protected function eliminar()
     {
         $persona = Persona::with(['user.roles', 'trabajador', 'telefono'])->findOrFail($this->trabajadorAEliminar);
@@ -164,7 +148,6 @@ class Index extends Component
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
     }
 
-    //FUNCION DE ELIMINACION SOLO DE CUENTA DE TRABAJADOR
     protected function eliminarCuenta()
     {
         $persona = Persona::with(['user.roles', 'trabajador', 'telefono'])->findOrFail($this->trabajadorAEliminar);
@@ -207,13 +190,13 @@ class Index extends Component
         $workerName = $persona->nombre ?? 'un trabajador';
 
         NotificationService::notifyAdmins(
-            title: 'Cuenta de Trabajador Desabilitada', 
-            detailedMessage: "{$actorName} desabilito cuenta de trabajador a {$workerName} en el sistema.",
+            title: 'Cuenta de Trabajador Deshabilitada', 
+            detailedMessage: "{$actorName} deshabilitó cuenta de trabajador a {$workerName} en el sistema.",
         );
 
         Auth::user()->notify(new SystemAlert(
-            '¡Acceso Desabilitado!', 
-            'El acceso se le ha desabilitado al trabajador.'
+            '¡Acceso Deshabilitado!', 
+            'El acceso se le ha deshabilitado al trabajador.'
         ));
 
         $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeExito);
@@ -228,14 +211,11 @@ class Index extends Component
         $this->tipoModalEliminar = null;
     }
     
-    //FUNCION DE REGENERACION DE ACCESO 
     protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
-        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
-        // 1. CREAR EL USUARIO SI NO EXISTE
         if (!$user) {
             $user = User::create([
                 'persona_id' => $persona->id,
@@ -251,7 +231,7 @@ class Index extends Component
 
             NotificationService::notifyAdmins(
                 title: 'Cuenta de Trabajador Habilitada', 
-                detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+                detailedMessage: "{$actorName} habilitó cuenta de trabajador a {$workerName} en el sistema.",
             );
 
             Auth::user()->notify(new SystemAlert(
@@ -263,7 +243,6 @@ class Index extends Component
             return;
         } 
         
-        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
         if ($user->trashed()) {
             $user->restore();
             
@@ -288,7 +267,7 @@ class Index extends Component
 
             NotificationService::notifyAdmins(
                 title: 'Cuenta de Trabajador Habilitada', 
-                detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
+                detailedMessage: "{$actorName} habilitó cuenta de trabajador a {$workerName} en el sistema.",
             );
 
             Auth::user()->notify(new SystemAlert(
@@ -300,59 +279,25 @@ class Index extends Component
             return;
         }
 
-        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Entrenador / Atleta)
         if (!$user->hasRole('administrador')) {
-            
             $user->assignRole('administrador');
             
-            if ($user->hasAnyRole(['entrenador', 'atleta'])) {
-                
-                if ($user->cambiar_contrasena) {
-                    $actorName = Auth::user()->persona->nombre ?? 'Usuario';
-                    $workerName = $persona->nombre ?? 'un trabajador';
+            $actorName = Auth::user()->persona->nombre ?? 'Usuario';
+            $workerName = $persona->nombre ?? 'un trabajador';
 
-                    NotificationService::notifyAdmins(
-                        title: 'Cuenta de Trabajador Habilitada', 
-                        detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
-                    );
+            NotificationService::notifyAdmins(
+                title: 'Cuenta de Trabajador Habilitada', 
+                detailedMessage: "{$actorName} habilitó cuenta de trabajador a {$workerName} en el sistema.",
+            );
 
-                    Auth::user()->notify(new SystemAlert(
-                        '¡Acceso Habilitado!', 
-                        'Acceso administrativo otorgado. Mantendrá su misma contraseña.'
-                    ));
-                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. Mantendrá su misma contraseña.');
-                } else {
-                    $actorName = Auth::user()->persona->nombre ?? 'Usuario';
-                    $workerName = $persona->nombre ?? 'un trabajador';
+            $mensajeRol = $user->hasAnyRole(['entrenador', 'atleta'])
+                ? ($user->cambiar_contrasena 
+                    ? 'Acceso administrativo otorgado. Mantendrá su misma contraseña.'
+                    : 'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.')
+                : 'Se le ha otorgado el rol de administrador a este trabajador.';
 
-                    NotificationService::notifyAdmins(
-                        title: 'Cuenta de Trabajador Habilitada', 
-                        detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
-                    );
-
-                    Auth::user()->notify(new SystemAlert(
-                        '¡Acceso Habilitado!', 
-                        'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.'
-                    ));
-                    $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso administrativo otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
-                }
-                
-            } else {
-                $actorName = Auth::user()->persona->nombre ?? 'Usuario';
-                $workerName = $persona->nombre ?? 'un trabajador';
-
-                NotificationService::notifyAdmins(
-                    title: 'Cuenta de Trabajador Habilitada', 
-                    detailedMessage: "{$actorName} habilito cuenta de trabajador a {$workerName} en el sistema.",
-                );
-
-                Auth::user()->notify(new SystemAlert(
-                    '¡Acceso Habilitado!', 
-                    'Se le ha otorgado el rol de administrador a este trabajador.'
-                ));
-                $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de administrador a este trabajador.');
-            }
-            
+            Auth::user()->notify(new SystemAlert('¡Acceso Habilitado!', $mensajeRol));
+            $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: $mensajeRol);
         } else {
             $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El trabajador ya tiene su acceso administrativo activo en el sistema.');
         }
@@ -368,7 +313,7 @@ class Index extends Component
         }
     }
 
-    public function generarReporte()
+    public function generarReporte($search = '', $filtroEstatus = '')
     {
         $query = Persona::with([
                 'telefono.prefijo', 
@@ -381,12 +326,12 @@ class Index extends Component
             ])
             ->has('trabajador');
 
-        if ($this->search) {
-            $termino = strtolower($this->search);
-            $query->where(function ($q) use ($termino) {
+        if ($search) {
+            $termino = strtolower(trim($search));
+            $query->where(function ($q) use ($termino, $search) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
                   ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhere('cedula', 'like', '%' . $search . '%')
                   ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
                       $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
                   });
@@ -403,7 +348,7 @@ class Index extends Component
             );
         } elseif ($this->sortField === 'telefono') {
             $query->orderBy(
-                \App\Models\Telefono::select('numero')
+                Telefono::select('numero')
                     ->whereColumn('telefonos.persona_id', 'personas.id')
                     ->limit(1),
                 $this->sortDirection
@@ -430,12 +375,12 @@ class Index extends Component
             return $persona;
         });
 
-        if ($this->filtroEstatus !== '') {
-            $trabajadores = $trabajadores->filter(function ($persona) {
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+        if ($filtroEstatus !== '') {
+            $trabajadores = $trabajadores->filter(function ($persona) use ($filtroEstatus) {
+                if ($filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($filtroEstatus === 'expirado') return $persona->estado_expirado;
                 return true;
             });
         }
@@ -463,18 +408,6 @@ class Index extends Component
             ])
             ->has('trabajador');
 
-        if ($this->search) {
-            $termino = strtolower($this->search);
-            $query->where(function ($q) use ($termino) {
-                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('trabajador.cargo', function ($cargoQuery) use ($termino) {
-                      $cargoQuery->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . $termino . '%']);
-                  });
-            });
-        }
-
         if ($this->sortField === 'cargo') {
             $query->orderBy(
                 Cargo::select('nombre_cargo')
@@ -485,7 +418,7 @@ class Index extends Component
             );
         } elseif ($this->sortField === 'telefono') {
             $query->orderBy(
-                \App\Models\Telefono::select('numero')
+                Telefono::select('numero')
                     ->whereColumn('telefonos.persona_id', 'personas.id')
                     ->limit(1),
                 $this->sortDirection
@@ -502,14 +435,12 @@ class Index extends Component
             $persona->estado_sin_usuario = !$user || $user->trashed() || !$user->hasAnyRole(['administrador', 'super_administrador']);
             $persona->estado_en_espera = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) <= 2;
             $persona->estado_expirado = $user && !$user->trashed() && $user->hasAnyRole(['administrador', 'super_administrador']) && !$user->cambiar_contrasena && $user->created_at->diffInDays(now()) > 2;
-            
             $persona->estado_activo = !$persona->estado_sin_usuario && !$persona->estado_en_espera && !$persona->estado_expirado;
 
             $persona->es_super_admin = $user && !$user->trashed() && $user->hasRole('super_administrador');
             $persona->es_usuario_actual = $user && $user->id === Auth::id();
             
             $telefonoPrincipal = $persona->telefono->first();
-            
             $persona->telefono_movil = ($telefonoPrincipal && $telefonoPrincipal->prefijo)
                 ? '0' . $telefonoPrincipal->prefijo->codigo_operadora . '-' . $telefonoPrincipal->numero 
                 : 'No registrado';
@@ -517,29 +448,9 @@ class Index extends Component
             return $persona;
         });
 
-        if ($this->filtroEstatus !== '') {
-            $trabajadores = $trabajadores->filter(function ($persona) {
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
-                return true;
-            });
-        }
-
-        $paginaActual = $this->getPage();
-
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
-            $trabajadores->forPage($paginaActual, 10),
-            $trabajadores->count(),
-            10,
-            $paginaActual,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
-        $paginator->onEachSide(0);
-
+        // Entregamos la colección completa para paginar de 15 en 15 en el navegador
         return view('livewire.personas.trabajador.index', [
-            'trabajadores' => $paginator
+            'trabajadores' => $trabajadores
         ])->layout('layouts.app');
     }
 }

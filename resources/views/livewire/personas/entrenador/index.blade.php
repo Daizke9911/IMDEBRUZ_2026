@@ -1,4 +1,50 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ 
+    search: '', 
+    filtroEstatus: '', 
+    showHelp: false,
+    page: 1,
+    perPage: 15,
+    total: {{ $entrenadores->count() }},
+    get totalPages() {
+        return Math.max(1, Math.ceil(this.total / this.perPage));
+    },
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    cumpleFiltro(el) {
+        const busqueda = this.normalizar(this.search);
+        const estatusFiltro = this.filtroEstatus;
+
+        const textoFila = this.normalizar(el.getAttribute('data-search'));
+        const estatusFila = el.getAttribute('data-estatus') || '';
+
+        const coincideTexto = !busqueda || textoFila.includes(busqueda);
+        const coincideEstatus = !estatusFiltro || estatusFila === estatusFiltro;
+
+        return coincideTexto && coincideEstatus;
+    },
+    filaVisible(el, pageOfItem) {
+        const coincide = this.cumpleFiltro(el);
+        if (this.search.trim() || this.filtroEstatus) {
+            return coincide;
+        }
+        return coincide && this.page === pageOfItem;
+    },
+    sinResultados() {
+        if (!this.search.trim() && !this.filtroEstatus) return false;
+        const filas = document.querySelectorAll('tr[data-search]');
+        if (filas.length === 0) return false;
+        for (let f of filas) {
+            if (this.cumpleFiltro(f)) return false;
+        }
+        return true;
+    }
+}">
     
     {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
@@ -9,8 +55,8 @@
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div class="flex items-center gap-2">
-                {{-- BOTÓN REPORTE PDF --}}
-                <button wire:click="generarReporte" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
+                {{-- BOTÓN REPORTE PDF (Envía los filtros actuales de Alpine al servidor) --}}
+                <button @click="$wire.generarReporte(search, filtroEstatus)" wire:loading.attr="disabled" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
                     <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
                         <i class='bx bxs-file-pdf text-xl md:mr-2'></i>
                         <span class="whitespace-nowrap max-md:hidden">Reporte</span>
@@ -51,26 +97,25 @@
             </x-tabs.index>
         </div>
         
-        {{-- BUSCADOR --}}
+        {{-- BUSCADOR GESTIONADO POR ALPINE --}}
         <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
             <div class="flex items-center space-x-2 w-full">
                 <div class="flex-1 w-full relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class='bx bx-search text-gray-400'></i>
                     </div>
-                    <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, apellido, cédula...">
+                    <input x-model="search" @input="page = 1" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por nombre, apellido, cédula...">
                 </div>
-                @if($search)
-                    <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors">
-                        <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
-                    </button>
-                @endif
+                <button x-show="search.length > 0" @click="search = ''; page = 1;" style="display: none;" type="button" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors">
+                    <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                </button>
             </div>
         </div>
     </div>
 
+    {{-- SELECTOR DE ESTATUS MÓVIL EN ALPINE --}}
     <div class="block lg:hidden mb-4">
-        <select wire:model.live="filtroEstatus" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+        <select x-model="filtroEstatus" @change="page = 1" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
             <option value="">Todos los Estatus</option>
             <option value="activo">Usuario Activo</option>
             <option value="en_espera">En Espera</option>
@@ -93,8 +138,9 @@
                 Disciplina
             </x-tabla.heading>
             
+            {{-- SELECTOR DE ESTATUS DESKTOP EN ALPINE --}}
             <x-tabla.heading class="min-w-[140px] !p-2">
-                <select wire:model.live="filtroEstatus" class="block w-full border-gray-300 rounded-md text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                <select x-model="filtroEstatus" @change="page = 1" class="block w-full border-gray-300 rounded-md text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
                     <option value="">Todos los Estatus</option>
                     <option value="activo">Usuario Activo</option>
                     <option value="en_espera">En Espera</option>
@@ -108,12 +154,39 @@
             </x-tabla.heading>
         </x-slot>
 
-        @forelse($entrenadores as $entrenador)
-            <x-tabla.row>
+        @forelse($entrenadores as $index => $entrenador)
+            @php
+                $pageOfItem = ceil(($index + 1) / 15);
+
+                $estatusCod = 'activo';
+                if ($entrenador->estado_sin_usuario) {
+                    $estatusCod = 'sin_usuario';
+                } elseif ($entrenador->estado_en_espera) {
+                    $estatusCod = 'en_espera';
+                } elseif ($entrenador->estado_expirado) {
+                    $estatusCod = 'expirado';
+                }
+
+                $textoFila = implode(' ', array_filter([
+                    $entrenador->nacionalidad ? $entrenador->nacionalidad->nombre_nacionalidad : '',
+                    $entrenador->cedula,
+                    $entrenador->nombre,
+                    $entrenador->apellido,
+                    $entrenador->telefono_movil ?? '',
+                    $entrenador->entrenador && $entrenador->entrenador->disciplina ? $entrenador->entrenador->disciplina->nombre_disciplina : ''
+                ]));
+            @endphp
+
+            <x-tabla.row 
+                x-show="filaVisible($el, {{ $pageOfItem }})"
+                data-search="{{ $textoFila }}"
+                data-estatus="{{ $estatusCod }}"
+                style="{{ $pageOfItem == 1 ? '' : 'display: none;' }}"
+            >
                 
                 <x-tabla.cell mobileLabel="Cédula">
                     <div class="text-gray-700 font-medium flex items-center space-x-2">
-                        <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad) }}-{{ $entrenador->cedula }}</span>
+                        <span>{{ strtoupper($entrenador->nacionalidad->nombre_nacionalidad ?? 'V') }}-{{ $entrenador->cedula }}</span>
                     </div>
                 </x-tabla.cell>
                 
@@ -122,7 +195,7 @@
                 </x-tabla.cell>
                 
                 <x-tabla.cell mobileLabel="Disciplina">
-                    <span class="text-gray-600 font-medium lg:font-normal">{{ ucfirst($entrenador->entrenador->disciplina->nombre_disciplina) }}</span>
+                    <span class="text-gray-600 font-medium lg:font-normal">{{ ucfirst($entrenador->entrenador->disciplina->nombre_disciplina ?? 'Sin disciplina') }}</span>
                 </x-tabla.cell>
                 
                 <x-tabla.cell mobileLabel="Estatus">
@@ -218,7 +291,6 @@
             </x-tabla.row>
         @empty
             <x-tabla.row>
-                {{-- Usamos un td nativo con lg:table-cell para que el navegador respete el colspan="5" --}}
                 <td colspan="5" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
                     <div class="flex flex-col items-center justify-center w-full">
                         <i class='bx bx-group text-5xl mb-3 text-teal-200'></i>
@@ -229,13 +301,47 @@
             </x-tabla.row>
         @endforelse
 
-        @if($entrenadores->hasPages())
-            <x-slot name="pagination">
-                {{ $entrenadores->links() }}
-            </x-slot>
-        @endif
+        {{-- FILA DINÁMICA DE ALPINE CUANDO NINGÚN ENTRENADOR COINCIDA --}}
+        <tr x-show="sinResultados()" style="display: none;">
+            <td colspan="5" class="p-12 text-center text-gray-500 border-none">
+                <div class="flex flex-col items-center w-full justify-center">
+                    <i class='bx bx-search-alt text-5xl mb-3 text-slate-300'></i>
+                    <p class="text-base font-bold text-slate-700">Sin coincidencias</p>
+                    <p class="text-xs text-gray-400 mt-1">No hay entrenadores que coincidan con el término de búsqueda o el estatus seleccionado.</p>
+                    <button type="button" @click="search = ''; filtroEstatus = ''; page = 1;" class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors">
+                        <i class='bx bx-refresh mr-1'></i> Restablecer filtros
+                    </button>
+                </div>
+            </td>
+        </tr>
+
+        {{-- PAGINACIÓN ALPINE LIMPIA DE 15 EN 15 --}}
+        <x-slot name="pagination">
+            <div x-show="!search.trim() && !filtroEstatus && totalPages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full py-2">
+                <span class="text-sm text-gray-500">
+                    Mostrando <span class="font-medium text-gray-700" x-text="(page - 1) * perPage + 1"></span> a 
+                    <span class="font-medium text-gray-700" x-text="Math.min(page * perPage, total)"></span> de 
+                    <span class="font-medium text-gray-700" x-text="total"></span> entrenadores
+                </span>
+                
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="page > 1 ? page-- : null" :disabled="page === 1" 
+                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                        <i class='bx bx-chevron-left text-lg mr-1'></i> Anterior
+                    </button>
+                    <div class="text-sm font-medium text-gray-600 px-2">
+                        Pág <span x-text="page"></span> / <span x-text="totalPages"></span>
+                    </div>
+                    <button type="button" @click="page < totalPages ? page++ : null" :disabled="page === totalPages" 
+                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                        Siguiente <i class='bx bx-chevron-right text-lg ml-1'></i>
+                    </button>
+                </div>
+            </div>
+        </x-slot>
     </x-tabla>
 
+    {{-- MODAL DE AYUDA --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
          class="relative z-[60]" 
          aria-labelledby="modal-title" role="dialog" aria-modal="true" 
@@ -328,6 +434,7 @@
 
     <livewire:personas.entrenador.edit />
 
+    {{-- MODAL DE ELIMINACIÓN --}}
     <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         
         <div x-show="open" 
@@ -382,6 +489,7 @@
         </div>
     </div>
 
+    {{-- MODAL PARA OTORGAR / REGENERAR ACCESO --}}
     <div x-data="{ open: @entangle('modalRegenerar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title-acceso" role="dialog" aria-modal="true" style="display: none;">
         
         <div x-show="open" 

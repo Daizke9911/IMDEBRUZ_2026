@@ -1,4 +1,43 @@
-<div x-data="{ showHelp: false }" class="max-w-7xl mx-auto">
+<div x-data="{ 
+    showHelp: false,
+    search: '',
+    page: 1,
+    perPage: 15,
+    total: {{ $cargos->count() }},
+    get totalPages() {
+        return Math.max(1, Math.ceil(this.total / this.perPage));
+    },
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    cumpleFiltro(el) {
+        const busqueda = this.normalizar(this.search);
+        if (!busqueda) return true;
+        const textoFila = this.normalizar(el.getAttribute('data-search'));
+        return textoFila.includes(busqueda);
+    },
+    filaVisible(el, pageOfItem) {
+        const coincide = this.cumpleFiltro(el);
+        if (this.search.trim()) {
+            return coincide;
+        }
+        return coincide && this.page === pageOfItem;
+    },
+    sinResultados() {
+        if (!this.search.trim()) return false;
+        const filas = document.querySelectorAll('tr[data-search]');
+        if (filas.length === 0) return false;
+        for (let f of filas) {
+            if (this.cumpleFiltro(f)) return false;
+        }
+        return true;
+    }
+}" class="max-w-7xl mx-auto">
 
     <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
         <div>
@@ -26,6 +65,7 @@
     {{-- LAYOUT DIVIDIDO --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-lg:min-h-screen">
         
+        {{-- COLUMNA IZQUIERDA: FORMULARIO --}}
         <div class="col-span-1">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-6">
                 
@@ -80,17 +120,24 @@
             </div>
         </div>
 
+        {{-- COLUMNA DERECHA: TABLA Y BUSCADOR --}}
         <div class="col-span-1 lg:col-span-2 flex flex-col">
             
+            {{-- BARRA DE BÚSQUEDA ALPINE --}}
             <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4 flex items-center">
                 <div class="flex-1 relative max-w-md">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class='bx bx-search text-slate-400'></i>
                     </div>
-                    <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors" placeholder="Buscar cargo...">
+                    <input x-model="search" @input="page = 1" type="text" class="block w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-lg text-sm bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors" placeholder="Buscar cargo o descripción...">
+                    
+                    <button x-show="search.length > 0" @click="search = ''; page = 1;" style="display: none;" type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-red-500 transition-colors">
+                        <i class='bx bx-x text-xl'></i>
+                    </button>
                 </div>
+
                 {{-- BOTÓN DE AYUDA --}}
-                <button @click="showHelp = true" class=" ml-2 flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                <button @click="showHelp = true" class="ml-2 flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
                     <i class='bx bx-info-circle text-xl'></i>
                 </button>
             </div>
@@ -111,8 +158,18 @@
                         </x-tabla.heading>
                     </x-slot>
 
-                    @forelse($cargos as $cargo)
-                        <x-tabla.row class="{{ $cargo->id === $cargo_id && $modoEdicion ? 'bg-blue-50/50' : '' }}">
+                    @forelse($cargos as $index => $cargo)
+                        @php
+                            $pageOfItem = ceil(($index + 1) / 15);
+                            $textoCargo = trim($cargo->nombre_cargo . ' ' . ($cargo->descripcion ?? ''));
+                        @endphp
+
+                        <x-tabla.row 
+                            x-show="filaVisible($el, {{ $pageOfItem }})"
+                            data-search="{{ $textoCargo }}"
+                            style="{{ $pageOfItem == 1 ? '' : 'display: none;' }}"
+                            class="{{ $cargo->id === $cargo_id && $modoEdicion ? 'bg-blue-50/50' : '' }}"
+                        >
                             
                             <x-tabla.cell mobileLabel="Cargo">
                                 <div class="font-bold text-gray-800 flex items-center">
@@ -155,7 +212,6 @@
                         </x-tabla.row>
                     @empty
                         <x-tabla.row>
-                            {{-- FIX COLSPAN PARA 3 COLUMNAS --}}
                             <td colspan="3" class="p-12 block md:table-cell text-center text-slate-500 border-none bg-white">
                                 <div class="flex flex-col items-center justify-center w-full">
                                     <div class="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 border border-slate-100">
@@ -168,17 +224,51 @@
                         </x-tabla.row>
                     @endforelse
 
-                    @if($cargos->hasPages())
-                        <x-slot name="pagination">
-                            {{ $cargos->links() }}
-                        </x-slot>
-                    @endif
+                    {{-- FILA CUANDO NO HAY COINCIDENCIAS EN ALPINE --}}
+                    <tr x-show="sinResultados()" style="display: none;">
+                        <td colspan="3" class="p-12 text-center text-slate-500 border-none bg-white">
+                            <div class="flex flex-col items-center justify-center w-full">
+                                <i class='bx bx-search-alt text-5xl mb-3 text-slate-300'></i>
+                                <p class="text-base font-bold text-slate-700">Sin coincidencias</p>
+                                <p class="text-xs text-gray-400 mt-1">No se encontraron cargos que coincidan con "<span class="font-semibold text-slate-700" x-text="search"></span>".</p>
+                                <button type="button" @click="search = ''; page = 1;" class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors">
+                                    <i class='bx bx-x mr-1'></i> Limpiar filtro
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {{-- PAGINACIÓN ALPINE LIMPIA DE 15 EN 15 --}}
+                    <x-slot name="pagination">
+                        <div x-show="!search.trim() && totalPages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full py-2">
+                            <span class="text-sm text-gray-500">
+                                Mostrando <span class="font-medium text-gray-700" x-text="(page - 1) * perPage + 1"></span> a 
+                                <span class="font-medium text-gray-700" x-text="Math.min(page * perPage, total)"></span> de 
+                                <span class="font-medium text-gray-700" x-text="total"></span> cargos
+                            </span>
+                            
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="page > 1 ? page-- : null" :disabled="page === 1" 
+                                    class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                                    <i class='bx bx-chevron-left text-lg mr-1'></i> Anterior
+                                </button>
+                                <div class="text-sm font-medium text-gray-600 px-2">
+                                    Pág <span x-text="page"></span> / <span x-text="totalPages"></span>
+                                </div>
+                                <button type="button" @click="page < totalPages ? page++ : null" :disabled="page === totalPages" 
+                                    class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                                    Siguiente <i class='bx bx-chevron-right text-lg ml-1'></i>
+                                </button>
+                            </div>
+                        </div>
+                    </x-slot>
                 </x-tabla>
             </div>
         </div>
 
     </div>
 
+    {{-- MODAL DE AYUDA --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         <div x-show="showHelp" x-transition.opacity @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -234,7 +324,7 @@
         </div>
     </div>
 
-    {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (Livewire + Alpine) --}}
+    {{-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN --}}
     <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-[70]" style="display: none;">
         <div x-show="open" x-transition.opacity class="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">

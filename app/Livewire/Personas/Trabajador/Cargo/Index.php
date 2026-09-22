@@ -4,31 +4,22 @@ namespace App\Livewire\Personas\Trabajador\Cargo;
 
 use Livewire\Component;
 use App\Models\Cargo;
-use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
 
 class Index extends Component
 {
-    use WithPagination;
-
     // Variables del Formulario
     public $cargo_id;
     public $nombre_cargo;
     public $descripcion;
 
     // Control de Interfaz
-    public $search = '';
     public $modoEdicion = false;
 
     // Variables del Modal de Eliminación
     public $modalEliminar = false;
     public $cargoAEliminar = null;
     public $nombreCargoAEliminar = '';
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
 
     protected function reglas()
     {
@@ -86,7 +77,6 @@ class Index extends Component
 
     public function confirmarEliminacion($id)
     {
-        // Traemos el cargo contando cuántos trabajadores lo tienen asignado
         $cargo = Cargo::withCount('trabajadores')->findOrFail($id);
 
         // 1. Protección del Presidente
@@ -113,7 +103,6 @@ class Index extends Component
 
         $this->modalEliminar = false;
         
-        // Si justo estaba editando el cargo que eliminó, reseteamos el formulario
         if ($this->cargo_id === $this->cargoAEliminar) {
             $this->cancelarEdicion();
         }
@@ -124,12 +113,10 @@ class Index extends Component
 
     public function render()
     {
+        // Se entrega la colección completa para paginación y búsqueda instantánea en Alpine
         $cargos = Cargo::withCount('trabajadores')
-            ->when($this->search, function ($query) {
-                $query->whereRaw('LOWER(nombre_cargo) LIKE ?', ['%' . strtolower($this->search) . '%']);
-            })
-            ->orderBy('id', 'asc') // El presidente siempre saldrá de primero
-            ->paginate(8);
+            ->orderBy('id', 'asc')
+            ->get();
 
         return view('livewire.personas.trabajador.cargo.index', [
             'cargos' => $cargos

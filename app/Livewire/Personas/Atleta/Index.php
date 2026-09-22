@@ -6,33 +6,27 @@ use App\Models\Persona;
 use App\Models\User;
 use App\Services\Personas\AtletaService;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Livewire\Attributes\On;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 
 class Index extends Component
 {
-    use WithPagination;
-    
     protected $atletaService;
 
     public $modalEliminar = false;
     public $atletaAEliminar = null;
     public $nombreAtletaAEliminar = null;
     public $mensajeEliminacion = null;
-    public $tipoModalEliminar = null; // 'Atleta' o 'Cuenta'
+    public $tipoModalEliminar = null; // 'atleta' o 'cuenta'
 
     public $modalRegenerar = false;
     public $atletaARegenerarId = null;
     public $nombreAtletaARegenerar = '';
     public $tipoModalRegenerar = 'crear'; 
 
-    public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'desc';
-    public $filtroEstatus = '';
 
     public function boot(AtletaService $atletaService)
     {
@@ -43,16 +37,6 @@ class Index extends Component
     public function recargarTabla()
     {
         // :)
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedFiltroEstatus()
-    {
-        $this->resetPage();
     }
 
     public function sortBy($field)
@@ -86,7 +70,6 @@ class Index extends Component
         $this->modalEliminar = true;
     }
 
-    //EJECUTAR ELIMINACION SEGUN EL TIPO DE MODAL
     public function eliminarRedirect()
     {
         if ($this->tipoModalEliminar === 'atleta') {
@@ -186,7 +169,6 @@ class Index extends Component
     protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
-        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
         // 1. CREAR EL USUARIO SI NO EXISTE
@@ -204,7 +186,7 @@ class Index extends Component
             return;
         } 
         
-        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
+        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH
         if ($user->trashed()) {
             $user->restore();
             
@@ -228,29 +210,25 @@ class Index extends Component
             return;
         }
 
-        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Entrenador / Atleta)
+        // 3. ASIGNAR ROL A USUARIO EXISTENTE
         if (!$user->hasRole('atleta')) {
-            
             $user->assignRole('atleta');
             
             if ($user->hasAnyRole(['super_administrador', 'administrador', 'entrenador'])) {
-                
                 if ($user->cambiar_contrasena) {
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de atleta otorgado. Mantendrá su misma contraseña.');
                 } else {
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de atleta otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
                 }
-                
             } else {
                 $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de atleta a este atleta.');
             }
-            
         } else {
             $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El atleta ya tiene su acceso activo en el sistema.');
         }
     }
 
-    public function generarReporte()
+    public function generarReporte($search = '', $filtroEstatus = '')
     {
         $query = Persona::with([
                 'nacionalidad', 
@@ -262,12 +240,12 @@ class Index extends Component
             ])
             ->has('atleta');
 
-        if ($this->search) {
-            $termino = strtolower($this->search);
-            $query->where(function ($q) use ($termino) {
+        if ($search) {
+            $termino = strtolower(trim($search));
+            $query->where(function ($q) use ($termino, $search) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
                   ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhere('cedula', 'like', '%' . $search . '%')
                   ->orWhereHas('atleta.disciplinas', function ($dq) use ($termino) {
                       $dq->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
                   });
@@ -285,7 +263,7 @@ class Index extends Component
         $atletas = $query->get();
 
         $atletas->transform(function ($persona) {
-            $persona->edad = $persona->fecha_nacimiento ? \Carbon\Carbon::parse($persona->fecha_nacimiento)->age : 0;
+            $persona->edad = $persona->fecha_nacimiento ? Carbon::parse($persona->fecha_nacimiento)->age : 0;
             $persona->es_mayor_12 = $persona->edad > 12;
 
             $user = $persona->user;
@@ -298,12 +276,12 @@ class Index extends Component
             return $persona;
         });
 
-        if ($this->filtroEstatus !== '') {
-            $atletas = $atletas->filter(function ($persona) {
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+        if ($filtroEstatus !== '') {
+            $atletas = $atletas->filter(function ($persona) use ($filtroEstatus) {
+                if ($filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($filtroEstatus === 'expirado') return $persona->estado_expirado;
                 return true;
             });
         }
@@ -321,11 +299,15 @@ class Index extends Component
     public function render()
     {
         $filtros = [
-            'search' => $this->search,
+            'search' => '',
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,
-            'estatus' => $this->filtroEstatus,
+            'estatus' => '',
+            'perPage' => 10000,
+            'per_page' => 10000,
+            'all' => true,
         ];
+        
         $atletas = $this->atletaService->listarAtletas($filtros);
         return view('livewire.personas.atleta.index', compact('atletas'))->layout('layouts.app');
     }

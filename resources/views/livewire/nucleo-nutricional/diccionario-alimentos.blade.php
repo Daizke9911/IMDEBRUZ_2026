@@ -1,4 +1,25 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ 
+    search: '',
+    showHelp: false,
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    hayCoincidencias() {
+        if (!this.search || !this.search.trim()) return true;
+        const q = this.normalizar(this.search);
+        const grupos = document.querySelectorAll('[data-grupo-search]');
+        for (let g of grupos) {
+            const txt = this.normalizar(g.getAttribute('data-grupo-search'));
+            if (txt.includes(q)) return true;
+        }
+        return false;
+    }
+}">
 
     {{-- FILA SUPERIOR: TÍTULO Y BOTONES --}}
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-8 gap-4">
@@ -45,42 +66,94 @@
         </x-tabs.index>
     </div>
 
-    {{-- BARRA DE BÚSQUEDA --}}
+    {{-- BARRA DE BÚSQUEDA GESTIONADA POR ALPINE --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-8">
         <div class="relative w-full md:w-1/2">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <i class='bx bx-search text-gray-400 text-lg'></i>
             </div>
-            <input wire:model.live.debounce.300ms="search" type="text" 
+            <input x-model="search" type="text" 
                 class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" 
                 placeholder="Buscar por nombre de alimento o grupo (ej. Pollo, Lácteos)...">
             
-            @if($search)
-                <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
-                    <i class='bx bx-x text-xl'></i>
-                </button>
-            @endif
+            <button x-show="search.length > 0" @click="search = ''" style="display: none;" type="button" 
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors focus:outline-none">
+                <i class='bx bx-x text-xl'></i>
+            </button>
         </div>
     </div>
 
     {{-- CATÁLOGO DE ALIMENTOS --}}
     <div class="space-y-4">
         @forelse($this->catalogo as $grupo)
+            @php
+                $textosAlimentos = $grupo->alimentos->map(function($a) {
+                    return ($a->nombre ?? '') . ' ' . ($a->descripcion_casa ?? '');
+                })->implode(' ');
+
+                $grupoTexto = trim(($grupo->nombre ?? '') . ' ' . $textosAlimentos);
+            @endphp
             
             <div wire:key="grupo-{{ $grupo->id }}-{{ $grupo->alimentos->count() }}" 
-                        x-data="{ 
-                            open: {{ $search ? 'true' : 'false' }},
-                            page: 1,
-                            perPage: 15,
-                            total: {{ $grupo->alimentos->count() }},
-                            get totalPages() { return Math.ceil(this.total / this.perPage); }
-                        }" 
-                        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200">
+                 data-grupo-nombre="{{ $grupo->nombre }}"
+                 data-grupo-search="{{ $grupoTexto }}"
+                 x-data="{ 
+                     openManual: null,
+                     lastSearch: '',
+                     page: 1,
+                     perPage: 15,
+                     total: {{ $grupo->alimentos->count() }},
+                     get totalPages() { return Math.ceil(this.total / this.perPage); },
+                     
+                     coincide() {
+                         if (!this.search || !this.search.trim()) return true;
+                         const q = this.normalizar(this.search);
+                         const grupoData = this.normalizar(this.$el.getAttribute('data-grupo-search'));
+                         return grupoData.includes(q);
+                     },
+                     
+                     get isOpen() {
+                         const q = (this.search || '').trim();
+                         // Si la búsqueda cambia, se resetea la anulación manual
+                         if (q !== this.lastSearch) {
+                             this.lastSearch = q;
+                             this.openManual = null;
+                         }
+                         if (q) {
+                             return this.openManual !== null ? this.openManual : this.coincide();
+                         }
+                         return this.openManual ?? false;
+                     },
+                     
+                     toggle() {
+                         this.openManual = !this.isOpen;
+                     },
+                     
+                     filaVisible(rowEl, pageOfItem) {
+                         if (!this.search || !this.search.trim()) {
+                             return this.page === pageOfItem;
+                         }
+                         const q = this.normalizar(this.search);
+                         const grupoNom = this.normalizar(this.$el.getAttribute('data-grupo-nombre'));
+                         
+                         // Si coincide el nombre del grupo completo, mostrar todos sus alimentos
+                         if (grupoNom.includes(q)) {
+                             return true;
+                         }
+                         
+                         // Si la búsqueda es específica de alimento, mostrar solo las filas que coincidan
+                         const itemTexto = this.normalizar(rowEl ? rowEl.getAttribute('data-search') : '');
+                         return itemTexto.includes(q);
+                     }
+                 }" 
+                 x-show="coincide()"
+                 x-transition.opacity.duration.150ms
+                 class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-200">
                 
-                {{-- CABECERA DEL GRUPO (Clickable + Botones de Acción) --}}
-                <div @click="open = !open" class="w-full bg-slate-50 px-6 py-4 flex justify-between items-center hover:bg-slate-100 transition-colors cursor-pointer select-none">
+                {{-- CABECERA DEL GRUPO --}}
+                <div @click="toggle()" class="w-full bg-slate-50 px-6 py-4 flex justify-between items-center hover:bg-slate-100 transition-colors cursor-pointer select-none">
                     <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i class='bx' :class="open ? 'bx-folder-open text-teal-600' : 'bx-folder text-teal-500'"></i> 
+                        <i class='bx' :class="isOpen ? 'bx-folder-open text-teal-600' : 'bx-folder text-teal-500'"></i> 
                         {{ $grupo->nombre }}
                     </h3>
                     <div class="flex items-center gap-4">
@@ -88,7 +161,7 @@
                             {{ $grupo->alimentos->count() }} Alimentos
                         </span>
                         
-                        {{-- BOTONES DE ACCIÓN PARA EL GRUPO (Ocultos en click para no abrir/cerrar carpeta) --}}
+                        {{-- BOTONES DE ACCIÓN PARA EL GRUPO --}}
                         <div class="flex items-center gap-1 border-l border-gray-300 pl-3">
                             <button type="button" wire:click.stop="editarGrupo({{ $grupo->id }})" 
                                 class="text-blue-500 hover:text-blue-700 hover:bg-blue-50 p-1.5 rounded transition-colors focus:outline-none" title="Editar Grupo">
@@ -100,12 +173,12 @@
                             </button>
                         </div>
 
-                        <i class='bx text-2xl text-gray-400 transition-transform duration-300' :class="open ? 'rotate-180' : ''" class="bx-chevron-down"></i>
+                        <i class='bx bx-chevron-down text-2xl text-gray-400 transition-transform duration-300' :class="isOpen ? 'rotate-180' : ''"></i>
                     </div>
                 </div>
 
-                {{-- CONTENIDO DESPLEGABLE (La Tabla de Alimentos) --}}
-                <div x-show="open" x-collapse style="display: none;" class="border-t border-gray-200">
+                {{-- CONTENIDO DESPLEGABLE --}}
+                <div x-show="isOpen" x-collapse style="display: none;" class="border-t border-gray-200">
                     @if($grupo->alimentos->count() > 0)
                         
                         <x-tabla class="mb-0">
@@ -121,10 +194,15 @@
                             </x-slot>
 
                             @foreach($grupo->alimentos as $index => $alimento)
-                                @php $pageOfItem = ceil(($index + 1) / 15); @endphp
+                                @php 
+                                    $pageOfItem = ceil(($index + 1) / 15);
+                                    $alimentoSearchText = trim(($alimento->nombre ?? '') . ' ' . ($alimento->descripcion_casa ?? ''));
+                                @endphp
                                 
-                                <x-tabla.row x-show="page === {{ $pageOfItem }}" 
-                                            style="{{ $pageOfItem == 1 ? '' : 'display: none;' }}">
+                                <x-tabla.row 
+                                    data-search="{{ $alimentoSearchText }}"
+                                    x-show="filaVisible($el, {{ $pageOfItem }})"
+                                >
                                     
                                     <x-tabla.cell mobileLabel="Alimento">
                                         <div class="text-sm font-bold text-slate-900">{{ $alimento->nombre }}</div>
@@ -186,9 +264,9 @@
                             @endforeach
                         </x-tabla>
                         
-                        {{-- PAGINACIÓN INTERNA CON ALPINE --}}
+                        {{-- PAGINACIÓN INTERNA (Se oculta al buscar para ver todas las coincidencias) --}}
                         @if($grupo->alimentos->count() > 15)
-                            <div class="px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div x-show="!search.trim()" class="px-6 py-3 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
                                 <span class="text-sm text-gray-500">
                                     Mostrando <span class="font-medium text-gray-700" x-text="(page - 1) * perPage + 1"></span> a 
                                     <span class="font-medium text-gray-700" x-text="Math.min(page * perPage, total)"></span> de 
@@ -227,17 +305,30 @@
             </div>
         @endforelse
 
-        {{-- PAGINACIÓN --}}
-        @if($this->catalogo->hasPages())
-            <div class="mt-6">
-                {{ $this->catalogo->links() }}
-            </div>
-        @endif
+        {{-- EMPTY STATE DINÁMICO DE BÚSQUEDA (0 coincidencias) --}}
+        <div x-show="search.trim() && !hayCoincidencias()" style="display: none;" 
+             class="bg-white rounded-xl shadow-sm border border-gray-200 border-dashed p-12 text-center">
+            <i class='bx bx-search-alt text-5xl text-gray-300 mb-3'></i>
+            <h3 class="text-base font-bold text-slate-800 mb-1">Sin coincidencias</h3>
+            <p class="text-sm text-gray-500 max-w-md mx-auto">
+                No se encontraron alimentos ni grupos que contengan "<span class="font-semibold text-slate-700" x-text="search"></span>".
+            </p>
+            <button type="button" @click="search = ''" class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors">
+                <i class='bx bx-x mr-1'></i> Limpiar búsqueda
+            </button>
+        </div>
+
+        {{-- PAGINACIÓN GLOBAL (Se oculta al buscar) --}}
+        <div x-show="!search.trim()">
+            @if($this->catalogo->hasPages())
+                <div class="mt-6">
+                    {{ $this->catalogo->links() }}
+                </div>
+            @endif
+        </div>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- MODAL 1: NUEVO / EDITAR GRUPO              --}}
-    {{-- ========================================== --}}
+    {{-- MODAL 1: NUEVO / EDITAR GRUPO --}}
     <div x-data="{ show: @entangle('modalGrupo') }" x-show="show" x-cloak
         class="fixed inset-0 z-[60] flex items-center justify-center p-4" style="display:none;">
         <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
@@ -274,10 +365,7 @@
         </div>
     </div>
 
-
-    {{-- ========================================== --}}
-    {{-- MODAL 2: NUEVO / EDITAR ALIMENTO           --}}
-    {{-- ========================================== --}}
+    {{-- MODAL 2: NUEVO / EDITAR ALIMENTO --}}
     <div x-data="{ show: @entangle('modalAlimento') }" x-show="show" x-cloak
         class="fixed inset-0 z-[70] flex items-center justify-center p-4" style="display:none;">
         <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" @click="show = false" x-show="show" x-transition.opacity></div>
@@ -387,9 +475,7 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
     {{-- MODAL DE ELIMINAR GRUPO --}}
-    {{-- ========================================== --}}
     <div x-data="{ show: @entangle('modalEliminarGrupo') }" x-show="show" x-cloak
         class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;">
         
@@ -424,9 +510,7 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
     {{-- MODAL DE ELIMINAR ALIMENTO --}}
-    {{-- ========================================== --}}
     <div x-data="{ show: @entangle('modalEliminarAlimento') }" x-show="show" x-cloak
         class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;">
         
@@ -461,15 +545,12 @@
         </div>
     </div>
 
-    {{-- ========================================== --}}
-    {{-- MODAL: GUÍA DEL DICCIONARIO (Alpine.js)    --}}
-    {{-- ========================================== --}}
+    {{-- MODAL: GUÍA DEL DICCIONARIO --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
          class="relative z-[100]" 
          aria-labelledby="modal-title-ayuda" role="dialog" aria-modal="true" 
          style="display: none;">
         
-        {{-- Backdrop con desenfoque --}}
         <div x-show="showHelp" 
              x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
              x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
@@ -479,13 +560,11 @@
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
                 
-                {{-- Contenedor del Modal --}}
                 <div x-show="showHelp" 
                      x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
                      x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95" 
                      class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-gray-100 flex flex-col max-h-[85vh]">
                     
-                    {{-- Cabecera Fija --}}
                     <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
                         <div class="flex items-center gap-3">
                             <div class="bg-teal-100 p-2.5 rounded-xl border border-teal-200">
@@ -507,24 +586,21 @@
                         </div>
                     </div>
 
-                    {{-- Cuerpo del Modal (Scrolleable) --}}
                     <div class="p-6 overflow-y-auto bg-slate-50">
                         <div class="space-y-6">
                             
-                            {{-- 🎯 NUEVA SECCIÓN: ENFOQUE ESTRATÉGICO --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
                                 <div class="absolute -right-5 -top-5 text-slate-100 text-7xl font-black select-none pointer-events-none">
                                     <i class='bx bx-target-lock text-slate-100/50 text-8xl'></i>
                                 </div>
                                 <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2">
                                     <i class='bx bx-compass text-teal-500 text-lg'></i> Propósito Estratégico
-                                </h4 >
+                                </h4>
                                 <p class="text-sm text-gray-600 leading-relaxed">
                                     La existencia de este diccionario responde a la necesidad de <strong>estandarizar la gestión nutricional institucional</strong>. Su función principal es unificar los criterios calóricos y de macronutrientes del instituto, garantizando que todos los planes prescritos estén validados bajo la ciencia de la nutrición deportiva, eliminando anotaciones informales y empíricas.
                                 </p>
                             </div>
 
-                            {{-- 🤖 NUEVA SECCIÓN: VINCULACIÓN CON EL CHATBOT DE IA --}}
                             <div class="bg-gradient-to-br from-teal-600 to-cyan-700 p-5 rounded-xl text-white shadow-md border border-teal-700/30 relative overflow-hidden">
                                 <div class="absolute right-2 top-2 opacity-10 text-9xl pointer-events-none">
                                     <i class='bx bx-bot'></i>
@@ -537,7 +613,6 @@
                                 </p>
                             </div>
 
-                            {{-- Organización Jerárquica --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                                 <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-3">
                                     <i class='bx bx-sitemap text-teal-500 text-lg'></i> ¿Cómo se organiza?
@@ -560,7 +635,6 @@
                                 </ul>
                             </div>
 
-                            {{-- Medidas y Macros --}}
                             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
                                 <div class="absolute -right-4 -bottom-4 opacity-[0.03] pointer-events-none">
                                     <i class='bx bx-pie-chart-alt-2 text-9xl'></i>
@@ -590,7 +664,6 @@
                         </div>
                     </div>
                     
-                    {{-- Pie Fijo --}}
                     <div class="bg-white px-6 py-4 flex justify-end border-t border-gray-100 shrink-0">
                         <button @click="showHelp = false" type="button" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-lg transition-colors shadow-sm focus:outline-none">
                             Entendido

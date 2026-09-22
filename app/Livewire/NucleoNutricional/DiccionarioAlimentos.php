@@ -11,8 +11,6 @@ class DiccionarioAlimentos extends Component
 {
     use WithPagination;
 
-    public $search = '';
-
     // --- PROPIEDADES MODAL: GRUPO ---
     public $modalGrupo = false;
     public $edit_grupo_id = null;
@@ -43,11 +41,6 @@ class DiccionarioAlimentos extends Component
     public $modalEliminarAlimento = false;
     public $delete_alimento_id = null;
 
-    public function updatingSearch()
-    {
-        $this->resetPage();
-    }
-
     #[Computed]
     public function gruposSelect()
     {
@@ -57,7 +50,8 @@ class DiccionarioAlimentos extends Component
     #[Computed]
     public function catalogo()
     {
-        return app(DiccionarioAlimentosService::class)->getCatalogo($this->search);
+        // Se carga el catálogo base sin peticiones intermedias de búsqueda
+        return app(DiccionarioAlimentosService::class)->getCatalogo('');
     }
 
     // ==========================================

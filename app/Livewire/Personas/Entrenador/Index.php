@@ -6,44 +6,29 @@ use App\Models\Entrenador;
 use App\Models\Persona;
 use App\Models\User;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Hash;
 
 class Index extends Component
 {
-    use WithPagination;
-
     public $modalEliminar = false;
     public $entrenadorAEliminar = null;
     public $nombreEntrenadorAEliminar = null;
     public $mensajeEliminacion = null;
-    public $tipoModalEliminar = null; //  'entrenador' o 'cuenta'
+    public $tipoModalEliminar = null; // 'entrenador' o 'cuenta'
 
     public $modalRegenerar = false;
     public $entrenadorARegenerarId = null;
     public $nombreEntrenadorARegenerar = '';
     public $tipoModalRegenerar = 'crear'; 
 
-    public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'desc';
-    public $filtroEstatus = '';
 
     #[On('entrenador-actualizado')]
     public function recargarTabla()
     {
         // :)
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
-    }
-
-    public function updatedFiltroEstatus()
-    {
-        $this->resetPage();
     }
 
     public function sortBy($field)
@@ -61,7 +46,7 @@ class Index extends Component
         $persona = Persona::findOrFail($id);
         $this->entrenadorAEliminar = $persona->id;
         $this->nombreEntrenadorAEliminar = $persona->nombre . ' ' . $persona->apellido;
-        $this->mensajeEliminacion ='¿Estás completamente seguro de que deseas eliminar a este entrenador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema.';
+        $this->mensajeEliminacion = '¿Estás completamente seguro de que deseas eliminar a este entrenador? Esta acción borrará todas sus credenciales de acceso y datos personales del sistema.';
         $this->tipoModalEliminar = 'entrenador';
         $this->modalEliminar = true;
     }
@@ -75,7 +60,7 @@ class Index extends Component
         $this->tipoModalEliminar = 'cuenta';
         $this->modalEliminar = true;
     }
-    //EJECUTAR ELIMINACION SEGUN EL TIPO DE MODAL
+
     public function eliminarRedirect()
     {
         if ($this->tipoModalEliminar === 'entrenador') {
@@ -147,7 +132,6 @@ class Index extends Component
         $this->tipoModalEliminar = null;
     }
 
-    // --- MÉTODOS DEL MODAL DE ACCESO ---
     public function confirmarRegenerarAcceso($personaId, $nombreCompleto, $tipoAccion)
     {
         $this->entrenadorARegenerarId = $personaId;
@@ -167,7 +151,6 @@ class Index extends Component
     protected function regenerarAcceso($personaId)
     {
         $persona = Persona::findOrFail($personaId);
-        
         $user = User::withTrashed()->where('persona_id', $personaId)->first();
 
         // 1. CREAR EL USUARIO SI NO EXISTE
@@ -185,7 +168,7 @@ class Index extends Component
             return;
         } 
         
-        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH (Suspendido o Expirado)
+        // 2. REACTIVAR EL USUARIO SI ESTÁ EN TRASH
         if ($user->trashed()) {
             $user->restore();
             
@@ -209,29 +192,26 @@ class Index extends Component
             return;
         }
 
-        // 3. ASIGNAR ROL A USUARIO EXISTENTE (Administrador / Atleta)
+        // 3. ASIGNAR ROL A USUARIO EXISTENTE
         if (!$user->hasRole('entrenador')) {
-            
             $user->assignRole('entrenador');
             
             if ($user->hasAnyRole(['super_administrador', 'administrador', 'atleta'])) {
-                
                 if ($user->cambiar_contrasena) {
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de entrenador otorgado. Mantendrá su misma contraseña.');
                 } else {
                     $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Acceso de entrenador otorgado. El usuario aún está en espera de cambiar su contraseña temporal.');
                 }
-                
             } else {
                 $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Se le ha otorgado el rol de entrenador.');
             }
-            
         } else {
             $this->dispatch('mostrar-alerta', tipo: 'info', mensaje: 'El entrenador ya tiene su acceso activo en el sistema.');
         }
     }
 
-    public function generarReporte()
+    // Recibe los filtros desde Alpine al generar el PDF
+    public function generarReporte($search = '', $filtroEstatus = '')
     {
         $query = Persona::with([
                 'telefono.prefijo', 
@@ -245,12 +225,12 @@ class Index extends Component
             ])
             ->has('entrenador');
 
-        if ($this->search) {
-            $termino = strtolower($this->search);
-            $query->where(function ($q) use ($termino) {
+        if ($search) {
+            $termino = strtolower(trim($search));
+            $query->where(function ($q) use ($termino, $search) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
                   ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
+                  ->orWhere('cedula', 'like', '%' . $search . '%')
                   ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) use ($termino) {
                       $disciplinaQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
                   });
@@ -294,12 +274,12 @@ class Index extends Component
             return $persona;
         });
 
-        if ($this->filtroEstatus !== '') {
-            $entrenadores = $entrenadores->filter(function ($persona) {
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
+        if ($filtroEstatus !== '') {
+            $entrenadores = $entrenadores->filter(function ($persona) use ($filtroEstatus) {
+                if ($filtroEstatus === 'activo') return $persona->estado_activo;
+                if ($filtroEstatus === 'en_espera') return $persona->estado_en_espera;
+                if ($filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
+                if ($filtroEstatus === 'expirado') return $persona->estado_expirado;
                 return true;
             });
         }
@@ -326,19 +306,6 @@ class Index extends Component
                 }
             ])
             ->has('entrenador');
-
-        // Búsqueda de texto
-        if ($this->search) {
-            $termino = strtolower($this->search);
-            $query->where(function ($q) use ($termino) {
-                $q->whereRaw('LOWER(nombre) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhereRaw('LOWER(apellido) LIKE ?', ['%' . $termino . '%'])
-                  ->orWhere('cedula', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('entrenador.disciplina', function ($disciplinaQuery) use ($termino) {
-                      $disciplinaQuery->whereRaw('LOWER(nombre_disciplina) LIKE ?', ['%' . $termino . '%']);
-                  });
-            });
-        }
 
         // Ordenamiento
         if ($this->sortField === 'disciplina') {
@@ -391,31 +358,9 @@ class Index extends Component
                 
             return $persona;
         });
-
-        // Filtrado por Estatus
-        if ($this->filtroEstatus !== '') {
-            $entrenadores = $entrenadores->filter(function ($persona) {
-                if ($this->filtroEstatus === 'activo') return $persona->estado_activo;
-                if ($this->filtroEstatus === 'en_espera') return $persona->estado_en_espera;
-                if ($this->filtroEstatus === 'sin_usuario') return $persona->estado_sin_usuario;
-                if ($this->filtroEstatus === 'expirado') return $persona->estado_expirado;
-                return true;
-            });
-        }
-
-        $paginaActual = $this->getPage();
-        
-        $paginator = new \Illuminate\Pagination\LengthAwarePaginator(
-            $entrenadores->forPage($paginaActual, 10),
-            $entrenadores->count(),
-            10,
-            $paginaActual,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
-        $paginator->onEachSide(0);
         
         return view('livewire.personas.entrenador.index', [ 
-            'entrenadores' => $paginator
+            'entrenadores' => $entrenadores
         ])->layout('layouts.app');
     }
 }

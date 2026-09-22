@@ -1,4 +1,38 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ 
+    showHelp: false,
+    searchRapido: '',
+    dropdownOpen: false,
+    atletasPool: {{ $this->todosLosAtletasJson->toJson() }},
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    get atletasFiltrados() {
+        const query = this.normalizar(this.searchRapido);
+        if (query.length < 2) return [];
+        return this.atletasPool.filter(a => {
+            const nom = this.normalizar(a.nombre);
+            const ced = this.normalizar(a.cedula);
+            return nom.includes(query) || ced.includes(query);
+        }).slice(0, 8); // Máximo 8 sugerencias instantáneas
+    },
+    seleccionarAtleta(atleta) {
+        this.searchRapido = atleta.nombre;
+        this.dropdownOpen = false;
+        if (atleta.entrenador_id) {
+            $wire.set('entrenador_id', atleta.entrenador_id);
+        }
+        $wire.set('atleta_id', atleta.id);
+    },
+    limpiarBusqueda() {
+        this.searchRapido = '';
+        this.dropdownOpen = false;
+    }
+}">
     
     {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
@@ -9,7 +43,6 @@
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div class="flex items-center gap-2">
-                {{-- BOTÓN REPORTE PDF (Deshabilitado si no hay atleta) --}}
                 <button wire:click="generarReporte" wire:loading.attr="disabled" 
                     class="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium"
                     @if(empty($atleta_id)) disabled title="Seleccione un atleta primero" @endif>
@@ -23,14 +56,12 @@
                     </span>
                 </button>
 
-                {{-- BOTÓN NUEVO PLAN --}}
                 <a href="{{ route('nucleo-nutricional.create') }}" wire:navigate 
                     class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium">
                     <i class='bx bx-plus text-xl md:mr-2'></i>
                     <span class="whitespace-nowrap max-md:hidden">Nuevo Plan</span>
                 </a>
 
-                {{-- BOTÓN DE FUNDAMENTOS CIENTÍFICOS --}}
                 <button @click="$dispatch('abrir-fundamentos')" 
                     class="flex items-center justify-center h-9 px-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 hover:bg-blue-100 hover:border-blue-300 shadow-sm transition-all focus:outline-none gap-2 font-bold text-sm" 
                     title="Bases Científicas del Módulo">
@@ -38,7 +69,6 @@
                     <span class="hidden sm:inline">Fundamentos</span>
                 </button>
 
-                {{-- BOTÓN DE AYUDA --}}
                 <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
                     <i class='bx bx-info-circle text-xl p-1'></i>
                 </button>
@@ -65,31 +95,63 @@
     {{-- PANEL DE FILTROS Y BÚSQUEDA --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mb-6">
         
-        {{-- BUSCADOR GENERAL --}}
-        <div class="mb-5 border-b border-gray-100 pb-5">
-            <label for="search" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <i class='bx bx-search text-teal-500 text-lg'></i> Búsqueda Rápida
+        {{-- BUSCADOR RÁPIDO CON AUTOCOMPLETADO (100% CLIENT-SIDE EN ALPINE) --}}
+        <div class="mb-5 border-b border-gray-100 pb-5" @click.outside="dropdownOpen = false">
+            <label for="searchRapido" class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                <i class='bx bx-search text-teal-500 text-lg'></i> Búsqueda Rápida de Atleta
+                <span class="text-xs font-normal text-slate-400">(Escribe nombre, apellido o cédula)</span>
             </label>
             <div class="relative w-full md:w-1/2">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <i class='bx bx-search text-gray-400 text-lg'></i>
                 </div>
-                <input wire:model.live.debounce.300ms="search" type="text" id="search" 
+                <input 
+                    x-model="searchRapido" 
+                    @focus="dropdownOpen = true"
+                    @input="dropdownOpen = true"
+                    @keydown.escape="dropdownOpen = false"
+                    type="text" 
+                    id="searchRapido" 
+                    autocomplete="off"
                     class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-colors" 
-                    placeholder="Buscar por nombre, apellido o cédula...">
+                    placeholder="Buscar atleta por nombre o cédula...">
                 
-                @if($search)
-                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
-                        <i class='bx bx-x text-xl'></i>
-                    </button>
-                @endif
+                <button x-show="searchRapido.length > 0" @click="limpiarBusqueda()" type="button" style="display:none;" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-500 transition-colors">
+                    <i class='bx bx-x text-xl'></i>
+                </button>
+
+                {{-- DROPDOWN DE COINCIDENCIAS INSTANTÁNEAS (0 MS) --}}
+                <div x-show="dropdownOpen && searchRapido.trim().length >= 2" 
+                     x-transition:enter="transition ease-out duration-100"
+                     x-transition:enter-start="opacity-0 scale-95"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-75"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95"
+                     style="display:none;"
+                     class="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-gray-100">
+                    
+                    <template x-for="item in atletasFiltrados" :key="item.id">
+                        <button type="button" @click="seleccionarAtleta(item)" class="w-full text-left px-4 py-2.5 hover:bg-teal-50 flex items-center justify-between transition-colors group">
+                            <div class="flex items-center gap-2">
+                                <i class='bx bx-user text-teal-600 group-hover:scale-110 transition-transform'></i>
+                                <span class="text-sm font-semibold text-gray-800" x-text="item.nombre"></span>
+                            </div>
+                            <span class="text-xs font-medium text-gray-400 bg-gray-100 px-2 py-0.5 rounded" x-show="item.cedula" x-text="'V-' + item.cedula"></span>
+                        </button>
+                    </template>
+
+                    <div x-show="atletasFiltrados.length === 0" class="px-4 py-3 text-xs text-gray-500 text-center">
+                        No se encontraron atletas con esa coincidencia.
+                    </div>
+                </div>
             </div>
         </div>
 
         {{-- SELECTORES EN CASCADA --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {{-- SELECTOR ENTRENADOR (Optimizado) --}}
+            {{-- SELECTOR ENTRENADOR --}}
             <div class="relative">
                 <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-group text-teal-500 text-lg'></i> Entrenador Responsable
@@ -104,7 +166,7 @@
                 />
             </div>
 
-            {{-- SELECTOR ATLETA (Optimizado) --}}
+            {{-- SELECTOR ATLETA --}}
             <div class="relative">
                 <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
                     <i class='bx bx-run text-teal-500 text-lg'></i> Atleta a Gestionar
@@ -154,7 +216,6 @@
                             <i class='bx bx-bowl-hot text-teal-500 text-lg'></i> Meta Diaria
                         </h4>
                         
-                        {{-- Botón que dispara el evento hacia el componente hijo --}}
                         <button type="button" wire:click="$dispatch('abrir-historial-planes', { id: {{ $atleta_id }} })" 
                             class="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-md shadow-sm hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 flex items-center gap-1.5 transition-all focus:outline-none active:scale-95">
                             <i class='bx bx-history text-base'></i> Historial
@@ -165,14 +226,12 @@
                         @php
                             $plan = $this->planActivo;
                             $totalKcal = $plan->calorias_objetivo;
-                            // Cálculos porcentuales para las barras visuales
                             $pctProteina = round(($plan->proteinas_g * 4 / $totalKcal) * 100);
                             $pctGrasa = round(($plan->grasas_g * 9 / $totalKcal) * 100);
                             $pctCarbs = round(($plan->carbohidratos_g * 4 / $totalKcal) * 100);
                         @endphp
 
                         <div class="bg-gray-50 rounded-xl p-5 border border-gray-100 shadow-sm relative overflow-hidden">
-                            {{-- Decoración de fondo --}}
                             <div class="absolute -right-4 -top-4 opacity-5">
                                 <i class='bx bx-target-lock text-9xl text-teal-900'></i>
                             </div>
@@ -190,13 +249,11 @@
                                             </span>
                                         @endif
                                         <div class="flex gap-2">
-                                            {{-- BOTÓN CLONAR PLAN ACTIVO (Seguro dentro del if) --}}
                                             <a href="{{ route('nucleo-nutricional.create', ['atleta' => $this->atleta_id, 'clone' => $plan->id]) }}" wire:navigate
                                                 class="text-slate-400 hover:text-teal-600 bg-white hover:bg-teal-50 px-1.5 py-0.5 border border-slate-200 hover:border-teal-200 rounded transition-colors focus:outline-none" title="Clonar este plan">
                                                 <i class='bx bx-copy text-sm'></i>
                                             </a>
 
-                                            {{-- BOTÓN ELIMINAR PLAN ACTIVO --}}
                                             <button type="button" wire:click="confirmarEliminacionPlan({{ $plan->id }})" 
                                                 class="flex items-center justify-center p-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-700 transition-colors focus:outline-none border border-red-100 shadow-sm" 
                                                 title="Eliminar este plan activo">
@@ -209,9 +266,7 @@
                                 <h5 class="text-3xl font-black text-slate-800 mt-2">{{ number_format($totalKcal, 0, ',', '.') }} <span class="text-lg font-medium text-gray-500">kcal</span></h5>
                                 <p class="text-xs text-gray-500 font-medium line-clamp-1 mb-5" title="{{ $plan->titulo_plan }}">{{ $plan->titulo_plan }}</p>
 
-                                {{-- Desglose de Macros --}}
                                 <div class="space-y-4">
-                                    {{-- Proteínas --}}
                                     <div>
                                         <div class="flex justify-between text-sm font-bold mb-1">
                                             <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-red-400'></i> Proteínas</span>
@@ -222,7 +277,6 @@
                                         </div>
                                     </div>
                                     
-                                    {{-- Carbohidratos --}}
                                     <div>
                                         <div class="flex justify-between text-sm font-bold mb-1">
                                             <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-amber-400'></i> Carbohidratos</span>
@@ -233,7 +287,6 @@
                                         </div>
                                     </div>
 
-                                    {{-- Grasas --}}
                                     <div>
                                         <div class="flex justify-between text-sm font-bold mb-1">
                                             <span class="text-slate-700 flex items-center gap-1"><i class='bx bxs-circle text-[8px] text-blue-400'></i> Grasas</span>
@@ -265,7 +318,6 @@
                     @if($this->historialMedidas->count() > 0)
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                             <div class="overflow-x-auto">
-                                {{-- TABLA DE EVOLUCIÓN FÍSICA CON COMPONENTES --}}
                                 <x-tabla>
                                     <x-slot name="head">
                                         <x-tabla.heading class="rounded-tl-xl text-left">Fecha</x-tabla.heading>
@@ -276,7 +328,6 @@
 
                                     @forelse($this->historialMedidas as $medida)
                                         <x-tabla.row>
-                                            
                                             <x-tabla.cell mobileLabel="Fecha">
                                                 <div class="text-sm font-medium text-slate-900">
                                                     {{ \Carbon\Carbon::parse($medida->fecha_evaluacion)->format('d/m/Y') }}
@@ -304,14 +355,12 @@
 
                                             <x-tabla.cell mobileLabel="Acciones" isActions>
                                                 <div class="flex items-center justify-center space-x-3">
-                                                    {{-- BOTÓN VER --}}
                                                     <button type="button" wire:click="verEvaluacion({{ $medida->id }})" 
                                                         class="text-slate-500 hover:text-slate-800 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" 
                                                         title="Ver detalles completos">
                                                         <i class='bx bx-show text-xl'></i>
                                                     </button>
                                                     
-                                                    {{-- BOTÓN ELIMINAR --}}
                                                     <button type="button" wire:click="confirmarEliminacionEvaluacion({{ $medida->id }})" 
                                                         class="text-red-500 hover:text-red-700 transition-colors p-1 bg-white lg:bg-transparent rounded-md shadow-sm lg:shadow-none border border-gray-200 lg:border-transparent focus:outline-none" 
                                                         title="Eliminar este registro">
@@ -319,7 +368,6 @@
                                                     </button>
                                                 </div>
                                             </x-tabla.cell>
-                                            
                                         </x-tabla.row>
                                     @empty
                                         <x-tabla.row>
@@ -344,10 +392,9 @@
                     @endif
                 </div>
 
+                {{-- MONITOREO DE ADHERENCIA NUTRICIONAL --}}
                 <div class="lg:col-span-3">
-                    {{-- SECCIÓN INFERIOR: MONITOREO DE ADHERENCIA NUTRICIONAL (Datos Reales) --}}
                     <div class="mt-6 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden relative">
-
                         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                             <div>
                                 <h4 class="text-base font-bold text-slate-800 flex items-center gap-2">
@@ -361,7 +408,6 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
                                 @foreach($this->cumplimientoSemanal as $dia)
                                     @php
-                                        // Asignación de colores basada en el rendimiento real de la BD
                                         $colorAnillo = match($dia['estado']) {
                                             'excelente' => 'text-green-500',
                                             'bueno' => 'text-teal-500',
@@ -378,7 +424,6 @@
                                             'sin_plan' => 'bg-gray-100 text-gray-500 border-gray-200',
                                             default => 'bg-blue-50 text-blue-700 border-blue-200'
                                         };
-                                        // Evitamos que la gráfica se desborde si el atleta comió más del 100%
                                         $dashArray = $dia['porcentaje_visual'] . ", 100";
                                     @endphp
 
@@ -386,7 +431,6 @@
                                         <span class="text-sm font-bold text-slate-700 mb-1">{{ $dia['dia'] }}</span>
                                         <span class="text-[10px] text-gray-400 mb-3">{{ $dia['fecha'] }}</span>
                                         
-                                        {{-- Gráfico Circular SVG --}}
                                         <div class="relative w-16 h-16 flex items-center justify-center mb-3">
                                             <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                                                 <path class="text-gray-100" stroke-width="3" stroke="currentColor" fill="none"
@@ -401,7 +445,6 @@
                                             </div>
                                         </div>
 
-                                        {{-- Etiqueta de Estado --}}
                                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border {{ $colorFondo }} uppercase tracking-wider text-center">
                                             @if($dia['estado'] == 'en_progreso')
                                                 En curso
@@ -418,7 +461,7 @@
                     </div>
                 </div>
 
-                {{-- SECCIÓN: PLANES EN COLA (PERIODIZACIÓN) --}}
+                {{-- PLANES EN COLA --}}
                 @if($this->planesEnCola->count() > 0)
                     <div class="mt-6">
                         <h4 class="text-xs font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center gap-1">
@@ -428,7 +471,6 @@
                         <div class="space-y-3">
                             @foreach($this->planesEnCola as $planCola)
                                 <div class="bg-white rounded-lg p-3 border border-gray-200 shadow-sm hover:border-teal-300 transition-colors relative overflow-hidden group">
-                                    {{-- Indicador de color lateral --}}
                                     <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 group-hover:bg-teal-400 transition-colors"></div>
                                     
                                     <div class="pl-2">
@@ -437,7 +479,6 @@
                                                 {{ $planCola->titulo_plan }}
                                             </p>
                                             
-                                            {{-- Contenedor de Etiquetas y Botón Eliminar --}}
                                             <div class="flex items-center gap-2 shrink-0">
                                                 <span class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded whitespace-nowrap">
                                                     {{ $planCola->calorias_objetivo }} kcal
@@ -468,7 +509,6 @@
                 @endif
 
             </div>
-            
         </div>
     @else
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
@@ -480,7 +520,7 @@
         </div>
     @endif
 
-    {{-- MODAL DE AYUDA (ALPINE.JS) --}}
+    {{-- MODAL DE AYUDA --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false"
          class="relative z-[60]" 
          aria-labelledby="modal-title" role="dialog" aria-modal="true" 
@@ -494,7 +534,6 @@
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                
                 <div x-show="showHelp" 
                      x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
                      x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
@@ -520,21 +559,17 @@
 
                     <div class="bg-white px-6 py-6 max-h-[70vh] overflow-y-auto">
                         <div class="space-y-8">
-                            
-                            {{-- Introducción --}}
                             <section>
                                 <p class="text-sm text-gray-600 leading-relaxed bg-teal-50/50 p-4 rounded-lg border border-teal-100">
                                     Este módulo te permite estructurar matemáticamente los planes nutricionales de <strong>IMDEBRUZ</strong>, registrar evaluaciones antropométricas y monitorear la adherencia real del atleta a su dieta.
                                 </p>
                             </section>
 
-                            {{-- Flujo de Trabajo --}}
                             <section>
                                 <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-4 border-b border-gray-100 pb-2">
                                     <i class='bx bx-git-branch text-teal-500'></i> Flujo de Trabajo Recomendado
                                 </h4>
                                 <div class="grid gap-4 relative">
-                                    {{-- Línea conectora visual (Oculta en móviles muy pequeños) --}}
                                     <div class="hidden sm:block absolute left-4 top-4 bottom-4 w-0.5 bg-gray-100"></div>
                                     
                                     <div class="relative flex gap-4">
@@ -563,7 +598,6 @@
                                 </div>
                             </section>
 
-                            {{-- Herramientas Avanzadas --}}
                             <section class="bg-slate-50 p-5 rounded-xl border border-slate-200">
                                 <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
                                     <i class='bx bx-wrench text-slate-500'></i> Herramientas Avanzadas
@@ -587,7 +621,6 @@
                                     </div>
                                 </div>
                             </section>
-
                         </div>
                     </div>
                     
@@ -597,30 +630,26 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 
-    {{-- MODAL: NUEVA EVALUACIÓN ANTROPOMÉTRICA (Alpine.js) --}}
+    {{-- MODAL: NUEVA EVALUACIÓN ANTROPOMÉTRICA --}}
     <div x-data="{ show: @entangle('modalEvaluacion') }" x-show="show" x-cloak
         class="fixed inset-0 z-[70] flex items-center justify-center p-4" style="display:none;"
         aria-labelledby="modal-title-eval" role="dialog" aria-modal="true">
 
-        {{-- Backdrop --}}
         <div class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity" 
              @click="show = false" x-show="show"
              x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         </div>
 
-        {{-- Contenedor del Modal --}}
         <div x-show="show" 
             x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
             
-            {{-- Cabecera --}}
             <div class="bg-slate-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="modal-title-eval">
@@ -633,10 +662,7 @@
                 </button>
             </div>
 
-            {{-- Cuerpo (Con scroll si es muy alto) --}}
             <div class="p-6 overflow-y-auto space-y-6">
-                
-                {{-- Medidas Generales --}}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1.5">Fecha <span class="text-red-500">*</span></label>
@@ -684,7 +710,6 @@
                 </div>
             </div>
 
-            {{-- Pie --}}
             <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
                 <button type="button" @click="show = false"
                     class="px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-sm font-bold text-slate-700 hover:bg-gray-50 transition-colors shadow-sm focus:outline-none">
@@ -703,19 +728,17 @@
         </div>
     </div>
 
-    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE PLAN (Alpine.js) --}}
+    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE PLAN --}}
     <div x-data="{ show: @entangle('modalEliminarPlan') }" x-show="show" x-cloak
         class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;"
         aria-labelledby="modal-title-eliminar" role="dialog" aria-modal="true">
 
-        {{-- Backdrop --}}
         <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" 
              @click="show = false" x-show="show"
              x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         </div>
 
-        {{-- Contenedor del Modal --}}
         <div x-show="show" 
             x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
             x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
@@ -755,7 +778,7 @@
         </div>
     </div>
 
-    {{-- MODAL: VER DETALLES DE LA EVALUACIÓN (Alpine.js) --}}
+    {{-- MODAL: VER DETALLES DE LA EVALUACIÓN --}}
     <div x-data="{ show: @entangle('modalMostrarEvaluacion') }" @keydown.escape.window="show = false" x-show="show" x-cloak
         class="fixed inset-0 z-[80] flex items-center justify-center p-4" style="display:none;"
         aria-labelledby="modal-title-detalles" role="dialog" aria-modal="true">
@@ -792,7 +815,6 @@
             
             @if($evaluacion_seleccionada)
             <div class="p-6">
-                {{-- Sección Principal: Peso y Estatura --}}
                 <div class="grid grid-cols-2 gap-4 mb-6">
                     <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Peso Total</p>
@@ -804,7 +826,6 @@
                     </div>
                 </div>
 
-                {{-- Sección: Composición Corporal --}}
                 <div class="mb-6">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 border-b border-gray-100 pb-2">Composición Corporal</h4>
                     <div class="flex items-center justify-between bg-{{ $evaluacion_seleccionada->porcentaje_grasa && $evaluacion_seleccionada->porcentaje_grasa > 15 ? 'amber' : 'green' }}-50 p-4 rounded-lg border border-{{ $evaluacion_seleccionada->porcentaje_grasa && $evaluacion_seleccionada->porcentaje_grasa > 15 ? 'amber' : 'green' }}-100">
@@ -818,7 +839,6 @@
                     </div>
                 </div>
 
-                {{-- Sección: Pliegues Cutáneos --}}
                 <div>
                     <h4 class="text-sm font-bold text-slate-800 mb-3 border-b border-gray-100 pb-2">Pliegues Cutáneos (mm)</h4>
                     <div class="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
@@ -852,7 +872,7 @@
         </div>
     </div>
 
-    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE EVALUACIÓN (Alpine.js) --}}
+    {{-- MODAL: CONFIRMAR ELIMINACIÓN DE EVALUACIÓN --}}
     <div x-data="{ show: @entangle('modalEliminarEvaluacion') }" x-show="show" x-cloak
         class="fixed inset-0 z-[90] flex items-center justify-center p-4" style="display:none;"
         aria-labelledby="modal-title-eliminar-eval" role="dialog" aria-modal="true">

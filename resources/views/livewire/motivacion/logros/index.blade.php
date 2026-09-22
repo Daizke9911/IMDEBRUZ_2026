@@ -1,4 +1,28 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ 
+    search: '', 
+    filtroNivel: '', 
+    showHelp: false,
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    cumpleFiltro(el) {
+        const busqueda = this.normalizar(this.search);
+        const nivelFiltro = this.normalizar(this.filtroNivel);
+
+        const textoFila = this.normalizar(el.getAttribute('data-search'));
+        const nivelFila = this.normalizar(el.getAttribute('data-nivel'));
+
+        const coincideTexto = !busqueda || textoFila.includes(busqueda);
+        const coincideNivel = !nivelFiltro || nivelFila === nivelFiltro;
+
+        return coincideTexto && coincideNivel;
+    }
+}">
 
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
@@ -32,10 +56,10 @@
                          x-transition:leave-end="transform opacity-0 scale-95"
                          class="absolute right-0 sm:left-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-100 z-50 overflow-hidden" 
                          style="display: none;">
-                        <button wire:click="generarReporte('individual')" @click="openPDF = false" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 flex items-center transition-colors border-b border-gray-50">
+                        <button @click="openPDF = false; $wire.generarReporte('individual', search, filtroNivel)" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 flex items-center transition-colors border-b border-gray-50">
                             <i class='bx bx-run mr-2 text-teal-600 text-lg'></i> Imprimir Atletas
                         </button>
-                        <button wire:click="generarReporte('club')" @click="openPDF = false" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center transition-colors">
+                        <button @click="openPDF = false; $wire.generarReporte('club', search, filtroNivel)" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center transition-colors">
                             <i class='bx bx-shield-quarter mr-2 text-indigo-600 text-lg'></i> Imprimir Clubes
                         </button>
                     </div>
@@ -76,25 +100,25 @@
             </x-tabs.index>
         </div>
         
+        {{-- BARRA DE BÚSQUEDA GESTIONADA POR ALPINE --}}
         <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
             <div class="flex items-center space-x-2 w-full">
                 <div class="flex-1 w-full relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class='bx bx-search text-gray-400'></i>
                     </div>
-                    <input wire:model.live.debounce.300ms="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar atleta, título o evento...">
+                    <input x-model="search" type="text" id="search" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar atleta, título o evento...">
                 </div>
-                @if($search)
-                    <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-                        <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
-                    </button>
-                @endif
+                <button x-show="search.length > 0" @click="search = ''" style="display: none;" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                    <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                </button>
             </div>
         </div>
     </div>
 
+    {{-- SELECT MÓVIL GESTIONADO POR ALPINE --}}
     <div class="block lg:hidden mb-4">
-        <select wire:model.live="filtroNivel" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
+        <select x-model="filtroNivel" class="block w-full border-gray-300 rounded-lg text-sm bg-white focus:ring-teal-500 focus:border-teal-500 py-2.5 pl-3 pr-10 font-semibold uppercase tracking-wider text-gray-600 shadow-sm cursor-pointer">
             <option value="">Todos los Niveles</option>
             <option value="estadal">Estadal</option>
             <option value="nacional">Nacional</option>
@@ -112,8 +136,9 @@
                 Reconocimiento / Evento
             </x-tabla.heading>
             
+            {{-- SELECT DESKTOP GESTIONADO POR ALPINE --}}
             <x-tabla.heading class="min-w-[140px] !p-2">
-                <select wire:model.live="filtroNivel" class="block w-full border-gray-300 rounded-lg text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                <select x-model="filtroNivel" class="block w-full border-gray-300 rounded-lg text-xs bg-white focus:ring-teal-500 focus:border-teal-500 py-1.5 pl-2 pr-8 font-semibold uppercase tracking-wider text-gray-500 shadow-sm cursor-pointer hover:bg-gray-50 transition-colors">
                     <option value="">Todos los Niveles</option>
                     <option value="estadal">Estadal</option>
                     <option value="nacional">Nacional</option>
@@ -131,11 +156,30 @@
         </x-slot>
 
         @forelse($logros as $logro)
-            <x-tabla.row>
-                
+            @php
+                $atletasNombres = $logro->atletas->map(function($a) {
+                    return ($a->persona->nombre ?? '') . ' ' . ($a->persona->apellido ?? '') . ' ' . ($a->persona->cedula ?? '');
+                })->implode(' ');
+
+                $textoFila = implode(' ', array_filter([
+                    $logro->tipo_logro === 'club' && $logro->escuelaClub ? $logro->escuelaClub->nombre_escuela : '',
+                    $atletasNombres,
+                    $logro->titulo ?? '',
+                    $logro->actividad->titulo ?? '',
+                    $logro->posicion->nombre ?? '',
+                    $logro->nivel->nombre ?? ''
+                ]));
+
+                $nivelFila = $logro->nivel->nombre ?? '';
+            @endphp
+
+            <x-tabla.row 
+                x-show="cumpleFiltro($el)"
+                data-search="{{ $textoFila }}"
+                data-nivel="{{ $nivelFila }}"
+            >
                 <x-tabla.cell mobileLabel="Protagonista">
                     @if($logro->tipo_logro === 'club' && $logro->escuelaClub)
-                        <!-- DISEÑO PARA CLUBES / ESCUELAS -->
                         <div class="flex items-center gap-3">
                             <div class="h-10 w-10 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-700 shadow-sm border border-indigo-200 shrink-0">
                                 <i class='bx bx-shield-quarter text-xl'></i>
@@ -154,7 +198,6 @@
                             </div>
                         </div>
                     @else
-                        <!-- DISEÑO PARA ATLETAS INDIVIDUALES -->
                         <div class="flex flex-col gap-2">
                             @forelse($logro->atletas as $atleta)
                                 <div class="flex items-center gap-3">
@@ -217,7 +260,6 @@
                         </button>
                     </div>
                 </x-tabla.cell>
-
             </x-tabla.row>
         @empty
             <x-tabla.row>
@@ -240,7 +282,6 @@
 
     {{-- MODAL DE ELIMINACIÓN --}}
     <div x-data="{ open: @entangle('modalEliminar') }" x-show="open" class="relative z-50" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
-        
         <div x-show="open" 
              x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" 
              x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" 
@@ -248,7 +289,6 @@
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                
                 <div x-show="open" 
                      x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
                      x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
@@ -281,7 +321,6 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -300,7 +339,6 @@
 
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
             <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                
                 <div x-show="showHelp" 
                      x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
                      x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
@@ -367,7 +405,6 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>

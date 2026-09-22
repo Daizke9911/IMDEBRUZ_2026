@@ -1,62 +1,100 @@
-<div x-data="{ showHelp: false }">
+<div x-data="{ 
+    search: '',
+    showHelp: false,
+    page: 1,
+    perPage: 15,
+    total: {{ $verificaciones->count() }},
+    get totalPages() {
+        return Math.max(1, Math.ceil(this.total / this.perPage));
+    },
+    normalizar(texto) {
+        return (texto || '')
+            .toString()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    },
+    cumpleFiltro(el) {
+        const busqueda = this.normalizar(this.search);
+        if (!busqueda) return true;
+        const textoFila = this.normalizar(el.getAttribute('data-search'));
+        return textoFila.includes(busqueda);
+    },
+    filaVisible(el, pageOfItem) {
+        const coincide = this.cumpleFiltro(el);
+        if (this.search.trim()) {
+            return coincide;
+        }
+        return coincide && this.page === pageOfItem;
+    },
+    sinResultados() {
+        if (!this.search.trim()) return false;
+        const filas = document.querySelectorAll('tr[data-search]');
+        if (filas.length === 0) return false;
+        for (let f of filas) {
+            if (this.cumpleFiltro(f)) return false;
+        }
+        return true;
+    }
+}">
     
+    {{-- FILA SUPERIOR: TÍTULO Y BOTONES DE ACCIÓN --}}
     <div class="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Actas de Supervisión</h2>
             <p class="text-sm text-gray-500 mt-1">Historial de inspecciones y visitas a clubes deportivos</p>
         </div>
         
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            
-            <div class="p-0 lg:p-4 lg:border-b border-gray-200 w-full sm:w-auto">
-                <div class="flex items-center space-x-2 w-full">
-                    <div class="flex-1 w-full relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class='bx bx-search text-gray-400'></i>
-                        </div>
-                        <input wire:model.live.debounce.300ms="search" type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por escuela, comunidad...">
-                    </div>
-                    @if($search)
-                        <button wire:click="$set('search', '')" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors">
-                            <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
-                        </button>
-                    @endif
-                </div>
-            </div>
+        <div class="flex flex-wrap items-center gap-2 justify-stretch sm:justify-end">
+            {{-- BOTÓN PDF (Envía el valor del filtro de Alpine al servidor) --}}
+            <button @click="$wire.generarPDF(search)" class="flex-1 sm:flex-none bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium group" wire:loading.attr="disabled" title="Exportar a PDF">
+                <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl sm:mr-2 group-hover:scale-110 transition-transform'></i>
+                <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl sm:mr-2 animate-spin'></i>
+                <span class="hidden sm:inline">Reporte</span>
+            </button>
 
-            <div class="flex flex-wrap items-center gap-2 justify-stretch sm:justify-end">
-                
-                {{-- BOTÓN PDF --}}
-                <button wire:click="generarPDF" class="flex-1 sm:flex-none bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium group" wire:loading.attr="disabled" title="Exportar a PDF">
-                    <i wire:loading.remove wire:target="generarPDF" class='bx bxs-file-pdf text-xl sm:mr-2 group-hover:scale-110 transition-transform'></i>
-                    <i wire:loading wire:target="generarPDF" class='bx bx-loader-alt text-xl sm:mr-2 animate-spin'></i>
-                    <span class="hidden sm:inline">Reporte</span>
-                </button>
+            {{-- BOTÓN NUEVO --}}
+            <a href="{{ route('actividades.verificaciones.create') }}" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium" wire:navigate>
+                <i class='bx bx-plus text-xl mr-2'></i>
+                <span class="whitespace-nowrap">Registrar Acta</span>
+            </a>
 
-                {{-- BOTÓN NUEVO --}}
-                <a href="{{ route('actividades.verificaciones.create') }}" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm font-medium" wire:navigate>
-                    <i class='bx bx-plus text-xl mr-2'></i>
-                    <span class="whitespace-nowrap">Registrar Acta</span>
-                </a>
-
-                {{-- BOTÓN DE AYUDA --}}
-                <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
-                    <i class='bx bx-info-circle text-xl'></i>
-                </button>
-            </div>
+            {{-- BOTÓN DE AYUDA --}}
+            <button @click="showHelp = true" class="flex items-center justify-center h-9 w-9 bg-white border border-gray-300 rounded-lg text-slate-500 hover:text-teal-600 hover:border-teal-400 shadow-sm transition-all focus:outline-none" title="¿Cómo funciona este módulo?">
+                <i class='bx bx-info-circle text-xl'></i>
+            </button>
         </div>
     </div>
 
-    <div wire:ignore>
-        <x-tabs.index>
-            <x-tabs.link route="actividades.verificaciones.index" icon="bx bx-list-check">
-                Superviciones
-            </x-tabs.link>
+    {{-- FILA INFERIOR: PESTAÑAS Y BARRA DE BÚSQUEDA ALINEADA --}}
+    <div class="block lg:flex justify-between items-center mb-2">
+        <div wire:ignore>
+            <x-tabs.index>
+                <x-tabs.link route="actividades.verificaciones.index" icon="bx bx-list-check">
+                    Supervisiones
+                </x-tabs.link>
 
-            <x-tabs.link route="actividades.verificaciones.estadisticas" icon="bx bx-pie-chart">
-                Estadísticas
-            </x-tabs.link>
-        </x-tabs.index>
+                <x-tabs.link route="actividades.verificaciones.estadisticas" icon="bx bx-pie-chart">
+                    Estadísticas
+                </x-tabs.link>
+            </x-tabs.index>
+        </div>
+        
+        {{-- BARRA DE BÚSQUEDA GESTIONADA POR ALPINE --}}
+        <div class="p-0 lg:p-4 max-lg:mb-2 lg:border-b border-gray-200 w-full sm:w-96">
+            <div class="flex items-center space-x-2 w-full">
+                <div class="flex-1 w-full relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class='bx bx-search text-gray-400'></i>
+                    </div>
+                    <input x-model="search" @input="page = 1" type="text" id="search" class="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Buscar por escuela, comunidad, disciplina...">
+                </div>
+                <button x-show="search.length > 0" @click="search = ''; page = 1;" style="display: none;" type="button" class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                    <i class='bx bx-x sm:mr-2'></i><span class="hidden sm:inline">Limpiar</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <x-tabla>
@@ -86,9 +124,24 @@
             </x-tabla.heading>
         </x-slot>
 
-        @forelse($verificaciones as $acta)
-            <x-tabla.row>
-                
+        @forelse($verificaciones as $index => $acta)
+            @php
+                $pageOfItem = ceil(($index + 1) / 15);
+
+                $textoFila = implode(' ', array_filter([
+                    \Carbon\Carbon::parse($acta->fecha_visita)->format('d/m/Y'),
+                    $acta->escuelaClub->nombre_escuela ?? '',
+                    $acta->comunidad->comunidad ?? '',
+                    $acta->disciplina->nombre_disciplina ?? '',
+                    $acta->visitador_nombre ?? ''
+                ]));
+            @endphp
+
+            <x-tabla.row 
+                x-show="filaVisible($el, {{ $pageOfItem }})"
+                data-search="{{ $textoFila }}"
+                style="{{ $pageOfItem == 1 ? '' : 'display: none;' }}"
+            >
                 <x-tabla.cell mobileLabel="Fecha de Visita">
                     <div class="flex justify-end lg:justify-start items-center">
                         <div class="h-8 w-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mr-3 border border-teal-100 shrink-0">
@@ -138,7 +191,6 @@
             </x-tabla.row>
         @empty
             <x-tabla.row>
-                {{-- COLSPAN 6 CON TD NATIVO --}}
                 <td colspan="6" class="p-12 block lg:table-cell text-center text-gray-500 border-none">
                     <div class="flex flex-col items-center justify-center w-full">
                         <i class='bx bx-file-blank text-5xl mb-3 text-teal-200'></i>
@@ -149,13 +201,47 @@
             </x-tabla.row>
         @endforelse
 
-        @if($verificaciones->hasPages())
-            <x-slot name="pagination">
-                {{ $verificaciones->links() }}
-            </x-slot>
-        @endif
+        {{-- FILA DINÁMICA DE ALPINE CUANDO NINGÚN ACTA COINCIDA --}}
+        <tr x-show="sinResultados()" style="display: none;">
+            <td colspan="6" class="p-12 text-center text-gray-500 border-none bg-white">
+                <div class="flex flex-col items-center w-full justify-center">
+                    <i class='bx bx-search-alt text-5xl mb-3 text-slate-300'></i>
+                    <p class="text-base font-bold text-slate-700">Sin coincidencias</p>
+                    <p class="text-xs text-gray-400 mt-1">No se encontraron actas que coincidan con "<span class="font-semibold text-slate-700" x-text="search"></span>".</p>
+                    <button type="button" @click="search = ''; page = 1;" class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors">
+                        <i class='bx bx-x mr-1'></i> Limpiar búsqueda
+                    </button>
+                </div>
+            </td>
+        </tr>
+
+        {{-- PAGINACIÓN ALPINE LIMPIA DE 15 EN 15 --}}
+        <x-slot name="pagination">
+            <div x-show="!search.trim() && totalPages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-3 w-full py-2">
+                <span class="text-sm text-gray-500">
+                    Mostrando <span class="font-medium text-gray-700" x-text="(page - 1) * perPage + 1"></span> a 
+                    <span class="font-medium text-gray-700" x-text="Math.min(page * perPage, total)"></span> de 
+                    <span class="font-medium text-gray-700" x-text="total"></span> actas
+                </span>
+                
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="page > 1 ? page-- : null" :disabled="page === 1" 
+                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                        <i class='bx bx-chevron-left text-lg mr-1'></i> Anterior
+                    </button>
+                    <div class="text-sm font-medium text-gray-600 px-2">
+                        Pág <span x-text="page"></span> / <span x-text="totalPages"></span>
+                    </div>
+                    <button type="button" @click="page < totalPages ? page++ : null" :disabled="page === totalPages" 
+                        class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center">
+                        Siguiente <i class='bx bx-chevron-right text-lg ml-1'></i>
+                    </button>
+                </div>
+            </div>
+        </x-slot>
     </x-tabla>
 
+    {{-- MODAL DE AYUDA --}}
     <div x-show="showHelp" @keydown.escape.window="showHelp = false" class="relative z-[60]" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
         <div x-show="showHelp" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="showHelp = false" class="fixed inset-0 bg-slate-900/10 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -243,7 +329,7 @@
                 <div x-show="open" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-100">
                     <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                         <div class="sm:flex sm:items-start">
-                            <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <div class="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
                                 <i class='bx bx-trash text-2xl text-red-600'></i>
                             </div>
                             <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">

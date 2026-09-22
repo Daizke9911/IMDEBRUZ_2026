@@ -5,17 +5,13 @@ namespace App\Livewire\Actividades\Ubicacion;
 use App\Models\Comunidad;
 use App\Models\Parroquia;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Illuminate\Validation\Rule;
 
 class IndexComunidad extends Component
 {
-    use WithPagination;
-
     public $comunidad_id, $comunidad, $descripcion, $parroquia_id;
     public $parroquias_collection;
     
-    public $search = '';
     public $sortField = 'id';
     public $sortDirection = 'desc';
 
@@ -27,11 +23,6 @@ class IndexComunidad extends Component
     public function mount()
     {
         $this->parroquias_collection = Parroquia::all();
-    }
-
-    public function updatedSearch()
-    {
-        $this->resetPage();
     }
 
     public function sortBy($field)
@@ -62,10 +53,18 @@ class IndexComunidad extends Component
 
         if ($this->modoEdicion) {
             $registro = Comunidad::findOrFail($this->comunidad_id);
-            $registro->update(['comunidad' => strtoupper($this->comunidad), 'descripcion' => $this->descripcion, 'parroquia_id' => $this->parroquia_id]);
+            $registro->update([
+                'comunidad' => strtoupper($this->comunidad), 
+                'descripcion' => $this->descripcion, 
+                'parroquia_id' => $this->parroquia_id
+            ]);
             $mensaje = 'Comunidad actualizada exitosamente.';
         } else {
-            Comunidad::create(['comunidad' => strtoupper($this->comunidad), 'descripcion' => $this->descripcion, 'parroquia_id' => $this->parroquia_id]);
+            Comunidad::create([
+                'comunidad' => strtoupper($this->comunidad), 
+                'descripcion' => $this->descripcion, 
+                'parroquia_id' => $this->parroquia_id
+            ]);
             $mensaje = 'Nueva comunidad registrada exitosamente.';
         }
 
@@ -92,7 +91,6 @@ class IndexComunidad extends Component
 
     public function confirmarEliminacion($id)
     {
-        // Protegemos si la comunidad está siendo usada por personas en el sistema.
         $registro = Comunidad::withCount('personas')->findOrFail($id);
 
         if ($registro->personas_count > 0) {
@@ -116,16 +114,13 @@ class IndexComunidad extends Component
 
     public function render()
     {
-        $comunidades = Comunidad::with('parroquia')->withCount('personas')
-            ->when($this->search, function ($query) {
-                $query->whereRaw('LOWER(comunidad) LIKE ?', ['%' . strtolower($this->search) . '%'])
-                      ->orWhereHas('parroquia', function($q){
-                          $q->whereRaw('LOWER(parroquia) LIKE ?', ['%' . strtolower($this->search) . '%']);
-                      });
-            })
+        // Se entrega la colección completa para paginación y búsqueda en memoria con Alpine
+        $comunidades = Comunidad::with('parroquia')
+            ->withCount('personas')
             ->orderBy($this->sortField, $this->sortDirection)
-            ->paginate(8)->onEachSide(0);
+            ->get();
     
-        return view('livewire.actividades.ubicacion.index-comunidad', compact('comunidades'))->layout('layouts.app');
+        return view('livewire.actividades.ubicacion.index-comunidad', compact('comunidades'))
+            ->layout('layouts.app');
     }
 }
