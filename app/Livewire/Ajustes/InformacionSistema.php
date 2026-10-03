@@ -15,8 +15,8 @@ class InformacionSistema extends Component
 
     public function mount()
     {
-        $this->app_name = config('app.name', 'IMDEBRUZ Web');
-        $this->app_version = '1.0.0 (Build 2024)';
+        $this->app_name = config('app.name', 'Olympus');
+        $this->app_version = '1.0.0 (Build 2026)';
         $this->laravel_version = app()->version();
         $this->php_version = phpversion();
         $this->environment = config('app.env');
