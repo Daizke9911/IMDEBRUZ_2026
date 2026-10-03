@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto">
+<div class="max-w-5xl mx-auto">
     
     <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-3">

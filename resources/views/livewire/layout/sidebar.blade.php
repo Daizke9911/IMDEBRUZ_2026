@@ -9,7 +9,7 @@
             <div class="flex items-center justify-center h-24 shadow-xl [clip-path:polygon(0px_0,calc(100%-20px)_0,100%_0px,100%_calc(100%-45px),calc(100%-40px)_100%,20px_100%,0_calc(100%-0px),0_20px)]"
                 :class="temas[tema].bgDark">
                 
-                <a href="{{ route('dashboard') }}" class="mx-4 mb-2">
+                <a href="{{ route('dashboard') }}" class="mx-6 mb-2">
                     <img src="{{ asset('img/imdebruz_logo_blanco_texto.png') }}" alt="IMDEBRUZ Logo" class="w-full h-auto">
                 </a>
                 

@@ -1,5 +1,5 @@
 <div x-data="{ showHelp: false }">
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-7xl mx-auto">
         @if (session()->has('message'))
             <div class="bg-emerald-100 border-l-4 border-emerald-500 text-emerald-700 p-4 mb-6 rounded-r-lg">
                 {{ session('message') }}

@@ -13,7 +13,7 @@
         }
      }">
     
-    <div class="max-w-3xl w-full space-y-6">
+    <div class="max-w-5xl w-full space-y-6">
 
         {{-- ALERTAS GLOBALES --}}
         @if($message)

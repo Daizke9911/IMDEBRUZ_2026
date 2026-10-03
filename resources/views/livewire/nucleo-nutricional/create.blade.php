@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto">
+<div class="max-w-5xl mx-auto">
 
     {{-- ENCABEZADO Y BOTÓN DE REGRESO --}}
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
