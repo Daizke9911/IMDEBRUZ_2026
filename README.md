@@ -1,6 +1,6 @@
-# IMDEBRUZ 2026 — Olympus (SIRD)
+# IMDEBRUZ 2026 — Olympus
 
-> **Sistema Integral de Rendimiento Deportivo (SIRD)** — Plataforma de gestión deportiva y administrativa para el Instituto Municipal de Deporte del Municipio Bruzual (IMDEBRUZ).
+> — Plataforma de gestión deportiva y administrativa para el Instituto Municipal de Deporte del Municipio Bruzual (IMDEBRUZ).
 
 ---
 
