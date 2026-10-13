@@ -112,4 +112,44 @@ class PlanFisicoService
 
         return $planes->toArray();
     }
+
+    /**
+     * Actualiza un plan físico existente.
+     */
+    public function actualizarPlan(int $planId, array $data): PlanFisico
+    {
+        $plan = PlanFisico::findOrFail($planId);
+        $plan->update($data);
+        return $plan;
+    }
+
+    /**
+     * Elimina un plan físico y sus relaciones.
+     */
+    public function eliminarPlan(int $planId): bool
+    {
+        $plan = PlanFisico::findOrFail($planId);
+        return $plan->delete();
+    }
+
+    /**
+     * Agrega una nueva prueba a un plan físico existente.
+     */
+    public function agregarPrueba(int $planId, array $data): PlanFisicoPrueba
+    {
+        $plan = PlanFisico::findOrFail($planId);
+        return $plan->pruebas()->create([
+            'nombre_prueba' => $data['nombre_prueba'],
+            'unidad_medida' => $data['unidad_medida'] ?? null,
+        ]);
+    }
+
+    /**
+     * Elimina una prueba de un plan físico.
+     */
+    public function eliminarPrueba(int $pruebaId): bool
+    {
+        $prueba = PlanFisicoPrueba::findOrFail($pruebaId);
+        return $prueba->delete();
+    }
 }

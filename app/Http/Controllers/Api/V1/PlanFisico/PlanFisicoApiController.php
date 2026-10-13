@@ -102,13 +102,102 @@ class PlanFisicoApiController extends Controller
     public function historialAtleta($atletaId)
     {
         try {
-            $historial = $this->planFisicoService->obtenerResultadosAtleta((int) $atletaId);
+            $persona = \App\Models\Persona::find($atletaId);
+            if (!$persona || !$persona->atleta) {
+                return response()->json(['data' => []]);
+            }
+            $realAtletaId = $persona->atleta->id;
+
+            $historial = $this->planFisicoService->obtenerResultadosAtleta((int) $realAtletaId);
             return response()->json(['data' => $historial]);
         } catch (Exception $e) {
             return response()->json([
                 'message' => 'Error al obtener el historial.',
                 'error' => $e->getMessage()
             ], 400);
+        }
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nombre_plan' => 'required|string|max:255',
+            'atleta_id' => 'required|integer|exists:personas,id',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'nullable|date',
+        ]);
+
+        $user = $request->user();
+        $entrenador = $user->persona->entrenador ?? null;
+
+        if (!$entrenador) {
+            return response()->json(['message' => 'Usuario no válido como entrenador.'], 400);
+        }
+
+        $persona = \App\Models\Persona::find($request->atleta_id);
+        if (!$persona || !$persona->atleta) {
+            return response()->json(['message' => 'La persona no es un atleta.'], 400);
+        }
+
+        try {
+            $data = $request->all();
+            $data['atleta_id'] = $persona->atleta->id;
+            $data['entrenador_id'] = $entrenador->id;
+            $plan = $this->planFisicoService->crearPlan($data, []);
+            return response()->json(['message' => 'Plan creado correctamente.', 'data' => $plan], 201);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error al crear el plan.', 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nombre_plan' => 'required|string|max:255',
+            'fecha_inicio' => 'required|date',
+            'fecha_fin' => 'nullable|date',
+        ]);
+
+        try {
+            $plan = $this->planFisicoService->actualizarPlan((int) $id, $request->all());
+            return response()->json(['message' => 'Plan actualizado correctamente.', 'data' => $plan]);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error al actualizar el plan.', 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    public function destroy($id)
+    {
+        try {
+            $this->planFisicoService->eliminarPlan((int) $id);
+            return response()->json(['message' => 'Plan eliminado correctamente.']);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error al eliminar el plan.', 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    public function agregarPrueba(Request $request, $planId)
+    {
+        $request->validate([
+            'nombre_prueba' => 'required|string|max:255',
+            'unidad_medida' => 'nullable|string|max:50',
+        ]);
+
+        try {
+            $prueba = $this->planFisicoService->agregarPrueba((int) $planId, $request->all());
+            return response()->json(['message' => 'Prueba agregada correctamente.', 'data' => $prueba], 201);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error al agregar la prueba.', 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    public function eliminarPrueba($planId, $pruebaId)
+    {
+        try {
+            $this->planFisicoService->eliminarPrueba((int) $pruebaId);
+            return response()->json(['message' => 'Prueba eliminada correctamente.']);
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Error al eliminar la prueba.', 'error' => $e->getMessage()], 400);
         }
     }
 }

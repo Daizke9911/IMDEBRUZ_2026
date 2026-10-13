@@ -19,7 +19,6 @@ use App\Http\Controllers\Api\V1\Personas\AtletaController;
 use App\Http\Controllers\Api\V1\Personas\PerfilController;
 use App\Http\Controllers\Api\V1\PlanFisico\PlanFisicoApiController;
 use App\Http\Controllers\Api\V1\Registros\EscuelaClubController;
-use App\Livewire\Motivacion\Frases\GestionFrases;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -140,7 +139,8 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
 
         Route::post('/enviar-motivacion', [MotivacionController::class, 'store']);
         Route::get('/motivacion/atleta/estadisticas', [EstadisticasAtletaController::class, 'index']);
-        //Route::get('/frase-aleatoria', [GestionFrases::class, 'fraseAleatoria']);
+        Route::get('/frase-aleatoria', [MotivacionController::class, 'fraseAleatoria']);
+        Route::get('/frases-motivacionales', [MotivacionController::class, 'indexFrases']);
 
         // RUTAS PARA EL NUCLEO NUTRICIONAL
         Route::prefix('atleta-nutricion')->group(function () {
@@ -178,10 +178,19 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
         });
 
         Route::get('planes-fisicos', [PlanFisicoApiController::class, 'index']);
+        Route::post('planes-fisicos', [PlanFisicoApiController::class, 'store']);
         Route::get('planes-fisicos/{id}', [PlanFisicoApiController::class, 'show']);
+        Route::put('planes-fisicos/{id}', [PlanFisicoApiController::class, 'update']);
+        Route::delete('planes-fisicos/{id}', [PlanFisicoApiController::class, 'destroy']);
+        Route::post('planes-fisicos/{planId}/pruebas', [PlanFisicoApiController::class, 'agregarPrueba']);
+        Route::delete('planes-fisicos/{planId}/pruebas/{pruebaId}', [PlanFisicoApiController::class, 'eliminarPrueba']);
         Route::post('planes-fisicos/{planId}/pruebas/{pruebaId}/resultados', [PlanFisicoApiController::class, 'registrarResultado']);
         Route::post('planes-fisicos/{id}/finalizar', [PlanFisicoApiController::class, 'finalizarPlan']);
         Route::get('planes-fisicos/atleta/{atletaId}/historial', [PlanFisicoApiController::class, 'historialAtleta']);
+        
+        // FRASES MOTIVACIONALES
+        Route::get('frase-aleatoria', [MotivacionController::class, 'fraseAleatoria']);
+        Route::get('frases-motivacionales', [MotivacionController::class, 'indexFrases']);
         
         Route::prefix('seguridad')->group(function () {
             Route::post('/verificar-password', [SeguridadController::class, 'verificarPassword']);
