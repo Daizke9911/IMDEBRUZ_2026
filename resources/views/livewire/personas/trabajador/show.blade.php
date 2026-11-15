@@ -41,15 +41,15 @@
                     </span> 
                     @if($trabajador->sin_cuenta)
                         <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center">
-                            <i class='bx bx-user-x mr-1'></i> Sin Cuenta
+                            <i class='bx bx-user-x mr-1'></i> Sin Usuario
                         </span>
                     @elseif($trabajador->cuenta_suspendida)
                         <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center">
-                            <i class='bx bx-block mr-1'></i> Acceso Revocado
+                            <i class='bx bx-block mr-1'></i> Expirado
                         </span>
                     @elseif(!$trabajador->primer_inicio)
                         <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center">
-                            <i class='bx bx-key mr-1'></i> Clave Temporal
+                            <i class='bx bx-key mr-1'></i> En Espera
                         </span>
                     @else
                         <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200 flex items-center">

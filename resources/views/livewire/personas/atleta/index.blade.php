@@ -291,10 +291,6 @@
                                                 <i class='bx bx-x-circle mr-2 text-lg'></i> Cancelar Solicitud
                                             </button>
                                         @elseif($atleta->estado_expirado)
-                                            <button wire:click="confirmarRegenerarAcceso({{ $atleta->id }}, '{{ $atleta->nombre }} {{ $atleta->apellido }}', 'restaurar')"
-                                                @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors text-left">
-                                                <i class='bx bx-refresh mr-2 text-lg'></i> Regenerar Acceso
-                                            </button>
                                             <button wire:click="confirmarEliminacionCuenta({{ $atleta->id }})"
                                                 @click="open = false" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
                                                 <i class='bx bx-trash mr-2 text-lg'></i> Revocar Cuenta
@@ -436,7 +432,7 @@
                                     </div>
                                     <div class="flex gap-3">
                                         <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-red-100 text-red-800 uppercase">Expirado</span></div>
-                                        <p class="text-xs text-gray-600"><strong>Expirado:</strong> El tiempo de activación terminó. El atleta no puede entrar; debes usar <strong>Regenerar Acceso</strong>.</p>
+                                        <p class="text-xs text-gray-600"><strong>Expirado:</strong> El tiempo de activación terminó. El atleta no puede entrar; debes usar <strong>Revocar Cuenta</strong>.</p>
                                     </div>
                                     <div class="flex gap-3">
                                         <div class="shrink-0"><span class="px-2 py-1 text-[10px] font-bold rounded-md bg-slate-200 text-slate-700 uppercase">Sin Usuario</span></div>

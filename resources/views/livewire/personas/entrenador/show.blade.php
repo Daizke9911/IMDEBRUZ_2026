@@ -46,13 +46,13 @@
 
                     {{-- ETIQUETAS DINÁMICAS DE ESTADO DE CUENTA --}}
                     @if($entrenador->sin_cuenta)
-                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center"><i class='bx bx-user-x mr-1'></i> Sin Cuenta</span>
+                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded border border-gray-200 flex items-center"><i class='bx bx-user-x mr-1'></i> Sin Usuario</span>
                     @elseif($entrenador->sin_rol_entrenador)
-                        <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded border border-indigo-200"><i class='bx bx-id-card mr-1'></i> Sin Rol</span>
+                        <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded border border-indigo-200"><i class='bx bx-id-card mr-1'></i> Sin Rol de Entrenador</span>
                     @elseif($entrenador->cuenta_suspendida)
-                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center"><i class='bx bx-block mr-1'></i> Acceso Revocado</span>
+                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200 flex items-center"><i class='bx bx-block mr-1'></i> Expirado</span>
                     @elseif($entrenador->primer_inicio)
-                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center"><i class='bx bx-key mr-1'></i> Clave Temporal</span>
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200 flex items-center"><i class='bx bx-key mr-1'></i> En Espera</span>
                     @else
                         <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200 flex items-center"><i class='bx bx-check-shield mr-1'></i> Cuenta Activa</span>
                     @endif

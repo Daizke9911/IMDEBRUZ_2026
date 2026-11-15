@@ -9,7 +9,7 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component
 {
-    public string $opcion = 'correo';
+    public string $opcion = 'preguntas';
 
     public string $correo = '';
 
@@ -82,10 +82,11 @@ new #[Layout('layouts.guest')] class extends Component
     </div>
 
     <div class="flex justify-center border-b border-gray-200 mb-6">
-        <button wire:click="$set('opcion', 'correo')" 
+        {{--RECUPERACION POR CORREO DESHABILITADA--}}
+        {{--<button wire:click="$set('opcion', 'correo')" 
                 class="px-4 py-2 text-sm font-medium transition-colors border-b-2 {{ $opcion === 'correo' ? 'border-teal-600 text-teal-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             Por Correo Electrónico
-        </button>
+        </button>--}}
         <button wire:click="$set('opcion', 'preguntas')" 
                 class="px-4 py-2 text-sm font-medium transition-colors border-b-2 {{ $opcion === 'preguntas' ? 'border-teal-600 text-teal-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
             Por Preguntas de Seguridad

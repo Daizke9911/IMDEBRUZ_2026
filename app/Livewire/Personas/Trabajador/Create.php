@@ -221,7 +221,7 @@ class Create extends Component
         $this->tipoMensaje = '';
 
         if ($persona) {
-            // 1. Si ya es trabajador, bloqueamos y no mostramos el formulario
+            // Si ya es trabajador, bloqueamos y no mostramos el formulario
             if ($persona->trabajador) {
                 $this->resetPersonaData(false);
                 $this->addError('cedula', 'Esta persona ya se encuentra registrada como Trabajador activo en el sistema.');
@@ -229,7 +229,7 @@ class Create extends Component
                 return;
             }
 
-            // 2. Si existe pero NO es trabajador, cargamos sus datos
+            // Si existe pero NO es trabajador, cargamos sus datos
             $this->personaExiste = true;
             $this->personaId = $persona->id;
             
@@ -268,7 +268,7 @@ class Create extends Component
             $this->mostrarFormulario = true;
 
         } else {
-            // 3. Si no existe, abrimos el formulario vacío
+            // Si no existe, abrimos el formulario vacío
             $this->resetPersonaData(false); 
             $this->tipoMensaje = 'success';
             $this->mensajeBusqueda = 'Documento disponible. Por favor, complete los datos para registrar al nuevo trabajador.';

@@ -62,11 +62,11 @@
                     @elseif($atleta->sin_rol_atleta)
                         <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded border border-indigo-200"><i class='bx bx-id-card mr-1'></i> Sin Rol de Atleta</span>
                     @elseif($atleta->cuenta_suspendida)
-                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200"><i class='bx bx-block mr-1'></i> Revocado</span>
+                        <span class="px-2 py-1 bg-red-50 text-red-600 text-xs font-medium rounded border border-red-200"><i class='bx bx-block mr-1'></i> Expirado</span>
                     @elseif($atleta->primer_inicio)
-                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200"><i class='bx bx-key mr-1'></i> Cambiar Clave</span>
+                        <span class="px-2 py-1 bg-yellow-50 text-yellow-700 text-xs font-medium rounded border border-yellow-200"><i class='bx bx-key mr-1'></i> En Espera</span>
                     @else
-                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200"><i class='bx bx-check-shield mr-1'></i> Activo</span>
+                        <span class="px-2 py-1 bg-green-50 text-green-600 text-xs font-medium rounded border border-green-200"><i class='bx bx-check-shield mr-1'></i> Cuenta Activa</span>
                     @endif
                 </div>
             </div>

@@ -448,7 +448,6 @@ class Index extends Component
             return $persona;
         });
 
-        // Entregamos la colección completa para paginar de 15 en 15 en el navegador
         return view('livewire.personas.trabajador.index', [
             'trabajadores' => $trabajadores
         ])->layout('layouts.app');

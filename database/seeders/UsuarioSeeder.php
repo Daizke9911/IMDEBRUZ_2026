@@ -90,7 +90,7 @@ class UsuarioSeeder extends Seeder
                 'persona' => ['nombre' => 'Usuario', 'apellido' => 'Seis', 'cedula' => '45678901', 'nacionalidad_id' => 1, 'correo' => 'usuario6@example.com', 'fecha_nacimiento' => '1995-06-06', 'genero_id' => 1, 'comunidad_id' => 2, 'direccion' => 'Boulevard Seis 6'],
                 'telefono' => ['prefijo_id' => $prefijo->id, 'numero' => '6234567'],
                 'credenciales' => ['password' => '1234567', 'primera_sesion' => false, 'cambiar_contrasena' => false],
-                'rol' => 'super_administrador',
+                'rol' => 'administrador',
                 'perfil' => 'trabajador',
                 'datos_perfil' => ['cargo_id' => Cargo::where('nombre_cargo', 'promotor/ra')->value('id')],
             ],
