@@ -43,7 +43,7 @@
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div class="flex items-center gap-2">
-                <button wire:click="generarReporte" wire:loading.attr="disabled" 
+               <button wire:click="generarReporte" wire:loading.attr="disabled" 
                     class="bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white px-4 py-2 rounded-lg flex justify-center items-center transition-colors shadow-sm w-full sm:w-auto font-medium"
                     @if(empty($atleta_id)) disabled title="Seleccione un atleta primero" @endif>
                     <span wire:loading.remove wire:target="generarReporte" class="flex items-center">
@@ -199,7 +199,7 @@
                     </div>
                 </div>
                 
-                {{-- Botón para abrir el Modal --}}
+                {{-- Botón para abrir el Modal-- Nueva Evaluacion Fisica}}
                 <button type="button" wire:click="abrirModalEvaluacion"
                     class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-bold transition-colors flex items-center shadow-sm w-full sm:w-auto justify-center">
                     <i class='bx bx-body mr-2 text-xl'></i> Nueva Evaluación Física

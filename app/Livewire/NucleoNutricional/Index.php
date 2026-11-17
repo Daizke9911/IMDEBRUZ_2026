@@ -55,6 +55,8 @@ class Index extends Component
         );
     }
 
+// DESPLEGAR EL DASHBOAD DE EL ATLETA DE SU PLAN NUTRICIONAL
+
     #[Computed]
     public function todosLosAtletasJson()
     {

@@ -16,7 +16,6 @@ class Persona extends Model implements \OwenIt\Auditing\Contracts\Auditable
         'nacionalidad_id',
         'correo',
         'fecha_nacimiento',
-        'lugar_nacimiento',
         'genero_id',
         'comunidad_id',
         'direccion',

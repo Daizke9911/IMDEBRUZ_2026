@@ -48,7 +48,7 @@
                                 placeholder="-- Seleccione el entrenador a cargo --"
                                 searchPlaceholder="Filtrar entrenador..."
                                 color="teal"
-                                wire:key="select-entrenador-{{ count($this->entrenadores) }}"
+                                wire:key="select-entrenador-{{ count($this->entrenadores) }}-{{ $entrenador_id }}"
                             />
                         </div>
                         <button type="button" wire:click="$dispatch('abrir-modal-entrenador')"
@@ -75,7 +75,7 @@
                                 placeholder="-- Seleccione un atleta --"
                                 searchPlaceholder="Filtrar atleta..."
                                 color="teal"
-                                wire:key="select-atleta-{{ count($this->atletas) }}"
+                                wire:key="select-atleta-{{ count($this->atletas) }}-{{ $atleta_id }}"
                             />
                         </div>
                         <button type="button" wire:click="$dispatch('abrir-modal-atleta')"

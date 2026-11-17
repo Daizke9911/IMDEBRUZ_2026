@@ -5,6 +5,7 @@ namespace App\Livewire\NucleoNutricional;
 use Livewire\Component;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\On;
 use App\Services\NucleoNutricional\NucleoNutricionalService;
 
 class Create extends Component
@@ -78,7 +79,23 @@ class Create extends Component
         ]);
 
         $this->atleta_id = $atleta->id;
+        unset($this->atletas);
         $this->modalNuevoAtleta = false;
+        $this->dispatch('mostrar-alerta', tipo: 'success', mensaje: 'Atleta registrado y seleccionado exitosamente.');
+    }
+
+    #[On('atleta-creado')]
+    public function onAtletaCreado($id)
+    {
+        unset($this->atletas);
+        $this->atleta_id = $id;
+    }
+
+    #[On('entrenador-creado')]
+    public function onEntrenadorCreado($id)
+    {
+        unset($this->entrenadores);
+        $this->entrenador_id = $id;
     }
 
     public function guardar()

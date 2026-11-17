@@ -787,13 +787,13 @@
     @if($mostrarTour)
         @script
         <script>
-            const rutaMascota = "{{ asset('img/mascota.png') }}";
+            const rutaMascota = "{{ asset('img/olympus_logo_borde_blanco.png') }}";
 
             const tituloConMascota = (texto) => {
                 return `
                     <div class="flex items-center gap-3 pb-1 border-b border-gray-100 mb-2">
                         <div class="shrink-0 bg-blue-50 rounded-full p-1 border border-blue-100 shadow-sm relative">
-                            <img src="${rutaMascota}" alt="Mascota Asistente" class="w-24 h-24 object-contain drop-shadow-sm">
+                            <img src="${rutaMascota}" alt="Logo Olympus" class="w-24 h-24 object-contain drop-shadow-sm">
                         </div>
                         <span class="text-gray-800 font-extrabold text-[1.1rem] leading-tight">${texto}</span>
                     </div>
